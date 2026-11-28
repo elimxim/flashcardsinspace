@@ -16,7 +16,7 @@
           <SliderLine v-model="zoomLevel" class="gallery-filter-zoom-slider" label="Zoom" />
           <font-awesome-icon icon="fa-solid fa-magnifying-glass-plus" />
         </div>
-        <div class="gallery-filter-divider" />
+        <div class="gallery-filter-partition" />
       </template>
       <template v-if="selectedCount > 0">
         <div class="gallery-filter-row">
@@ -25,7 +25,7 @@
           </Toggle>
           <span class="cp-count-box">{{ selectedCount }}</span>
         </div>
-        <div class="gallery-filter-divider" />
+        <div class="gallery-filter-partition" />
       </template>
       <div class="gallery-filter-row">
         <Toggle v-model="unknown" class="gallery-filter-toggle" size="M">
@@ -39,7 +39,7 @@
         </Toggle>
         <span class="cp-count-box">{{ countOf(specialStages.ATTEMPTED) }}</span>
       </div>
-      <div class="gallery-filter-divider" />
+      <div class="gallery-filter-partition" />
       <div v-for="stage in learningStageArray" :key="stage.name" class="gallery-filter-row">
         <SmartCheckbox
           class="gallery-filter-checkbox"
@@ -49,7 +49,7 @@
         />
         <span class="cp-count-box">{{ countOf(stage) }}</span>
       </div>
-      <div class="gallery-filter-divider" />
+      <div class="gallery-filter-partition" />
       <div class="gallery-filter-row">
         <Toggle v-model="outerSpace" class="gallery-filter-toggle" size="M">
           <span class="gallery-filter-label">{{ specialStages.OUTER_SPACE.displayName }}</span>
@@ -189,8 +189,9 @@ defineExpose({
   font-size: clamp(0.9rem, 2vh, 1rem);
 }
 
-.gallery-filter-divider {
+.gallery-filter-partition {
   height: 1px;
   background: rgba(255, 255, 255, 0.15);
+  margin: 6px 0;
 }
 </style>
