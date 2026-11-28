@@ -124,8 +124,7 @@ onBeforeUnmount(() => {
   bottom: 6px;
   font-size: clamp(14px, 12cqi, 24px);
   color: #007bff;
-  background: white;
-  border-radius: 50%;
+  background: radial-gradient(circle closest-side, white 85%, transparent 86%);
 }
 
 .grid-tile-text {
