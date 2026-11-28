@@ -76,6 +76,8 @@ export interface GalleryFilter {
   outerSpace: boolean
   pictures: boolean
   audio: boolean
+  dueToday: boolean
+  dueTomorrow: boolean
 }
 
 export function emptyGalleryFilter(): GalleryFilter {
@@ -87,6 +89,8 @@ export function emptyGalleryFilter(): GalleryFilter {
     outerSpace: false,
     pictures: false,
     audio: false,
+    dueToday: false,
+    dueTomorrow: false,
   }
 }
 </script>
@@ -108,7 +112,8 @@ import { useFlashcardSetLoading } from '@/stores/flashcard-set-loading.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { type Stage, allStages, specialStages } from '@/core-logic/stage-logic.ts'
-import { flashcardStageOn } from '@/core-logic/review-logic.ts'
+import { flashcardStageOn, isFlashcardDue } from '@/core-logic/review-logic.ts'
+import { nextChronoday } from '@/core-logic/chrono-logic.ts'
 import {
   type FlashcardMedia,
   fetchFlashcardMedia,
@@ -133,11 +138,13 @@ const pictureStore = usePictureStore()
 const audioStore = useAudioStore()
 
 const { flashcardSet, flashcards } = storeToRefs(flashcardStore)
-const { currDay } = storeToRefs(chronoStore)
+const { currDay, chronodays } = storeToRefs(chronoStore)
 const { flashcardEditOpen } = storeToRefs(toggleStore)
 const { resolvedLoading, loaded } = storeToRefs(useFlashcardSetLoading())
 
 const selectedIdSet = computed(() => new Set(selectedIds.value))
+// shows what would be due tomorrow if nothing is reviewed before
+const tomorrow = computed(() => nextChronoday(chronodays.value, currDay.value))
 
 function isStageShown(stage: Stage): boolean {
   const { unknown, attempted, stages, outerSpace } = filter.value
@@ -146,6 +153,15 @@ function isStageShown(stage: Stage): boolean {
   if (stage === specialStages.ATTEMPTED) return attempted
   if (stage === specialStages.OUTER_SPACE) return outerSpace
   return stages.includes(stage.name)
+}
+
+function isDueShown(flashcard: Flashcard): boolean {
+  const { dueToday, dueTomorrow } = filter.value
+  if (!dueToday && !dueTomorrow) return true
+  return (
+    (dueToday && isFlashcardDue(flashcard, currDay.value)) ||
+    (dueTomorrow && tomorrow.value !== undefined && isFlashcardDue(flashcard, tomorrow.value))
+  )
 }
 
 function isMediaShown(flashcard: Flashcard): boolean {
@@ -162,6 +178,7 @@ const sections = computed<FlashcardGridSection[]>(() => {
   flashcards.value.forEach((flashcard) => {
     if (filter.value.selected && !selectedIdSet.value.has(flashcard.id)) return
     if (!isMediaShown(flashcard)) return
+    if (!isDueShown(flashcard)) return
     const stage = flashcardStageOn(flashcard, currDay.value)
     if (!isStageShown(stage)) return
     const group = groups.get(stage)

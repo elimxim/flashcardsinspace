@@ -8,6 +8,8 @@
       style="z-index: 200"
       :counts="counts"
       :selected-count="selectedIds.length"
+      :today-due-count="todayDueCount"
+      :tomorrow-due-count="tomorrowDueCount"
       :picture-count="pictureCount"
       :audio-count="audioCount"
     />
@@ -62,7 +64,9 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { gallerySidebarExpandedCookie, galleryZoomCookie } from '@/utils/cookies-ref.ts'
 import { routeNames } from '@/router'
-import { flashcardStageOn } from '@/core-logic/review-logic.ts'
+import { type Chronoday } from '@/model/chrono.ts'
+import { flashcardStageOn, isFlashcardDue } from '@/core-logic/review-logic.ts'
+import { nextChronoday } from '@/core-logic/chrono-logic.ts'
 
 const router = useRouter()
 const flashcardStore = useFlashcardStore()
@@ -71,7 +75,7 @@ const pictureStore = usePictureStore()
 const audioStore = useAudioStore()
 
 const { flashcardSet, flashcards } = storeToRefs(flashcardStore)
-const { currDay } = storeToRefs(chronoStore)
+const { currDay, chronodays } = storeToRefs(chronoStore)
 
 const filter = ref<GalleryFilter>(emptyGalleryFilter())
 
@@ -97,6 +101,13 @@ const counts = computed(() => {
   })
   return counts
 })
+
+function dueCount(day: Chronoday | undefined): number {
+  return day ? flashcards.value.filter((flashcard) => isFlashcardDue(flashcard, day)).length : 0
+}
+
+const todayDueCount = computed(() => dueCount(currDay.value))
+const tomorrowDueCount = computed(() => dueCount(nextChronoday(chronodays.value, currDay.value)))
 
 const pictureCount = computed(
   () => flashcards.value.filter((flashcard) => pictureStore.hasPicture(flashcard.id)).length,

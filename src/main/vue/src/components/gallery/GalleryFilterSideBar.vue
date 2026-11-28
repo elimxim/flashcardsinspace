@@ -18,6 +18,20 @@
         </div>
         <div class="gallery-filter-partition" />
       </template>
+      <span class="gallery-filter-label">To review</span>
+      <div class="gallery-filter-row">
+        <Toggle v-model="dueToday" class="gallery-filter-toggle" size="M">
+          <span class="gallery-filter-label">Today</span>
+        </Toggle>
+        <span class="cp-count-box">{{ todayDueCount }}</span>
+      </div>
+      <div class="gallery-filter-row">
+        <Toggle v-model="dueTomorrow" class="gallery-filter-toggle" size="M">
+          <span class="gallery-filter-label">Tomorrow</span>
+        </Toggle>
+        <span class="cp-count-box">{{ tomorrowDueCount }}</span>
+      </div>
+      <div class="gallery-filter-partition" />
       <template v-if="selectedCount > 0">
         <div class="gallery-filter-row">
           <Toggle v-model="selected" class="gallery-filter-toggle" size="M">
@@ -96,6 +110,8 @@ const zoomLevel = computed({
 const props = defineProps<{
   counts: Map<string, number>
   selectedCount: number
+  todayDueCount: number
+  tomorrowDueCount: number
   pictureCount: number
   audioCount: number
 }>()
@@ -121,6 +137,16 @@ const attempted = computed({
 const outerSpace = computed({
   get: () => filter.value.outerSpace,
   set: (value: boolean) => (filter.value = { ...filter.value, outerSpace: value }),
+})
+
+const dueToday = computed({
+  get: () => filter.value.dueToday,
+  set: (value: boolean) => (filter.value = { ...filter.value, dueToday: value }),
+})
+
+const dueTomorrow = computed({
+  get: () => filter.value.dueTomorrow,
+  set: (value: boolean) => (filter.value = { ...filter.value, dueTomorrow: value }),
 })
 
 const pictures = computed({

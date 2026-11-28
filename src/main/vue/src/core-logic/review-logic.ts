@@ -288,16 +288,9 @@ export class MonoStageReviewQueue implements ReviewQueue {
 export function createReviewQueue(flashcards: Flashcard[], currDay: Chronoday): ReviewQueue {
   if (!chronodayStatusesToStartReview.has(currDay.status)) return new EmptyReviewQueue()
 
-  const reviewStages = new Set(currDay.stages)
   const result = new Map<Stage, Flashcard[]>()
   flashcards
-    .filter((f) => {
-      const isStageAvailable = reviewStages.has(f.stage)
-      if (f.stage === learningStages.S1.name) {
-        return isStageAvailable && !isFreshFlashcard(f, currDay) && !isReviewedFlashcard(f, currDay)
-      }
-      return isStageAvailable && !isReviewedFlashcard(f, currDay) && hasRestedEnough(f, currDay)
-    })
+    .filter((f) => isFlashcardDue(f, currDay))
     .forEach((f) => {
       const stage = getStage(f.stage)
       if (!result.has(stage)) {
@@ -356,6 +349,13 @@ const minDaysInStage = new Map<string, number>([
   [learningStages.S6.name, 24],
   [learningStages.S7.name, 48],
 ])
+
+export function isFlashcardDue(flashcard: Flashcard, day: Chronoday): boolean {
+  if (!chronodayStatusesToStartReview.has(day.status)) return false
+  if (!day.stages.includes(flashcard.stage) || isReviewedFlashcard(flashcard, day)) return false
+  if (flashcard.stage === learningStages.S1.name) return !isFreshFlashcard(flashcard, day)
+  return hasRestedEnough(flashcard, day)
+}
 
 function hasRestedEnough(flashcard: Flashcard, day: Chronoday): boolean {
   const minDays = minDaysInStage.get(flashcard.stage)
