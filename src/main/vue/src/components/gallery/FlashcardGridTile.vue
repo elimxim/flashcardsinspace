@@ -85,7 +85,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   padding: 8px;
   border: none;
-  border-radius: 10px;
+  border-radius: min(5%, 24px) / min(6.67%, 24px);
   background: white;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
   overflow: hidden;
