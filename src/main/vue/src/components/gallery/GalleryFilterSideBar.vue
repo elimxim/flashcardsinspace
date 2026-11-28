@@ -18,6 +18,15 @@
         </div>
         <div class="gallery-filter-partition" />
       </template>
+      <template v-if="selectedCount > 0">
+        <div class="gallery-filter-row">
+          <Toggle v-model="selected" class="gallery-filter-toggle" size="M">
+            <span class="gallery-filter-label">Selected</span>
+          </Toggle>
+          <span class="cp-count-box">{{ selectedCount }}</span>
+        </div>
+        <div class="gallery-filter-partition" />
+      </template>
       <span class="gallery-filter-label">To review</span>
       <div class="gallery-filter-row">
         <Toggle v-model="dueToday" class="gallery-filter-toggle" size="M">
@@ -32,15 +41,6 @@
         <span class="cp-count-box">{{ tomorrowDueCount }}</span>
       </div>
       <div class="gallery-filter-partition" />
-      <template v-if="selectedCount > 0">
-        <div class="gallery-filter-row">
-          <Toggle v-model="selected" class="gallery-filter-toggle" size="M">
-            <span class="gallery-filter-label">Selected</span>
-          </Toggle>
-          <span class="cp-count-box">{{ selectedCount }}</span>
-        </div>
-        <div class="gallery-filter-partition" />
-      </template>
       <div class="gallery-filter-row">
         <Toggle v-model="unknown" class="gallery-filter-toggle" size="M">
           <span class="gallery-filter-label">{{ specialStages.UNKNOWN.displayName }}</span>
