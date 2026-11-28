@@ -74,6 +74,20 @@ export interface GalleryFilter {
   attempted: boolean
   stages: string[]
   outerSpace: boolean
+  pictures: boolean
+  audio: boolean
+}
+
+export function emptyGalleryFilter(): GalleryFilter {
+  return {
+    selected: false,
+    unknown: false,
+    attempted: false,
+    stages: [],
+    outerSpace: false,
+    pictures: false,
+    audio: false,
+  }
 }
 </script>
 
@@ -104,6 +118,8 @@ import { errorResponseData } from '@/core-logic/media-error.ts'
 import { flashcardSides } from '@/core-logic/flashcard-logic.ts'
 import { usePictureCache } from '@/stores/picture-cache.ts'
 import { usePictureThumbnailStore } from '@/stores/picture-thumbnail-store.ts'
+import { usePictureStore } from '@/stores/picture-store.ts'
+import { useAudioStore } from '@/stores/audio-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 
 const filter = defineModel<GalleryFilter>('filter', { required: true })
@@ -113,6 +129,8 @@ const zoom = defineModel<number | undefined>('zoom', { required: true })
 const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()
 const toggleStore = useToggleStore()
+const pictureStore = usePictureStore()
+const audioStore = useAudioStore()
 
 const { flashcardSet, flashcards } = storeToRefs(flashcardStore)
 const { currDay } = storeToRefs(chronoStore)
@@ -130,11 +148,20 @@ function isStageShown(stage: Stage): boolean {
   return stages.includes(stage.name)
 }
 
+function isMediaShown(flashcard: Flashcard): boolean {
+  const { pictures, audio } = filter.value
+  return (
+    (!pictures || pictureStore.hasPicture(flashcard.id)) &&
+    (!audio || audioStore.hasAudio(flashcard.id))
+  )
+}
+
 // non-empty stages in stage order, flashcards in creation (id) order
 const sections = computed<FlashcardGridSection[]>(() => {
   const groups = new Map<Stage, Flashcard[]>()
   flashcards.value.forEach((flashcard) => {
     if (filter.value.selected && !selectedIdSet.value.has(flashcard.id)) return
+    if (!isMediaShown(flashcard)) return
     const stage = flashcardStageOn(flashcard, currDay.value)
     if (!isStageShown(stage)) return
     const group = groups.get(stage)
@@ -272,13 +299,7 @@ watch(flashcardEditOpen, (open) => {
 })
 
 function clearFilter() {
-  filter.value = {
-    selected: false,
-    unknown: false,
-    attempted: false,
-    stages: [],
-    outerSpace: false,
-  }
+  filter.value = emptyGalleryFilter()
 }
 
 onUnmounted(() => {

@@ -8,6 +8,8 @@
       style="z-index: 200"
       :counts="counts"
       :selected-count="selectedIds.length"
+      :picture-count="pictureCount"
+      :audio-count="audioCount"
     />
     <div class="gallery-main">
       <ControlBar :title="title" shadow>
@@ -46,10 +48,15 @@
 import ControlBar from '@/components/ControlBar.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import GalleryFilterSideBar from '@/components/gallery/GalleryFilterSideBar.vue'
-import FlashcardsViewer, { type GalleryFilter } from '@/components/gallery/FlashcardsViewer.vue'
+import FlashcardsViewer, {
+  type GalleryFilter,
+  emptyGalleryFilter,
+} from '@/components/gallery/FlashcardsViewer.vue'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
+import { usePictureStore } from '@/stores/picture-store.ts'
+import { useAudioStore } from '@/stores/audio-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -60,17 +67,13 @@ import { flashcardStageOn } from '@/core-logic/review-logic.ts'
 const router = useRouter()
 const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()
+const pictureStore = usePictureStore()
+const audioStore = useAudioStore()
 
 const { flashcardSet, flashcards } = storeToRefs(flashcardStore)
 const { currDay } = storeToRefs(chronoStore)
 
-const filter = ref<GalleryFilter>({
-  selected: false,
-  unknown: false,
-  attempted: false,
-  stages: [],
-  outerSpace: false,
-})
+const filter = ref<GalleryFilter>(emptyGalleryFilter())
 
 const selectedIds = ref<number[]>([])
 
@@ -94,6 +97,13 @@ const counts = computed(() => {
   })
   return counts
 })
+
+const pictureCount = computed(
+  () => flashcards.value.filter((flashcard) => pictureStore.hasPicture(flashcard.id)).length,
+)
+const audioCount = computed(
+  () => flashcards.value.filter((flashcard) => audioStore.hasAudio(flashcard.id)).length,
+)
 
 async function exit() {
   await router.push({ name: routeNames.controlPanel })

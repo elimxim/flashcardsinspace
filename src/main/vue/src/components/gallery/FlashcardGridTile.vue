@@ -18,6 +18,9 @@
       decoding="async"
     />
     <span v-else class="grid-tile-text">{{ flashcard.frontSide }}</span>
+    <span v-if="audio" class="grid-tile-audio">
+      <font-awesome-icon icon="fa-solid fa-volume-high" />
+    </span>
     <font-awesome-icon v-if="selected" icon="fa-solid fa-circle-check" class="grid-tile-check" />
   </button>
 </template>
@@ -33,12 +36,14 @@ const props = withDefaults(
     selecting?: boolean
     selected?: boolean
     picture?: Blob | undefined
+    audio?: boolean
     onClick?: (flashcard: Flashcard) => void
   }>(),
   {
     selecting: false,
     selected: false,
     picture: undefined,
+    audio: false,
     onClick: () => {},
   },
 )
@@ -125,6 +130,21 @@ onBeforeUnmount(() => {
   font-size: clamp(14px, 12cqi, 24px);
   color: #007bff;
   background: radial-gradient(circle closest-side, white 85%, transparent 86%);
+}
+
+.grid-tile-audio {
+  position: absolute;
+  top: 1cqi;
+  right: 1cqi;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  font-size: clamp(8px, 5cqi, 28px);
+  color: white;
+  background: rgba(47, 51, 64, 0.55);
 }
 
 .grid-tile-text {

@@ -23,6 +23,7 @@
           :selecting="selecting"
           :selected="selectedIdSet.has(flashcard.id)"
           :picture="pictures.pictureOf(flashcard.id)"
+          :audio="audioStore.hasAudio(flashcard.id)"
           :on-click="onTileClick"
         />
       </div>
@@ -46,6 +47,7 @@ import {
   useGalleryGridTileTracker,
 } from '@/utils/gallery-grid-tile-tracker.ts'
 import { type Flashcard } from '@/model/flashcard.ts'
+import { useAudioStore } from '@/stores/audio-store.ts'
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 
 const props = withDefaults(
@@ -63,6 +65,9 @@ const props = withDefaults(
 )
 
 const zoom = defineModel<number | undefined>('zoom')
+
+const audioStore = useAudioStore()
+
 const selectedIdSet = computed(() => new Set(props.selectedIds))
 
 const DEFAULT_TILE_WIDTH = 180

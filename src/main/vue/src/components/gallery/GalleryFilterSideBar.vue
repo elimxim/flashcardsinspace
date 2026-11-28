@@ -56,6 +56,19 @@
         </Toggle>
         <span class="cp-count-box">{{ countOf(specialStages.OUTER_SPACE) }}</span>
       </div>
+      <div class="gallery-filter-partition" />
+      <div class="gallery-filter-row">
+        <Toggle v-model="pictures" class="gallery-filter-toggle" size="M">
+          <span class="gallery-filter-label">With pictures</span>
+        </Toggle>
+        <span class="cp-count-box">{{ pictureCount }}</span>
+      </div>
+      <div class="gallery-filter-row">
+        <Toggle v-model="audio" class="gallery-filter-toggle" size="M">
+          <span class="gallery-filter-label">With audio</span>
+        </Toggle>
+        <span class="cp-count-box">{{ audioCount }}</span>
+      </div>
     </div>
   </SideBar>
 </template>
@@ -69,7 +82,7 @@ import SliderLine from '@/components/common/SliderLine.vue'
 import { UXConfig } from '@/utils/device-utils.ts'
 import { computed, ref } from 'vue'
 import { type Stage, learningStageArray, specialStages } from '@/core-logic/stage-logic.ts'
-import { type GalleryFilter } from '@/components/gallery/FlashcardsViewer.vue'
+import { type GalleryFilter, emptyGalleryFilter } from '@/components/gallery/FlashcardsViewer.vue'
 
 const filter = defineModel<GalleryFilter>('filter', { required: true })
 const expanded = defineModel<boolean>('expanded', { required: true })
@@ -83,6 +96,8 @@ const zoomLevel = computed({
 const props = defineProps<{
   counts: Map<string, number>
   selectedCount: number
+  pictureCount: number
+  audioCount: number
 }>()
 
 const sidebar = ref<InstanceType<typeof SideBar>>()
@@ -108,6 +123,16 @@ const outerSpace = computed({
   set: (value: boolean) => (filter.value = { ...filter.value, outerSpace: value }),
 })
 
+const pictures = computed({
+  get: () => filter.value.pictures,
+  set: (value: boolean) => (filter.value = { ...filter.value, pictures: value }),
+})
+
+const audio = computed({
+  get: () => filter.value.audio,
+  set: (value: boolean) => (filter.value = { ...filter.value, audio: value }),
+})
+
 function setStage(stage: Stage, checked: boolean) {
   const others = filter.value.stages.filter((name) => name !== stage.name)
   filter.value = { ...filter.value, stages: checked ? [...others, stage.name] : others }
@@ -118,13 +143,7 @@ function countOf(stage: Stage): number {
 }
 
 function clear() {
-  filter.value = {
-    selected: false,
-    unknown: false,
-    attempted: false,
-    stages: [],
-    outerSpace: false,
-  }
+  filter.value = emptyGalleryFilter()
 }
 
 function toggle() {
