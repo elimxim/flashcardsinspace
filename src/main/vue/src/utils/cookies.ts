@@ -5,6 +5,7 @@ const COOKIE_SELECTED_SET_ID = 'selectedSetId'
 const COOKIE_USER_SIGNED_UP = 'userSignedUp'
 const COOKIE_CONTROL_PANEL_SIDEBAR_EXPANDED = 'controlPanelSidebarExpanded'
 const COOKIE_GALLERY_SIDEBAR_EXPANDED = 'gallerySidebarExpanded'
+const COOKIE_GALLERY_ZOOM = 'galleryZoom'
 const COOKIE_LOGGING_ENABLED = 'loggingEnabled'
 const COOKIE_REVERSED_REVIEWS = 'reversedReviews'
 
@@ -80,6 +81,15 @@ function loadGallerySidebarExpandedFromCookies(): boolean {
   return loadBooleanCookie(COOKIE_GALLERY_SIDEBAR_EXPANDED)
 }
 
+function saveGalleryZoomToCookies(value: number) {
+  saveCookie(COOKIE_GALLERY_ZOOM, value.toFixed(3), 365)
+}
+
+function loadGalleryZoomFromCookies(): number | undefined {
+  const value = parseFloat(loadCookie(COOKIE_GALLERY_ZOOM) ?? '')
+  return value >= 0 && value <= 1 ? value : undefined
+}
+
 function saveReversedReviewsToCookies(value: string[]) {
   saveCookie(COOKIE_REVERSED_REVIEWS, value.join(','), 365)
 }
@@ -116,6 +126,8 @@ export {
   loadSidebarExpandedFromCookies,
   setGallerySidebarExpandedToCookies,
   loadGallerySidebarExpandedFromCookies,
+  saveGalleryZoomToCookies,
+  loadGalleryZoomFromCookies,
   saveReversedReviewsToCookies,
   loadReversedReviewsFromCookies,
   loadLoggingEnabledFromCookies,

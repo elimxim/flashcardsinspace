@@ -4,7 +4,7 @@
       ref="sidebar"
       v-model:filter="filter"
       v-model:expanded="gallerySidebarExpandedCookie"
-      v-model:zoom="zoom"
+      v-model:zoom="galleryZoomCookie"
       style="z-index: 200"
       :counts="counts"
       :selected-count="selectedIds.length"
@@ -36,7 +36,7 @@
       <FlashcardsViewer
         v-model:filter="filter"
         v-model:selected-ids="selectedIds"
-        v-model:zoom="zoom"
+        v-model:zoom="galleryZoomCookie"
       />
     </div>
   </div>
@@ -53,7 +53,7 @@ import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { gallerySidebarExpandedCookie } from '@/utils/cookies-ref.ts'
+import { gallerySidebarExpandedCookie, galleryZoomCookie } from '@/utils/cookies-ref.ts'
 import { routeNames } from '@/router'
 import { flashcardStageOn } from '@/core-logic/review-logic.ts'
 
@@ -73,7 +73,6 @@ const filter = ref<GalleryFilter>({
 })
 
 const selectedIds = ref<number[]>([])
-const zoom = ref(0)
 
 // the Selected toggle disappears with the selection, so it mustn't stay on unseen
 watch(selectedIds, (ids) => {

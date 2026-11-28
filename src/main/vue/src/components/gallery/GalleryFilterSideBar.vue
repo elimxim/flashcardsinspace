@@ -13,7 +13,7 @@
       <template v-if="UXConfig().showZoomSlider">
         <div class="gallery-filter-zoom">
           <font-awesome-icon icon="fa-solid fa-magnifying-glass-minus" />
-          <SliderLine v-model="zoom" class="gallery-filter-zoom-slider" label="Zoom" />
+          <SliderLine v-model="zoomLevel" class="gallery-filter-zoom-slider" label="Zoom" />
           <font-awesome-icon icon="fa-solid fa-magnifying-glass-plus" />
         </div>
         <div class="gallery-filter-divider" />
@@ -73,7 +73,12 @@ import { type GalleryFilter } from '@/components/gallery/FlashcardsViewer.vue'
 
 const filter = defineModel<GalleryFilter>('filter', { required: true })
 const expanded = defineModel<boolean>('expanded', { required: true })
-const zoom = defineModel<number>('zoom', { required: true })
+const zoom = defineModel<number | undefined>('zoom', { required: true })
+
+const zoomLevel = computed({
+  get: () => zoom.value ?? 0,
+  set: (value: number) => (zoom.value = value),
+})
 
 const props = defineProps<{
   counts: Map<string, number>

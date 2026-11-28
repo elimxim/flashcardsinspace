@@ -62,7 +62,7 @@ const props = withDefaults(
   },
 )
 
-const zoom = defineModel<number>('zoom', { default: 0 })
+const zoom = defineModel<number | undefined>('zoom')
 const selectedIdSet = computed(() => new Set(props.selectedIds))
 
 const DEFAULT_TILE_WIDTH = 180
@@ -77,7 +77,6 @@ const RESIZE_SETTLE_MS = 150
 
 const scrollArea = ref<HTMLElement>()
 const containerWidth = ref(0)
-const tileWidth = ref(DEFAULT_TILE_WIDTH)
 const fittedWidth = ref(0)
 // the window width the cards were last fitted at
 let fittedWindowWidth = 0
@@ -91,7 +90,7 @@ function fitCards() {
   const width = containerWidth.value
   if (width <= 0) return
   fittedWindowWidth = window.innerWidth
-  const columns = Math.min(maxColumns(width), Math.max(1, Math.round(width / tileWidth.value)))
+  const columns = Math.min(maxColumns(width), Math.max(1, Math.round(width / tileWidth())))
   fittedWidth.value = (width - GRID_GAP * (columns - 1)) / columns
 }
 
@@ -123,17 +122,22 @@ function zoomRange(): [number, number] {
   return [grid / maxColumns(grid), grid]
 }
 
-function zoomTo(width: number) {
-  if (containerWidth.value <= 0) return
-  const [min, max] = zoomRange()
-  tileWidth.value = Math.min(max, Math.max(min, width))
-  fitCards()
-}
-
+// interpolates 1 / tile width, which is proportional to the column count,
+// so every column count gets the same stretch of the zoom
 function zoomOf(width: number): number {
   const [min, max] = zoomRange()
   if (max <= min) return 0
-  return Math.min(1, Math.max(0, Math.log(width / min) / Math.log(max / min)))
+  return Math.min(1, Math.max(0, (1 / min - 1 / width) / (1 / min - 1 / max)))
+}
+
+function tileWidth(): number {
+  if (zoom.value === undefined) return DEFAULT_TILE_WIDTH
+  const [min, max] = zoomRange()
+  return 1 / (1 / min + zoom.value * (1 / max - 1 / min))
+}
+
+function zoomTo(width: number) {
+  if (containerWidth.value > 0) zoom.value = zoomOf(width)
 }
 
 function touchDistance(touches: TouchList): number {
@@ -145,7 +149,7 @@ function touchDistance(touches: TouchList): number {
 function onTouchStart(event: TouchEvent) {
   if (event.touches.length === 2) {
     pinchStartDistance = touchDistance(event.touches)
-    pinchStartTileWidth = tileWidth.value
+    pinchStartTileWidth = tileWidth()
   }
 }
 
@@ -165,19 +169,10 @@ function onTouchEnd(event: TouchEvent) {
 function onWheel(event: WheelEvent) {
   if (!event.ctrlKey) return
   event.preventDefault()
-  zoomTo(tileWidth.value * Math.exp(-event.deltaY * 0.01))
+  zoomTo(tileWidth() * Math.exp(-event.deltaY * 0.01))
 }
 
-watch([tileWidth, containerWidth], () => {
-  if (containerWidth.value > 0) zoom.value = zoomOf(tileWidth.value)
-})
-
-watch(zoom, (value) => {
-  if (containerWidth.value <= 0 || Math.abs(value - zoomOf(tileWidth.value)) < 1e-9) return
-  const [min, max] = zoomRange()
-  zoomTo(min * (max / min) ** value)
-  zoom.value = zoomOf(tileWidth.value)
-})
+watch(zoom, fitCards)
 
 // A new window size (or a rotated phone) refits the cards to the grid; a sidebar keeps
 // their size and the rows just rewrap. The first width is taken at once, so the grid
@@ -185,6 +180,7 @@ watch(zoom, (value) => {
 const resizeObserver = new ResizeObserver(([entry]) => {
   const apply = () => {
     containerWidth.value = entry.contentRect.width
+    if (zoom.value === undefined) zoomTo(DEFAULT_TILE_WIDTH)
     if (window.innerWidth !== fittedWindowWidth) fitCards()
   }
   clearTimeout(resizeTimeout)

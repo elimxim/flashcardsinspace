@@ -39,10 +39,6 @@ export const usePictureStore = defineStore('picture', {
       this.pictureIdMap.set(key, pictureId)
     },
     getPictureId(flashcardId: number | undefined, side: string): number | undefined {
-      Log.log(
-        LogTag.STORE,
-        `picture.getPictureId: Flashcard.id=${flashcardId}, Flashcard.side=${side}`,
-      )
       if (!flashcardId) return undefined
       this.checkStateLoaded()
       return this.pictureIdMap.get(pictureMapKey(flashcardId, side))
