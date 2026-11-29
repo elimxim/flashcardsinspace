@@ -49,7 +49,7 @@
 <script setup lang="ts">
 import FlashcardSetListSideBar from '@/components/control-panel/FlashcardSetListSideBar.vue'
 import ControlBar from '@/components/ControlBar.vue'
-import KineticRingSpinner from '@/components/spinners/KineticRingSpinner.vue'
+import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import WelcomeWidget from '@/components/control-panel/widgets/WelcomeWidget.vue'
 import WidgetBoard from '@/components/control-panel/WidgetBoard.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'

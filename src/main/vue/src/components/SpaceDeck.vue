@@ -69,7 +69,7 @@
 
 <script setup lang="ts">
 import SpaceCard from '@/components/SpaceCard.vue'
-import UfoLoader from '@/components/spinners/UfoLoader.vue'
+import UfoLoader from '@/components/common/spinners/UfoLoader.vue'
 import FlashcardEditModal from '@/modals/FlashcardEditModal.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, useSlots, watch } from 'vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'

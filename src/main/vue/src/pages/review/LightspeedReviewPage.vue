@@ -91,7 +91,7 @@
 
 <script setup lang="ts">
 import ControlBar from '@/components/ControlBar.vue'
-import KineticRingSpinner from '@/components/spinners/KineticRingSpinner.vue'
+import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import Progressbar from '@/components/common/Progressbar.vue'
 import SpaceDeck from '@/components/SpaceDeck.vue'
 import SmartButton from '@/components/common/SmartButton.vue'

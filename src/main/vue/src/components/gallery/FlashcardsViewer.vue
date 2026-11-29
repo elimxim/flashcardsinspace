@@ -68,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import KineticRingSpinner from '@/components/spinners/KineticRingSpinner.vue'
+import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
 import FlashcardGrid, { type FlashcardGridSection } from '@/components/gallery/FlashcardGrid.vue'
 import GallerySelectionActions from '@/components/gallery/GallerySelectionActions.vue'

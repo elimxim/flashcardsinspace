@@ -38,7 +38,7 @@
 
 <script setup lang="ts">
 import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
-import KineticRingSpinner from '@/components/spinners/KineticRingSpinner.vue'
+import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import { useFlashcardSetStore } from '@/stores/flashcard-set-store.ts'
 import { useLanguageStore } from '@/stores/language-store.ts'
 import { storeToRefs } from 'pinia'
