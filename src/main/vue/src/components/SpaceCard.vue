@@ -4,57 +4,59 @@
     :class="{ 'space-card--flipped': flipped }"
     @click="flip"
   >
-    <div class="space-card-flipper">
-      <div
-        class="space-card-side space-card-side--front"
-        :class="{
-          'space-card-side--front--style': !transparent,
-          'space-card-side--transparent': transparent,
-        }"
-      >
-        <SpaceCardSide
-          ref="frontSpaceCardSide"
-          v-model:auto-play-voice="autoPlayVoice"
-          v-model:auto-repeat-voice="autoRepeatVoice"
-          :stage="stage"
-          :text="frontSide"
-          :audio="frontSideAudio"
-          :picture="frontSidePicture"
-          :fill-picture="fillPictures"
-          :text-only="textOnly"
-          :viewed-times="viewedTimes"
-          :on-edit="handleEdit"
-          :on-copy-text-to-clipboard="resetClipboardButton"
-        />
-      </div>
-      <div
-        class="space-card-side space-card-side--back"
-        :class="{
-          'space-card-side--back--style': !transparent,
-          'space-card-side--transparent': transparent,
-        }"
-      >
-        <SpaceCardSide
-          ref="backSpaceCardSide"
-          v-model:auto-play-voice="autoPlayVoice"
-          v-model:auto-repeat-voice="autoRepeatVoice"
-          :stage="stage"
-          :text="backSide"
-          :audio="backSideAudio"
-          :picture="backSidePicture"
-          :fill-picture="fillPictures"
-          :text-only="textOnly"
-          :viewed-times="viewedTimes"
-          :on-edit="handleEdit"
-          :on-copy-text-to-clipboard="resetClipboardButton"
-        />
+    <div class="space-card-depth">
+      <div class="space-card-flipper">
+        <div
+          class="space-card-side space-card-side--front"
+          :class="{
+            'space-card-side--front--style': !transparent,
+            'space-card-side--transparent': transparent,
+          }"
+        >
+          <SpaceCardSide
+            ref="frontSpaceCardSide"
+            v-model:auto-play-voice="autoPlayVoice"
+            v-model:auto-repeat-voice="autoRepeatVoice"
+            :stage="stage"
+            :text="frontSide"
+            :audio="frontSideAudio"
+            :picture="frontSidePicture"
+            :fill-picture="fillPictures"
+            :text-only="textOnly"
+            :viewed-times="viewedTimes"
+            :on-edit="handleEdit"
+            :on-copy-text-to-clipboard="resetClipboardButton"
+          />
+        </div>
+        <div
+          class="space-card-side space-card-side--back"
+          :class="{
+            'space-card-side--back--style': !transparent,
+            'space-card-side--transparent': transparent,
+          }"
+        >
+          <SpaceCardSide
+            ref="backSpaceCardSide"
+            v-model:auto-play-voice="autoPlayVoice"
+            v-model:auto-repeat-voice="autoRepeatVoice"
+            :stage="stage"
+            :text="backSide"
+            :audio="backSideAudio"
+            :picture="backSidePicture"
+            :fill-picture="fillPictures"
+            :text-only="textOnly"
+            :viewed-times="viewedTimes"
+            :on-edit="handleEdit"
+            :on-copy-text-to-clipboard="resetClipboardButton"
+          />
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, computed } from 'vue'
+import { ref, nextTick } from 'vue'
 import SpaceCardSide from '@/components/SpaceCardSide.vue'
 
 const autoPlayVoice = defineModel<boolean>('autoPlayVoice', { default: false })
@@ -94,14 +96,11 @@ const props = withDefaults(
 )
 
 const FLIP_ANIMATION_DURATION_MS = 500
+const flipDuration = `${FLIP_ANIMATION_DURATION_MS}ms`
 
 const flipped = ref(false)
-const currentFlipDuration = ref(FLIP_ANIMATION_DURATION_MS)
-const flipAnimationDurationMs = computed(() => `${currentFlipDuration.value}ms`)
 const isAnimating = ref(false)
 const cardAnimationCompleted = ref(false)
-
-let flipDurationTimeout: ReturnType<typeof setTimeout> | null = null
 
 const frontSpaceCardSide = ref<InstanceType<typeof SpaceCardSide>>()
 const backSpaceCardSide = ref<InstanceType<typeof SpaceCardSide>>()
@@ -129,11 +128,6 @@ function resetClipboardButton() {
 
 function flip() {
   if (!props.unflippable && !isAnimating.value) {
-    if (flipDurationTimeout) {
-      clearTimeout(flipDurationTimeout)
-      flipDurationTimeout = null
-    }
-
     isAnimating.value = true
     stopAllVoices()
     flipped.value = !flipped.value
@@ -207,12 +201,42 @@ defineExpose({
   will-change: transform;
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
-  perspective: 1000px;
+  perspective: 3000px;
   z-index: 10;
+  transition: --space-card-turn v-bind(flipDuration) cubic-bezier(0.4, 0.1, 0.2, 1);
 }
 
-.space-card--flipped .space-card-flipper {
-  transform: rotateY(180deg);
+@property --space-card-turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.space-card--flipped {
+  --space-card-turn: 1;
+}
+
+.space-card-depth {
+  --flip-depth: 200px;
+  --flip-full-depth-angle: 36deg;
+  --flip-reach: min(1, sin(var(--space-card-turn) * 180deg) / sin(var(--flip-full-depth-angle)));
+
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  transform: translateZ(
+    calc(
+      -1 * var(--flip-depth) * var(--flip-reach) * var(--flip-reach) * (3 - 2 * var(--flip-reach))
+    )
+  );
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space-card-depth {
+    --flip-depth: 0px;
+  }
 }
 
 .space-card:not(.space-card--flipped) .space-card-side--back {
@@ -225,7 +249,7 @@ defineExpose({
 
 .space-card-flipper {
   flex: 1;
-  transition: transform v-bind(flipAnimationDurationMs) cubic-bezier(0.25, 1, 0.5, 1);
+  transform: rotateY(calc(var(--space-card-turn) * -180deg));
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
   position: relative;

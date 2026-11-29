@@ -7,6 +7,14 @@
     </span>
     <div v-if="!textOnly" class="space-card-strip-group">
       <AwesomeButton
+        v-if="hasPicture"
+        icon="fa-solid fa-image"
+        class="space-card-button"
+        tooltip="Open picture"
+        tooltip-position="bottom-left"
+        :on-click="openPicture"
+      />
+      <AwesomeButton
         ref="clipboardButton"
         icon="fa-regular fa-clone"
         flip-icon="fa-solid fa-check"
@@ -71,6 +79,15 @@
       />
     </div>
   </div>
+  <ZoomOverlay v-model:open="pictureOpen">
+    <img
+      v-if="pictureUrl"
+      :src="pictureUrl"
+      class="space-card-zoomed-picture"
+      alt="Flashcard picture"
+      @click="pictureOpen = false"
+    />
+  </ZoomOverlay>
 </template>
 
 <script setup lang="ts">
@@ -79,7 +96,8 @@ import Tooltip from '@/components/common/Tooltip.vue'
 import VoicePlayer from '@/components/media/VoicePlayer.vue'
 import SpacePicture from '@/components/SpacePicture.vue'
 import TotemScroll from '@/components/common/TotemScroll.vue'
-import { computed, ref } from 'vue'
+import ZoomOverlay from '@/components/common/ZoomOverlay.vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { specialStages, stageNameMap } from '@/core-logic/stage-logic.ts'
 import { UXConfig } from '@/utils/device-utils.ts'
 
@@ -123,6 +141,28 @@ const stageDisplayName = computed(() => {
 })
 
 const hasPicture = computed(() => !!props.picture)
+
+const pictureOpen = ref(false)
+const pictureUrl = ref<string>()
+
+function openPicture() {
+  if (!props.picture) return
+  pictureUrl.value = URL.createObjectURL(props.picture)
+  pictureOpen.value = true
+}
+
+function revokePictureUrl() {
+  if (pictureUrl.value) {
+    URL.revokeObjectURL(pictureUrl.value)
+    pictureUrl.value = undefined
+  }
+}
+
+watch(pictureOpen, (open) => {
+  if (!open) revokePictureUrl()
+})
+
+onBeforeUnmount(revokePictureUrl)
 
 function toggleAutoPlayVoice() {
   autoPlayVoice.value = !autoPlayVoice.value
@@ -228,6 +268,14 @@ defineExpose({
 
 .space-card-content--picture .space-card-text {
   flex: 0 0 auto;
+}
+
+.space-card-zoomed-picture {
+  max-width: 92vw;
+  max-height: 92vh;
+  object-fit: contain;
+  border-radius: 8px;
+  cursor: zoom-out;
 }
 
 .space-card-button {

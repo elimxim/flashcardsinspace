@@ -319,7 +319,7 @@ onUnmounted(() => {
 }
 
 .viewer-zoomed-card {
-  width: clamp(200px, 90vw, 720px);
-  height: clamp(290px, 75vh, 540px);
+  width: clamp(200px, 90vw, 600px);
+  height: clamp(290px, 50vh, 450px);
 }
 </style>
