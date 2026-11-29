@@ -217,7 +217,7 @@ defineExpose({
 }
 
 .space-card-depth {
-  --flip-depth: 240px;
+  --flip-depth: 200px;
   --flip-full-depth-angle: 36deg;
   --flip-reach: min(1, sin(var(--space-card-turn) * 180deg) / sin(var(--flip-full-depth-angle)));
 
