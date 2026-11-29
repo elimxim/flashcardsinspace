@@ -19,6 +19,7 @@ export enum ReviewSessionType {
   ATTEMPTED = 'ATTEMPTED',
   OUTER_SPACE = 'OUTER_SPACE',
   QUIZ = 'QUIZ',
+  SELECTED = 'SELECTED',
 }
 
 export class ReviewMode {
@@ -42,6 +43,9 @@ export class ReviewMode {
   isQuiz(): boolean {
     return this.sessionType === ReviewSessionType.QUIZ
   }
+  isSelected(): boolean {
+    return this.sessionType === ReviewSessionType.SELECTED
+  }
   isSpecial(): boolean {
     return this.isUnknown() || this.isAttempted() || this.isOuterSpace()
   }
@@ -53,6 +57,7 @@ export const reviewIcons = new Map<ReviewSessionType, string>([
   [ReviewSessionType.UNKNOWN, 'fa-regular fa-circle-question'],
   [ReviewSessionType.ATTEMPTED, 'fa-solid fa-rotate-right'],
   [ReviewSessionType.OUTER_SPACE, 'fa-solid fa-star'],
+  [ReviewSessionType.SELECTED, 'fa-solid fa-filter'],
 ])
 
 export function determineReviewMode(sessionType: string | undefined, stages: Stage[]): ReviewMode {
@@ -80,6 +85,9 @@ export function sessionToReviewMode(sessionType: string, stages: Stage[]): Revie
       if (stages.every((s) => specialStageSet.has(s))) {
         return new ReviewMode(ReviewSessionType.QUIZ, 'Quiz')
       }
+      break
+    case ReviewSessionType.SELECTED:
+      return new ReviewMode(ReviewSessionType.SELECTED, 'Selected')
   }
 
   return undefined
@@ -333,6 +341,16 @@ export function createReviewQueueForStages(
   result.push(...flashcards.filter((f) => stageNameSet.has(f.stage)))
 
   const queue = new MonoStageReviewQueue(result)
+  queue.shuffle()
+  return queue
+}
+
+export function createReviewQueueForFlashcards(
+  flashcards: Flashcard[],
+  flashcardIds: number[],
+): ReviewQueue {
+  const ids = new Set(flashcardIds)
+  const queue = new MonoStageReviewQueue(flashcards.filter((f) => ids.has(f.id)))
   queue.shuffle()
   return queue
 }

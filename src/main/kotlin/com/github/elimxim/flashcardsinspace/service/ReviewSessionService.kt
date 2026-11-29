@@ -4,6 +4,7 @@ import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.entity.repository.ReviewSessionRepository
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.util.addQuizMetadata
+import com.github.elimxim.flashcardsinspace.util.addSelectedMetadata
 import com.github.elimxim.flashcardsinspace.util.updateQuizMetadata
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
@@ -37,8 +38,10 @@ class ReviewSessionService(
 
         val validRequest = requestValidator.validate(request)
         val session = createNewReviewSession(flashcardSet, validRequest)
-        if (session.type == ReviewSessionType.QUIZ) {
-            addQuizMetadata(session, validRequest)
+        when (session.type) {
+            ReviewSessionType.QUIZ -> addQuizMetadata(session, validRequest)
+            ReviewSessionType.SELECTED -> addSelectedMetadata(session, validRequest)
+            else -> {}
         }
         val savedSession = reviewSessionRepository.save(session)
         return savedSession.toDto()

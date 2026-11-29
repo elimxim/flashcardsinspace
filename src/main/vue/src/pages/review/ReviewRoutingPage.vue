@@ -6,16 +6,20 @@
     :reversed="reversed"
   />
   <SpecialReviewPage
-    v-else-if="reviewMode.isSpecial()"
+    v-else-if="reviewMode.isSpecial() || reviewMode.isSelected()"
     :session-id="sessionId"
     :review-mode="reviewMode"
     :reversed="reversed"
+    :flashcard-ids="flashcardIds"
+    :return-to="returnTo"
   />
   <QuizReviewPage
     v-else-if="reviewMode.isQuiz()"
     :session-id="sessionId"
     :stages="stages"
     :reversed="reversed"
+    :flashcard-ids="flashcardIds"
+    :return-to="returnTo"
   />
 </template>
 
@@ -33,11 +37,15 @@ const props = withDefaults(
     sessionId?: number
     stages: Stage[]
     reversed?: boolean
+    flashcardIds?: number[]
+    returnTo?: string
   }>(),
   {
     sessionType: undefined,
     sessionId: undefined,
     reversed: false,
+    flashcardIds: () => [],
+    returnTo: undefined,
   },
 )
 

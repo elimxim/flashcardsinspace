@@ -7,6 +7,7 @@ enum class ApiErrorCode {
     SMM400,
     SNM400,
     NQM400,
+    SFI400,
     SAS400,
     FSS400,
     FSI400,

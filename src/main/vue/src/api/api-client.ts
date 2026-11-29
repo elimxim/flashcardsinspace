@@ -29,7 +29,7 @@ import { configureDateTransformers } from './date-transformers.ts'
 import { configureTokenRefreshInterceptor } from '@/api/token-refresh.ts'
 import { configureRetry, DEFAULT_TIMEOUT_MS, LONG_TIMEOUT_MS } from '@/api/retry-config.ts'
 import { User } from '@/model/user.ts'
-import { ReviewSession } from '@/model/review.ts'
+import { QuizReviewSession, ReviewSession } from '@/model/review.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 
 const apiClient = axios.create({
@@ -353,7 +353,7 @@ export async function sendUserUpdateRequest(
 
 export async function sendLatestUncompletedQuizGetRequest(setId: number) {
   Log.log(LogTag.GET, `/flashcard-sets/${setId}/review-sessions/latest-uncompleted-quiz`)
-  return apiClient.get<ReviewSession>(
+  return apiClient.get<QuizReviewSession>(
     `/flashcard-sets/${setId}/review-sessions/latest-uncompleted-quiz`,
   )
 }

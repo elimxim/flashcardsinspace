@@ -51,7 +51,7 @@ open class ReviewSession(
 )
 
 enum class ReviewSessionType {
-    LIGHTSPEED, UNKNOWN, ATTEMPTED, OUTER_SPACE, QUIZ
+    LIGHTSPEED, UNKNOWN, ATTEMPTED, OUTER_SPACE, QUIZ, SELECTED
 }
 
 @JsonTypeInfo(
@@ -61,6 +61,7 @@ enum class ReviewSessionType {
 )
 @JsonSubTypes(
     JsonSubTypes.Type(value = QuizMetadata::class, name = "QUIZ"),
+    JsonSubTypes.Type(value = SelectedMetadata::class, name = "SELECTED"),
 )
 sealed class ReviewSessionMetadata
 
@@ -79,6 +80,11 @@ data class QuizMetadata(
     var overallIncorrectCount: Int,
     @field:MetadataField("elapsedTotalTime")
     var elapsedTotalTime: Long,
+) : ReviewSessionMetadata()
+
+data class SelectedMetadata(
+    @field:MetadataField("selectedFlashcardIds")
+    var selectedFlashcardIds: MutableSet<Long> = mutableSetOf(),
 ) : ReviewSessionMetadata()
 
 @Retention(AnnotationRetention.RUNTIME)

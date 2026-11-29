@@ -54,6 +54,14 @@ export function parseNumber(value?: unknown): number | undefined {
   return Number(value)
 }
 
+export function parseNumberList(value?: unknown): number[] {
+  if (typeof value !== 'string') return []
+  return value
+    .split(',')
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n > 0)
+}
+
 export function datePrevMonth(date: Date): Date {
   const prev = new Date(date)
   prev.setMonth(date.getMonth() - 1)

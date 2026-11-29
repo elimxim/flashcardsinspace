@@ -22,7 +22,7 @@ import ReviewRoutingPage from '@/pages/review/ReviewRoutingPage.vue'
 import CodeVerificationPage from '@/pages/CodeVerificationPage.vue'
 import { toLearningStages } from '@/core-logic/stage-logic.ts'
 import { loadUserSignedUpFromCookies } from '@/utils/cookies.ts'
-import { parseNumber } from '@/utils/utils.ts'
+import { parseNumber, parseNumberList } from '@/utils/utils.ts'
 import { parseVerificationType } from '@/core-logic/user-logic.ts'
 
 export const routeNames = {
@@ -140,6 +140,8 @@ const routes: RouteRecordRaw[] = [
       sessionId: parseNumber(route.query.sessionId),
       stages: toLearningStages(route.query.stages),
       reversed: route.query.reversed === 'true',
+      flashcardIds: parseNumberList(route.query.flashcardIds),
+      returnTo: parseRouteName(route.query.returnTo),
     }),
     meta: {
       title: 'Review',
@@ -216,4 +218,9 @@ export async function redirectToLoginPage() {
   if (!isOnAuthPage()) {
     await router.push({ name: routeNames.login })
   }
+}
+
+function parseRouteName(value: unknown): string | undefined {
+  const names: unknown[] = Object.values(routeNames)
+  return names.includes(value) ? (value as string) : undefined
 }

@@ -14,12 +14,12 @@ import { ReviewSessionType } from '@/core-logic/review-logic.ts'
 import { Chronoday } from '@/model/chrono.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 import { useStopWatch } from '@/utils/stop-watch.ts'
-import { QuizMetadata, ReviewSession } from '@/model/review.ts'
+import { QuizMetadata, ReviewSession, SelectedMetadata } from '@/model/review.ts'
 
 export interface CreateOptions {
   elapsedTime?: number
   flashcardIdsToTrack?: number[]
-  metadata?: QuizMetadata
+  metadata?: QuizMetadata | SelectedMetadata
 }
 
 export interface LoadOrCreateOptions extends CreateOptions {

@@ -15,7 +15,7 @@
             >
               <SmartButton
                 class="selection-action-button"
-                :class="{ 'dangerous-button': action.danger }"
+                :class="{ 'dangerous-button': action.danger, 'calm-button': action.calm }"
                 :disabled="busy || selectedFlashcards.length === 0 || !!action.unavailableReason"
                 :hold-time="action.danger ? CONFIRM_HOLD_TIME : 0"
                 :on-click="() => run(action)"
@@ -34,17 +34,21 @@
       </div>
     </div>
   </Transition>
+  <SelectedReviewModal :flashcards="selectedFlashcards" />
 </template>
 
 <script setup lang="ts">
 import SmartButton from '@/components/common/SmartButton.vue'
+import SelectedReviewModal from '@/modals/SelectedReviewModal.vue'
 import { type Flashcard } from '@/model/flashcard.ts'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
-import { specialStages } from '@/core-logic/stage-logic.ts'
+import { specialStages, specialStageSet } from '@/core-logic/stage-logic.ts'
+import { flashcardStageOn } from '@/core-logic/review-logic.ts'
 import { moveFlashcardsBack, removeFlashcards } from '@/core-logic/flashcard-operations.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 import { type UserApiError, userApiErrors } from '@/api/user-api-error.ts'
@@ -54,6 +58,7 @@ interface SelectionAction {
   text: string
   icon: string
   danger?: boolean
+  calm?: boolean
   unavailableReason?: string
   run: () => Promise<void>
 }
@@ -88,6 +93,13 @@ const moveBackUnavailableReason = computed(() => {
   return allInOuterSpace ? undefined : 'Only flashcards in Outer space can be moved back'
 })
 
+const reviewUnavailableReason = computed(() => {
+  const allSpecial = selectedFlashcards.value.every((flashcard) =>
+    specialStageSet.has(flashcardStageOn(flashcard, currDay.value)),
+  )
+  return allSpecial ? undefined : 'Flashcards from Stage 1–7 can only be reviewed on schedule'
+})
+
 const actions = computed<SelectionAction[]>(() => [
   {
     key: 'move-back',
@@ -96,6 +108,14 @@ const actions = computed<SelectionAction[]>(() => [
     danger: true,
     unavailableReason: moveBackUnavailableReason.value,
     run: moveBackSelected,
+  },
+  {
+    key: 'review',
+    text: 'Review',
+    icon: 'fa-solid fa-circle-play',
+    calm: true,
+    unavailableReason: reviewUnavailableReason.value,
+    run: async () => useToggleStore().toggleSelectedReview(),
   },
   {
     key: 'remove',
@@ -245,7 +265,7 @@ async function removeSelected() {
 
 .selection-action-button {
   --smart-button--width: fit-content;
-  --smart-button--padding: 0 16px;
+  --smart-button--padding: 0 12px;
   --smart-button--height: 40px;
   --smart-button--title--font-size: 14px;
   --smart-button--bg--disabled: rgba(50, 51, 74, 0.15);

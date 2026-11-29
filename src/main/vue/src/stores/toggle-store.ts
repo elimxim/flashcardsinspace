@@ -7,6 +7,7 @@ export interface ToggleState {
   flashcardEditOpen: boolean
   calendarOpen: boolean
   quizOpen: boolean
+  selectedReviewOpen: boolean
   fileUploadOpen: boolean
 }
 
@@ -19,6 +20,7 @@ export const useToggleStore = defineStore('toggle', {
       flashcardEditOpen: false,
       calendarOpen: false,
       quizOpen: false,
+      selectedReviewOpen: false,
       fileUploadOpen: false,
     }
   },
@@ -41,6 +43,9 @@ export const useToggleStore = defineStore('toggle', {
     toggleQuiz() {
       this.quizOpen = !this.quizOpen
     },
+    toggleSelectedReview() {
+      this.selectedReviewOpen = !this.selectedReviewOpen
+    },
     toggleFileUpload() {
       this.fileUploadOpen = !this.fileUploadOpen
     },
@@ -52,6 +57,7 @@ export const useToggleStore = defineStore('toggle', {
         this.flashcardEditOpen ||
         this.calendarOpen ||
         this.quizOpen ||
+        this.selectedReviewOpen ||
         this.fileUploadOpen
       )
     },

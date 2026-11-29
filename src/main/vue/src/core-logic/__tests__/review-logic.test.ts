@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   calcStageReviews,
   createReviewQueue,
+  createReviewQueueForFlashcards,
   EmptyReviewQueue,
   flashcardStageOn,
   isFlashcardDue,
@@ -420,6 +421,16 @@ describe('flashcardStageOn', () => {
     expect(flashcardStageOn(s1, today)).toBe(learningStages.S1)
     expect(flashcardStageOn(s4, today)).toBe(learningStages.S4)
     expect(flashcardStageOn(outer, today)).toBe(specialStages.OUTER_SPACE)
+  })
+})
+
+describe('createReviewQueueForFlashcards', () => {
+  it('should hold only the chosen flashcards', () => {
+    const cards = [1, 2, 3, 4].map((id) => flashcard(id, specialStages.OUTER_SPACE))
+
+    const queue = createReviewQueueForFlashcards(cards, [4, 2, 99])
+
+    expect(queueResult(queue).map((f) => f.id).sort()).toEqual([2, 4])
   })
 })
 

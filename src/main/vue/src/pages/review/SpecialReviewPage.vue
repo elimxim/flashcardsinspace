@@ -151,6 +151,7 @@ import { moveFlashcardBack } from '@/core-logic/flashcard-operations.ts'
 import { specialStages } from '@/core-logic/stage-logic.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
 import {
+  createReviewQueueForFlashcards,
   createReviewQueueForStages,
   reviewIcons,
   ReviewMode,
@@ -175,10 +176,14 @@ const props = withDefaults(
     sessionId?: number
     reviewMode: ReviewMode
     reversed?: boolean
+    flashcardIds?: number[]
+    returnTo?: string
   }>(),
   {
     sessionId: undefined,
     reversed: false,
+    flashcardIds: () => [],
+    returnTo: undefined,
   },
 )
 
@@ -242,14 +247,22 @@ async function startReview() {
         Log.log(LogTag.LOGIC, 'Flashcard set not found in cookies')
       }
     }
-    const stage =
-      reviewSessionTypeToSpecialStage(props.reviewMode.sessionType) ?? specialStages.UNKNOWN
-    reviewStore.loadState(createReviewQueueForStages(flashcards.value, [stage], currDay.value))
+    if (props.reviewMode.isSelected()) {
+      reviewStore.loadState(createReviewQueueForFlashcards(flashcards.value, props.flashcardIds))
+    } else {
+      const stage =
+        reviewSessionTypeToSpecialStage(props.reviewMode.sessionType) ?? specialStages.UNKNOWN
+      reviewStore.loadState(createReviewQueueForStages(flashcards.value, [stage], currDay.value))
+    }
 
     if (reviewQueue.value.remaining() === 0) {
       Log.log(LogTag.LOGIC, "Can't start review - no flashcards remaining")
     } else {
-      await sessionAttendant.create()
+      await sessionAttendant.create({
+        metadata: props.reviewMode.isSelected()
+          ? { selectedFlashcardIds: reviewQueue.value.remainingFlashcards().map((f) => f.id) }
+          : undefined,
+      })
       await reviewStore.nextFlashcard()
       Log.log(LogTag.LOGIC, `Flashcards TOTAL: ${flashcardsTotal.value}`)
     }
@@ -278,7 +291,7 @@ async function finishReview() {
 
 async function finishReviewAndLeave() {
   await finishReviewOnce()
-  await router.push({ name: routeNames.controlPanel })
+  await router.push({ name: props.returnTo ?? routeNames.controlPanel })
 }
 
 async function requestExit() {

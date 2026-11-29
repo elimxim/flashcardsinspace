@@ -110,6 +110,7 @@ import { storeToRefs } from 'pinia'
 import { Stage } from '@/core-logic/stage-logic.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
 import {
+  createReviewQueueForFlashcards,
   createReviewQueueForStages,
   MonoStageReviewQueue,
   reviewIcons,
@@ -139,10 +140,14 @@ const props = withDefaults(
     sessionId?: number
     stages: Stage[]
     reversed?: boolean
+    flashcardIds?: number[]
+    returnTo?: string
   }>(),
   {
     sessionId: undefined,
     reversed: false,
+    flashcardIds: () => [],
+    returnTo: undefined,
   },
 )
 
@@ -206,7 +211,11 @@ async function startReview() {
         Log.log(LogTag.LOGIC, 'Flashcard set not found in cookies')
       }
     }
-    reviewStore.loadState(createReviewQueueForStages(flashcards.value, props.stages, currDay.value))
+    reviewStore.loadState(
+      props.flashcardIds.length > 0
+        ? createReviewQueueForFlashcards(flashcards.value, props.flashcardIds)
+        : createReviewQueueForStages(flashcards.value, props.stages, currDay.value),
+    )
 
     let resumed = false
     await sessionAttendant.loadOrCreate({
@@ -248,7 +257,7 @@ async function finishReview() {
 
 async function finishReviewAndLeave() {
   await finishReviewOnce()
-  await router.push({ name: routeNames.controlPanel })
+  await router.push({ name: props.returnTo ?? routeNames.controlPanel })
 }
 
 async function requestExit() {
