@@ -5,6 +5,8 @@ import {
   ChronoSyncRequest,
   ChronoSyncResponse,
   ChronoUpdateResponse,
+  FlashcardBulkUpdateRequest,
+  FlashcardBulkUpdateResponse,
   FlashcardCreationResponse,
   FlashcardSetSuspendResponse,
   FlashcardUpdateRequest,
@@ -27,7 +29,7 @@ import { configureDateTransformers } from './date-transformers.ts'
 import { configureTokenRefreshInterceptor } from '@/api/token-refresh.ts'
 import { configureRetry, DEFAULT_TIMEOUT_MS, LONG_TIMEOUT_MS } from '@/api/retry-config.ts'
 import { User } from '@/model/user.ts'
-import { ReviewSession } from '@/model/review.ts'
+import { QuizReviewSession, ReviewSession } from '@/model/review.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 
 const apiClient = axios.create({
@@ -129,6 +131,26 @@ export async function sendFlashcardUpdateRequestWithinSession(
     request,
     { params: { sessionId: sessionId } },
   )
+}
+
+/** One transaction: either every flashcard is updated or none is. */
+export async function sendFlashcardBulkUpdateRequest(setId: number, flashcards: Flashcard[]) {
+  const request: FlashcardBulkUpdateRequest = {
+    requests: flashcards.map((flashcard) => ({ id: flashcard.id, flashcard })),
+  }
+  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/bulk`)
+  return apiClient.put<FlashcardBulkUpdateResponse>(
+    `/flashcard-sets/${setId}/flashcards/bulk`,
+    request,
+  )
+}
+
+/** One transaction: either every flashcard is removed or none is. */
+export async function sendFlashcardBulkRemovalRequest(setId: number, ids: number[]) {
+  Log.log(LogTag.DELETE, `/flashcard-sets/${setId}/flashcards/bulk`)
+  return apiClient.delete(`/flashcard-sets/${setId}/flashcards/bulk`, {
+    params: { ids: ids.join(',') },
+  })
 }
 
 export async function sendFlashcardRemovalRequest(setId: number, id: number) {
@@ -252,6 +274,20 @@ export async function sendFlashcardPictureMetadataRequest(setId: number) {
   return apiClient.get<FlashcardPictureMetadata[]>(`/flashcard-sets/${setId}/pictures/metadata`)
 }
 
+export async function sendFlashcardPictureThumbnailsRequest(
+  setId: number,
+  flashcardIds: number[],
+  side: string,
+  signal?: AbortSignal,
+) {
+  Log.log(LogTag.GET, `/flashcard-sets/${setId}/pictures/thumbnails?side=${side}`)
+  return apiClient.get<Blob>(`/flashcard-sets/${setId}/pictures/thumbnails`, {
+    responseType: 'blob',
+    params: { side, ids: flashcardIds.join(',') },
+    signal: signal,
+  })
+}
+
 export async function sendFlashcardPictureUploadRequest(
   setId: number,
   flashcardId: number,
@@ -317,7 +353,7 @@ export async function sendUserUpdateRequest(
 
 export async function sendLatestUncompletedQuizGetRequest(setId: number) {
   Log.log(LogTag.GET, `/flashcard-sets/${setId}/review-sessions/latest-uncompleted-quiz`)
-  return apiClient.get<ReviewSession>(
+  return apiClient.get<QuizReviewSession>(
     `/flashcard-sets/${setId}/review-sessions/latest-uncompleted-quiz`,
   )
 }

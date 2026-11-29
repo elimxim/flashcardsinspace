@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { FlashcardAudioMetadata } from '@/model/flashcard.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
+import { flashcardSides } from '@/core-logic/flashcard-logic.ts'
 
 export interface AudioState {
   audioIdMap: Map<string, number>
@@ -42,6 +43,11 @@ export const useAudioStore = defineStore('audio', {
       if (!flashcardId) return undefined
       this.checkStateLoaded()
       return this.audioIdMap.get(audioMapKey(flashcardId, side))
+    },
+    hasAudio(flashcardId: number): boolean {
+      return Object.values(flashcardSides).some((side) =>
+        this.audioIdMap.has(audioMapKey(flashcardId, side)),
+      )
     },
     removeAudioId(flashcardId: number, side: string) {
       Log.log(

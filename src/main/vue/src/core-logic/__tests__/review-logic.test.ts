@@ -2,7 +2,10 @@ import { describe, it, expect } from 'vitest'
 import {
   calcStageReviews,
   createReviewQueue,
+  createReviewQueueForFlashcards,
   EmptyReviewQueue,
+  flashcardStageOn,
+  isFlashcardDue,
   MonoStageReviewQueue,
   MultiStageReviewQueue,
   ReviewQueue,
@@ -10,7 +13,7 @@ import {
 import { chronodayStatuses } from '@/core-logic/chrono-logic.ts'
 import { type Flashcard } from '@/model/flashcard.ts'
 import { type Chronoday } from '@/model/chrono.ts'
-import { type Stage, learningStages } from '@/core-logic/stage-logic.ts'
+import { type Stage, learningStages, specialStages } from '@/core-logic/stage-logic.ts'
 
 describe('MultiStageReviewQueue', () => {
   it('should return flashcards from the highest stage first', () => {
@@ -386,6 +389,86 @@ describe('createReviewQueue', () => {
       { stage: learningStages.S3.displayName, count: 1 },
       { stage: learningStages.S1.displayName, count: 0 },
     ])
+  })
+})
+
+describe('flashcardStageOn', () => {
+  const today: Chronoday = {
+    id: 1,
+    chronodate: '2026-03-20',
+    seqNumber: 40,
+    status: chronodayStatuses.NOT_STARTED,
+    stages: [],
+  }
+
+  it('should treat an S1 flashcard created today as unknown', () => {
+    const card = { ...flashcard(1, learningStages.S1), creationDate: '2026-03-20' }
+
+    expect(flashcardStageOn(card, today)).toBe(specialStages.UNKNOWN)
+  })
+
+  it('should treat an S1 flashcard reviewed today as attempted', () => {
+    const card = { ...reviewedOn(2, learningStages.S1, '2026-03-20'), creationDate: '2026-03-01' }
+
+    expect(flashcardStageOn(card, today)).toBe(specialStages.ATTEMPTED)
+  })
+
+  it('should keep any other flashcard in its own stage', () => {
+    const s1 = { ...reviewedOn(3, learningStages.S1, '2026-03-19'), creationDate: '2026-03-01' }
+    const s4 = { ...flashcard(4, learningStages.S4), creationDate: '2026-03-20' }
+    const outer = { ...flashcard(5, specialStages.OUTER_SPACE), creationDate: '2026-03-01' }
+
+    expect(flashcardStageOn(s1, today)).toBe(learningStages.S1)
+    expect(flashcardStageOn(s4, today)).toBe(learningStages.S4)
+    expect(flashcardStageOn(outer, today)).toBe(specialStages.OUTER_SPACE)
+  })
+})
+
+describe('createReviewQueueForFlashcards', () => {
+  it('should hold only the chosen flashcards', () => {
+    const cards = [1, 2, 3, 4].map((id) => flashcard(id, specialStages.OUTER_SPACE))
+
+    const queue = createReviewQueueForFlashcards(cards, [4, 2, 99])
+
+    expect(queueResult(queue).map((f) => f.id).sort()).toEqual([2, 4])
+  })
+})
+
+describe('isFlashcardDue', () => {
+  const day = (stages: string[], status = chronodayStatuses.NOT_STARTED): Chronoday => ({
+    id: 1,
+    chronodate: '2026-03-20',
+    seqNumber: 40,
+    status: status,
+    stages: stages,
+  })
+
+  it('should not count anything on a day off', () => {
+    const card = flashcard(21, learningStages.S2)
+
+    expect(isFlashcardDue(card, day(['S2', 'S1'], chronodayStatuses.OFF))).toBe(false)
+  })
+
+  it('should not count a flashcard whose stage the day skips', () => {
+    const card = flashcard(31, learningStages.S3)
+
+    expect(isFlashcardDue(card, day(['S2', 'S1']))).toBe(false)
+  })
+
+  it('should not count unknown and attempted flashcards', () => {
+    const unknown = { ...flashcard(11, learningStages.S1), creationDate: '2026-03-20' }
+    const attempted = { ...reviewedOn(12, learningStages.S1, '2026-03-20'), creationDate: '2026-03-01' }
+
+    expect(isFlashcardDue(unknown, day(['S1']))).toBe(false)
+    expect(isFlashcardDue(attempted, day(['S1']))).toBe(false)
+  })
+
+  it('should count a flashcard once it has rested in its stage', () => {
+    const early = reviewedOn(31, learningStages.S3, '2026-03-18')
+    const ready = reviewedOn(32, learningStages.S3, '2026-03-17')
+
+    expect(isFlashcardDue(early, day(['S3', 'S1']))).toBe(false)
+    expect(isFlashcardDue(ready, day(['S3', 'S1']))).toBe(true)
   })
 })
 

@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/auth-store.ts'
 import { storeToRefs } from 'pinia'
 import HomePage from '@/pages/HomePage.vue'
 import ControlPanel from '@/pages/ControlPanel.vue'
+import FlashcardsGalleryPage from '@/pages/FlashcardsGalleryPage.vue'
 import GetHelpPage from '@/pages/GetHelpPage.vue'
 import EmotionalSupportPage from '@/pages/EmotionalSupportPage.vue'
 import WebsiteGuidePage from '@/pages/WebsiteGuidePage.vue'
@@ -21,12 +22,13 @@ import ReviewRoutingPage from '@/pages/review/ReviewRoutingPage.vue'
 import CodeVerificationPage from '@/pages/CodeVerificationPage.vue'
 import { toLearningStages } from '@/core-logic/stage-logic.ts'
 import { loadUserSignedUpFromCookies } from '@/utils/cookies.ts'
-import { parseNumber } from '@/utils/utils.ts'
+import { parseNumber, parseNumberList } from '@/utils/utils.ts'
 import { parseVerificationType } from '@/core-logic/user-logic.ts'
 
 export const routeNames = {
   home: 'home',
   controlPanel: 'controlPanel',
+  flashcardsGallery: 'flashcardsGallery',
   user: 'user',
   getHelp: 'getHelp',
   signup: 'signup',
@@ -57,6 +59,16 @@ const routes: RouteRecordRaw[] = [
     component: ControlPanel,
     meta: {
       title: 'Control Panel',
+      requiresAuth: true,
+      requiresEmailVerified: true,
+    },
+  },
+  {
+    path: '/flashcards-gallery',
+    name: routeNames.flashcardsGallery,
+    component: FlashcardsGalleryPage,
+    meta: {
+      title: 'Flashcards Gallery',
       requiresAuth: true,
       requiresEmailVerified: true,
     },
@@ -128,6 +140,8 @@ const routes: RouteRecordRaw[] = [
       sessionId: parseNumber(route.query.sessionId),
       stages: toLearningStages(route.query.stages),
       reversed: route.query.reversed === 'true',
+      flashcardIds: parseNumberList(route.query.flashcardIds),
+      returnTo: parseRouteName(route.query.returnTo),
     }),
     meta: {
       title: 'Review',
@@ -204,4 +218,9 @@ export async function redirectToLoginPage() {
   if (!isOnAuthPage()) {
     await router.push({ name: routeNames.login })
   }
+}
+
+function parseRouteName(value: unknown): string | undefined {
+  const names: unknown[] = Object.values(routeNames)
+  return names.includes(value) ? (value as string) : undefined
 }

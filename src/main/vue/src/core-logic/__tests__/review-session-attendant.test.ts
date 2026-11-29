@@ -3,7 +3,7 @@ import { AxiosHeaders, AxiosResponse } from 'axios'
 import { ref, Ref } from 'vue'
 import { FlashcardSet } from '@/model/flashcard.ts'
 import { Chronoday } from '@/model/chrono.ts'
-import { QuizMetadata, ReviewSession } from '@/model/review.ts'
+import { PlainReviewSession, QuizMetadata, QuizReviewSession } from '@/model/review.ts'
 import { ReviewSessionType } from '@/core-logic/review-logic.ts'
 import { chronodayStatuses } from '@/core-logic/chrono-logic.ts'
 import { flashcardSetStatuses } from '@/core-logic/flashcard-logic.ts'
@@ -77,10 +77,21 @@ function chronoday(): Chronoday {
   }
 }
 
-function reviewSession(overrides: Partial<ReviewSession> = {}): ReviewSession {
+function reviewSession(overrides: Partial<QuizReviewSession> = {}): QuizReviewSession {
   return {
     id: SESSION_ID,
     type: ReviewSessionType.QUIZ,
+    flashcardIds: [],
+    elapsedTime: 0,
+    startedAt: new Date('2026-08-31T10:00:00Z'),
+    ...overrides,
+  }
+}
+
+function outerSpaceSession(overrides: Partial<PlainReviewSession> = {}): PlainReviewSession {
+  return {
+    id: SESSION_ID,
+    type: ReviewSessionType.OUTER_SPACE,
     flashcardIds: [],
     elapsedTime: 0,
     startedAt: new Date('2026-08-31T10:00:00Z'),
@@ -333,11 +344,7 @@ describe('review-session-attendant', () => {
     beforeEach(() => {
       specialAttendant = createReviewSessionAttendant(ReviewSessionType.OUTER_SPACE, set, day)
       createRequest.mockResolvedValue(
-        okResponse(
-          reviewSession({
-            type: ReviewSessionType.OUTER_SPACE,
-          }),
-        ),
+        okResponse(outerSpaceSession()),
       )
     })
 
@@ -348,10 +355,9 @@ describe('review-session-attendant', () => {
     it('should resume a session that was never finished', async () => {
       getRequest.mockResolvedValue(
         okResponse(
-          reviewSession({
+          outerSpaceSession({
             id: SESSION_ID,
-            type: ReviewSessionType.OUTER_SPACE,
-          }),
+            }),
         ),
       )
 
@@ -364,9 +370,8 @@ describe('review-session-attendant', () => {
     it('should start over when the stored session is already finished', async () => {
       getRequest.mockResolvedValue(
         okResponse(
-          reviewSession({
+          outerSpaceSession({
             id: SESSION_ID,
-            type: ReviewSessionType.OUTER_SPACE,
             finishedAt: new Date('2026-08-31T11:00:00Z'),
           }),
         ),
@@ -566,8 +571,7 @@ describe('review-session-attendant', () => {
       const specialAttendant = createReviewSessionAttendant(ReviewSessionType.OUTER_SPACE, set, day)
 
       specialAttendant.init(
-        reviewSession({
-          type: ReviewSessionType.OUTER_SPACE,
+        outerSpaceSession({
           elapsedTime: 5000,
           finishedAt: new Date('2026-08-31T11:00:00Z'),
         }),

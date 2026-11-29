@@ -1,6 +1,6 @@
 import type { Chronoday, DayStreak } from '@/model/chrono.ts'
 import { Flashcard, FlashcardSet } from '@/model/flashcard.ts'
-import { QuizMetadata, ReviewSession } from '@/model/review.ts'
+import { QuizMetadata, ReviewSession, SelectedMetadata } from '@/model/review.ts'
 
 export interface Page<T> {
   content: T[]
@@ -57,6 +57,14 @@ export interface FlashcardUpdateResponse extends Flashcard {
   session?: ReviewSession | undefined
 }
 
+export interface FlashcardBulkUpdateRequest {
+  requests: { id: number; flashcard: Flashcard }[]
+}
+
+export interface FlashcardBulkUpdateResponse {
+  flashcards: Flashcard[]
+}
+
 export interface FlashcardSetSuspendResponse {
   flashcardSet: FlashcardSet
   currDay: Chronoday
@@ -66,7 +74,7 @@ export interface FlashcardSetSuspendResponse {
 export interface ReviewSessionCreateRequest {
   type: string
   chronodayId: number
-  metadata?: QuizMetadata
+  metadata?: QuizMetadata | SelectedMetadata
 }
 
 export interface ReviewSessionUpdateRequest {

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { FlashcardPictureMetadata } from '@/model/flashcard.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
+import { flashcardSides } from '@/core-logic/flashcard-logic.ts'
 
 export interface PictureState {
   pictureIdMap: Map<string, number>
@@ -39,13 +40,14 @@ export const usePictureStore = defineStore('picture', {
       this.pictureIdMap.set(key, pictureId)
     },
     getPictureId(flashcardId: number | undefined, side: string): number | undefined {
-      Log.log(
-        LogTag.STORE,
-        `picture.getPictureId: Flashcard.id=${flashcardId}, Flashcard.side=${side}`,
-      )
       if (!flashcardId) return undefined
       this.checkStateLoaded()
       return this.pictureIdMap.get(pictureMapKey(flashcardId, side))
+    },
+    hasPicture(flashcardId: number): boolean {
+      return Object.values(flashcardSides).some((side) =>
+        this.pictureIdMap.has(pictureMapKey(flashcardId, side)),
+      )
     },
     removePictureId(flashcardId: number, side: string) {
       Log.log(

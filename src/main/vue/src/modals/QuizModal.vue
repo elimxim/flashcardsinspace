@@ -76,7 +76,7 @@
           auto-blur
         >
           <span class="counter-button--layout">
-            <span class="counter-button--text"> Start </span>
+            <span> Start </span>
             <span class="counter-button--number">
               {{ reviewCount }}
             </span>
@@ -103,7 +103,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { countFlashcards, ReviewSessionType } from '@/core-logic/review-logic.ts'
 import { useReverseMode } from '@/utils/reverse-mode.ts'
 import { getActualLatestUncompletedQuizSession } from '@/core-logic/quiz.ts'
-import { ReviewSession } from '@/model/review.ts'
+import { QuizReviewSession } from '@/model/review.ts'
 
 const router = useRouter()
 const toggleStore = useToggleStore()
@@ -162,7 +162,7 @@ const reviewCount = computed(() => {
   return count
 })
 
-const latestUncompletedSession = ref<ReviewSession | undefined>()
+const latestUncompletedSession = ref<QuizReviewSession | undefined>()
 const showBanner = ref(true)
 
 function resetState() {

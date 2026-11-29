@@ -41,17 +41,19 @@ URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth.
 
 **Chronodays**: Days in a set's timeline; the Lightspeed Schedule picks the stages reviewed on each. Statuses: INITIAL, NOT_STARTED, IN_PROGRESS, COMPLETED, OFF (suspended).
 
-**Due flashcards**: a stage on today's chronoday isn't enough — S3+ flashcards are due only after resting `minDaysInStage` days since `lastReviewDate` (`review-logic.ts`). Get due flashcards and counts from `createReviewQueue` / `calcStageReviews`, never by filtering on `currDay.stages` alone.
+**Due flashcards**: a stage on today's chronoday isn't enough — S3+ flashcards are due only after resting `minDaysInStage` days since `lastReviewDate` (`review-logic.ts`). Get due flashcards and counts from `createReviewQueue` / `calcStageReviews` (or `isFlashcardDue` for one flashcard on a given day), never by filtering on `currDay.stages` alone.
 
 **Day Streak**: Consecutive learning days. OFF days don't break it; IN_PROGRESS days do.
 
-**Review Sessions**: LIGHTSPEED, UNKNOWN, ATTEMPTED, OUTER_SPACE, QUIZ.
+**Review Sessions**: LIGHTSPEED, UNKNOWN, ATTEMPTED, OUTER_SPACE, QUIZ, SELECTED (flashcards picked in the gallery).
 
-- Pages never call the session endpoints directly — each owns one `ReviewSessionAttendant` (`review-session-attendant.ts`): `create`/`loadOrCreate` on start, `track(id)` after a flashcard write succeeds, `flush()` to persist, `flush({ all: true })` to finish.
+- Pages never call the session endpoints directly — each owns one `ReviewSessionAttendant` (`review-session-attendant.ts`): `create`/`loadOrCreate` on start, `track(id)` after a flashcard write succeeds, `flush()` to persist, `flush({ all: true })` to finish. The one exception is a quiz's next round, which `QuizReviewPage` creates as a child session itself.
+- Session metadata depends on the type: QUIZ carries `QuizMetadata`, SELECTED `SelectedMetadata`, the rest none. On the frontend `ReviewSession` is a union keyed on `type`, so narrow on `type` before reading `metadata`; on the backend each kind is a `ReviewSessionMetadata` subtype with its own `toDto` branch.
+- Everything a review page needs is in its query (`sessionType`, `sessionId`, `stages`, `reversed`, `flashcardIds`, `returnTo`), so a reload restarts the same review. `returnTo` is the route name to leave to (default: the control panel).
 - A session is finished only by `finishReview()` (exit button, `onBeforeRouteLeave`, `onUnmounted`), and only once — the backend rejects a second finish with `SAF400`. `clear()` and `destroyReviewStore` go in `onUnmounted`, not the route guard.
 - A flashcard PUT can piggyback a session flush (`sendFlashcardUpdateRequestWithinSession`, payload from `attendant.touch(options)`, which also does the local bookkeeping). The response is the flashcard with an optional `session` flattened in — strip `session` before storing the flashcard, or `copyFlashcard` replays it on the next PUT.
-- Media (audio/pictures) is fetched only by the review store's `FlashcardMediaPrefetcher`.
-- Reverse mode (front/back swapped) is per session type, saved in a cookie via `useReverseMode`, and reaches the review page only as the `?reversed=true` query param.
+- In review, media (audio/pictures) is fetched only by the review store's `FlashcardMediaPrefetcher`. Elsewhere (e.g. the gallery) use `fetchFlashcardMedia`, which the prefetcher is built on.
+- Reverse mode (front/back swapped) reaches the review page only as the `?reversed=true` query param. The control panel saves it per session type in a cookie via `useReverseMode`; the gallery's Review Selected modal asks each time and saves nothing.
 
 ## Backend Notes
 
@@ -61,6 +63,7 @@ URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth.
 - **Input security**: OWASP HTML sanitizer for user-supplied content (`UserInputUtils`).
 - **Virtual threads**: enabled.
 - **Nested validation**: put `@Valid` on the type argument (`List<@Valid Item>`), not the list. This only works because of the `-Xemit-jvm-type-annotations` compiler flag; without it, list items silently stop being validated.
+- **`HttpException` must stay unchecked** (extends `RuntimeException`): `@Transactional` rolls back only on unchecked exceptions, so a checked one would commit whatever a service wrote before throwing it.
 - **Jackson 3 only**: import from `tools.jackson.*` (annotations stay in `com.fasterxml.jackson.annotation`). Jackson 2 is on the runtime classpath only because jjwt needs it — Spring ignores Jackson 2 serializers, so a `com.fasterxml.jackson.databind` import silently does nothing.
 
 ## Testing

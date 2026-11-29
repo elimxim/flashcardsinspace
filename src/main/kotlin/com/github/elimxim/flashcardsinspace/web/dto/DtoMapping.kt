@@ -101,6 +101,12 @@ fun ReviewSessionMetadata.toDto(): Map<String, Any>? = when (this) {
             getMetadataFieldName(QuizMetadata::elapsedTotalTime)?.let { put(it, elapsedTotalTime) }
         }
     }
+
+    is SelectedMetadata -> {
+        buildMap {
+            getMetadataFieldName(SelectedMetadata::selectedFlashcardIds)?.let { put(it, selectedFlashcardIds) }
+        }
+    }
 }
 
 fun DayStreak.toDto() = DayStreakDto(

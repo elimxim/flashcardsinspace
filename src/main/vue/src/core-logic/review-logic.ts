@@ -19,6 +19,7 @@ export enum ReviewSessionType {
   ATTEMPTED = 'ATTEMPTED',
   OUTER_SPACE = 'OUTER_SPACE',
   QUIZ = 'QUIZ',
+  SELECTED = 'SELECTED',
 }
 
 export class ReviewMode {
@@ -42,6 +43,9 @@ export class ReviewMode {
   isQuiz(): boolean {
     return this.sessionType === ReviewSessionType.QUIZ
   }
+  isSelected(): boolean {
+    return this.sessionType === ReviewSessionType.SELECTED
+  }
   isSpecial(): boolean {
     return this.isUnknown() || this.isAttempted() || this.isOuterSpace()
   }
@@ -53,6 +57,7 @@ export const reviewIcons = new Map<ReviewSessionType, string>([
   [ReviewSessionType.UNKNOWN, 'fa-regular fa-circle-question'],
   [ReviewSessionType.ATTEMPTED, 'fa-solid fa-rotate-right'],
   [ReviewSessionType.OUTER_SPACE, 'fa-solid fa-star'],
+  [ReviewSessionType.SELECTED, 'fa-solid fa-filter'],
 ])
 
 export function determineReviewMode(sessionType: string | undefined, stages: Stage[]): ReviewMode {
@@ -80,6 +85,9 @@ export function sessionToReviewMode(sessionType: string, stages: Stage[]): Revie
       if (stages.every((s) => specialStageSet.has(s))) {
         return new ReviewMode(ReviewSessionType.QUIZ, 'Quiz')
       }
+      break
+    case ReviewSessionType.SELECTED:
+      return new ReviewMode(ReviewSessionType.SELECTED, 'Selected')
   }
 
   return undefined
@@ -288,16 +296,9 @@ export class MonoStageReviewQueue implements ReviewQueue {
 export function createReviewQueue(flashcards: Flashcard[], currDay: Chronoday): ReviewQueue {
   if (!chronodayStatusesToStartReview.has(currDay.status)) return new EmptyReviewQueue()
 
-  const reviewStages = new Set(currDay.stages)
   const result = new Map<Stage, Flashcard[]>()
   flashcards
-    .filter((f) => {
-      const isStageAvailable = reviewStages.has(f.stage)
-      if (f.stage === learningStages.S1.name) {
-        return isStageAvailable && !isFreshFlashcard(f, currDay) && !isReviewedFlashcard(f, currDay)
-      }
-      return isStageAvailable && !isReviewedFlashcard(f, currDay) && hasRestedEnough(f, currDay)
-    })
+    .filter((f) => isFlashcardDue(f, currDay))
     .forEach((f) => {
       const stage = getStage(f.stage)
       if (!result.has(stage)) {
@@ -344,6 +345,16 @@ export function createReviewQueueForStages(
   return queue
 }
 
+export function createReviewQueueForFlashcards(
+  flashcards: Flashcard[],
+  flashcardIds: number[],
+): ReviewQueue {
+  const ids = new Set(flashcardIds)
+  const queue = new MonoStageReviewQueue(flashcards.filter((f) => ids.has(f.id)))
+  queue.shuffle()
+  return queue
+}
+
 /**
  * Days a flashcard rests in its stage before a Lightspeed day reviews it: about ¾ of the time
  * each stage is meant to take (4, 8, 16, 32, 64 days). A flashcard that reaches a stage shortly
@@ -356,6 +367,13 @@ const minDaysInStage = new Map<string, number>([
   [learningStages.S6.name, 24],
   [learningStages.S7.name, 48],
 ])
+
+export function isFlashcardDue(flashcard: Flashcard, day: Chronoday): boolean {
+  if (!chronodayStatusesToStartReview.has(day.status)) return false
+  if (!day.stages.includes(flashcard.stage) || isReviewedFlashcard(flashcard, day)) return false
+  if (flashcard.stage === learningStages.S1.name) return !isFreshFlashcard(flashcard, day)
+  return hasRestedEnough(flashcard, day)
+}
 
 function hasRestedEnough(flashcard: Flashcard, day: Chronoday): boolean {
   const minDays = minDaysInStage.get(flashcard.stage)
@@ -377,6 +395,12 @@ export function isUnknownFlashcard(flashcard: Flashcard, day: Chronoday) {
 
 export function isAttemptedFlashcard(flashcard: Flashcard, day: Chronoday) {
   return flashcard.stage === learningStages.S1.name && isReviewedFlashcard(flashcard, day)
+}
+
+export function flashcardStageOn(flashcard: Flashcard, day: Chronoday): Stage {
+  if (isUnknownFlashcard(flashcard, day)) return specialStages.UNKNOWN
+  if (isAttemptedFlashcard(flashcard, day)) return specialStages.ATTEMPTED
+  return getStage(flashcard.stage)
 }
 
 export function countFlashcards(flashcards: Flashcard[], stage: Stage, currDay: Chronoday): number {

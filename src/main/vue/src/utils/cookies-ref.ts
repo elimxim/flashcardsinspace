@@ -1,17 +1,35 @@
 import { ref, watch } from 'vue'
 import {
+  loadGallerySidebarExpandedFromCookies,
+  loadGalleryZoomFromCookies,
   loadSelectedSetIdFromCookies,
   loadSidebarExpandedFromCookies,
   removeSelectedSetIdCookie,
+  saveGalleryZoomToCookies,
   saveSelectedSetIdToCookies,
+  setGallerySidebarExpandedToCookies,
   setSidebarExpandedToCookies,
 } from '@/utils/cookies.ts'
 
-const sidebarExpandedCookie = ref(loadSidebarExpandedFromCookies())
+const controlPanelSidebarExpandedCookie = ref(loadSidebarExpandedFromCookies())
+const gallerySidebarExpandedCookie = ref(loadGallerySidebarExpandedFromCookies())
+const galleryZoomCookie = ref(loadGalleryZoomFromCookies())
 const selectedSetIdCookie = ref(loadSelectedSetIdFromCookies())
 
-watch(sidebarExpandedCookie, (newVal) => {
+watch(controlPanelSidebarExpandedCookie, (newVal) => {
   setSidebarExpandedToCookies(newVal)
+})
+
+watch(gallerySidebarExpandedCookie, (newVal) => {
+  setGallerySidebarExpandedToCookies(newVal)
+})
+
+let zoomSaveTimeout: ReturnType<typeof setTimeout> | undefined
+watch(galleryZoomCookie, (newVal) => {
+  clearTimeout(zoomSaveTimeout)
+  if (newVal !== undefined) {
+    zoomSaveTimeout = setTimeout(() => saveGalleryZoomToCookies(newVal), 1000)
+  }
 })
 
 watch(selectedSetIdCookie, (newVal) => {
@@ -22,4 +40,9 @@ watch(selectedSetIdCookie, (newVal) => {
   }
 })
 
-export { sidebarExpandedCookie, selectedSetIdCookie }
+export {
+  controlPanelSidebarExpandedCookie,
+  gallerySidebarExpandedCookie,
+  galleryZoomCookie,
+  selectedSetIdCookie,
+}

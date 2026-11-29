@@ -1,0 +1,141 @@
+import { describe, it, expect } from 'vitest'
+import {
+  type GalleryFilter,
+  type GalleryFilterContext,
+  countGalleryFilter,
+  emptyGalleryFilter,
+  matchesGalleryFilter,
+} from '@/utils/gallery-filter.ts'
+import { chronodayStatuses } from '@/core-logic/chrono-logic.ts'
+import { type Flashcard } from '@/model/flashcard.ts'
+import { type Chronoday } from '@/model/chrono.ts'
+import { type Stage, learningStages, specialStages } from '@/core-logic/stage-logic.ts'
+
+const today: Chronoday = {
+  id: 1,
+  chronodate: '2026-03-20',
+  seqNumber: 40,
+  status: chronodayStatuses.NOT_STARTED,
+  stages: ['S2', 'S1'],
+}
+
+const tomorrow: Chronoday = {
+  id: 2,
+  chronodate: '2026-03-21',
+  seqNumber: 41,
+  status: chronodayStatuses.NOT_STARTED,
+  stages: ['S3', 'S1'],
+}
+
+const unknown = { ...flashcard(1, learningStages.S1), creationDate: '2026-03-20' }
+const s1 = flashcard(2, learningStages.S1)
+const s2 = flashcard(3, learningStages.S2)
+const s3 = flashcard(4, learningStages.S3)
+const flashcards = [unknown, s1, s2, s3]
+
+function context(media: { pictures?: number[]; audio?: number[]; selected?: number[] } = {}) {
+  return {
+    selectedIds: new Set(media.selected ?? []),
+    today: today,
+    tomorrow: tomorrow,
+    hasPicture: (id: number) => (media.pictures ?? []).includes(id),
+    hasAudio: (id: number) => (media.audio ?? []).includes(id),
+  } satisfies GalleryFilterContext
+}
+
+function filter(changes: Partial<GalleryFilter>): GalleryFilter {
+  return { ...emptyGalleryFilter(), ...changes }
+}
+
+describe('matchesGalleryFilter', () => {
+  it('should show every flashcard with an empty filter', () => {
+    const shown = flashcards.filter((f) => matchesGalleryFilter(f, emptyGalleryFilter(), context()))
+
+    expect(shown).toEqual(flashcards)
+  })
+
+  it('should show a flashcard in any of the chosen stages', () => {
+    const stages = filter({ unknown: true, stages: ['S3'] })
+
+    const shown = flashcards.filter((f) => matchesGalleryFilter(f, stages, context()))
+
+    expect(shown).toEqual([unknown, s3])
+  })
+
+  it('should show only flashcards that have both a picture and audio', () => {
+    const media = context({ pictures: [2, 3], audio: [3, 4] })
+
+    const shown = flashcards.filter((f) =>
+      matchesGalleryFilter(f, filter({ pictures: true, audio: true }), media),
+    )
+
+    expect(shown).toEqual([s2])
+  })
+
+  it('should show a flashcard due on either chosen day', () => {
+    const outerSpace = flashcard(5, specialStages.OUTER_SPACE)
+    const due = filter({ dueToday: true, dueTomorrow: true })
+
+    const shown = [s2, s3, outerSpace].filter((f) => matchesGalleryFilter(f, due, context()))
+
+    expect(shown).toEqual([s2, s3])
+  })
+})
+
+describe('countGalleryFilter', () => {
+  it('should not narrow the stage counts by the chosen stages', () => {
+    const counts = countGalleryFilter(flashcards, filter({ unknown: true }), context())
+
+    expect(counts.stages.get(specialStages.UNKNOWN.name)).toBe(1)
+    expect(counts.stages.get(learningStages.S3.name)).toBe(1)
+  })
+
+  it('should narrow the stage counts by the other filters', () => {
+    const counts = countGalleryFilter(flashcards, filter({ audio: true }), context({ audio: [4] }))
+
+    expect(counts.stages.get(learningStages.S2.name)).toBeUndefined()
+    expect(counts.stages.get(learningStages.S3.name)).toBe(1)
+  })
+
+  it('should narrow the picture count by the audio filter', () => {
+    const media = context({ pictures: [2, 3], audio: [3, 4] })
+
+    const counts = countGalleryFilter(flashcards, filter({ audio: true }), media)
+
+    expect(counts.pictures).toBe(1)
+    expect(counts.audio).toBe(2)
+  })
+
+  it('should count due flashcards by the other filters but not by the other day', () => {
+    const counts = countGalleryFilter(
+      flashcards,
+      filter({ dueToday: true, stages: ['S3'] }),
+      context(),
+    )
+
+    expect(counts.dueToday).toBe(0)
+    expect(counts.dueTomorrow).toBe(1)
+  })
+
+  it('should count the selected flashcards that the other filters show', () => {
+    const counts = countGalleryFilter(
+      flashcards,
+      filter({ stages: ['S2'] }),
+      context({ selected: [2, 3] }),
+    )
+
+    expect(counts.selected).toBe(1)
+  })
+})
+
+function flashcard(id: number, stage: Stage): Flashcard {
+  return {
+    id: id,
+    frontSide: undefined,
+    backSide: undefined,
+    stage: stage.name,
+    timesReviewed: 0,
+    reviewHistory: { history: [] },
+    creationDate: '2026-03-01',
+  }
+}
