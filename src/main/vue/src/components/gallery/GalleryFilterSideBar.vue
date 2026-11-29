@@ -18,12 +18,12 @@
         </div>
         <div class="gallery-filter-partition" />
       </template>
-      <template v-if="selectedCount > 0">
+      <template v-if="hasSelection">
         <div class="gallery-filter-row">
           <Toggle v-model="selected" class="gallery-filter-toggle" size="M">
             <span class="gallery-filter-label">Selected</span>
           </Toggle>
-          <span class="cp-count-box">{{ selectedCount }}</span>
+          <GalleryFilterCount :count="counts.selected" />
         </div>
         <div class="gallery-filter-partition" />
       </template>
@@ -32,26 +32,26 @@
         <Toggle v-model="dueToday" class="gallery-filter-toggle" size="M">
           <span class="gallery-filter-label">Today</span>
         </Toggle>
-        <span class="cp-count-box">{{ todayDueCount }}</span>
+        <GalleryFilterCount :count="counts.dueToday" />
       </div>
       <div class="gallery-filter-row">
         <Toggle v-model="dueTomorrow" class="gallery-filter-toggle" size="M">
           <span class="gallery-filter-label">Tomorrow</span>
         </Toggle>
-        <span class="cp-count-box">{{ tomorrowDueCount }}</span>
+        <GalleryFilterCount :count="counts.dueTomorrow" />
       </div>
       <div class="gallery-filter-partition" />
       <div class="gallery-filter-row">
         <Toggle v-model="unknown" class="gallery-filter-toggle" size="M">
           <span class="gallery-filter-label">{{ specialStages.UNKNOWN.displayName }}</span>
         </Toggle>
-        <span class="cp-count-box">{{ countOf(specialStages.UNKNOWN) }}</span>
+        <GalleryFilterCount :count="countOf(specialStages.UNKNOWN)" />
       </div>
       <div class="gallery-filter-row">
         <Toggle v-model="attempted" class="gallery-filter-toggle" size="M">
           <span class="gallery-filter-label">{{ specialStages.ATTEMPTED.displayName }}</span>
         </Toggle>
-        <span class="cp-count-box">{{ countOf(specialStages.ATTEMPTED) }}</span>
+        <GalleryFilterCount :count="countOf(specialStages.ATTEMPTED)" />
       </div>
       <div class="gallery-filter-partition" />
       <div v-for="stage in learningStageArray" :key="stage.name" class="gallery-filter-row">
@@ -61,27 +61,27 @@
           :label="stage.displayName"
           @update:model-value="(checked: boolean) => setStage(stage, checked)"
         />
-        <span class="cp-count-box">{{ countOf(stage) }}</span>
+        <GalleryFilterCount :count="countOf(stage)" />
       </div>
       <div class="gallery-filter-partition" />
       <div class="gallery-filter-row">
         <Toggle v-model="outerSpace" class="gallery-filter-toggle" size="M">
           <span class="gallery-filter-label">{{ specialStages.OUTER_SPACE.displayName }}</span>
         </Toggle>
-        <span class="cp-count-box">{{ countOf(specialStages.OUTER_SPACE) }}</span>
+        <GalleryFilterCount :count="countOf(specialStages.OUTER_SPACE)" />
       </div>
       <div class="gallery-filter-partition" />
       <div class="gallery-filter-row">
         <Toggle v-model="pictures" class="gallery-filter-toggle" size="M">
           <span class="gallery-filter-label">With pictures</span>
         </Toggle>
-        <span class="cp-count-box">{{ pictureCount }}</span>
+        <GalleryFilterCount :count="counts.pictures" />
       </div>
       <div class="gallery-filter-row">
         <Toggle v-model="audio" class="gallery-filter-toggle" size="M">
           <span class="gallery-filter-label">With audio</span>
         </Toggle>
-        <span class="cp-count-box">{{ audioCount }}</span>
+        <GalleryFilterCount :count="counts.audio" />
       </div>
     </div>
   </SideBar>
@@ -93,10 +93,15 @@ import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import Toggle from '@/components/common/Toggle.vue'
 import SmartCheckbox from '@/components/common/SmartCheckbox.vue'
 import SliderLine from '@/components/common/SliderLine.vue'
+import GalleryFilterCount from '@/components/gallery/GalleryFilterCount.vue'
 import { UXConfig } from '@/utils/device-utils.ts'
 import { computed, ref } from 'vue'
 import { type Stage, learningStageArray, specialStages } from '@/core-logic/stage-logic.ts'
-import { type GalleryFilter, emptyGalleryFilter } from '@/components/gallery/FlashcardsViewer.vue'
+import {
+  type GalleryFilter,
+  type GalleryFilterCounts,
+  emptyGalleryFilter,
+} from '@/utils/gallery-filter.ts'
 
 const filter = defineModel<GalleryFilter>('filter', { required: true })
 const expanded = defineModel<boolean>('expanded', { required: true })
@@ -108,12 +113,8 @@ const zoomLevel = computed({
 })
 
 const props = defineProps<{
-  counts: Map<string, number>
-  selectedCount: number
-  todayDueCount: number
-  tomorrowDueCount: number
-  pictureCount: number
-  audioCount: number
+  counts: GalleryFilterCounts
+  hasSelection: boolean
 }>()
 
 const sidebar = ref<InstanceType<typeof SideBar>>()
@@ -165,7 +166,7 @@ function setStage(stage: Stage, checked: boolean) {
 }
 
 function countOf(stage: Stage): number {
-  return props.counts.get(stage.name) ?? 0
+  return props.counts.stages.get(stage.name) ?? 0
 }
 
 function clear() {
