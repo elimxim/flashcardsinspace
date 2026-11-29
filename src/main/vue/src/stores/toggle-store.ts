@@ -9,6 +9,7 @@ export interface ToggleState {
   quizOpen: boolean
   selectedReviewOpen: boolean
   fileUploadOpen: boolean
+  openZoomOverlays: symbol[]
 }
 
 export const useToggleStore = defineStore('toggle', {
@@ -22,6 +23,7 @@ export const useToggleStore = defineStore('toggle', {
       quizOpen: false,
       selectedReviewOpen: false,
       fileUploadOpen: false,
+      openZoomOverlays: [],
     }
   },
   actions: {
@@ -49,8 +51,18 @@ export const useToggleStore = defineStore('toggle', {
     toggleFileUpload() {
       this.fileUploadOpen = !this.fileUploadOpen
     },
+    openZoomOverlay(overlay: symbol) {
+      this.openZoomOverlays.push(overlay)
+    },
+    closeZoomOverlay(overlay: symbol) {
+      this.openZoomOverlays = this.openZoomOverlays.filter((it) => it !== overlay)
+    },
+    isInnermostZoomOverlay(overlay: symbol): boolean {
+      return this.openZoomOverlays[this.openZoomOverlays.length - 1] === overlay
+    },
     isAnyModalOpen(): boolean {
       return (
+        this.openZoomOverlays.length > 0 ||
         this.flashcardSetSettingsOpen ||
         this.flashcardSetCreationOpen ||
         this.flashcardCreationOpen ||
