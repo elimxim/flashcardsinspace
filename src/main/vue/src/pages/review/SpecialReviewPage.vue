@@ -68,6 +68,7 @@
               :reversed="reversed"
               :can-slide-left="!noPrevAvailable"
               :can-slide-right="!noOneAvailable"
+              slide-left-backward
               :on-slide-left="prev"
               :on-slide-right="next"
               swipe-left-text="Prev"

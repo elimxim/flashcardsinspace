@@ -4,7 +4,9 @@ import { EmptyReviewQueue, ReviewQueue, ReviewSessionType } from '@/core-logic/r
 import { defineStore, getActivePinia } from 'pinia'
 import {
   createMediaPrefetcher,
+  FlashcardMedia,
   FlashcardMediaPrefetcher,
+  NO_MEDIA,
 } from '@/core-logic/flashcard-media-prefetch.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
@@ -12,6 +14,11 @@ import { errorResponseData } from '@/core-logic/media-error.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 
 export type ReviewStore = ReturnType<typeof useReviewStore>
+
+export interface FlashcardPeek {
+  flashcard: Flashcard
+  media: FlashcardMedia
+}
 
 export const useReviewStore = (
   sessionType: ReviewSessionType,
@@ -29,6 +36,8 @@ export const useReviewStore = (
     const backSideAudio = ref<Blob>()
     const frontSidePicture = ref<Blob>()
     const backSidePicture = ref<Blob>()
+    const nextPeek = ref<FlashcardPeek>()
+    const prevPeek = ref<FlashcardPeek>()
     const loaded = ref(false)
     let prefetcher: FlashcardMediaPrefetcher | undefined = undefined
 
@@ -122,12 +131,25 @@ export const useReviewStore = (
     }
 
     function slidePrefetchWindow() {
+      updatePeek(nextPeek, reviewQueue.value.lookahead(1)[0])
+      updatePeek(prevPeek, reviewQueue.value.lookbehind(1)[0])
       if (!prefetcher) return
       prefetcher.slide(
         currFlashcard.value,
         reviewQueue.value.lookahead(prefetcher.lookahead),
         reviewQueue.value.lookbehind(prefetcher.lookbehind),
       )
+    }
+
+    // the next or previous flashcard with its media, for the deck to show behind the current one
+    function updatePeek(peek: Ref<FlashcardPeek | undefined>, flashcard: Flashcard | undefined) {
+      if (flashcard?.id === peek.value?.flashcard.id) return
+
+      peek.value = flashcard ? { flashcard, media: NO_MEDIA } : undefined
+      if (!flashcard || !prefetcher) return
+      prefetcher.media(flashcard.id).then((media) => {
+        if (peek.value?.flashcard.id === flashcard.id) peek.value = { flashcard, media }
+      })
     }
 
     function showFlashcard(flashcard: Flashcard | undefined) {
@@ -173,6 +195,8 @@ export const useReviewStore = (
       backSideAudio.value = undefined
       frontSidePicture.value = undefined
       backSidePicture.value = undefined
+      nextPeek.value = undefined
+      prevPeek.value = undefined
       loaded.value = false
     }
 
@@ -187,6 +211,8 @@ export const useReviewStore = (
       backSideAudio,
       frontSidePicture,
       backSidePicture,
+      nextPeek,
+      prevPeek,
 
       flashcardsRemaining,
       flashcardsSeen,

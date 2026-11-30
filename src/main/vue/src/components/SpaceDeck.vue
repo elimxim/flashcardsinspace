@@ -6,7 +6,7 @@
     @touchmove="onTouchMove"
     @touchend="onTouchEnd"
   >
-    <div class="flashcard-deck">
+    <div ref="flashcardDeckElement" class="flashcard-deck">
       <div
         v-if="UXConfig().showSwipeHints && swipeLabelText"
         class="swipe-indicator"
@@ -32,6 +32,22 @@
         class="pull-in-card"
       />
       <SpaceCard
+        v-if="peek && currFlashcard && (isSwiping || isAnimating)"
+        :key="`peek-${peek.flashcard.id}`"
+        :stage="peek.flashcard.stage"
+        :front-side="reversed ? peek.flashcard.backSide : peek.flashcard.frontSide"
+        :back-side="reversed ? peek.flashcard.frontSide : peek.flashcard.backSide"
+        :viewed-times="(peek.flashcard.timesReviewed ?? 0) + 1"
+        :auto-play-voice="autoPlayVoice"
+        :auto-repeat-voice="autoRepeatVoice"
+        :front-side-audio="reversed ? peek.media.backAudio : peek.media.frontAudio"
+        :back-side-audio="reversed ? peek.media.frontAudio : peek.media.backAudio"
+        :front-side-picture="reversed ? peek.media.backPicture : peek.media.frontPicture"
+        :back-side-picture="reversed ? peek.media.frontPicture : peek.media.backPicture"
+        :style="peekStyle"
+        class="peek-card"
+      />
+      <SpaceCard
         v-if="currFlashcard && deckReady"
         ref="spaceCard"
         :key="currFlashcard.id"
@@ -46,6 +62,7 @@
         :back-side-audio="reversed ? frontSideAudio : backSideAudio"
         :front-side-picture="reversed ? backSidePicture : frontSidePicture"
         :back-side-picture="reversed ? frontSidePicture : backSidePicture"
+        class="current-card"
         :class="cardAnimationClass"
         :style="cardStyle"
         @animationend="onEnterAnimationEnd"
@@ -75,7 +92,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, useSlots, watch } from
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { type Flashcard } from '@/model/flashcard.ts'
 import { deckEmptyMessage, ReviewSessionType } from '@/core-logic/review-logic.ts'
-import { useReviewStore } from '@/stores/review-store.ts'
+import { type FlashcardPeek, useReviewStore } from '@/stores/review-store.ts'
 import { storeToRefs } from 'pinia'
 import { UXConfig } from '@/utils/device-utils.ts'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
@@ -89,6 +106,7 @@ const props = withDefaults(
     showSlot?: boolean
     canSlideLeft?: boolean
     canSlideRight?: boolean
+    slideLeftBackward?: boolean
     swipeLeftText?: string
     swipeRightText?: string
     onSlideLeft?: () => Promise<void> | void
@@ -99,6 +117,7 @@ const props = withDefaults(
     showSlot: true,
     canSlideLeft: true,
     canSlideRight: true,
+    slideLeftBackward: false,
     swipeLeftText: undefined,
     swipeRightText: undefined,
     onSlideLeft: () => {},
@@ -123,6 +142,8 @@ const {
   backSideAudio,
   frontSidePicture,
   backSidePicture,
+  nextPeek,
+  prevPeek,
 } = storeToRefs(reviewStore)
 
 const deckReady = ref(false)
@@ -131,6 +152,7 @@ const audioWasChanged = ref(false)
 const pictureWasChanged = ref(false)
 const spaceCard = ref<InstanceType<typeof SpaceCard>>()
 const spaceDeckElement = ref<HTMLElement>()
+const flashcardDeckElement = ref<HTMLElement>()
 
 const hasSlot = computed(() => !!slots.default)
 const viewedTimes = computed(() => (currFlashcard.value?.timesReviewed ?? 0) + 1)
@@ -153,6 +175,7 @@ const SWIPE_MAX_ROTATION = 5
 const SWIPE_ANIMATION_DURATION = 500
 const SWIPE_ANIMATION_DURATION_SLOW = 1000
 const SWIPE_ZOOM_GUARD_SCALE = 1.2
+const PEEK_SCALE = 0.6
 
 const swipeOffset = ref(0)
 const fingerOffset = ref(0)
@@ -168,6 +191,7 @@ const enterAnimation = ref<'drop-down' | 'zoom-in' | ''>('')
 const isPullingIn = ref(false)
 const lastFlashcard = ref<Flashcard | undefined>(undefined)
 let animationTimeoutId: ReturnType<typeof setTimeout> | null = null
+const peek = ref<FlashcardPeek>()
 
 const canShowPullInCard = computed(() => {
   return isDeckEmpty() && !!lastFlashcard.value && deckReady.value
@@ -278,6 +302,36 @@ const cardStyle = computed(() => {
   }
 })
 
+const peekStyle = computed(() => {
+  const cardWidth = flashcardDeckElement.value?.offsetWidth || 1
+  const progress = Math.min(1, Math.abs(swipeOffset.value) / cardWidth)
+  const scale = PEEK_SCALE + (1 - PEEK_SCALE) * progress
+  // full size exactly when the leaving card gets out of sight
+  const duration =
+    swipeOffset.value === 0
+      ? getAnimationDuration()
+      : getInvisibleDuration(swipeOffset.value > 0 ? 'right' : 'left')
+
+  return {
+    transform: `scale(${scale})`,
+    transition: isTouching.value ? 'none' : `transform ${duration}ms cubic-bezier(0.33, 0, 0.2, 1)`,
+  }
+})
+
+function takePeek(direction: 'left' | 'right') {
+  peek.value = direction === 'left' && props.slideLeftBackward ? prevPeek.value : nextPeek.value
+}
+
+// the peek has grown into the new current card, so only a card without one zooms in
+function enterCurrentCard() {
+  if (peek.value && peek.value.flashcard.id === currFlashcard.value?.id) {
+    enterAnimation.value = ''
+    void completeCardEntry()
+  } else {
+    enterAnimation.value = 'zoom-in'
+  }
+}
+
 const cardAnimationClass = computed(() => {
   return enterAnimation.value ? `card-enter-${enterAnimation.value}` : ''
 })
@@ -328,6 +382,7 @@ function onTouchMove(event: TouchEvent) {
       swipeOffset.value = getPullInStartOffset() + deltaX
     } else {
       swipeOffset.value = swipeStartOffset.value + deltaX
+      takePeek(deltaX < 0 ? 'left' : 'right')
     }
     fingerOffset.value = deltaX
     if (event.cancelable) {
@@ -348,6 +403,7 @@ function onTouchMove(event: TouchEvent) {
       swipeOffset.value = getPullInStartOffset() + deltaX
     } else {
       swipeOffset.value = swipeStartOffset.value + deltaX
+      takePeek(deltaX < 0 ? 'left' : 'right')
     }
   }
 }
@@ -392,7 +448,7 @@ function onTouchEnd(event: TouchEvent) {
         await props.onSlideLeft()
         isAnimating.value = false
         isPullingIn.value = false
-        await completePullIn()
+        await completeCardEntry()
       }, getAnimationDuration())
     } else {
       // Cancel pull-in - slide back off the screen
@@ -418,7 +474,7 @@ function onTouchEnd(event: TouchEvent) {
       await runSlide(deltaX > 0 ? props.onSlideRight : props.onSlideLeft)
       swipeOffset.value = 0
       isAnimating.value = false
-      enterAnimation.value = 'zoom-in'
+      enterCurrentCard()
     }, invisibleDuration)
   } else {
     // Snap back to center
@@ -459,22 +515,10 @@ function setDeckReady() {
   enterAnimation.value = 'drop-down'
 }
 
-async function triggerSlideLeft() {
-  if (!props.canSlideLeft) return
-  await runSlide(props.onSlideLeft)
-  enterAnimation.value = 'zoom-in'
-}
-
-async function triggerSlideRight() {
-  if (!props.canSlideRight) return
-  await runSlide(props.onSlideRight)
-  enterAnimation.value = 'zoom-in'
-}
-
 function animateSwipe(
   direction: 'left' | 'right',
   onCompleteCallback: () => Promise<void> | void,
-  slow = false,
+  { slow = false, withPeek = true } = {},
 ): Promise<boolean> {
   return new Promise((resolve) => {
     if (isAnimating.value || isTouching.value) {
@@ -484,6 +528,11 @@ function animateSwipe(
     isAnimating.value = true
     isSlowAnimation.value = slow
     enterAnimation.value = '' // Stop any zoom-in animation so swipe transform can take effect
+    if (withPeek) {
+      takePeek(direction)
+    } else {
+      peek.value = undefined
+    }
 
     const exitOffset = getExitOffset()
     const invisibleDuration = getInvisibleDuration(direction)
@@ -496,6 +545,7 @@ function animateSwipe(
         swipeOffset.value = 0
         isAnimating.value = false
         isSlowAnimation.value = false
+        enterCurrentCard()
         resolve(true)
       }, invisibleDuration)
     })
@@ -522,7 +572,7 @@ function animatePullIn(onCompleteCallback: () => Promise<void>): boolean {
         await onCompleteCallback()
         isPullingIn.value = false
         isAnimating.value = false
-        await completePullIn()
+        await completeCardEntry()
       }, getAnimationDuration())
     })
   })
@@ -534,36 +584,24 @@ async function slideLeft() {
   if (isDeckEmpty() && lastFlashcard.value) {
     animatePullIn(async () => await props.onSlideLeft())
   } else {
-    await animateSwipe('left', triggerSlideLeft)
+    await animateSwipe('left', () => runSlide(props.onSlideLeft))
   }
 }
 
 async function slideRight() {
   if (!props.canSlideRight) return
-  await animateSwipe('right', triggerSlideRight)
+  await animateSwipe('right', () => runSlide(props.onSlideRight))
 }
 
 function animateOutLeft(slow = false): Promise<boolean> {
-  return animateSwipe(
-    'left',
-    () => {
-      enterAnimation.value = 'zoom-in'
-    },
-    slow,
-  )
+  return animateSwipe('left', () => {}, { slow, withPeek: false })
 }
 
 function animateOutRight(slow = false): Promise<boolean> {
-  return animateSwipe(
-    'right',
-    () => {
-      enterAnimation.value = 'zoom-in'
-    },
-    slow,
-  )
+  return animateSwipe('right', () => {}, { slow, withPeek: false })
 }
 
-async function completePullIn() {
+async function completeCardEntry() {
   await nextTick()
   spaceCard.value?.onCardAnimationComplete()
 }
@@ -723,6 +761,20 @@ function handleKeydown(event: KeyboardEvent) {
     transform: scale(1);
     opacity: 1;
   }
+}
+
+.peek-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.current-card {
+  z-index: 2;
 }
 
 .pull-in-card {
