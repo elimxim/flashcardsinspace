@@ -11,6 +11,8 @@ import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepositor
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkRemovalRequest
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionDto
+import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardBulkRemovalRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardBulkUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardUpdateRequest
@@ -38,6 +40,7 @@ class FlashcardServiceTest {
     private val flashcardPictureRepository = mockk<FlashcardPictureRepository>(relaxed = true)
     private val flashcardPictureThumbnailRepository = mockk<FlashcardPictureThumbnailRepository>(relaxed = true)
     private val requestValidator = mockk<RequestValidator>()
+    private val reviewSessionService = mockk<ReviewSessionService>()
 
     private val service = FlashcardService(
         flashcardSetService = flashcardSetService,
@@ -47,7 +50,7 @@ class FlashcardServiceTest {
         flashcardPictureThumbnailRepository = flashcardPictureThumbnailRepository,
         requestValidator = requestValidator,
         flashcardAddService = mockk(),
-        reviewSessionService = mockk(),
+        reviewSessionService = reviewSessionService,
     )
 
     private val user = mockk<User>(relaxed = true) {
@@ -129,6 +132,35 @@ class FlashcardServiceTest {
             val response = service.updateBulk(user, SET_ID, FlashcardBulkUpdateRequest())
 
             assertThat(response.flashcards.single().frontSide).isEqualTo("new front")
+        }
+
+        @Test
+        fun `should update the review session when one is attached`() {
+            givenFlashcards(flashcard(10L))
+            givenUpdates(10L to stageUpdate(FlashcardStage.S2))
+            val sessionRequest = ReviewSessionUpdateRequest(elapsedTime = "42")
+            val sessionDto = mockk<ReviewSessionDto>()
+            every { reviewSessionService.updateReviewSession(user, SET_ID, 7L, sessionRequest) } returns sessionDto
+
+            val response = service.updateBulk(
+                user, SET_ID, FlashcardBulkUpdateRequest(sessionRequest = sessionRequest), sessionId = 7L,
+            )
+
+            assertThat(response.session).isSameAs(sessionDto)
+            assertThat(response.flashcards.map { it.id }).containsExactly(10L)
+        }
+
+        @Test
+        fun `should leave the review session alone without a session id`() {
+            givenFlashcards(flashcard(10L))
+            givenUpdates(10L to stageUpdate(FlashcardStage.S2))
+
+            val response = service.updateBulk(
+                user, SET_ID, FlashcardBulkUpdateRequest(sessionRequest = ReviewSessionUpdateRequest(elapsedTime = "42")),
+            )
+
+            assertThat(response.session).isNull()
+            verify(exactly = 0) { reviewSessionService.updateReviewSession(any(), any(), any(), any()) }
         }
 
         private fun givenUpdates(vararg updates: Pair<Long, ValidFlashcardUpdateRequest>) {

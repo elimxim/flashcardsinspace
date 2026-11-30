@@ -1,4 +1,8 @@
-import { ReviewSessionCreateRequest, ReviewSessionUpdateRequest } from '@/api/communication.ts'
+import {
+  ReviewSessionCreateRequest,
+  ReviewSessionUpdateRequest,
+  SessionAttachment,
+} from '@/api/communication.ts'
 import {
   sendReviewSessionCreateRequest,
   sendReviewSessionGetRequest,
@@ -45,6 +49,8 @@ export interface ReviewSessionAttendant {
   flush(options?: FlushOptions): Promise<void>
 
   touch(options?: FlushOptions): ReviewSessionUpdateRequest | undefined
+
+  attach(flashcardIds: number[]): SessionAttachment | undefined
 
   track(flashcardId: number): void
 
@@ -217,6 +223,18 @@ export function createReviewSessionAttendant(
     return request
   }
 
+  function attach(flashcardIds: number[]): SessionAttachment | undefined {
+    if (finished || !sessionId.value) return undefined
+    return {
+      sessionId: sessionId.value,
+      request: {
+        elapsedTime: sessionElapsedTime.value,
+        finished: false,
+        flashcardIds: flashcardIds.map((id) => ({ id: id })),
+      },
+    }
+  }
+
   function track(flashcardId: number) {
     trackedFlashcardIds.push(flashcardId)
   }
@@ -245,6 +263,7 @@ export function createReviewSessionAttendant(
     loadOrCreate,
     flush,
     touch,
+    attach,
     track,
     freeze,
     unfreeze,

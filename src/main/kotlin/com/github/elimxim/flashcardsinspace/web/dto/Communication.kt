@@ -1,5 +1,6 @@
 package com.github.elimxim.flashcardsinspace.web.dto
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.security.ConfidentialLength
 import com.github.elimxim.flashcardsinspace.security.ConfidentialPattern
@@ -146,6 +147,8 @@ class FlashcardBulkUpdateRequest(
     @field:NotNull
     @field:Size(min = 1)
     var requests: List<@Valid Item>? = null,
+    @field:Valid
+    var sessionRequest: ReviewSessionUpdateRequest? = null,
 ) {
     class Item(
         @field:NotNull
@@ -165,6 +168,8 @@ data class ValidFlashcardBulkUpdateRequest(
 
 data class FlashcardBulkUpdateResponse(
     val flashcards: List<FlashcardDto>,
+    @field:JsonInclude(JsonInclude.Include.NON_NULL)
+    val session: ReviewSessionDto? = null,
 )
 
 class FlashcardBulkRemovalRequest(

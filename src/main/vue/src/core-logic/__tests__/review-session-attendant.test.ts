@@ -499,6 +499,38 @@ describe('review-session-attendant', () => {
     })
   })
 
+  describe('attach', () => {
+    it('should build a running-session update for the given flashcards', async () => {
+      await attendant.create()
+      attendant.track(1)
+
+      expect(attendant.attach([2, 3])).toEqual({
+        sessionId: SESSION_ID,
+        request: { elapsedTime: 0, finished: false, flashcardIds: [{ id: 2 }, { id: 3 }] },
+      })
+    })
+
+    it('should track nothing itself', async () => {
+      await attendant.create()
+      attendant.attach([2])
+
+      await attendant.flush({ all: true })
+
+      expect(flushedRequest().flashcardIds).toEqual([])
+    })
+
+    it('should attach nothing once the session is finished', async () => {
+      await attendant.create()
+      await attendant.flush({ all: true })
+
+      expect(attendant.attach([2])).toBeUndefined()
+    })
+
+    it('should attach nothing without a session', () => {
+      expect(attendant.attach([2])).toBeUndefined()
+    })
+  })
+
   describe('clear', () => {
     it('should let a later session be finished again', async () => {
       // a session that has been finished

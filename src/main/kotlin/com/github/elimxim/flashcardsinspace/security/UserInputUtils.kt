@@ -105,12 +105,14 @@ fun FlashcardBulkUpdateRequest.normalize() = FlashcardBulkUpdateRequest(
     requests = requests?.map {
         FlashcardBulkUpdateRequest.Item(id = it.id?.normalize(), flashcard = it.flashcard?.normalize())
     },
+    sessionRequest = sessionRequest?.normalize(),
 )
 
 fun FlashcardBulkUpdateRequest.escapeJava() = FlashcardBulkUpdateRequest(
     requests = requests?.map {
         FlashcardBulkUpdateRequest.Item(id = it.id?.escapeJava(), flashcard = it.flashcard?.escapeJava())
     },
+    sessionRequest = sessionRequest?.escapeJava(),
 )
 
 fun FlashcardBulkRemovalRequest.normalize() = FlashcardBulkRemovalRequest(

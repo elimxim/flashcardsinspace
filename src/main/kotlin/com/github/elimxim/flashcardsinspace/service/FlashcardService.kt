@@ -98,7 +98,12 @@ class FlashcardService(
     }
 
     @Transactional
-    fun updateBulk(user: User, setId: Long, request: FlashcardBulkUpdateRequest): FlashcardBulkUpdateResponse {
+    fun updateBulk(
+        user: User,
+        setId: Long,
+        request: FlashcardBulkUpdateRequest,
+        sessionId: Long? = null,
+    ): FlashcardBulkUpdateResponse {
         log.info("Updating ${request.requests?.size} flashcards in bulk in set $setId")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
@@ -110,7 +115,13 @@ class FlashcardService(
             flashcardSetService.verifyNotSuspended(flashcardSet)
         }
         val updatedFlashcards = updates.map { (flashcard, update) -> saveMerged(flashcard, update) }
-        return FlashcardBulkUpdateResponse(updatedFlashcards.map { it.toDto() })
+
+        val sessionRequest = request.sessionRequest
+        val sessionDto = if (sessionId != null && sessionRequest != null) {
+            reviewSessionService.updateReviewSession(user, setId, sessionId, sessionRequest)
+        } else null
+
+        return FlashcardBulkUpdateResponse(updatedFlashcards.map { it.toDto() }, sessionDto)
     }
 
     private fun saveMerged(flashcard: Flashcard, request: ValidFlashcardUpdateRequest): Flashcard {

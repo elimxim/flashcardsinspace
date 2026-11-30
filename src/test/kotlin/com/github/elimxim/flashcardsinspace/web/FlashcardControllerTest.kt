@@ -20,6 +20,8 @@ import org.mockito.BDDMockito.then
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argThat
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.isNull
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.data.domain.PageImpl
@@ -161,7 +163,7 @@ class FlashcardControllerTest {
 
         @Test
         fun `should return the updated flashcards`() {
-            given(flashcardService.updateBulk(any(), anyLong(), any()))
+            given(flashcardService.updateBulk(any(), anyLong(), any(), anyOrNull()))
                 .willReturn(FlashcardBulkUpdateResponse(listOf(flashcardDto(1L), flashcardDto(2L))))
 
             val result = mockMvc.put("/api/flashcard-sets/1/flashcards/bulk") {
@@ -177,10 +179,38 @@ class FlashcardControllerTest {
             assertThat(result.response.contentAsString)
                 .contains("\"flashcards\":[{\"id\":1")
                 .contains("{\"id\":2")
+                .doesNotContain("\"session\"")
             then(flashcardService).should().updateBulk(
                 any(),
                 anyLong(),
                 argThat { requests?.map { it.id } == listOf("1", "2") },
+                isNull(),
+            )
+        }
+
+        @Test
+        fun `should pass the session along and return it when a session is attached`() {
+            given(flashcardService.updateBulk(any(), anyLong(), any(), anyOrNull()))
+                .willReturn(FlashcardBulkUpdateResponse(listOf(flashcardDto(1L)), reviewSessionDto(7L)))
+
+            val result = mockMvc.put("/api/flashcard-sets/1/flashcards/bulk?sessionId=7") {
+                with(user(mockUser))
+                with(csrf())
+                contentType = MediaType.APPLICATION_JSON
+                content = "{\"requests\":[{\"id\":1,\"flashcard\":{\"stage\":\"S1\"}}]," +
+                        "\"sessionRequest\":{\"elapsedTime\":\"42\",\"flashcardIds\":[{\"id\":\"1\"}]}}"
+            }.andExpect {
+                status { isOk() }
+            }.andReturn()
+
+            assertThat(result.response.contentAsString)
+                .contains("\"flashcards\":[{\"id\":1")
+                .contains("\"session\":{\"id\":7")
+            then(flashcardService).should().updateBulk(
+                any(),
+                anyLong(),
+                argThat { sessionRequest?.elapsedTime == "42" },
+                eq(7L),
             )
         }
     }

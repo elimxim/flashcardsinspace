@@ -50,9 +50,10 @@ class FlashcardController(
     fun updateFlashcardsBulk(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
+        @RequestParam(name = "sessionId", required = false) sessionId: Long?,
         @RequestBody request: FlashcardBulkUpdateRequest,
     ): ResponseEntity<FlashcardBulkUpdateResponse> = withLoggingContext(user) {
-        val response = flashcardService.updateBulk(user, setId, request.normalize())
+        val response = flashcardService.updateBulk(user, setId, request.normalize(), sessionId)
         return ResponseEntity.ok(response)
     }
 

@@ -9,11 +9,10 @@ import {
   FlashcardBulkUpdateResponse,
   FlashcardCreationResponse,
   FlashcardSetSuspendResponse,
-  FlashcardUpdateRequest,
-  FlashcardUpdateResponse,
   Page,
   ReviewSessionCreateRequest,
   ReviewSessionUpdateRequest,
+  SessionAttachment,
 } from '@/api/communication.ts'
 import {
   Flashcard,
@@ -118,34 +117,23 @@ export async function sendFlashcardUpdateRequest(setId: number, flashcard: Flash
   return apiClient.put<Flashcard>(`/flashcard-sets/${setId}/flashcards/${flashcard.id}`, flashcard)
 }
 
-export async function sendFlashcardUpdateRequestWithinSession(
+export async function sendFlashcardBulkUpdateRequest(
   setId: number,
-  flashcard: Flashcard,
-  sessionId: number,
-  sessionRequest: ReviewSessionUpdateRequest,
+  flashcards: Flashcard[],
+  session?: SessionAttachment,
 ) {
-  const request: FlashcardUpdateRequest = { ...flashcard, sessionRequest: sessionRequest }
-  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/${flashcard.id}`)
-  return apiClient.put<FlashcardUpdateResponse>(
-    `/flashcard-sets/${setId}/flashcards/${flashcard.id}`,
-    request,
-    { params: { sessionId: sessionId } },
-  )
-}
-
-/** One transaction: either every flashcard is updated or none is. */
-export async function sendFlashcardBulkUpdateRequest(setId: number, flashcards: Flashcard[]) {
   const request: FlashcardBulkUpdateRequest = {
     requests: flashcards.map((flashcard) => ({ id: flashcard.id, flashcard })),
+    sessionRequest: session?.request,
   }
   Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/bulk`)
   return apiClient.put<FlashcardBulkUpdateResponse>(
     `/flashcard-sets/${setId}/flashcards/bulk`,
     request,
+    { params: { sessionId: session?.sessionId } },
   )
 }
 
-/** One transaction: either every flashcard is removed or none is. */
 export async function sendFlashcardBulkRemovalRequest(setId: number, ids: number[]) {
   Log.log(LogTag.DELETE, `/flashcard-sets/${setId}/flashcards/bulk`)
   return apiClient.delete(`/flashcard-sets/${setId}/flashcards/bulk`, {
