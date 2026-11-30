@@ -18,15 +18,25 @@
       decoding="async"
     />
     <span v-else class="grid-tile-text">{{ flashcard.frontSide }}</span>
-    <span v-if="audio" class="grid-tile-audio">
-      <font-awesome-icon icon="fa-solid fa-volume-high" />
-    </span>
+    <TileBadge
+      v-if="badge"
+      :icon="badge.icon"
+      :text="badge.text"
+      class="grid-tile-badge grid-tile-badge--left"
+    />
+    <TileBadge
+      v-if="audio"
+      icon="fa-solid fa-volume"
+      class="grid-tile-badge grid-tile-badge--right"
+    />
     <font-awesome-icon v-if="selected" icon="fa-solid fa-circle-check" class="grid-tile-check" />
   </button>
 </template>
 
 <script setup lang="ts">
+import TileBadge from '@/components/gallery/TileBadge.vue'
 import { type Flashcard } from '@/model/flashcard.ts'
+import { type GallerySortBadge } from '@/utils/gallery-sort.ts'
 import { galleryGridTileTrackerKey } from '@/utils/gallery-grid-tile-tracker.ts'
 import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -36,6 +46,7 @@ const props = withDefaults(
     selecting?: boolean
     selected?: boolean
     picture?: Blob | undefined
+    badge?: GallerySortBadge | undefined
     audio?: boolean
     onClick?: (flashcard: Flashcard) => void
   }>(),
@@ -43,6 +54,7 @@ const props = withDefaults(
     selecting: false,
     selected: false,
     picture: undefined,
+    badge: undefined,
     audio: false,
     onClick: () => {},
   },
@@ -132,19 +144,17 @@ onBeforeUnmount(() => {
   background: radial-gradient(circle closest-side, white 85%, transparent 86%);
 }
 
-.grid-tile-audio {
+.grid-tile-badge {
   position: absolute;
   top: 1cqi;
+}
+
+.grid-tile-badge--left {
+  left: 1cqi;
+}
+
+.grid-tile-badge--right {
   right: 1cqi;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.9em;
-  height: 1.9em;
-  border-radius: 50%;
-  font-size: clamp(8px, 5cqi, 28px);
-  color: white;
-  background: rgba(47, 51, 64, 0.55);
 }
 
 .grid-tile-text {

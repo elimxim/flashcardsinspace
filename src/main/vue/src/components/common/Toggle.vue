@@ -52,7 +52,7 @@ const trackLengthFactor = computed(() => {
     case 'S':
       return 1
     case 'M':
-      return 1.5
+      return 1.2
     case 'L':
       return 2
     default:

@@ -2,22 +2,32 @@
   <div class="viewer">
     <div class="viewer-toolbar">
       <span class="viewer-toolbar-info">{{ infoText }}</span>
-      <SmartButton
-        class="viewer-button"
-        :text="selecting ? 'Cancel' : 'Select'"
-        :clicked="selecting"
-        :disabled="!loaded || (!selecting && visibleCount === 0)"
-        :on-click="toggleSelecting"
-        rounded
-        auto-blur
-      />
+      <div class="viewer-toolbar-actions">
+        <GallerySortMenu
+          v-model:sort="sort"
+          v-model:grouped="grouped"
+          inline-target="#gallery-sort-inline"
+          :disabled="!loaded || flashcards.length === 0"
+        />
+        <SmartButton
+          class="viewer-button"
+          :text="selecting ? 'Cancel' : 'Select'"
+          :clicked="selecting"
+          :disabled="!loaded || (!selecting && visibleCount === 0)"
+          :on-click="toggleSelecting"
+          rounded
+          auto-blur
+        />
+      </div>
     </div>
+    <div id="gallery-sort-inline" />
     <FlashcardGrid
       v-model:zoom="zoom"
       :sections="loaded ? sections : []"
       :selected-ids="selectedIds"
       :selecting="selecting"
       :on-tile-click="onTileClick"
+      :badge-of="badgeOf"
     >
       <template #empty>
         <KineticRingSpinner v-if="resolvedLoading" class="viewer-spinner" />
@@ -72,6 +82,7 @@ import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.
 import SmartButton from '@/components/common/SmartButton.vue'
 import FlashcardGrid, { type FlashcardGridSection } from '@/components/gallery/FlashcardGrid.vue'
 import GallerySelectionActions from '@/components/gallery/GallerySelectionActions.vue'
+import GallerySortMenu from '@/components/gallery/GallerySortMenu.vue'
 import SpaceCard from '@/components/SpaceCard.vue'
 import ZoomOverlay from '@/components/common/ZoomOverlay.vue'
 import FlashcardEditModal from '@/modals/FlashcardEditModal.vue'
@@ -83,7 +94,7 @@ import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { useFlashcardSetLoading } from '@/stores/flashcard-set-loading.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onUnmounted, ref, watch } from 'vue'
-import { type Stage, allStages } from '@/core-logic/stage-logic.ts'
+import { allStages } from '@/core-logic/stage-logic.ts'
 import { flashcardStageOn } from '@/core-logic/review-logic.ts'
 import {
   type GalleryFilter,
@@ -91,6 +102,13 @@ import {
   matchesGalleryFilter,
   useGalleryFilterContext,
 } from '@/utils/gallery-filter.ts'
+import {
+  type GallerySort,
+  gallerySortBadge,
+  groupGalleryFlashcards,
+  sortGalleryFlashcards,
+} from '@/utils/gallery-sort.ts'
+import { useLanguageStore } from '@/stores/language-store.ts'
 import {
   type FlashcardMedia,
   fetchFlashcardMedia,
@@ -117,28 +135,39 @@ const { resolvedLoading, loaded } = storeToRefs(useFlashcardSetLoading())
 
 const filterContext = useGalleryFilterContext(() => selectedIds.value)
 
-// non-empty stages in stage order, flashcards in creation (id) order
-const sections = computed<FlashcardGridSection[]>(() => {
-  const groups = new Map<Stage, Flashcard[]>()
-  flashcards.value.forEach((flashcard) => {
-    if (!matchesGalleryFilter(flashcard, filter.value, filterContext.value)) return
-    const stage = flashcardStageOn(flashcard, currDay.value)
-    const group = groups.get(stage)
-    if (group) {
-      group.push(flashcard)
-    } else {
-      groups.set(stage, [flashcard])
-    }
-  })
+const sort = ref<GallerySort>()
+const grouped = ref(true)
 
-  return allStages
-    .filter((stage) => groups.has(stage))
-    .map((stage) => ({
-      key: stage.name,
-      title: stage.displayName,
-      flashcards: groups.get(stage)!.sort((a, b) => a.id - b.id),
-    }))
+const locale = computed(() => {
+  const languageId = flashcardSet.value?.languageId
+  return languageId !== undefined ? useLanguageStore().getLanguage(languageId)?.code : undefined
 })
+
+const sections = computed<FlashcardGridSection[]>(() => {
+  const shown = flashcards.value.filter((f) =>
+    matchesGalleryFilter(f, filter.value, filterContext.value),
+  )
+  if (!grouped.value) {
+    if (shown.length === 0) return []
+    return [{ key: 'all', flashcards: sortGalleryFlashcards(shown, sort.value, locale.value) }]
+  }
+  return groupGalleryFlashcards(
+    shown,
+    (flashcard) => flashcardStageOn(flashcard, currDay.value),
+    allStages,
+    sort.value,
+    locale.value,
+  ).map((group) => ({
+    key: group.stage.name,
+    title: group.stage.displayName,
+    flashcards: group.flashcards,
+  }))
+})
+
+function badgeOf(flashcard: Flashcard) {
+  return gallerySortBadge(flashcard, sort.value, currDay.value.chronodate)
+}
+
 const visibleCount = computed(() =>
   sections.value.reduce((sum, section) => sum + section.flashcards.length, 0),
 )
@@ -282,6 +311,13 @@ onUnmounted(() => {
   justify-content: space-between;
   gap: 10px;
   padding: 10px 12px 6px 12px;
+}
+
+.viewer-toolbar-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
 }
 
 .viewer-toolbar-info {

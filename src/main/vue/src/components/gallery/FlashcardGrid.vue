@@ -10,11 +10,13 @@
   >
     <slot v-if="sections.length === 0" name="empty" />
     <section v-for="section in sections" v-else :key="section.key" class="grid-section">
-      <div class="grid-section-header">
-        <span class="grid-section-title">{{ section.title }}</span>
-        <span class="cp-count-box">{{ section.flashcards.length }}</span>
-      </div>
-      <div class="grid-section-line" />
+      <template v-if="section.title">
+        <div class="grid-section-header">
+          <span class="grid-section-title">{{ section.title }}</span>
+          <span class="cp-count-box">{{ section.flashcards.length }}</span>
+        </div>
+        <div class="grid-section-line" />
+      </template>
       <div class="grid" :style="gridStyle">
         <FlashcardGridTile
           v-for="flashcard in section.flashcards"
@@ -24,6 +26,7 @@
           :selected="selectedIdSet.has(flashcard.id)"
           :picture="pictures.pictureOf(flashcard.id)"
           :audio="audioStore.hasAudio(flashcard.id)"
+          :badge="badgeOf(flashcard)"
           :on-click="onTileClick"
         />
       </div>
@@ -34,7 +37,7 @@
 <script lang="ts">
 export interface FlashcardGridSection {
   key: string
-  title: string
+  title?: string
   flashcards: Flashcard[]
 }
 </script>
@@ -47,6 +50,7 @@ import {
   useGalleryGridTileTracker,
 } from '@/utils/gallery-grid-tile-tracker.ts'
 import { type Flashcard } from '@/model/flashcard.ts'
+import { type GallerySortBadge } from '@/utils/gallery-sort.ts'
 import { useAudioStore } from '@/stores/audio-store.ts'
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 
@@ -56,11 +60,13 @@ const props = withDefaults(
     selectedIds?: number[]
     selecting?: boolean
     onTileClick?: (flashcard: Flashcard) => void
+    badgeOf?: (flashcard: Flashcard) => GallerySortBadge | undefined
   }>(),
   {
     selectedIds: () => [],
     selecting: false,
     onTileClick: () => {},
+    badgeOf: () => undefined,
   },
 )
 

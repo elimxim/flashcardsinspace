@@ -1,0 +1,105 @@
+<template>
+  <span class="split-button split-button--theme" role="group">
+    <button
+      v-for="part in parts"
+      :key="part.value"
+      type="button"
+      class="split-button-part"
+      :class="{ 'split-button-part--selected': part.value === selected }"
+      :aria-pressed="part.value === selected"
+      @click="emit('pick', part.value)"
+    >
+      {{ part.label }}
+    </button>
+  </span>
+</template>
+
+<script lang="ts">
+export interface SplitButtonPart<V extends string> {
+  value: V
+  label: string
+}
+</script>
+
+<script setup lang="ts" generic="T extends string">
+defineProps<{
+  parts: SplitButtonPart<T>[]
+  selected: T
+}>()
+
+const emit = defineEmits<{
+  pick: [value: T]
+}>()
+</script>
+
+<style scoped>
+.split-button--theme {
+  --splt-btn--part-width: var(--split-button--part-width, 72px);
+  --splt-btn--font-size: var(--split-button--font-size, 13px);
+  --splt-btn--part-padding-y: var(--split-button--part-padding-y, 7px);
+  --splt-btn--border-color: var(--split-button--border-color, #c5c9d8);
+  --splt-btn--divider-color: var(--split-button--divider-color, var(--splt-btn--border-color));
+  --splt-btn--border-radius: var(--split-button--border-radius, 8px);
+  --splt-btn--color: var(--split-button--color, #6b6f7b);
+  --splt-btn--color--hover: var(--split-button--color--hover, #1f2230);
+  --splt-btn--bg: var(--split-button--bg, white);
+  --splt-btn--bg--hover: var(--split-button--bg--hover, #dde0ec);
+  --splt-btn--color--selected: var(--split-button--color--selected, white);
+  --splt-btn--bg--selected: var(--split-button--bg--selected, #494a6c);
+  --splt-btn--bg--selected--hover: var(--split-button--bg--selected--hover, #262738);
+}
+
+.split-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1px solid var(--splt-btn--border-color);
+  border-radius: var(--splt-btn--border-radius);
+  overflow: hidden;
+  background: var(--splt-btn--bg);
+}
+
+.split-button-part {
+  width: var(--splt-btn--part-width);
+  padding: var(--splt-btn--part-padding-y) 0;
+  border: none;
+  font-size: var(--splt-btn--font-size);
+  color: var(--splt-btn--color);
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+.split-button-part:first-child {
+  border-radius: calc(var(--splt-btn--border-radius) - 1px) 0 0
+    calc(var(--splt-btn--border-radius) - 1px);
+}
+
+.split-button-part:last-child {
+  border-radius: 0 calc(var(--splt-btn--border-radius) - 1px)
+    calc(var(--splt-btn--border-radius) - 1px) 0;
+}
+
+.split-button-part + .split-button-part {
+  border-left: 1px solid var(--splt-btn--divider-color);
+}
+
+.split-button-part--selected {
+  color: var(--splt-btn--color--selected);
+  background: var(--splt-btn--bg--selected);
+}
+
+.split-button-part:focus-visible {
+  box-shadow: inset 0 0 0 2px #8a9cff;
+}
+
+@media (hover: hover) {
+  .split-button-part:not(.split-button-part--selected):hover {
+    color: var(--splt-btn--color--hover);
+    background: var(--splt-btn--bg--hover);
+  }
+
+  .split-button-part--selected:hover {
+    background: var(--splt-btn--bg--selected--hover);
+  }
+}
+</style>
