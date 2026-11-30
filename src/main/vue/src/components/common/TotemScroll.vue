@@ -96,16 +96,10 @@ const updateMetrics = () => {
   // Use a slightly loose tolerance (1px) to prevent sub-pixel flicker
   const shouldBeScrollable = maxScroll > 1
 
-  if (isScrollable.value !== shouldBeScrollable) {
-    isScrollable.value = shouldBeScrollable
-
-    // If scrollbar visibility changes, the viewport width might change (due to flex).
-    // We wait for that layout shift, then measure again to be safe.
-    if (shouldBeScrollable) {
-      nextTick(() => requestAnimationFrame(updateMetrics))
-      return
-    }
-  }
+  // the track is positioned absolutely, so showing it doesn't change the viewport: the thumb
+  // can be set in the same pass, and the track appears already right instead of fixing itself
+  // a frame later (which the dot transitions would show as a blink)
+  isScrollable.value = shouldBeScrollable
 
   if (!shouldBeScrollable) {
     thumbSize.value = props.dotCount
@@ -210,7 +204,9 @@ onBeforeUnmount(() => {
 .scroll-viewport {
   flex: 1;
   height: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
+  touch-action: pan-y pinch-zoom;
   scrollbar-width: none;
   -ms-overflow-style: none;
   display: flex;
