@@ -59,10 +59,17 @@ export interface FlashcardUpdateResponse extends Flashcard {
 
 export interface FlashcardBulkUpdateRequest {
   requests: { id: number; flashcard: Flashcard }[]
+  sessionRequest?: ReviewSessionUpdateRequest | undefined
 }
 
 export interface FlashcardBulkUpdateResponse {
   flashcards: Flashcard[]
+  session?: ReviewSession | undefined
+}
+
+export interface SessionAttachment {
+  sessionId: number
+  request: ReviewSessionUpdateRequest
 }
 
 export interface FlashcardSetSuspendResponse {
@@ -81,7 +88,7 @@ export interface ReviewSessionUpdateRequest {
   elapsedTime: number
   flashcardIds?: FlashcardId[]
   finished?: boolean
-  metadata?: QuizMetadata
+  metadata?: QuizMetadata | SelectedMetadata
 }
 
 export interface FlashcardId {

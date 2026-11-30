@@ -116,6 +116,18 @@ class FlashcardBulkUpdateRequestValidatorTest {
         assertThat(exception.fields).containsExactly("sessionRequest")
     }
 
+    @Test
+    fun `should pass validation with a session request for the whole bulk`() {
+        val request = FlashcardBulkUpdateRequest(
+            requests = listOf(item("1", "S1")),
+            sessionRequest = ReviewSessionUpdateRequest(elapsedTime = "42"),
+        )
+
+        val validRequest = validator.validate(request)
+
+        assertThat(validRequest.requests.map { it.id }).containsExactly(1L)
+    }
+
     private fun validRequest() = FlashcardBulkUpdateRequest(
         requests = listOf(item("1", "S1"), item("2", "S2"))
     )

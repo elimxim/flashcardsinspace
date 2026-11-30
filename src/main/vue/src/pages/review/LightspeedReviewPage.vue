@@ -112,11 +112,7 @@ import { loadSelectedSetIdFromCookies } from '@/utils/cookies.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { Flashcard, FlashcardSet } from '@/model/flashcard.ts'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
-import {
-  sendChronoBulkUpdateRequest,
-  sendFlashcardUpdateRequest,
-  sendFlashcardUpdateRequestWithinSession,
-} from '@/api/api-client.ts'
+import { sendChronoBulkUpdateRequest } from '@/api/api-client.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import {
   chronodayStatuses,
@@ -131,6 +127,7 @@ import { UXConfig } from '@/utils/device-utils.ts'
 import { useRunOnce } from '@/utils/run-once.ts'
 import { Chronoday } from '@/model/chrono.ts'
 import { createReviewSessionAttendant } from '@/core-logic/review-session-attendant.ts'
+import { createFlashcardProgressSync } from '@/core-logic/flashcard-progress-sync.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 import LightspeedSummary from '@/components/review/summary/LightspeedSummary.vue'
 
@@ -164,6 +161,13 @@ const sessionAttendant = createReviewSessionAttendant(
 )
 const { elapsedTime } = sessionAttendant
 
+const progressSync = createFlashcardProgressSync(flashcardSet, {
+  attachSession: (flashcards) => sessionAttendant.attach(flashcards.map((it) => it.id)),
+  onSaved: handleProgressSaved,
+  onFailed: (error) =>
+    toaster.bakeError(userApiErrors.FLASHCARD__PROGRESSION_FAILED, errorResponseData(error)),
+})
+
 const reviewStore = useReviewStore(ReviewSessionType.LIGHTSPEED, flashcardSet)
 
 const {
@@ -174,13 +178,16 @@ const {
   flashcardsSeen,
   progress,
   noOneAvailable,
-  noNextAvailable,
 } = storeToRefs(reviewStore)
 
 const { runOnce: startReviewOnce, isPending: reviewStarting } = useRunOnce(startReview)
 const { runOnce: finishReviewOnce } = useRunOnce(finishReview)
 
-usePageHidden(pauseReview)
+usePageHidden(() => {
+  pauseReview()
+  // timers freeze in a hidden tab, and a phone may kill it before the user returns
+  void progressSync.flush()
+})
 
 const flashcardSetName = computed(() => flashcardSet.value?.name || '')
 
@@ -191,6 +198,8 @@ const summaryVisible = computed(() => noOneAvailable.value || exitRequested.valu
 
 const correctCount = ref(0)
 const incorrectCount = ref(0)
+
+let dayInProgressMarking: Promise<void> | undefined
 
 async function startReview() {
   Log.log(LogTag.LOGIC, `Starting review: ${ReviewSessionType.LIGHTSPEED}`)
@@ -227,8 +236,10 @@ async function startReview() {
 async function finishReview() {
   Log.log(LogTag.LOGIC, `Finishing review: ${ReviewSessionType.LIGHTSPEED}`)
   if (reviewStarting.value) await startReviewOnce()
+  const progressSaved = await progressSync.flush()
   await sessionAttendant.flush({ all: true })
-  if (flashcardSet.value && noOneAvailable.value) {
+  await dayInProgressMarking
+  if (progressSaved && flashcardSet.value && noOneAvailable.value) {
     await markDaysAsCompleted(flashcardSet.value, currDay.value)
   }
   Log.log(LogTag.LOGIC, `Finished review: ${ReviewSessionType.LIGHTSPEED}`)
@@ -260,70 +271,42 @@ function continueReview() {
 }
 
 async function stageDown() {
-  if (!flashcardSet.value || !currFlashcard.value) return
+  if (!currFlashcard.value) return
   const flashcard = copyFlashcard(currFlashcard.value)
   updateFlashcard(flashcard, prevStage(flashcard.stage), currDay.value.chronodate)
-  const success = await sendUpdatedFlashcard(flashcardSet.value, flashcard)
-  if (success) {
-    incorrectCount.value++
-    await getNextAndMarkDays(flashcardSet.value, currDay.value)
-  }
+  progressSync.enqueue(flashcard)
+  incorrectCount.value++
+  await getNextOrRequestFinish()
 }
 
 async function stageUp() {
-  if (!flashcardSet.value || !currFlashcard.value) return
+  if (!currFlashcard.value) return
   const flashcard = copyFlashcard(currFlashcard.value)
   updateFlashcard(flashcard, nextStage(flashcard.stage), currDay.value.chronodate)
-  const success = await sendUpdatedFlashcard(flashcardSet.value, flashcard)
-  if (success) {
-    correctCount.value++
-    await getNextAndMarkDays(flashcardSet.value, currDay.value)
+  progressSync.enqueue(flashcard)
+  correctCount.value++
+  await getNextOrRequestFinish()
+}
+
+async function getNextOrRequestFinish() {
+  if (!(await reviewStore.nextFlashcard())) {
+    void finishReviewOnce()
   }
 }
 
-async function sendUpdatedFlashcard(
-  flashcardSet: FlashcardSet,
-  flashcard: Flashcard,
-): Promise<boolean> {
-  const sessionId = sessionAttendant.sessionId.value
-  sessionAttendant.track(flashcard.id)
-
-  try {
-    const sessionRequest = sessionId
-      ? sessionAttendant.touch({ all: noNextAvailable.value })
-      : undefined
-
-    if (sessionId && sessionRequest) {
-      const response = await sendFlashcardUpdateRequestWithinSession(
-        flashcardSet.id,
-        flashcard,
-        sessionId,
-        sessionRequest,
-      )
-
-      const { session, ...updatedFlashcard } = response.data
-      flashcardStore.changeFlashcard(updatedFlashcard)
-      currFlashcard.value = updatedFlashcard
-    } else {
-      const response = await sendFlashcardUpdateRequest(flashcardSet.id, flashcard)
-
-      flashcardStore.changeFlashcard(response.data)
-      currFlashcard.value = response.data
-    }
-    return true
-  } catch (error) {
-    Log.error(LogTag.LOGIC, `Failed to update Flashcard.id=${flashcard.id}`, error)
-    toaster.bakeError(userApiErrors.FLASHCARD__PROGRESSION_FAILED, errorResponseData(error))
-    return false
+function handleProgressSaved(saved: Flashcard[]) {
+  saved.forEach((flashcard) => {
+    flashcardStore.changeFlashcard(flashcard)
+    sessionAttendant.track(flashcard.id)
+  })
+  if (flashcardSet.value) {
+    dayInProgressMarking ??= markDaysAsInProgress(flashcardSet.value, currDay.value)
   }
 }
 
-async function getNextAndMarkDays(flashcardSet: FlashcardSet, currDay: Chronoday) {
-  if (await reviewStore.nextFlashcard()) {
-    await markDaysAsInProgress(flashcardSet, currDay)
-  } else {
-    await markDaysAsCompleted(flashcardSet, currDay)
-  }
+function warnAboutUnsavedProgress(event: BeforeUnloadEvent) {
+  if (progressSync.pendingCount.value === 0) return
+  event.preventDefault()
 }
 
 async function markDaysAs(
@@ -369,6 +352,7 @@ async function markDaysAsCompleted(flashcardSet: FlashcardSet, currDay: Chronoda
 }
 
 onMounted(async () => {
+  window.addEventListener('beforeunload', warnAboutUnsavedProgress)
   await startReviewOnce()
   document.addEventListener('keydown', handleKeydown)
 })
@@ -378,6 +362,7 @@ onBeforeRouteLeave(async () => {
 })
 
 onUnmounted(async () => {
+  window.removeEventListener('beforeunload', warnAboutUnsavedProgress)
   await finishReviewOnce()
   sessionAttendant.clear()
   destroyReviewStore(reviewStore)
