@@ -5,7 +5,6 @@
       ref="readonlyInput"
       v-model="model"
       v-bind="$attrs"
-      style="transition: border-color 0.2s ease-in-out"
       :type="inputType"
       :readonly="readonly"
     />
@@ -14,7 +13,6 @@
       ref="input"
       v-model="model"
       v-bind="$attrs"
-      style="transition: border-color 0.2s ease-in-out"
       :type="inputType"
     />
     <FloatingPlaceholder :text="inputPlaceholder" :floating="!!model" />
