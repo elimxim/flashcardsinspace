@@ -27,6 +27,15 @@
         </div>
         <div class="gallery-filter-partition" />
       </template>
+      <SmartInput
+        v-model="searchText"
+        class="gallery-filter-search"
+        type="text"
+        placeholder="Search"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <div class="gallery-filter-partition" />
       <span class="gallery-filter-label">To review</span>
       <div class="gallery-filter-row">
         <Toggle v-model="dueToday" class="gallery-filter-toggle" size="M">
@@ -93,9 +102,10 @@ import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import Toggle from '@/components/common/Toggle.vue'
 import SmartCheckbox from '@/components/common/SmartCheckbox.vue'
 import SliderLine from '@/components/common/SliderLine.vue'
+import SmartInput from '@/components/common/SmartInput.vue'
 import GalleryFilterCount from '@/components/gallery/GalleryFilterCount.vue'
 import { UXConfig } from '@/utils/device-utils.ts'
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { type Stage, learningStageArray, specialStages } from '@/core-logic/stage-logic.ts'
 import {
   type GalleryFilter,
@@ -160,6 +170,16 @@ const audio = computed({
   set: (value: boolean) => (filter.value = { ...filter.value, audio: value }),
 })
 
+const SEARCH_DELAY_MS = 300
+const searchText = ref(filter.value.text)
+let searchTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(searchText, (text) => {
+  clearTimeout(searchTimer)
+  if (text === filter.value.text) return
+  searchTimer = setTimeout(() => (filter.value = { ...filter.value, text }), SEARCH_DELAY_MS)
+})
+
 function setStage(stage: Stage, checked: boolean) {
   const others = filter.value.stages.filter((name) => name !== stage.name)
   filter.value = { ...filter.value, stages: checked ? [...others, stage.name] : others }
@@ -170,6 +190,8 @@ function countOf(stage: Stage): number {
 }
 
 function clear() {
+  clearTimeout(searchTimer)
+  searchText.value = ''
   filter.value = emptyGalleryFilter()
 }
 
@@ -181,6 +203,8 @@ defineExpose({
   toggle,
   isOverlay,
 })
+
+onUnmounted(() => clearTimeout(searchTimer))
 </script>
 
 <style scoped>
@@ -228,6 +252,15 @@ defineExpose({
   --smart-checkbox--color-checked: #8a9cff;
   --smart-checkbox--color-checked--hover: #b6c1ff;
   --smart-checkbox--label--color: #e6e8f0;
+}
+
+.gallery-filter-search {
+  --smart-input--color: #e6e8f0;
+  --smart-input--bg-color: rgba(255, 255, 255, 0.06);
+  --smart-input--border-color: #575e68;
+  --smart-input--border-color--focus: #8a9cff;
+  --smart-input--placeholder--color: #808daa;
+  --smart-input--border-radius: 8px;
 }
 
 .gallery-filter-label {

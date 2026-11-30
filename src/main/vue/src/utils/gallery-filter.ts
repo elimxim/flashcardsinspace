@@ -18,6 +18,7 @@ export interface GalleryFilter {
   audio: boolean
   dueToday: boolean
   dueTomorrow: boolean
+  text: string
 }
 
 export function emptyGalleryFilter(): GalleryFilter {
@@ -31,6 +32,7 @@ export function emptyGalleryFilter(): GalleryFilter {
     audio: false,
     dueToday: false,
     dueTomorrow: false,
+    text: '',
   }
 }
 
@@ -76,12 +78,21 @@ function isDueShown(
   )
 }
 
+function isTextShown(flashcard: Flashcard, filter: GalleryFilter): boolean {
+  const text = filter.text.trim().toLocaleLowerCase()
+  if (text.length === 0) return true
+  return [flashcard.frontSide, flashcard.backSide].some((side) =>
+    side?.toLocaleLowerCase().includes(text),
+  )
+}
+
 export function matchesGalleryFilter(
   flashcard: Flashcard,
   filter: GalleryFilter,
   context: GalleryFilterContext,
   skipped?: GalleryFilterGroup,
 ): boolean {
+  if (!isTextShown(flashcard, filter)) return false
   if (skipped !== 'selected' && filter.selected && !isSelected(flashcard, context)) return false
   if (skipped !== 'pictures' && filter.pictures && !context.hasPicture(flashcard.id)) return false
   if (skipped !== 'audio' && filter.audio && !context.hasAudio(flashcard.id)) return false

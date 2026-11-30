@@ -80,6 +80,18 @@ describe('matchesGalleryFilter', () => {
 
     expect(shown).toEqual([s2, s3])
   })
+
+  it('should show a flashcard whose front or back side contains the text, ignoring case', () => {
+    const cat = { ...s1, frontSide: 'Cat', backSide: 'Kot' }
+    const dog = { ...s2, frontSide: 'Dog', backSide: 'Pies' }
+    const kitten = { ...s3, frontSide: 'Kitten', backSide: 'Kotek' }
+
+    const shown = [cat, dog, kitten].filter((f) =>
+      matchesGalleryFilter(f, filter({ text: '  KOT ' }), context()),
+    )
+
+    expect(shown).toEqual([cat, kitten])
+  })
 })
 
 describe('countGalleryFilter', () => {
@@ -125,6 +137,15 @@ describe('countGalleryFilter', () => {
     )
 
     expect(counts.selected).toBe(1)
+  })
+
+  it('should narrow the stage counts by the text', () => {
+    const cards = [{ ...s1, frontSide: 'Cat' }, { ...s2, frontSide: 'Dog' }]
+
+    const counts = countGalleryFilter(cards, filter({ text: 'cat' }), context())
+
+    expect(counts.stages.get(learningStages.S1.name)).toBe(1)
+    expect(counts.stages.get(learningStages.S2.name)).toBeUndefined()
   })
 })
 
