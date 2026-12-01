@@ -256,6 +256,7 @@ onUnmounted(() => {
 }
 
 .sort-menu-trigger:disabled {
+  color: #a3a3a3;
   background: rgba(50, 51, 74, 0.15);
   cursor: default;
 }
