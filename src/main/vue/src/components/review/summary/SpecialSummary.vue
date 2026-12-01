@@ -1,9 +1,5 @@
 <template>
-  <ReviewSummary
-    :title="title"
-    :with-shadow="!outerSpace"
-    :class="{ 'special-summary--outer-space': outerSpace }"
-  >
+  <ReviewSummary :title="title" :class="{ 'special-summary--outer-space': outerSpace }">
     <CometBorder v-if="outerSpace" />
     <div class="special-summary">
       <div class="special-clock">
@@ -145,5 +141,39 @@ const pieces = computed<DoughnutPiece[]>(() => [
 .special-right-button {
   margin-top: 4px;
   grid-column: 3 / -1;
+}
+
+@media (max-width: 600px) {
+  .special-summary {
+    grid-template-rows: auto minmax(240px, 1fr) auto;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .special-clock {
+    grid-column: 1 / -1;
+  }
+
+  .special-chart-wrapper {
+    grid-column: 1 / -1;
+  }
+
+  .special-chart {
+    aspect-ratio: auto;
+  }
+
+  .special-left-button {
+    grid-column: 1 / 2;
+  }
+
+  .special-central-button {
+    grid-column: 1 / -1;
+  }
+
+  .special-right-button {
+    grid-column: 2 / -1;
+  }
 }
 </style>

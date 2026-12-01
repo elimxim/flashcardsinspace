@@ -1,17 +1,8 @@
 <template>
-  <ReviewSummary :title="title" with-shadow>
+  <ReviewSummary :title="title">
     <div class="lightspeed-summary">
-      <div class="lightspeed-info">
-        <div class="lightspeed-clock">
-          <Clock :time="elapsedTime" top-label="Elapsed" with-shadow />
-        </div>
-        <SummaryAnswerStats
-          class="lightspeed-stats"
-          title="Overall"
-          :correct="correct"
-          :incorrect="incorrect"
-          :total="total"
-        />
+      <div class="lightspeed-clock">
+        <Clock :time="elapsedTime" top-label="Elapsed" with-shadow />
       </div>
       <div class="lightspeed-chart-wrapper">
         <div class="lightspeed-chart">
@@ -39,7 +30,6 @@ import DoughnutChart, { type DoughnutPiece } from '@/components/common/DoughnutC
 import SmartButton from '@/components/common/SmartButton.vue'
 import Clock from '@/components/common/Clock.vue'
 import ReviewSummary from '@/components/review/summary/ReviewSummary.vue'
-import SummaryAnswerStats from '@/components/review/summary/SummaryAnswerStats.vue'
 import { deckEmptyMessage, deckNotEmptyMessage } from '@/core-logic/review-logic.ts'
 import { computed } from 'vue'
 
@@ -86,24 +76,12 @@ const pieces = computed<DoughnutPiece[]>(() => [
   container-type: inline-size;
 }
 
-.lightspeed-info {
-  grid-column: 1 / 3;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(8px, 1.8cqw, 12px);
-}
-
 .lightspeed-clock {
+  grid-column: 1 / 3;
+  align-self: center;
   display: flex;
-  align-items: flex-start;
   justify-content: center;
   --stopwatch--bg: none;
-}
-
-.lightspeed-stats {
-  flex: 1;
 }
 
 .lightspeed-chart-wrapper {
@@ -134,5 +112,40 @@ const pieces = computed<DoughnutPiece[]>(() => [
 .lightspeed-right-button {
   margin-top: 4px;
   grid-column: 3 / -1;
+}
+
+@media (max-width: 600px) {
+  .lightspeed-summary {
+    grid-template-rows: auto minmax(240px, 1fr) auto;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .lightspeed-clock {
+    grid-column: 1 / -1;
+  }
+
+  .lightspeed-chart-wrapper {
+    grid-column: 1 / -1;
+  }
+
+  /* A square chart would make its row as tall as it is wide; the ring stays round anyway */
+  .lightspeed-chart {
+    aspect-ratio: auto;
+  }
+
+  .lightspeed-left-button {
+    grid-column: 1 / 2;
+  }
+
+  .lightspeed-central-button {
+    grid-column: 1 / -1;
+  }
+
+  .lightspeed-right-button {
+    grid-column: 2 / -1;
+  }
 }
 </style>

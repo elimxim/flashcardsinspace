@@ -287,7 +287,7 @@ const legendItems = computed(() => {
   width: 100%;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
   container-type: size;
 }
 
@@ -344,13 +344,13 @@ const legendItems = computed(() => {
 }
 
 .doughnut-total {
-  font-size: 1.5rem;
+  font-size: clamp(1.5rem, 12cqmin, 2.5rem);
   font-weight: 700;
   color: var(--d-chart--total--color);
 }
 
 .doughnut-total-label {
-  font-size: 0.7rem;
+  font-size: clamp(0.7rem, 4cqmin, 0.9rem);
   text-transform: uppercase;
   color: var(--d-chart--text--color);
 }

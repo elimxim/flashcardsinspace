@@ -1,19 +1,22 @@
 <template>
-  <ReviewSummary :title="`Quiz Round ${round}`" with-shadow>
+  <ReviewSummary :title="`Quiz Round ${round}`">
     <div class="quiz-summary">
       <div class="quiz-info">
         <div class="quiz-clock">
           <Clock :time="elapsedTime" top-label="Round Time" with-shadow />
         </div>
-        <div v-if="elapsedTotalTime" class="quiz-clock">
+        <div class="quiz-clock">
           <Clock :time="elapsedTotalTime" top-label="Total Time" with-shadow />
         </div>
-        <SummaryAnswerStats
-          class="quiz-stats"
-          title="Overall"
-          :correct="overallCorrect"
-          :incorrect="overallIncorrect"
-        />
+        <div class="quiz-stats">
+          <div class="quiz-stats-title">Overall Summary</div>
+          <SplitProgressbar :left="answersCorrect" :right="answersIncorrect" />
+          <SplitProgressbar
+            :left="flashcardsTotal"
+            :right="flashcardsRemaining"
+            :left-share="flashcardsDoneShare"
+          />
+        </div>
       </div>
       <div class="quiz-chart-wrapper">
         <div class="quiz-chart">
@@ -34,7 +37,7 @@
           auto-blur
         />
       </div>
-      <div class="quiz-right-button">
+      <div v-if="roundRemaining > 0 || roundIncorrect > 0" class="quiz-right-button">
         <SmartButton
           v-if="roundRemaining > 0"
           text="Continue"
@@ -60,8 +63,10 @@
 import DoughnutChart, { type DoughnutPiece } from '@/components/common/DoughnutChart.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
 import Clock from '@/components/common/Clock.vue'
+import SplitProgressbar, {
+  type SplitProgressbarSide,
+} from '@/components/common/SplitProgressbar.vue'
 import ReviewSummary from '@/components/review/summary/ReviewSummary.vue'
-import SummaryAnswerStats from '@/components/review/summary/SummaryAnswerStats.vue'
 import { computed } from 'vue'
 
 const props = withDefaults(
@@ -83,6 +88,37 @@ const props = withDefaults(
     onBack: () => {},
     onFinish: () => {},
   },
+)
+
+const answersCorrect = computed<SplitProgressbarSide>(() => ({
+  label: 'Correct',
+  count: props.overallCorrect,
+  color: '#4caf50',
+}))
+
+const answersIncorrect = computed<SplitProgressbarSide>(() => ({
+  label: 'Incorrect',
+  count: props.overallIncorrect,
+  color: '#f44336',
+}))
+
+const remainingCount = computed(() => props.roundIncorrect + props.roundRemaining)
+const totalCount = computed(() => props.overallCorrect + remainingCount.value)
+
+const flashcardsTotal = computed<SplitProgressbarSide>(() => ({
+  label: 'Total',
+  count: totalCount.value,
+  color: 'var(--calm-button--bg-color--hover)',
+}))
+
+const flashcardsRemaining = computed<SplitProgressbarSide>(() => ({
+  label: 'Remaining',
+  count: remainingCount.value,
+  color: 'rgb(225, 228, 240)',
+}))
+
+const flashcardsDoneShare = computed(() =>
+  totalCount.value === 0 ? 0 : props.overallCorrect / totalCount.value,
 )
 
 const pieces = computed<DoughnutPiece[]>(() => [
@@ -140,6 +176,23 @@ const pieces = computed<DoughnutPiece[]>(() => [
 
 .quiz-stats {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+}
+
+/* Matches the clocks' top labels */
+.quiz-stats-title {
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.05rem;
+  text-transform: uppercase;
+  text-align: center;
+  color: #6a6a6a;
 }
 
 .quiz-clock {
@@ -162,5 +215,59 @@ const pieces = computed<DoughnutPiece[]>(() => [
 .quiz-right-button {
   margin-top: 4px;
   grid-column: 3 / -1;
+}
+
+@media (max-width: 600px) {
+  .quiz-summary {
+    grid-template-rows: auto minmax(240px, 1fr) auto auto;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .quiz-info {
+    display: contents;
+  }
+
+  .quiz-clock {
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .quiz-stats {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    --split-progressbar--height: 16px;
+    --split-progressbar--count--font-size: 0.7rem;
+  }
+
+  .quiz-stats-title {
+    font-size: 0.7rem;
+  }
+
+  .quiz-chart-wrapper {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .quiz-chart {
+    aspect-ratio: auto;
+  }
+
+  .quiz-left-button {
+    grid-row: 4;
+    grid-column: 1 / 2;
+  }
+
+  .quiz-central-button {
+    grid-row: 4;
+    grid-column: 1 / -1;
+  }
+
+  .quiz-right-button {
+    grid-row: 4;
+    grid-column: 2 / -1;
+  }
 }
 </style>
