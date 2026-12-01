@@ -95,6 +95,12 @@ const currentLabel = computed(() => {
   position: relative;
 }
 
+.checkbox-input:focus-visible + .checkbox-icon-container {
+  outline: 2px solid var(--chkbx--color-checked);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .checkbox-icon {
   font-size: var(--chkbx--size);
   transition:
