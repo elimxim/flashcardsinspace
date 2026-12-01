@@ -1,24 +1,33 @@
 import { computed, type MaybeRefOrGetter, ref, toValue } from 'vue'
 import { ReviewSessionType } from '@/core-logic/review-logic.ts'
 import { loadReversedReviewsFromCookies, saveReversedReviewsToCookies } from '@/utils/cookies.ts'
+import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 
 export const REVERSE_HOLD_TIME = 0.8
 
-const reversedReviews = ref(new Set(loadReversedReviewsFromCookies()))
+const reversedReviews = ref(new Map<number, Set<string>>())
+
+function loadReversedReviews(setId: number): Set<string> {
+  return reversedReviews.value.get(setId) ?? new Set(loadReversedReviewsFromCookies(setId))
+}
 
 export function useReverseMode(sessionType: MaybeRefOrGetter<ReviewSessionType | undefined>) {
+  const flashcardStore = useFlashcardStore()
+
   const reversed = computed(() => {
     const type = toValue(sessionType)
-    return type !== undefined && reversedReviews.value.has(type)
+    const setId = flashcardStore.flashcardSet?.id
+    return type !== undefined && setId !== undefined && loadReversedReviews(setId).has(type)
   })
 
   function toggle() {
     const type = toValue(sessionType)
-    if (type === undefined) return
-    const next = new Set(reversedReviews.value)
+    const setId = flashcardStore.flashcardSet?.id
+    if (type === undefined || setId === undefined) return
+    const next = new Set(loadReversedReviews(setId))
     if (!next.delete(type)) next.add(type)
-    reversedReviews.value = next
-    saveReversedReviewsToCookies([...next])
+    reversedReviews.value.set(setId, next)
+    saveReversedReviewsToCookies(setId, [...next])
   }
 
   return { reversed, toggle }

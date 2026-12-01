@@ -90,13 +90,25 @@ function loadGalleryZoomFromCookies(): number | undefined {
   return value >= 0 && value <= 1 ? value : undefined
 }
 
-function saveReversedReviewsToCookies(value: string[]) {
-  saveCookie(COOKIE_REVERSED_REVIEWS, value.join(','), 365)
+function reversedReviewsCookieName(setId: number): string {
+  return `${COOKIE_REVERSED_REVIEWS}.${setId}`
 }
 
-function loadReversedReviewsFromCookies(): string[] {
-  const value = loadCookie(COOKIE_REVERSED_REVIEWS)
+function saveReversedReviewsToCookies(setId: number, value: string[]) {
+  if (value.length > 0) {
+    saveCookie(reversedReviewsCookieName(setId), value.join(','), 365)
+  } else {
+    removeCookie(reversedReviewsCookieName(setId))
+  }
+}
+
+function loadReversedReviewsFromCookies(setId: number): string[] {
+  const value = loadCookie(reversedReviewsCookieName(setId))
   return value ? value.split(',') : []
+}
+
+function removeReversedReviewsCookie(setId: number) {
+  removeCookie(reversedReviewsCookieName(setId))
 }
 
 function loadLoggingEnabledFromCookies(): boolean {
@@ -130,6 +142,7 @@ export {
   loadGalleryZoomFromCookies,
   saveReversedReviewsToCookies,
   loadReversedReviewsFromCookies,
+  removeReversedReviewsCookie,
   loadLoggingEnabledFromCookies,
   saveLoggingEnabledToCookies,
 }

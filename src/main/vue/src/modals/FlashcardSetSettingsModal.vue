@@ -109,6 +109,7 @@ import { copyFlashcardSet, flashcardSetStatuses } from '@/core-logic/flashcard-l
 import { useChronoStore } from '@/stores/chrono-store.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
+import { removeReversedReviewsCookie } from '@/utils/cookies.ts'
 
 const toggleStore = useToggleStore()
 const toaster = useSpaceToaster()
@@ -206,6 +207,7 @@ async function removeFlashcardSet(): Promise<boolean> {
   return await sendFlashcardSetRemovalRequest(removedSet.id)
     .then(() => {
       flashcardSetStore.removeSet(removedSet)
+      removeReversedReviewsCookie(removedSet.id)
       toaster.bakeSuccess('Success', 'Flashcard Set removed', 400)
       return true
     })

@@ -53,7 +53,7 @@ URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth.
 - A session is finished only by `finishReview()` (exit button, `onBeforeRouteLeave`, `onUnmounted`), and only once — the backend rejects a second finish with `SAF400`. `clear()` and `destroyReviewStore` go in `onUnmounted`, not the route guard.
 - Lightspeed answers never wait for the server: they go into a `FlashcardProgressSync` (`flashcard-progress-sync.ts`), which sends them in the background as bulk updates, one request at a time, latest state per flashcard. Each bulk carries the session update from `attendant.attach(ids)` (`?sessionId=` + `sessionRequest`, same transaction). The store and `attendant.track` are updated only from its `onSaved`, and `finishReview` must `flush()` it before finishing the session or completing the day.
 - In review, media (audio/pictures) is fetched only by the review store's `FlashcardMediaPrefetcher`. Elsewhere (e.g. the gallery) use `fetchFlashcardMedia`, which the prefetcher is built on.
-- Reverse mode (front/back swapped) reaches the review page only as the `?reversed=true` query param. The control panel saves it per session type in a cookie via `useReverseMode`; the gallery's Review Selected modal asks each time and saves nothing.
+- Reverse mode (front/back swapped) reaches the review page only as the `?reversed=true` query param. The control panel saves it per flashcard set and session type in a cookie via `useReverseMode`; the gallery's Review Selected modal asks each time and saves nothing.
 
 ## Backend Notes
 
