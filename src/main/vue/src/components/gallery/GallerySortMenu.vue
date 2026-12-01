@@ -284,7 +284,6 @@ onUnmounted(() => {
   }
 }
 
-/* the rows have fixed heights, so the inline menu's height is known and can transition */
 .sort-menu-popover,
 .sort-menu-inline {
   --sort-menu--category-row-height: 56px;
