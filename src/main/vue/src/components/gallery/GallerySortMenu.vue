@@ -24,11 +24,15 @@
           v-if="open"
           ref="panelWrapper"
           :class="inline ? 'sort-menu-inline' : 'sort-menu-popover'"
+          :style="{ '--sort-menu--options': gallerySortOptions.length }"
         >
           <div class="sort-menu-panel" role="menu">
             <div
               class="sort-menu-row sort-menu-row--category"
-              :class="{ 'sort-menu-row--active': !sort }"
+              :class="{
+                'sort-menu-row--active': !sort,
+                'sort-menu-row--pressed': pressedRow === DEFAULT_ROW,
+              }"
             >
               <button
                 type="button"
@@ -46,14 +50,18 @@
               v-for="option in gallerySortOptions"
               :key="option.key"
               class="sort-menu-row sort-menu-row--option"
-              :class="{ 'sort-menu-row--active': sort?.key === option.key }"
-              @click="choose(option.key, optionDirections[option.key])"
+              :class="{
+                'sort-menu-row--active': sort?.key === option.key,
+                'sort-menu-row--pressed': pressedRow === option.key,
+              }"
+              @click="chooseRow(option.key)"
             >
               <span class="sort-menu-row-name">
                 <font-awesome-icon :icon="option.icon" class="sort-menu-row-icon" />
                 <span class="sort-menu-row-label">{{ option.label }}</span>
               </span>
               <SplitButton
+                :ref="(el) => setSplitButton(option.key, el)"
                 :parts="[
                   { value: 'asc', label: option.ascLabel },
                   { value: 'desc', label: option.descLabel },
@@ -74,7 +82,7 @@
 <script setup lang="ts">
 import Toggle from '@/components/common/Toggle.vue'
 import SplitButton from '@/components/common/SplitButton.vue'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { type ComponentPublicInstance, computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   type GallerySort,
   type GallerySortDirection,
@@ -97,6 +105,15 @@ const props = withDefaults(
 )
 
 const INLINE_BELOW_WIDTH = 520
+// as long as a row's press, which outlasts a SplitButton's
+const PRESS_MS = 300
+const DEFAULT_ROW = 'default'
+
+type RowKey = GallerySortKey | typeof DEFAULT_ROW
+
+interface SplitButtonHandle {
+  press: (direction: GallerySortDirection) => void
+}
 
 const root = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
@@ -131,15 +148,40 @@ watch(
   { immediate: true },
 )
 
+const pressedRow = ref<RowKey>()
+const splitButtons = new Map<GallerySortKey, SplitButtonHandle>()
+
+function setSplitButton(key: GallerySortKey, el: Element | ComponentPublicInstance | null) {
+  if (el) {
+    splitButtons.set(key, el as unknown as SplitButtonHandle)
+  } else {
+    splitButtons.delete(key)
+  }
+}
+
+let closeTimer: ReturnType<typeof setTimeout> | undefined
+
+function closeAfterPress(row: RowKey) {
+  pressedRow.value = row
+  clearTimeout(closeTimer)
+  closeTimer = setTimeout(close, PRESS_MS)
+}
+
 function choose(key: GallerySortKey, direction: GallerySortDirection) {
   optionDirections.value[key] = direction
   sort.value = { key, direction }
-  close()
+  closeAfterPress(key)
+}
+
+function chooseRow(key: GallerySortKey) {
+  const direction = optionDirections.value[key]
+  splitButtons.get(key)?.press(direction)
+  choose(key, direction)
 }
 
 function chooseDefault() {
   sort.value = undefined
-  close()
+  closeAfterPress(DEFAULT_ROW)
 }
 
 function onPointerDown(event: PointerEvent) {
@@ -161,6 +203,8 @@ function removeListeners() {
 }
 
 watch(open, (isOpen) => {
+  clearTimeout(closeTimer)
+  pressedRow.value = undefined
   if (isOpen) {
     document.addEventListener('pointerdown', onPointerDown, true)
     document.addEventListener('keydown', onKeydown, true)
@@ -181,6 +225,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  clearTimeout(closeTimer)
   removeListeners()
   resizeObserver.disconnect()
 })
@@ -239,7 +284,17 @@ onUnmounted(() => {
   }
 }
 
+/* the rows have fixed heights, so the inline menu's height is known and can transition */
+.sort-menu-popover,
+.sort-menu-inline {
+  --sort-menu--category-row-height: 56px;
+  --sort-menu--option-row-height: 52px;
+}
+
 .sort-menu-popover {
+  --sort-menu-row--bg-hover: #f3f4f9;
+  --sort-menu-row--bg-active: #eef0fb;
+  --sort-menu-row--bg-press: #e6e9fa;
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
@@ -262,15 +317,25 @@ onUnmounted(() => {
   border-radius: 0 0 14px 14px;
 }
 
-/* inline, the rows sit right on the viewer, between its toolbar and the groups */
+/* inline, the rows sit right on the viewer, between its toolbar and the groups. The panel
+   sits on the bottom edge, so as the height folds the rows slide up under the toolbar */
 .sort-menu-inline {
-  display: grid;
-  grid-template-rows: 1fr;
+  --sort-menu-row--bg-hover: rgba(73, 74, 108, 0.05);
+  --sort-menu-row--bg-active: rgba(73, 74, 108, 0.08);
+  --sort-menu-row--bg-press: rgba(73, 74, 108, 0.11);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* + the panel's bottom border */
+  height: calc(
+    var(--sort-menu--category-row-height) +
+      var(--sort-menu--options) * var(--sort-menu--option-row-height) + 1px
+  );
+  overflow: hidden;
 }
 
 .sort-menu-inline .sort-menu-panel {
-  min-height: 0;
-  overflow: hidden;
+  flex-shrink: 0;
   border-bottom: 1px solid rgba(47, 51, 64, 0.2);
 }
 
@@ -289,32 +354,22 @@ onUnmounted(() => {
 }
 
 .sort-menu-row--option {
+  height: var(--sort-menu--option-row-height);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .sort-menu-row--option:hover,
   .sort-menu-row--category:has(.sort-menu-row-main:hover) {
-    background: #f3f4f9;
-  }
-
-  .sort-menu-inline .sort-menu-row--option:hover,
-  .sort-menu-inline .sort-menu-row--category:has(.sort-menu-row-main:hover) {
-    background: rgba(73, 74, 108, 0.05);
+    background: var(--sort-menu-row--bg-hover);
   }
 
   .sort-menu-row--option.sort-menu-row--active:hover,
   .sort-menu-row--category.sort-menu-row--active:has(.sort-menu-row-main:hover) {
-    background: #e6e9fa;
-  }
-
-  .sort-menu-inline .sort-menu-row--option.sort-menu-row--active:hover,
-  .sort-menu-inline .sort-menu-row--category.sort-menu-row--active:has(.sort-menu-row-main:hover) {
-    background: rgba(73, 74, 108, 0.11);
+    background: var(--sort-menu-row--bg-press);
   }
 }
 
-/* the selected half takes the colors of the toolbar's Sort and Select buttons */
 .sort-menu-split {
   --split-button--part-width: 74px;
   --split-button--part-padding-y: 10px;
@@ -328,6 +383,7 @@ onUnmounted(() => {
 }
 
 .sort-menu-row--category {
+  height: var(--sort-menu--category-row-height);
   padding: 10px;
 }
 
@@ -336,11 +392,18 @@ onUnmounted(() => {
 }
 
 .sort-menu-row--active {
-  background: #eef0fb;
+  background: var(--sort-menu-row--bg-active);
 }
 
-.sort-menu-inline .sort-menu-row--active {
-  background: rgba(73, 74, 108, 0.08);
+.sort-menu-row--pressed {
+  animation: sort-menu-row-press 0.3s ease-out;
+}
+
+@keyframes sort-menu-row-press {
+  0%,
+  40% {
+    background: var(--sort-menu-row--bg-press);
+  }
 }
 
 .sort-menu-row-name {
@@ -433,20 +496,24 @@ onUnmounted(() => {
   }
 }
 
+/* like the sidebar: the rows slide out from under the toolbar as their room opens,
+   at one even pace both ways, so the groups below move with them. The slide comes from
+   the height alone: a transform on the panel would run on the compositor, out of step
+   with the folding height, and the last row would vanish before the rest */
 .sort-menu-inline-enter-active,
 .sort-menu-inline-leave-active {
-  transition:
-    grid-template-rows 0.28s cubic-bezier(0.2, 0.8, 0.3, 1),
-    opacity 0.2s ease-out;
-}
-
-.sort-menu-inline-leave-active {
-  transition-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+  transition: height 0.35s ease-in-out;
 }
 
 .sort-menu-inline-enter-from,
 .sort-menu-inline-leave-to {
-  grid-template-rows: 0fr;
-  opacity: 0;
+  height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sort-menu-inline-enter-active,
+  .sort-menu-inline-leave-active {
+    transition: none;
+  }
 }
 </style>

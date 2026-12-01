@@ -1,5 +1,5 @@
 <template>
-  <span class="split-button split-button--theme" role="group">
+  <span ref="root" class="split-button split-button--theme" role="group">
     <button
       v-for="part in parts"
       :key="part.value"
@@ -7,7 +7,7 @@
       class="split-button-part"
       :class="{ 'split-button-part--selected': part.value === selected }"
       :aria-pressed="part.value === selected"
-      @click="emit('pick', part.value)"
+      @click="pick(part.value)"
     >
       {{ part.label }}
     </button>
@@ -22,7 +22,9 @@ export interface SplitButtonPart<V extends string> {
 </script>
 
 <script setup lang="ts" generic="T extends string">
-defineProps<{
+import { ref } from 'vue'
+
+const props = defineProps<{
   parts: SplitButtonPart<T>[]
   selected: T
 }>()
@@ -30,6 +32,35 @@ defineProps<{
 const emit = defineEmits<{
   pick: [value: T]
 }>()
+
+const PRESS_MS = 120
+
+const root = ref<HTMLElement>()
+
+function pick(value: T) {
+  press(value)
+  emit('pick', value)
+}
+
+function press(value: T) {
+  const part = root.value?.children[props.parts.findIndex((p) => p.value === value)]
+  if (!(part instanceof HTMLElement)) return
+
+  const style = getComputedStyle(part)
+  const cssVar = (name: string) => style.getPropertyValue(name).trim()
+  const wasSelected = value === props.selected
+  const pressed = {
+    color: cssVar(wasSelected ? '--splt-btn--color--selected' : '--splt-btn--color--hover'),
+    backgroundColor: cssVar(
+      wasSelected ? '--splt-btn--bg--selected--hover' : '--splt-btn--bg--hover',
+    ),
+  }
+
+  part.getAnimations().forEach((animation) => animation.cancel())
+  part.animate([pressed, pressed], PRESS_MS)
+}
+
+defineExpose({ press })
 </script>
 
 <style scoped>
