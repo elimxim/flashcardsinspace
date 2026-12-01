@@ -22,7 +22,7 @@
         </div>
       </template>
     </AwesomeButton>
-    <WidgetReviewBadge :reversed="reversed" />
+    <WidgetReviewBadge :reversed="reversed" :disabled="flashcardsCount === 0" />
   </div>
 </template>
 

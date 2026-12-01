@@ -12,6 +12,15 @@
   --awesome-button--border-radius: 6px;
 }
 
+.cp-widget.awesome-button--disabled .cp-text {
+  color: var(--cp--text--color--inactive);
+}
+
+.cp-widget.awesome-button--disabled .cp-count-box {
+  color: var(--cp--text--color--inactive);
+  background: rgba(255, 255, 255, 0.35);
+}
+
 .cp-widget--special-stage {
   --awesome-button--icon--size: 44px;
 }

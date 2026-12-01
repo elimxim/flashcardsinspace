@@ -23,7 +23,7 @@
       await-tap-animation
       fill-space
     />
-    <WidgetReviewBadge style="z-index: 4" :reversed="reversed" />
+    <WidgetReviewBadge style="z-index: 4" :reversed="reversed" :disabled="disabled" />
     <div class="curtain">
       <div class="curtain-text">
         <template v-if="!disabled"> Start Review </template>
@@ -72,7 +72,7 @@ function toggleReversedAndDropCurtain() {
   --awesome-button--icon--color--disabled: var(--cp--text--color);
   --awesome-button--bg: var(--cp--launch--color);
   --awesome-button--bg--hover: var(--cp--widget--color--active);
-  --awesome-button--bg--disabled: var(--cp--widget--color--inactive);
+  --awesome-button--bg--disabled: var(--cp--launch--color--inactive);
   --awesome-button--bg--held: var(--cp--launch--color--reversed);
   --awesome-button--bg--held--hover: var(--cp--widget--color--reversed--active);
   --awesome-button--border: 1px solid var(--cp--border-color);
@@ -127,6 +127,15 @@ function toggleReversedAndDropCurtain() {
 
 .launch-button--lifted .curtain {
   transform: translateY(-100%);
+}
+
+.launch-button--disabled .curtain {
+  border-color: var(--cp--curtain--border-color--inactive);
+}
+
+.launch-button--disabled .curtain-text {
+  color: var(--cp--curtain--text--color--inactive);
+  text-shadow: none;
 }
 
 .launch-button--disabled:hover .curtain {

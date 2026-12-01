@@ -15,7 +15,7 @@
         <div class="cp-text quiz-text">Start Quiz</div>
       </template>
     </AwesomeButton>
-    <WidgetReviewBadge :reversed="reversed" />
+    <WidgetReviewBadge :reversed="reversed" :disabled="!flashcardSet" />
   </div>
 </template>
 
