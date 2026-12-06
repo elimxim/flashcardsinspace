@@ -57,6 +57,16 @@
               {{ outerSpaceCount }}
             </div>
           </div>
+          <div class="modal-partition" />
+          <Toggle
+            :model-value="reversed"
+            class="quiz-reversed"
+            size="L"
+            track-length="S"
+            @update:model-value="toggleReversed"
+          >
+            <span class="quiz-toggle-label">Reversed</span>
+          </Toggle>
         </div>
       </div>
       <div class="modal-control-buttons">
@@ -115,7 +125,7 @@ const { flashcardSet } = storeToRefs(flashcardStore)
 const { flashcards } = storeToRefs(flashcardStore)
 const { currDay } = storeToRefs(chronoStore)
 
-const { reversed } = useReverseMode(ReviewSessionType.QUIZ)
+const { reversed, toggle: toggleReversed } = useReverseMode(ReviewSessionType.QUIZ)
 
 const includeUnknown = ref(false)
 const includeAttempted = ref(false)
@@ -241,7 +251,6 @@ onMounted(async () => {
 
 .quiz-stage-grid {
   display: grid;
-  grid-template-rows: repeat(4, 1fr);
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
@@ -309,6 +318,18 @@ onMounted(async () => {
   --awesome-button--icon--size: 1rem;
   --awesome-button--icon--color: #9bcdff;
   --awesome-button--icon--color--hover: #cfe9fb;
+}
+
+.quiz-reversed {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 4px;
+}
+
+.modal-partition {
+  grid-column: 1 / -1;
+  height: 1px;
+  background: rgba(47, 51, 64, 0.2);
 }
 
 .quiz-toggle-label {
