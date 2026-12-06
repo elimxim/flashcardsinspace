@@ -3,11 +3,16 @@
     <div class="viewer-toolbar">
       <span class="viewer-toolbar-info">{{ infoText }}</span>
       <div class="viewer-toolbar-actions">
-        <GallerySortMenu
-          v-model:sort="sort"
-          v-model:grouped="grouped"
-          inline-target="#gallery-sort-inline"
-          :disabled="!loaded || flashcards.length === 0"
+        <SmartButton
+          class="viewer-button viewer-button--select-all"
+          :text="allVisibleSelected ? 'Clear' : 'Select All'"
+          :disabled="visibleIds.length === 0"
+          :hidden="!selecting"
+          :on-click="toggleSelectAll"
+          bubble
+          clicked
+          rounded
+          auto-blur
         />
         <SmartButton
           class="viewer-button"
@@ -17,6 +22,12 @@
           :on-click="toggleSelecting"
           rounded
           auto-blur
+        />
+        <GallerySortMenu
+          v-model:sort="sort"
+          v-model:grouped="grouped"
+          inline-target="#gallery-sort-inline"
+          :disabled="!loaded || flashcards.length === 0"
         />
       </div>
     </div>
@@ -168,9 +179,17 @@ function badgeOf(flashcard: Flashcard) {
   return gallerySortBadge(flashcard, sort.value, currDay.value.chronodate)
 }
 
-const visibleCount = computed(() =>
-  sections.value.reduce((sum, section) => sum + section.flashcards.length, 0),
+const visibleIds = computed(() =>
+  sections.value.flatMap((section) => section.flashcards.map((flashcard) => flashcard.id)),
 )
+
+const visibleCount = computed(() => visibleIds.value.length)
+
+const allVisibleSelected = computed(() => {
+  if (visibleIds.value.length === 0) return false
+  const selected = new Set(selectedIds.value)
+  return visibleIds.value.every((id) => selected.has(id))
+})
 
 const selecting = ref(false)
 
@@ -182,7 +201,7 @@ const infoText = computed(() => {
     return count === 1 ? '1 flashcard' : `${count} flashcards`
   }
   const count = selectedIds.value.length
-  return count > 0 ? `${count} selected` : 'Select flashcards'
+  return `${count} selected`
 })
 
 const zoomOpen = ref(false)
@@ -202,6 +221,18 @@ function toggleSelecting() {
   selecting.value = !selecting.value
   if (!selecting.value) {
     selectedIds.value = []
+  }
+}
+
+function toggleSelectAll() {
+  if (allVisibleSelected.value) {
+    selectedIds.value = []
+  } else {
+    const selected = new Set(selectedIds.value)
+    selectedIds.value = [
+      ...selectedIds.value,
+      ...visibleIds.value.filter((id) => !selected.has(id)),
+    ]
   }
 }
 
@@ -335,6 +366,11 @@ onUnmounted(() => {
   --smart-button--bg--clicked: var(--calm-button--bg-color);
   --smart-button--bg--clicked--hover: var(--calm-button--bg-color--hover);
   --smart-button--bg--disabled: rgba(50, 51, 74, 0.15);
+}
+
+.viewer-button--select-all {
+  --smart-button--width: 90px;
+  --smart-button--bubble--gap: 8px;
 }
 
 .viewer-button--clear-filters {

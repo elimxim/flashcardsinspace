@@ -1,41 +1,44 @@
 <template>
-  <button
-    ref="button"
-    class="smart-button smart-button--theme appearance-none touch-callout-none select-none"
-    :class="{
-      'smart-button--loading': resolvedLoading,
-      'smart-button--disabled': disabled,
-      'smart-button--rounded': rounded,
-      'smart-button--fill-width': fillWidth,
-      'smart-button--fill-height': fillHeight,
-      'smart-button--fit-content': fitContent,
-      'smart-button--tapped': animatingOnTap,
-      'smart-button--clicked': clicked,
-    }"
-    :disabled="disabled"
-    :hidden="hidden"
-    v-bind="$attrs"
-    @mousedown="onMouseDown"
-    @mouseup="onMouseUp"
-    @mouseleave="onMouseLeave"
-    @touchstart="onTouchStart"
-    @touchend="onTouchEnd"
-    @click.stop="handleClick"
-    @contextmenu.prevent
-  >
-    <span class="smart-button-progress" :style="{ width: progressPercentage }" />
-    <span class="smart-button-title">
-      <span v-if="resolvedLoading">
-        <font-awesome-icon icon="fa-solid fa-spinner" spin-pulse class="smart-button-spinner" />
-      </span>
-      <template v-else>
-        <slot v-if="hasSlot" />
-        <span v-else>
-          {{ text }}
+  <Transition name="smart-button-bubble" :css="bubble">
+    <button
+      v-if="!bubble || !hidden"
+      ref="button"
+      class="smart-button smart-button--theme appearance-none touch-callout-none select-none"
+      :class="{
+        'smart-button--loading': resolvedLoading,
+        'smart-button--disabled': disabled,
+        'smart-button--rounded': rounded,
+        'smart-button--fill-width': fillWidth,
+        'smart-button--fill-height': fillHeight,
+        'smart-button--fit-content': fitContent,
+        'smart-button--tapped': animatingOnTap,
+        'smart-button--clicked': clicked,
+      }"
+      :disabled="disabled"
+      :hidden="hidden"
+      v-bind="$attrs"
+      @mousedown="onMouseDown"
+      @mouseup="onMouseUp"
+      @mouseleave="onMouseLeave"
+      @touchstart="onTouchStart"
+      @touchend="onTouchEnd"
+      @click.stop="handleClick"
+      @contextmenu.prevent
+    >
+      <span class="smart-button-progress" :style="{ width: progressPercentage }" />
+      <span class="smart-button-title">
+        <span v-if="resolvedLoading">
+          <font-awesome-icon icon="fa-solid fa-spinner" spin-pulse class="smart-button-spinner" />
         </span>
-      </template>
-    </span>
-  </button>
+        <template v-else>
+          <slot v-if="hasSlot" />
+          <span v-else>
+            {{ text }}
+          </span>
+        </template>
+      </span>
+    </button>
+  </Transition>
 </template>
 
 <script setup lang="ts">
@@ -48,6 +51,7 @@ const props = withDefaults(
     text?: string
     disabled?: boolean
     hidden?: boolean
+    bubble?: boolean
     clicked?: boolean
     rounded?: boolean
     holdTime?: number
@@ -64,6 +68,7 @@ const props = withDefaults(
     text: '',
     disabled: false,
     hidden: false,
+    bubble: false,
     clicked: false,
     rounded: false,
     holdTime: 0,
@@ -234,6 +239,7 @@ function handleGlobalMouseUp() {
   --s-btn--width: var(--smart-button--width, 100px);
   --s-btn--height: var(--smart-button--height, 40px);
   --s-btn--padding: var(--smart-button--padding, 0);
+  --s-btn--bubble--gap: var(--smart-button--bubble--gap, 0px);
   --s-btn--bg: var(--smart-button--bg, #323232);
   --s-btn--bg--hover: var(--smart-button--bg--hover, #515151);
   --s-btn--bg--progress: var(--smart-button--bg--progress, #515151);
@@ -360,5 +366,62 @@ function handleGlobalMouseUp() {
 .smart-button--fit-content {
   --smart-button--width: fit-content;
   --smart-button--height: fit-content;
+}
+
+.smart-button-bubble-enter-active {
+  animation: smart-button-bubble 0.55s both;
+}
+
+.smart-button-bubble-leave-active {
+  animation: smart-button-bubble 0.3s both reverse;
+}
+
+.smart-button-bubble-enter-active .smart-button-title {
+  white-space: nowrap;
+  animation: smart-button-bubble-title 0.55s both;
+}
+
+.smart-button-bubble-leave-active .smart-button-title {
+  white-space: nowrap;
+  animation: smart-button-bubble-title 0.3s both reverse;
+}
+
+@keyframes smart-button-bubble {
+  0% {
+    width: 0;
+    height: 0;
+    margin-inline-end: calc(-1 * var(--s-btn--bubble--gap));
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  15% {
+    width: var(--s-btn--height);
+    height: var(--s-btn--height);
+    margin-inline-end: 0;
+    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  100% {
+    width: var(--s-btn--width);
+    height: var(--s-btn--height);
+    margin-inline-end: 0;
+  }
+}
+
+@keyframes smart-button-bubble-title {
+  0%,
+  15% {
+    transform: scale(0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smart-button-bubble-enter-active,
+  .smart-button-bubble-leave-active,
+  .smart-button-bubble-enter-active .smart-button-title,
+  .smart-button-bubble-leave-active .smart-button-title {
+    animation: none;
+  }
 }
 </style>
