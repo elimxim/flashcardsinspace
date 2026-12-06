@@ -1,37 +1,33 @@
 <template>
   <Transition name="selection-actions">
     <div v-if="open" class="selection-actions">
-      <div class="selection-actions-track">
-        <div class="selection-actions-panel">
-          <div class="selection-actions-buttons scrollbar-hidden">
-            <span
-              v-for="action in actions"
-              :key="action.key"
-              class="selection-action"
-              :class="{ 'selection-action--unavailable': action.unavailableReason !== undefined }"
-              @pointerenter="hintedKey = action.key"
-              @pointerdown="hintedKey = action.key"
-              @pointerleave="onPointerLeave"
-            >
-              <SmartButton
-                class="selection-action-button"
-                :class="{ 'dangerous-button': action.danger, 'calm-button': action.calm }"
-                :disabled="busy || selectedFlashcards.length === 0 || !!action.unavailableReason"
-                :hold-time="action.danger ? CONFIRM_HOLD_TIME : 0"
-                :on-click="() => run(action)"
-                rounded
-                auto-blur
-              >
-                <span class="selection-action-content">
-                  <font-awesome-icon :icon="action.icon" />
-                  <span>{{ action.text }}</span>
-                </span>
-              </SmartButton>
+      <div class="selection-actions-buttons scrollbar-hidden">
+        <span
+          v-for="action in actions"
+          :key="action.key"
+          class="selection-action"
+          :class="{ 'selection-action--unavailable': action.unavailableReason !== undefined }"
+          @pointerenter="hintedKey = action.key"
+          @pointerdown="hintedKey = action.key"
+          @pointerleave="onPointerLeave"
+        >
+          <SmartButton
+            class="selection-action-button"
+            :class="{ 'dangerous-button': action.danger, 'calm-button': action.calm }"
+            :disabled="busy || selectedFlashcards.length === 0 || !!action.unavailableReason"
+            :hold-time="action.danger ? CONFIRM_HOLD_TIME : 0"
+            :on-click="() => run(action)"
+            rounded
+            auto-blur
+          >
+            <span class="selection-action-content">
+              <font-awesome-icon :icon="action.icon" />
+              <span>{{ action.text }}</span>
             </span>
-          </div>
-          <span class="selection-actions-hint">{{ hint }}</span>
-        </div>
+          </SmartButton>
+        </span>
       </div>
+      <span class="selection-actions-hint">{{ hint }}</span>
     </div>
   </Transition>
   <SelectedReviewModal :flashcards="selectedFlashcards" />
@@ -199,51 +195,30 @@ async function removeSelected() {
 
 <style scoped>
 .selection-actions {
-  display: grid;
-  grid-template-rows: 1fr;
-}
-
-.selection-actions-track {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.selection-actions-enter-active,
-.selection-actions-leave-active {
-  transition: grid-template-rows 0.25s ease;
-}
-
-.selection-actions-enter-active .selection-actions-panel,
-.selection-actions-leave-active .selection-actions-panel {
-  transition: transform 0.25s ease;
-}
-
-.selection-actions-enter-from,
-.selection-actions-leave-to {
-  grid-template-rows: 0fr;
-}
-
-.selection-actions-enter-from .selection-actions-panel,
-.selection-actions-leave-to .selection-actions-panel {
-  transform: translateY(100%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .selection-actions-enter-active,
-  .selection-actions-leave-active,
-  .selection-actions-enter-active .selection-actions-panel,
-  .selection-actions-leave-active .selection-actions-panel {
-    transition: none;
-  }
-}
-
-.selection-actions-panel {
+  height: 100px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
   padding: 8px 12px 20px 12px;
   border-top: 1px solid rgba(47, 51, 64, 0.15);
+}
+
+.selection-actions-enter-active,
+.selection-actions-leave-active {
+  transition: margin-bottom 0.3s ease-in-out;
+}
+
+.selection-actions-enter-from,
+.selection-actions-leave-to {
+  margin-bottom: -100px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-actions-enter-active,
+  .selection-actions-leave-active {
+    transition: none;
+  }
 }
 
 .selection-actions-buttons {
