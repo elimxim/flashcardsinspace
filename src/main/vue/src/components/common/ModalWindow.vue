@@ -27,9 +27,9 @@ const panel = ref<HTMLDivElement>()
   display: flex;
   flex-direction: column;
   border-radius: 8px;
-  width: clamp(240px, 92vw, 540px);
+  width: clamp(240px, 92vw, 560px);
   min-width: 240px;
-  height: clamp(360px, 90vh, 480px);
+  height: clamp(360px, 90vh, 490px);
   min-height: 360px;
   padding: 8px;
   user-select: none;
