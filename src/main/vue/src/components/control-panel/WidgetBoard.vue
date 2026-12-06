@@ -34,7 +34,7 @@ onMounted(() => {
 
 <style scoped>
 .control-outer-space-panel {
-  flex: 0 0 14%;
+  flex: 0 0 max(14%, 80px);
   overflow: hidden;
 }
 </style>
