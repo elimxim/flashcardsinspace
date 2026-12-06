@@ -237,6 +237,7 @@ function handleGlobalMouseUp() {
   --s-btn--spinner--color: var(--smart-button--spinner--color, #a3a3a3);
   --s-btn--spinner--size: var(--smart-button--spinner--size, 24px);
   --s-btn--width: var(--smart-button--width, 100px);
+  --s-btn--min-width: var(--smart-button--min-width, 0);
   --s-btn--height: var(--smart-button--height, 40px);
   --s-btn--padding: var(--smart-button--padding, 0);
   --s-btn--bubble--gap: var(--smart-button--bubble--gap, 0px);
@@ -258,6 +259,7 @@ function handleGlobalMouseUp() {
   outline: var(--s-btn--border-width) solid var(--s-btn--border-color);
   position: relative;
   width: var(--s-btn--width);
+  min-width: var(--s-btn--min-width);
   height: var(--s-btn--height);
   cursor: pointer;
   overflow: hidden;

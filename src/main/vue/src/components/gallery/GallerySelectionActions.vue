@@ -240,6 +240,7 @@ async function removeSelected() {
 
 .selection-action-button {
   --smart-button--width: fit-content;
+  --smart-button--min-width: 90px;
   --smart-button--padding: 0 10px;
   --smart-button--height: 40px;
   --smart-button--title--font-size: 14px;
