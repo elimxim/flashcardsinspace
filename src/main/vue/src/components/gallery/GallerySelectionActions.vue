@@ -30,12 +30,12 @@
       <span class="selection-actions-hint">{{ hint }}</span>
     </div>
   </Transition>
-  <SelectedReviewModal :flashcards="selectedFlashcards" />
+  <SelectedViewModal :flashcards="selectedFlashcards" />
 </template>
 
 <script setup lang="ts">
 import SmartButton from '@/components/common/SmartButton.vue'
-import SelectedReviewModal from '@/modals/SelectedReviewModal.vue'
+import SelectedViewModal from '@/modals/SelectedViewModal.vue'
 import { type Flashcard } from '@/model/flashcard.ts'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
@@ -107,8 +107,8 @@ const actions = computed<SelectionAction[]>(() => [
   },
   {
     key: 'review',
-    text: 'Review',
-    icon: 'fa-solid fa-circle-play',
+    text: 'View',
+    icon: 'fa-solid fa-eye',
     calm: true,
     unavailableReason: reviewUnavailableReason.value,
     run: async () => useToggleStore().toggleSelectedReview(),
