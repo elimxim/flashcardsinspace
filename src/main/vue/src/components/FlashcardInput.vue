@@ -98,7 +98,7 @@ const invalid = computed(
 )
 
 const EXPANSION_TRANSITION_MS = 300
-const expansionTransition = `${EXPANSION_TRANSITION_MS}ms`
+const expansionTransitionMs = `${EXPANSION_TRANSITION_MS}ms`
 
 function validate() {
   frontRef.value?.validate()
@@ -131,8 +131,8 @@ defineExpose({ validate, resetState, invalid, focus })
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
-  transition: flex-grow v-bind(expansionTransition) ease-in-out;
-  min-height: 62px;
+  transition: flex-grow v-bind(expansionTransitionMs) ease-in-out;
+  min-height: 72px;
   overflow: hidden;
 }
 
