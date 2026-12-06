@@ -57,6 +57,8 @@
               {{ outerSpaceCount }}
             </div>
           </div>
+        </div>
+        <div class="quiz-reversed-area">
           <div class="modal-partition" />
           <Toggle
             :model-value="reversed"
@@ -320,14 +322,19 @@ onMounted(async () => {
   --awesome-button--icon--color--hover: #cfe9fb;
 }
 
+.quiz-reversed-area {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .quiz-reversed {
-  grid-column: 1 / -1;
-  justify-self: start;
+  align-self: flex-start;
   padding: 4px;
 }
 
 .modal-partition {
-  grid-column: 1 / -1;
   height: 1px;
   background: rgba(47, 51, 64, 0.2);
 }
