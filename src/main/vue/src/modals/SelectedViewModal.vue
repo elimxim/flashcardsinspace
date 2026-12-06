@@ -1,6 +1,5 @@
 <template>
   <Modal
-    title="Review Selected"
     :visible="selectedReviewOpen"
     :exit-button="cancelButton"
     :enter-button="startButton"
@@ -81,7 +80,7 @@ type ChoiceType = ReviewSessionType.SELECTED | ReviewSessionType.QUIZ
 const CHOICES = [
   {
     type: ReviewSessionType.SELECTED,
-    title: 'Review',
+    title: 'Preview',
     text: 'Go through them one by one',
     art: DealingDeck,
   },
@@ -266,25 +265,14 @@ async function start() {
   text-align: center;
 }
 
-/* a small panel drops its description, so the art keeps a readable size */
-@container review-choice (max-height: 200px) {
-  .review-choice-text {
-    display: none;
-  }
-
-  .review-choice-art {
-    width: min(62cqw, 100cqh - 56px);
-  }
-}
-
-@container review-modal (max-width: 483px) {
+@media (max-width: 480px) {
   .review-choices {
     grid-template-columns: auto;
   }
 
   .review-choice {
-    width: min(100cqw, (100cqh - var(--choices--gap)) / 2);
-    height: min(100cqw, (100cqh - var(--choices--gap)) / 2);
+    width: 80cqw;
+    height: min(75cqw, (100cqh - var(--choices--gap)) / 2);
   }
 }
 
