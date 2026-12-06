@@ -1,4 +1,4 @@
-export const deviceType = () => {
+const deviceType = () => {
   if (typeof window === 'undefined') return { isMobile: false, isTablet: false, isDesktop: false }
 
   const userAgent = navigator.userAgent.toLowerCase()
@@ -19,7 +19,7 @@ export const deviceType = () => {
   }
 }
 
-export const deviceInteraction = () => {
+const deviceInteraction = () => {
   if (typeof window === 'undefined') return { isTouch: false, isHover: false, isAnyHover: false }
 
   // Physical hardware check
@@ -41,7 +41,7 @@ export const deviceInteraction = () => {
 }
 
 export const UXConfig = () => {
-  const { isTouchOnly, isHover, hasTouch } = deviceInteraction()
+  const { isTouchOnly, isHover, isAnyHover, hasTouch } = deviceInteraction()
   const { isMobile, isTablet, isDesktop } = deviceType()
 
   return {
@@ -63,5 +63,9 @@ export const UXConfig = () => {
     showZoomSlider: isDesktop,
     // Whether the user can see sheet modals
     showSheetModals: isTouchOnly && window.matchMedia('(max-width: 639px)').matches,
+    // Whether Stacy the Space Cow reacts on user's cursor
+    interactiveStacy: isAnyHover,
+    // Whether the calendar alarm should react on hover
+    toggleCalendarAlarmPopupOnHover: isHover,
   }
 }

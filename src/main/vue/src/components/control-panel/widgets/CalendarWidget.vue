@@ -24,8 +24,8 @@
       v-if="isUserCloseToLoseDayStreak"
       class="calendar-info-button"
       icon="fa-solid fa-circle-exclamation"
-      :on-hover="hoverEnabled ? toggleAlarmPopup : undefined"
-      :on-click="hoverEnabled ? undefined : toggleAlarmPopup"
+      :on-hover="toggleCalendarAlarmPopupOnHover ? toggleAlarmPopup : undefined"
+      :on-click="toggleCalendarAlarmPopupOnHover ? undefined : toggleAlarmPopup"
     />
     <transition name="slide-fade">
       <div
@@ -54,7 +54,7 @@ import { storeToRefs } from 'pinia'
 import { chronodayStatuses } from '@/core-logic/chrono-logic.ts'
 import { tomorrowMidnight } from '@/utils/utils.ts'
 import { createReviewQueue } from '@/core-logic/review-logic.ts'
-import { deviceInteraction } from '@/utils/device-utils.ts'
+import { UXConfig } from '@/utils/device-utils.ts'
 
 const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()
@@ -67,7 +67,7 @@ const showAlarmPopup = ref(false)
 const minutesBeforeMidnight = ref(-1)
 let alarmInterval: ReturnType<typeof setInterval> | null = null
 
-const hoverEnabled = deviceInteraction().isHover
+const { toggleCalendarAlarmPopupOnHover } = UXConfig()
 
 const toggleAlarmPopup = () => {
   showAlarmPopup.value = !showAlarmPopup.value

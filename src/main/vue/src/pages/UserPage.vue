@@ -51,9 +51,9 @@ import { useLanguageStore } from '@/stores/language-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { waitUntilStoreLoaded } from '@/utils/store-loading.ts'
-import { deviceInteraction } from '@/utils/device-utils.ts'
+import { UXConfig } from '@/utils/device-utils.ts'
 
-const { isAnyHover } = deviceInteraction()
+const { interactiveStacy } = UXConfig()
 
 const authStore = useAuthStore()
 const languageStore = useLanguageStore()
@@ -137,11 +137,11 @@ function onPointerMove(event: PointerEvent) {
 }
 
 onMounted(() => {
-  if (isAnyHover) window.addEventListener('pointermove', onPointerMove, { passive: true })
+  if (interactiveStacy) window.addEventListener('pointermove', onPointerMove, { passive: true })
 })
 
 onBeforeUnmount(() => {
-  if (isAnyHover) window.removeEventListener('pointermove', onPointerMove)
+  if (interactiveStacy) window.removeEventListener('pointermove', onPointerMove)
   if (rafId !== 0) cancelAnimationFrame(rafId)
 })
 </script>
