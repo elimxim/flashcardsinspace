@@ -1,7 +1,6 @@
 import {
   createRouter,
   createWebHistory,
-  START_LOCATION,
   type RouteRecordRaw,
 } from 'vue-router'
 import { useAuthStore } from '@/stores/auth-store.ts'
@@ -47,8 +46,8 @@ const routes: RouteRecordRaw[] = [
     path: '/',
     name: routeNames.home,
     component: HomePage,
-    beforeEnter: (_to, from) => {
-      if (from === START_LOCATION && useAuthStore().isAuthenticated) {
+    beforeEnter: () => {
+      if (useAuthStore().isAuthenticated) {
         return { name: routeNames.controlPanel }
       }
     },

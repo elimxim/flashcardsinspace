@@ -1,14 +1,14 @@
 <template>
   <nav class="navbar navbar--theme">
     <Starfield twinkle :density="40" :star-size="1.6" vertical-drift="2px" />
-    <div class="logo-container">
+    <div class="nav-logo-container">
       <SvgImage
+        class="nav-logo"
         path="images/rockets"
         name="original.svg"
         alt="🚀"
-        width="clamp(40px, 10vw, 60px)"
-        height="clamp(40px, 10vw, 60px)"
-        style="{ z-index: 1; }"
+        :width="iconSize"
+        :height="iconSize"
         loading="eager"
         decoding="async"
         fetch-priority="auto"
@@ -21,8 +21,9 @@
 
     <div class="nav-items">
       <transition name="pop" mode="out-in">
-        <div v-if="showIcons && isAuthenticated" key="icon" class="nav-item-icon">
+        <div v-if="showIcons" key="icon" class="nav-item-icon">
           <AwesomeButton
+            v-if="isAuthenticated"
             class="navigation-button"
             icon="fa-solid fa-rocket"
             :on-click="navigateToControlPanel"
@@ -31,24 +32,8 @@
             fill-space
             square
           />
-        </div>
-        <div v-else-if="isAuthenticated" key="text" class="nav-item-text">
-          <div
-            class="nav-text nav-text--item"
-            :class="{ 'nav-text--active': controlPanelActive }"
-            @click="navigateToControlPanel"
-          >
-            Control Panel
-          </div>
-          <div class="nav-item-partition">
-            <font-awesome-icon icon="fa-solid fa-circle" />
-          </div>
-        </div>
-      </transition>
-
-      <transition name="pop" mode="out-in">
-        <div v-if="showIcons" key="icon" class="nav-item-icon">
           <AwesomeButton
+            v-else
             class="navigation-button"
             icon="fa-solid fa-house"
             :on-click="navigateToHome"
@@ -61,10 +46,10 @@
         <div v-else key="text" class="nav-item-text">
           <div
             class="nav-text nav-text--item"
-            :class="{ 'nav-text--active': homeActive }"
-            @click="navigateToHome"
+            :class="{ 'nav-text--active': homeActive || controlPanelActive }"
+            @click="isAuthenticated ? navigateToControlPanel() : navigateToHome()"
           >
-            Home
+            {{ isAuthenticated ? 'Control Panel' : 'Home' }}
           </div>
           <div class="nav-item-partition">
             <font-awesome-icon icon="fa-solid fa-circle" />
@@ -143,6 +128,8 @@ const { isAuthenticated } = storeToRefs(authStore)
 
 const showIcons = ref(window.innerWidth <= ICONS_SWITCH_BREAKPOINT)
 
+const iconSize = computed(() => (showIcons.value ? '40px' : '60px'))
+
 const controlPanelActive = computed(
   () => router.currentRoute.value.name === routeNames.controlPanel,
 )
@@ -195,7 +182,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   background: var(--nav--bg);
-  padding: clamp(4px, 1.5vw, 10px);
+  padding: 10px;
 }
 
 .nav-items {
@@ -248,7 +235,7 @@ onUnmounted(() => {
 }
 
 .nav-text--title {
-  font-size: clamp(0.85rem, 3vw, 1.5rem);
+  font-size: 1.5rem;
   text-wrap: wrap;
 }
 
@@ -266,12 +253,16 @@ onUnmounted(() => {
   }
 }
 
-.logo-container {
+.nav-logo-container {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: clamp(4px, 1.5vw, 10px);
+  gap: 10px;
+}
+
+.nav-logo {
+  flex-shrink: 0;
 }
 
 .pop-enter-active,
@@ -295,5 +286,28 @@ onUnmounted(() => {
 .pop-leave-from {
   opacity: 1;
   transform: scale(1);
+}
+
+@media (max-width: 800px) {
+  .navbar {
+    padding: 6px;
+  }
+
+  .nav-text--title {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 460px) {
+  .nav-text--title {
+    max-width: 20ch;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 320px) {
+  .nav-text--title {
+    display: none;
+  }
 }
 </style>

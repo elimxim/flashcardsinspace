@@ -265,7 +265,7 @@
   --cp--count-box--bg: rgb(210, 210, 228);
 }
 
-@media (max-width: 400px) {
+@media (max-width: 800px) {
   :root {
     --navbar-height: 6dvh;
   }

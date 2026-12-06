@@ -3,8 +3,8 @@
     <img
       :src="imagePath"
       :alt="alt"
-      :width="toCssSize(width)"
-      :height="toCssSize(height)"
+      :width="imageWidth"
+      :height="imageHeight"
       :loading="loading"
       :decoding="decoding"
       :fetchpriority="fetchPriority"
@@ -54,15 +54,15 @@ const props = withDefaults(
 )
 
 const imagePath = computed(() => `${props.path}/${props.name}`)
+const imageWidth = computed(() => toCssSize(props.width))
+const imageHeight = computed(() => toCssSize(props.height))
 
 const toCssSize = (v: number | string | undefined) => (typeof v === 'number' ? `${v}px` : v)
 
 const containerStyle = computed(() => {
   const style: Record<string, string> = {}
-  const w = toCssSize(props.width)
-  const h = toCssSize(props.height)
-  if (w !== undefined) style.width = w
-  if (h !== undefined) style.height = h
+  if (imageWidth.value !== undefined) style.width = imageWidth.value
+  if (imageHeight.value !== undefined) style.height = imageHeight.value
   return style
 })
 
