@@ -355,6 +355,12 @@ function handleGlobalMouseUp() {
   --smart-button--border-radius: 9999px;
 }
 
+@supports (corner-shape: superellipse(1.2)) {
+  .smart-button--rounded {
+    corner-shape: superellipse(1.2);
+  }
+}
+
 .smart-button--fill-width {
   --smart-button--width: 100%;
 }
