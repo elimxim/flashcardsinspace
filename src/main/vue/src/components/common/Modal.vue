@@ -30,8 +30,8 @@ import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
 import ModalSheet from '@/components/common/ModalSheet.vue'
 import ModalWindow from '@/components/common/ModalWindow.vue'
-import { onUnmounted, onMounted } from 'vue'
-import { UXConfig } from '@/utils/device-utils.ts'
+import { computed, onUnmounted, onMounted, ref, watchEffect } from 'vue'
+import { UXConfig } from '@/utils/ux-config.ts'
 
 const props = withDefaults(
   defineProps<{
@@ -55,9 +55,14 @@ const props = withDefaults(
   },
 )
 
-const isSheet = UXConfig().showSheetModals
-const frame = isSheet ? ModalSheet : ModalWindow
-const frameProps = isSheet ? { onDismiss: pressExit } : {}
+// Switching frames while open would remount the content, so the frame
+// follows the screen only while the modal is closed
+const isSheet = ref(UXConfig.showSheetModals)
+watchEffect(() => {
+  if (!props.visible) isSheet.value = UXConfig.showSheetModals
+})
+const frame = computed(() => isSheet.value ? ModalSheet : ModalWindow)
+const frameProps = computed(() => isSheet.value ? { onDismiss: pressExit } : {})
 
 function pressExit() {
   props.exitButton?.click()

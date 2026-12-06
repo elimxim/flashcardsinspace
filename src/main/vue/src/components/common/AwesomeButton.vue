@@ -60,7 +60,7 @@
 import Tooltip from '@/components/common/Tooltip.vue'
 import { computed, ref, watch } from 'vue'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
-import { UXConfig } from '@/utils/device-utils.ts'
+import { UXConfig } from '@/utils/ux-config.ts'
 import { useLongPress } from '@/utils/long-press.ts'
 
 const props = withDefaults(
@@ -170,7 +170,7 @@ async function press() {
 function handleClick() {
   if (consumeClick()) return
   if (disabled.value || resolvedLoading.value) return
-  if (UXConfig().showAnimationOnTap && props.animateTap) {
+  if (UXConfig.showAnimationOnTap && props.animateTap) {
     startTapAnimation()
   } else {
     press()

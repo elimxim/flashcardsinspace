@@ -49,11 +49,9 @@ import SvgImage from '@/components/common/SvgImage.vue'
 import { useAuthStore } from '@/stores/auth-store.ts'
 import { useLanguageStore } from '@/stores/language-store.ts'
 import { storeToRefs } from 'pinia'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { waitUntilStoreLoaded } from '@/utils/store-loading.ts'
-import { UXConfig } from '@/utils/device-utils.ts'
-
-const { interactiveStacy } = UXConfig()
+import { UXConfig } from '@/utils/ux-config.ts'
 
 const authStore = useAuthStore()
 const languageStore = useLanguageStore()
@@ -136,14 +134,22 @@ function onPointerMove(event: PointerEvent) {
   }
 }
 
-onMounted(() => {
-  if (interactiveStacy) window.addEventListener('pointermove', onPointerMove, { passive: true })
-})
-
-onBeforeUnmount(() => {
-  if (interactiveStacy) window.removeEventListener('pointermove', onPointerMove)
-  if (rafId !== 0) cancelAnimationFrame(rafId)
-})
+watch(
+  () => UXConfig.interactiveStacy,
+  (interactive, _, onCleanup) => {
+    if (!interactive) return
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    onCleanup(() => {
+      window.removeEventListener('pointermove', onPointerMove)
+      if (rafId !== 0) cancelAnimationFrame(rafId)
+      rafId = 0
+      pendingEvent = null
+      mascotOffsetX.value = 0
+      mascotOffsetY.value = 0
+    })
+  },
+  { immediate: true },
+)
 </script>
 
 <style scoped>

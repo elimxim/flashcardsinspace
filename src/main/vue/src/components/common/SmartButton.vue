@@ -44,7 +44,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useSlots } from 'vue'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
-import { UXConfig } from '@/utils/device-utils.ts'
+import { UXConfig } from '@/utils/ux-config.ts'
 
 const props = withDefaults(
   defineProps<{
@@ -101,7 +101,7 @@ async function handleClick() {
   if (props.disabled || resolvedLoading.value) return
   if (props.autoBlur) button.value?.blur()
   if (props.holdTime <= 0) {
-    if (UXConfig().showAnimationOnTap && props.animateTap) {
+    if (UXConfig.showAnimationOnTap && props.animateTap) {
       startTapAnimation()
     } else {
       try {

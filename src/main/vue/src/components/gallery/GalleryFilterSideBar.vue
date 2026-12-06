@@ -10,7 +10,7 @@
       />
     </template>
     <div class="gallery-filter">
-      <template v-if="UXConfig().showZoomSlider">
+      <template v-if="UXConfig.showZoomSlider">
         <div class="gallery-filter-zoom">
           <font-awesome-icon icon="fa-solid fa-magnifying-glass-minus" />
           <SliderLine v-model="zoomLevel" class="gallery-filter-zoom-slider" label="Zoom" />
@@ -104,7 +104,7 @@ import SmartCheckbox from '@/components/common/SmartCheckbox.vue'
 import SliderLine from '@/components/common/SliderLine.vue'
 import SmartInput from '@/components/common/SmartInput.vue'
 import GalleryFilterCount from '@/components/gallery/GalleryFilterCount.vue'
-import { UXConfig } from '@/utils/device-utils.ts'
+import { UXConfig } from '@/utils/ux-config.ts'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { type Stage, learningStageArray, specialStages } from '@/core-logic/stage-logic.ts'
 import {

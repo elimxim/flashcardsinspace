@@ -13,7 +13,7 @@ import MainPanel from '@/components/control-panel/MainPanel.vue'
 import LearningStagesWidget from '@/components/control-panel/widgets/LearningStagesWidget.vue'
 import OuterSpaceWidget from '@/components/control-panel/widgets/OuterSpaceWidget.vue'
 import { nextTick, onMounted, ref } from 'vue'
-import { UXConfig } from '@/utils/device-utils.ts'
+import { UXConfig } from '@/utils/ux-config.ts'
 
 defineProps<{
   showInfoBar: boolean
@@ -22,7 +22,7 @@ defineProps<{
 const learningStagesWidget = ref<InstanceType<typeof LearningStagesWidget>>()
 
 onMounted(() => {
-  if (UXConfig().expandLearningStagesWidget) {
+  if (UXConfig.expandLearningStagesWidget) {
     nextTick().then(() =>
       setTimeout(() => {
         learningStagesWidget.value?.expand()

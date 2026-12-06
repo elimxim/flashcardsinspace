@@ -63,7 +63,7 @@
         :on-click="toggleAutoRepeatVoice"
       />
       <AwesomeButton
-        v-if="!UXConfig().hasStrictAudio"
+        v-if="!UXConfig.hasStrictAudio"
         icon="fa-solid fa-a"
         class="space-card-button"
         tooltip="Auto play voice"
@@ -99,7 +99,7 @@ import TotemScroll from '@/components/common/TotemScroll.vue'
 import ZoomOverlay from '@/components/common/ZoomOverlay.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { specialStages, stageNameMap } from '@/core-logic/stage-logic.ts'
-import { UXConfig } from '@/utils/device-utils.ts'
+import { UXConfig } from '@/utils/ux-config.ts'
 
 const autoPlayVoice = defineModel<boolean>('autoPlayVoice', { default: false })
 const autoRepeatVoice = defineModel<boolean>('autoRepeatVoice', { default: false })

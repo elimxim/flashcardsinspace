@@ -8,7 +8,7 @@
   >
     <div ref="flashcardDeckElement" class="flashcard-deck">
       <div
-        v-if="UXConfig().showSwipeHints && swipeLabelText"
+        v-if="UXConfig.showSwipeHints && swipeLabelText"
         class="swipe-indicator"
         :class="{
           'swipe-indicator--left': fingerOffset < 0,
@@ -94,7 +94,7 @@ import { type Flashcard } from '@/model/flashcard.ts'
 import { deckEmptyMessage, ReviewSessionType } from '@/core-logic/review-logic.ts'
 import { type FlashcardPeek, useReviewStore } from '@/stores/review-store.ts'
 import { storeToRefs } from 'pinia'
-import { UXConfig } from '@/utils/device-utils.ts'
+import { UXConfig } from '@/utils/ux-config.ts'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
@@ -251,7 +251,7 @@ function getInvisibleDuration(direction: 'left' | 'right'): number {
 }
 
 function canSwipe() {
-  return UXConfig().canSwipe && (props.canSlideLeft || props.canSlideRight)
+  return UXConfig.canSwipe && (props.canSlideLeft || props.canSlideRight)
 }
 
 function isPageZoomed() {

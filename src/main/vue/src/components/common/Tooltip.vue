@@ -1,7 +1,7 @@
 <template>
   <div class="tooltip tooltip--theme" @mouseenter="show" @mouseleave="hide">
     <slot />
-    <template v-if="text && UXConfig().showTooltips">
+    <template v-if="text && UXConfig.showTooltips">
       <transition name="tooltip-fade">
         <div v-if="visible" :class="['tooltip-message', `tooltip--${position}`]">
           {{ text }}
@@ -14,7 +14,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { UXConfig } from '@/utils/device-utils.ts'
+import { UXConfig } from '@/utils/ux-config.ts'
 
 const props = withDefaults(
   defineProps<{

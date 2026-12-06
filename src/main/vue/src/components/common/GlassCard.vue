@@ -14,7 +14,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { UXConfig } from '@/utils/device-utils.ts'
+import { UXConfig } from '@/utils/ux-config.ts'
 
 const props = withDefaults(
   defineProps<{
@@ -30,7 +30,7 @@ const props = withDefaults(
 const animatingOnTap = ref(false)
 
 function handleClick() {
-  if (UXConfig().showAnimationOnTap) {
+  if (UXConfig.showAnimationOnTap) {
     startTapAnimation()
   } else {
     props.onClick()

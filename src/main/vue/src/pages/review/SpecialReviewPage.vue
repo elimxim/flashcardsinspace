@@ -74,7 +74,7 @@
               swipe-left-text="Prev"
               swipe-right-text="Next"
             />
-            <div v-if="UXConfig().showNavButtons" class="review-nav">
+            <div v-if="UXConfig.showNavButtons" class="review-nav">
               <SmartButton
                 class="calm-button"
                 text="Prev"
@@ -168,7 +168,7 @@ import { Log, LogTag } from '@/utils/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { destroyReviewStore, useReviewStore } from '@/stores/review-store.ts'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
-import { UXConfig } from '@/utils/device-utils.ts'
+import { UXConfig } from '@/utils/ux-config.ts'
 import { useRunOnce } from '@/utils/run-once.ts'
 import { createReviewSessionAttendant } from '@/core-logic/review-session-attendant.ts'
 

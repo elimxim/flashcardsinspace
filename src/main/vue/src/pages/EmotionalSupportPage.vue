@@ -53,7 +53,7 @@
         :frames="currentCategoryTips"
         show-progress
         progress-theme="dark"
-        :show-navigation="UXConfig().showNavButtons"
+        :show-navigation="UXConfig.showNavButtons"
         navigation-theme="dark"
         looped-tape
       >
@@ -73,7 +73,7 @@ import SwipeTape from '@/components/common/SwipeTape.vue'
 import { computed, nextTick, ref } from 'vue'
 import { shuffle } from '@/utils/utils.ts'
 import { ComponentExposed } from 'vue-component-type-helpers'
-import { UXConfig } from '@/utils/device-utils.ts'
+import { UXConfig } from '@/utils/ux-config.ts'
 
 const mascotPhrases = [
   `I really like your shoes!`,
