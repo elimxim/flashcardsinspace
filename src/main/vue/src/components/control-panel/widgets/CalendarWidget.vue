@@ -34,7 +34,7 @@
         @click="showAlarmPopup = false"
       >
         <div class="calendar-popup-layout">
-          <div class="cp-text cp-text--sub cp-text--nowrap">Don't forget to do your review</div>
+          <div class="cp-text cp-text--sub">Don't forget to do your review</div>
           <div class="cp-text cp-text--sub">
             You just have {{ timeBeforeMidnight }} before midnight
           </div>
@@ -81,7 +81,7 @@ const isUserCloseToLoseDayStreak = computed(() => {
     return false
   } else {
     const minutes = minutesBeforeMidnight.value
-    return minutes > 0 && minutes < 6 * 60 // 6 hours
+    return minutes > 0 //&& minutes < 6 * 60 // 6 hours
   }
 })
 
@@ -160,9 +160,10 @@ onUnmounted(() => {
 
 .calendar-popup {
   position: absolute;
-  top: 40%;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 20%;
+  left: -4px;
+  right: -4px;
+  height: fit-content;
   background-color: transparent;
   backdrop-filter: blur(40px);
   border: 1px solid var(--cp--border-color);
@@ -177,8 +178,6 @@ onUnmounted(() => {
   gap: 2px;
   padding: 4px;
   border-radius: 6px;
-  width: fit-content;
-  height: fit-content;
 }
 
 .slide-fade-enter-active {
