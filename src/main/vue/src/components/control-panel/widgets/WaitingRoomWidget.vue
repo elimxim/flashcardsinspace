@@ -28,7 +28,7 @@ import { storeToRefs } from 'pinia'
 import { routeNames } from '@/router'
 import { useRouter } from 'vue-router'
 
-const ICON = reviewIcons.get(ReviewSessionType.UNKNOWN)!
+const ICON = reviewIcons.get(ReviewSessionType.WAITING_ROOM)!
 
 const router = useRouter()
 
@@ -36,7 +36,7 @@ const { flashcards } = storeToRefs(useFlashcardStore())
 const { currDay } = storeToRefs(useChronoStore())
 
 const flashcardsCount = computed(() =>
-  countFlashcards(flashcards.value, specialStages.UNKNOWN, currDay.value),
+  countFlashcards(flashcards.value, specialStages.WAITING_ROOM, currDay.value),
 )
 
 async function openWaitingRoom() {

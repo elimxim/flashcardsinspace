@@ -15,7 +15,7 @@ import { Log, LogTag } from '@/utils/logger.ts'
 
 export enum ReviewSessionType {
   LIGHTSPEED = 'LIGHTSPEED',
-  UNKNOWN = 'UNKNOWN',
+  WAITING_ROOM = 'WAITING_ROOM',
   ATTEMPTED = 'ATTEMPTED',
   OUTER_SPACE = 'OUTER_SPACE',
   QUIZ = 'QUIZ',
@@ -31,8 +31,8 @@ export class ReviewMode {
   isLightspeed(): boolean {
     return this.sessionType === ReviewSessionType.LIGHTSPEED
   }
-  isUnknown(): boolean {
-    return this.sessionType === ReviewSessionType.UNKNOWN
+  isWaitingRoom(): boolean {
+    return this.sessionType === ReviewSessionType.WAITING_ROOM
   }
   isAttempted(): boolean {
     return this.sessionType === ReviewSessionType.ATTEMPTED
@@ -47,14 +47,14 @@ export class ReviewMode {
     return this.sessionType === ReviewSessionType.SELECTED
   }
   isSpecial(): boolean {
-    return this.isUnknown() || this.isAttempted() || this.isOuterSpace()
+    return this.isWaitingRoom() || this.isAttempted() || this.isOuterSpace()
   }
 }
 
 export const reviewIcons = new Map<ReviewSessionType, string>([
   [ReviewSessionType.LIGHTSPEED, 'fa-solid fa-rocket'],
   [ReviewSessionType.QUIZ, 'fa-solid fa-q'],
-  [ReviewSessionType.UNKNOWN, 'fa-solid fa-couch'],
+  [ReviewSessionType.WAITING_ROOM, 'fa-solid fa-couch'],
   [ReviewSessionType.ATTEMPTED, 'fa-solid fa-rotate-right'],
   [ReviewSessionType.OUTER_SPACE, 'fa-solid fa-star'],
   [ReviewSessionType.SELECTED, 'fa-solid fa-filter'],
@@ -75,8 +75,8 @@ export function sessionToReviewMode(sessionType: string, stages: Stage[]): Revie
   switch (sessionType) {
     case ReviewSessionType.LIGHTSPEED:
       return new ReviewMode(ReviewSessionType.LIGHTSPEED, '')
-    case ReviewSessionType.UNKNOWN:
-      return new ReviewMode(ReviewSessionType.UNKNOWN, specialStages.UNKNOWN.displayName)
+    case ReviewSessionType.WAITING_ROOM:
+      return new ReviewMode(ReviewSessionType.WAITING_ROOM, specialStages.WAITING_ROOM.displayName)
     case ReviewSessionType.ATTEMPTED:
       return new ReviewMode(ReviewSessionType.ATTEMPTED, specialStages.ATTEMPTED.displayName)
     case ReviewSessionType.OUTER_SPACE:
@@ -94,14 +94,14 @@ export function sessionToReviewMode(sessionType: string, stages: Stage[]): Revie
 }
 
 export function specialStageToReviewSessionType(stage: Stage): ReviewSessionType | undefined {
-  if (stage === specialStages.UNKNOWN) return ReviewSessionType.UNKNOWN
+  if (stage === specialStages.WAITING_ROOM) return ReviewSessionType.WAITING_ROOM
   if (stage === specialStages.ATTEMPTED) return ReviewSessionType.ATTEMPTED
   if (stage === specialStages.OUTER_SPACE) return ReviewSessionType.OUTER_SPACE
   return undefined
 }
 
 export function reviewSessionTypeToSpecialStage(sessionType: ReviewSessionType): Stage | undefined {
-  if (sessionType === ReviewSessionType.UNKNOWN) return specialStages.UNKNOWN
+  if (sessionType === ReviewSessionType.WAITING_ROOM) return specialStages.WAITING_ROOM
   if (sessionType === ReviewSessionType.ATTEMPTED) return specialStages.ATTEMPTED
   if (sessionType === ReviewSessionType.OUTER_SPACE) return specialStages.OUTER_SPACE
   return undefined
@@ -320,25 +320,7 @@ export function createReviewQueueForStages(
 ): ReviewQueue {
   Log.log(LogTag.LOGIC, `Creating review queue for stages: ${stages.map((s) => s.name).join(', ')}`)
   const stageNameSet = new Set(stages.map((s) => s.name))
-
-  const result: Flashcard[] = []
-  if (stageNameSet.has(specialStages.UNKNOWN.name)) {
-    result.push(...flashcards.filter((f) => isUnknownFlashcard(f, currDay)))
-  }
-  if (stageNameSet.has(specialStages.ATTEMPTED.name)) {
-    result.push(...flashcards.filter((f) => isAttemptedFlashcard(f, currDay)))
-  }
-  if (stageNameSet.has(learningStages.S1.name)) {
-    result.push(
-      ...flashcards.filter(
-        (f) =>
-          f.stage === learningStages.S1.name &&
-          !isFreshFlashcard(f, currDay) &&
-          !isReviewedFlashcard(f, currDay),
-      ),
-    )
-  }
-  result.push(...flashcards.filter((f) => stageNameSet.has(f.stage)))
+  const result = flashcards.filter((f) => stageNameSet.has(flashcardStageOn(f, currDay).name))
 
   const queue = new MonoStageReviewQueue(result)
   queue.shuffle()
@@ -371,7 +353,6 @@ const minDaysInStage = new Map<string, number>([
 export function isFlashcardDue(flashcard: Flashcard, day: Chronoday): boolean {
   if (!chronodayStatusesToStartReview.has(day.status)) return false
   if (!day.stages.includes(flashcard.stage) || isReviewedFlashcard(flashcard, day)) return false
-  if (flashcard.stage === learningStages.S1.name) return !isFreshFlashcard(flashcard, day)
   return hasRestedEnough(flashcard, day)
 }
 
@@ -381,43 +362,22 @@ function hasRestedEnough(flashcard: Flashcard, day: Chronoday): boolean {
   return toUtcDay(day.chronodate) - toUtcDay(flashcard.lastReviewDate) >= minDays
 }
 
-function isFreshFlashcard(flashcard: Flashcard, day: Chronoday): boolean {
-  return flashcard.creationDate === day.chronodate
-}
-
 function isReviewedFlashcard(flashcard: Flashcard, day: Chronoday): boolean {
   return flashcard.lastReviewDate !== undefined && flashcard.lastReviewDate === day.chronodate
-}
-
-export function isUnknownFlashcard(flashcard: Flashcard, day: Chronoday) {
-  return flashcard.stage === learningStages.S1.name && isFreshFlashcard(flashcard, day)
 }
 
 export function isAttemptedFlashcard(flashcard: Flashcard, day: Chronoday) {
   return flashcard.stage === learningStages.S1.name && isReviewedFlashcard(flashcard, day)
 }
 
+/** The stored stage, except that an S1 flashcard reviewed on the day is Attempted. */
 export function flashcardStageOn(flashcard: Flashcard, day: Chronoday): Stage {
-  if (isUnknownFlashcard(flashcard, day)) return specialStages.UNKNOWN
   if (isAttemptedFlashcard(flashcard, day)) return specialStages.ATTEMPTED
   return getStage(flashcard.stage)
 }
 
 export function countFlashcards(flashcards: Flashcard[], stage: Stage, currDay: Chronoday): number {
-  if (stage === specialStages.UNKNOWN) {
-    return flashcards.filter((f) => isUnknownFlashcard(f, currDay)).length
-  } else if (stage === specialStages.ATTEMPTED) {
-    return flashcards.filter((f) => isAttemptedFlashcard(f, currDay)).length
-  } else if (stage == learningStages.S1) {
-    return flashcards.filter(
-      (f) =>
-        f.stage === learningStages.S1.name &&
-        !isFreshFlashcard(f, currDay) &&
-        !isReviewedFlashcard(f, currDay),
-    ).length
-  } else {
-    return flashcards.filter((f) => f.stage === stage.name).length
-  }
+  return flashcards.filter((f) => flashcardStageOn(f, currDay) === stage).length
 }
 
 export interface ReviewStage {

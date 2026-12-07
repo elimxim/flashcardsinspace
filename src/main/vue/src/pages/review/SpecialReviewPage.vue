@@ -257,7 +257,7 @@ async function startReview() {
       reviewStore.loadState(createReviewQueueForFlashcards(flashcards.value, props.flashcardIds))
     } else {
       const stage =
-        reviewSessionTypeToSpecialStage(props.reviewMode.sessionType) ?? specialStages.UNKNOWN
+        reviewSessionTypeToSpecialStage(props.reviewMode.sessionType) ?? specialStages.WAITING_ROOM
       reviewStore.loadState(createReviewQueueForStages(flashcards.value, [stage], currDay.value))
     }
 

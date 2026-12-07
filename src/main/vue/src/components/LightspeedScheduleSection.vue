@@ -60,20 +60,22 @@
     </div>
 
     <div class="section-description">
-      <strong>What are Unknown and Attempted stages?</strong><br />
+      <strong>What are the Waiting Room and Attempted stages?</strong><br />
       <p class="section-description">
-        Additionally, our schedule has two special stages: <em>Unknown</em> and <em>Attempted</em>.
+        Additionally, our schedule has two special stages: <em>Waiting Room</em> and
+        <em>Attempted</em>.
         We added them to give you more control over your learning process. You can review them at
         any time. You can even create a custom review session for them.
       </p>
       <p class="section-description">
-        The <em>Unknown</em> stage contains flashcards that you have just created. You can review
-        them an unlimited number of times before they move to the first stage on the next day.
+        The <em>Waiting Room</em> contains flashcards that you have just created. You can review
+        them an unlimited number of times, and they wait there until you move them to the first
+        stage.
       </p>
       <p class="section-description">
         The <em>Attempted</em> stage contains flashcards that you have already seen but forgot.
         Before going back to the first stage, they move to the <em>Attempted</em> stage. But just
-        for a day. Like the <em>Unknown</em> stage, you can review them an unlimited number of
+        for a day. Like the <em>Waiting Room</em>, you can review them an unlimited number of
         times.
       </p>
     </div>

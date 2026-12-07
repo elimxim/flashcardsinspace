@@ -22,7 +22,7 @@
       <SidebarPartition />
       <DueFilter v-model:filter="filter" :counts="counts" />
       <SidebarPartition />
-      <SpecialStageFilter v-model:filter="filter" :stage="specialStages.UNKNOWN" :counts="counts" />
+      <SpecialStageFilter v-model:filter="filter" :stage="specialStages.WAITING_ROOM" :counts="counts" />
       <SpecialStageFilter v-model:filter="filter" :stage="specialStages.ATTEMPTED" :counts="counts" />
       <SidebarPartition />
       <LearningStagesFilter v-model:filter="filter" :counts="counts" />

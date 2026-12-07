@@ -8,10 +8,10 @@ import { computed } from 'vue'
 import { type Stage, specialStages } from '@/core-logic/stage-logic.ts'
 import { type GalleryFilter, type GalleryFilterCounts } from '@/utils/gallery-filter.ts'
 
-type SpecialStageField = 'unknown' | 'attempted' | 'outerSpace'
+type SpecialStageField = 'waitingRoom' | 'attempted' | 'outerSpace'
 
 const FIELDS: Record<string, SpecialStageField> = {
-  [specialStages.UNKNOWN.name]: 'unknown',
+  [specialStages.WAITING_ROOM.name]: 'waitingRoom',
   [specialStages.ATTEMPTED.name]: 'attempted',
   [specialStages.OUTER_SPACE.name]: 'outerSpace',
 }

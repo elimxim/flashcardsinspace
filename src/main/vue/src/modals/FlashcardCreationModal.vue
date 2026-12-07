@@ -78,7 +78,7 @@ import {
 import { Flashcard } from '@/model/flashcard.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
-import { isAttemptedFlashcard, isUnknownFlashcard } from '@/core-logic/review-logic.ts'
+import { isAttemptedFlashcard } from '@/core-logic/review-logic.ts'
 
 const toggleStore = useToggleStore()
 const chronoStore = useChronoStore()
@@ -129,7 +129,7 @@ const echoText = computed(() => {
   const stage = stageNameMap.get(dup.stage)
   if (isAttemptedFlashcard(dup, currDay.value)) {
     return 'Echo detected: this card is already in your set, waiting for another attempt.'
-  } else if (isUnknownFlashcard(dup, currDay.value)) {
+  } else if (specialStages.WAITING_ROOM === stage) {
     return 'Echo detected: this card is already in your set, waiting for its first review.'
   } else if (specialStages.OUTER_SPACE === stage) {
     return 'Echo detected: this card is already drifting in outer space.'

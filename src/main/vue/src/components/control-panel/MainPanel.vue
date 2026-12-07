@@ -86,7 +86,7 @@ const widgets: Widget[] = [
     hidden: computed(() => false),
   },
   {
-    id: 'unknown',
+    id: 'waiting-room',
     component: WaitingRoomWidget,
     ...SQUARE,
     hidden: computed(() => false),

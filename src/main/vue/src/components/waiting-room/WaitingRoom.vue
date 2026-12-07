@@ -44,7 +44,7 @@
         :flashcards="waitingFlashcards"
         empty-text="No flashcards are waiting"
         :groupable="false"
-        :showSortBadges="false"
+        :show-sort-badges="false"
         :default-sort="DEFAULT_SORT"
         :sort-keys="SORT_KEYS"
         :selection-actions="SELECTION_ACTIONS"
@@ -60,14 +60,14 @@ import WaitingRoomSidebar from '@/components/waiting-room/WaitingRoomSidebar.vue
 import FlashcardsViewer from '@/components/gallery/FlashcardsViewer.vue'
 import { type SelectionActionKey } from '@/components/gallery/GallerySelectionActions.vue'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
-import { useChronoStore } from '@/stores/chrono-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { waitingRoomSidebarExpandedCookie, waitingRoomZoomCookie } from '@/utils/cookies-ref.ts'
 import { routeNames } from '@/router'
-import { isUnknownFlashcard, ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { specialStages } from '@/core-logic/stage-logic.ts'
 import { type GallerySort, type GallerySortKey } from '@/utils/gallery-sort.ts'
 import {
   type GalleryFilter,
@@ -84,10 +84,9 @@ const SELECTION_ACTIONS: SelectionActionKey[] = ['move-to-s1', 'review', 'remove
 const router = useRouter()
 
 const { flashcardSet, flashcards } = storeToRefs(useFlashcardStore())
-const { currDay } = storeToRefs(useChronoStore())
 
 const waitingFlashcards = computed(() =>
-  flashcards.value.filter((flashcard) => isUnknownFlashcard(flashcard, currDay.value)),
+  flashcards.value.filter((flashcard) => flashcard.stage === specialStages.WAITING_ROOM.name),
 )
 
 const filter = ref<GalleryFilter>(emptyGalleryFilter())
@@ -122,7 +121,7 @@ async function startReview() {
   await router.push({
     name: routeNames.review,
     query: {
-      sessionType: allWaiting ? ReviewSessionType.UNKNOWN : ReviewSessionType.SELECTED,
+      sessionType: allWaiting ? ReviewSessionType.WAITING_ROOM : ReviewSessionType.SELECTED,
       flashcardIds: allWaiting ? undefined : targetIds.value.join(','),
       returnTo: routeNames.waitingRoom,
     },

@@ -37,7 +37,7 @@ URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth.
 
 ## Key Domain Concepts
 
-**Flashcard Stages**: S1 → … → S7 → OUTER_SPACE. Special stages: UNKNOWN (never reviewed), ATTEMPTED (sent back to S1).
+**Flashcard Stages**: WR → S1 → … → S7 → OUTER_SPACE. New flashcards are created in WR (the Waiting Room) and stay there until moved to S1; like OUTER_SPACE it is stored and never scheduled. ATTEMPTED is not stored: it is an S1 flashcard reviewed on the day (`flashcardStageOn`).
 
 **Chronodays**: Days in a set's timeline; the Lightspeed Schedule picks the stages reviewed on each. Statuses: INITIAL, NOT_STARTED, IN_PROGRESS, COMPLETED, OFF (suspended).
 
@@ -45,7 +45,7 @@ URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth.
 
 **Day Streak**: Consecutive learning days. OFF days don't break it; IN_PROGRESS days do.
 
-**Review Sessions**: LIGHTSPEED, UNKNOWN, ATTEMPTED, OUTER_SPACE, QUIZ, SELECTED (flashcards picked in the gallery).
+**Review Sessions**: LIGHTSPEED, WAITING_ROOM, ATTEMPTED, OUTER_SPACE, QUIZ, SELECTED (flashcards picked in the gallery or the Waiting Room).
 
 - Pages never call the session endpoints directly — each owns one `ReviewSessionAttendant` (`review-session-attendant.ts`): `create`/`loadOrCreate` on start, `track(id)` after a flashcard write succeeds, `flush()` to persist, `flush({ all: true })` to finish. The one exception is a quiz's next round, which `QuizReviewPage` creates as a child session itself.
 - Session metadata depends on the type: QUIZ carries `QuizMetadata`, SELECTED `SelectedMetadata`, the rest none. On the frontend `ReviewSession` is a union keyed on `type`, so narrow on `type` before reading `metadata`; on the backend each kind is a `ReviewSessionMetadata` subtype with its own `toDto` branch.

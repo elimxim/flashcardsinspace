@@ -28,11 +28,11 @@ const tomorrow: Chronoday = {
   stages: ['S3', 'S1'],
 }
 
-const unknown = { ...flashcard(1, learningStages.S1), creationDate: '2026-03-20' }
+const waiting = flashcard(1, specialStages.WAITING_ROOM)
 const s1 = flashcard(2, learningStages.S1)
 const s2 = flashcard(3, learningStages.S2)
 const s3 = flashcard(4, learningStages.S3)
-const flashcards = [unknown, s1, s2, s3]
+const flashcards = [waiting, s1, s2, s3]
 
 function context(media: { pictures?: number[]; audio?: number[]; selected?: number[] } = {}) {
   return {
@@ -56,11 +56,11 @@ describe('matchesGalleryFilter', () => {
   })
 
   it('should show a flashcard in any of the chosen stages', () => {
-    const stages = filter({ unknown: true, stages: ['S3'] })
+    const stages = filter({ waitingRoom: true, stages: ['S3'] })
 
     const shown = flashcards.filter((f) => matchesGalleryFilter(f, stages, context()))
 
-    expect(shown).toEqual([unknown, s3])
+    expect(shown).toEqual([waiting, s3])
   })
 
   it('should show only flashcards that have both a picture and audio', () => {
@@ -97,9 +97,9 @@ describe('matchesGalleryFilter', () => {
 
 describe('countGalleryFilter', () => {
   it('should not narrow the stage counts by the chosen stages', () => {
-    const counts = countGalleryFilter(flashcards, filter({ unknown: true }), context())
+    const counts = countGalleryFilter(flashcards, filter({ waitingRoom: true }), context())
 
-    expect(counts.stages.get(specialStages.UNKNOWN.name)).toBe(1)
+    expect(counts.stages.get(specialStages.WAITING_ROOM.name)).toBe(1)
     expect(counts.stages.get(learningStages.S3.name)).toBe(1)
   })
 

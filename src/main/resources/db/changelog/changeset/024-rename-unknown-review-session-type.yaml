@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 024-rename-unknown-review-session-type
+      author: elimxim
+      changes:
+        - update:
+            tableName: review_session
+            columns:
+              - column:
+                  name: type
+                  value: WAITING_ROOM
+            where: type = 'UNKNOWN'
