@@ -92,6 +92,14 @@
         </Toggle>
         <GalleryFilterCount :count="counts.audio" />
       </div>
+      <div class="gallery-filter-partition" />
+      <SmartButton
+        class="gallery-filter-clear-button"
+        text="Clear filters"
+        fill-width
+        auto-blur
+        :on-click="clear"
+      />
     </div>
   </SideBar>
 </template>
@@ -103,6 +111,7 @@ import Toggle from '@/components/common/Toggle.vue'
 import SmartCheckbox from '@/components/common/SmartCheckbox.vue'
 import SliderLine from '@/components/common/SliderLine.vue'
 import SmartInput from '@/components/common/SmartInput.vue'
+import SmartButton from '@/components/common/SmartButton.vue'
 import GalleryFilterCount from '@/components/gallery/GalleryFilterCount.vue'
 import { UXConfig } from '@/utils/ux-config.ts'
 import { computed, onUnmounted, ref, watch } from 'vue'
@@ -261,6 +270,20 @@ onUnmounted(() => clearTimeout(searchTimer))
   --smart-input--border-color--focus: #8a9cff;
   --smart-input--placeholder--color: #808daa;
   --smart-input--border-radius: 8px;
+}
+
+.gallery-filter-clear-button {
+  --smart-button--height: 40px;
+  --smart-button--border-radius: 8px;
+  --smart-button--title--font-size: clamp(0.9rem, 2vh, 1rem);
+  --smart-button--title--color: #e6e8f0;
+  --smart-button--title--color--hover: #b6c1ff;
+  --smart-button--bg: rgba(255, 255, 255, 0.06);
+  --smart-button--bg--hover: rgba(138, 156, 255, 0.15);
+  --smart-button--bg--loading: rgba(255, 255, 255, 0.06);
+  --smart-button--border-color: #575e68;
+  --smart-button--border-color--hover: #8a9cff;
+  --smart-button--spinner--color: #8a9cff;
 }
 
 .gallery-filter-label {
