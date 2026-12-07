@@ -145,7 +145,7 @@ import Starfield from '@/components/common/Starfield.vue'
 import SpecialSummary from '@/components/review/summary/SpecialSummary.vue'
 import SlideUpOverlay from '@/components/common/SlideUpOverlay.vue'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { usePageHidden } from '@/utils/page-hidden.ts'
 import { storeToRefs } from 'pinia'
 import { moveFlashcardBack } from '@/core-logic/flashcard-operations.ts'
@@ -230,6 +230,11 @@ const spaceDeck = ref<InstanceType<typeof SpaceDeck>>()
 
 const exitRequested = ref(false)
 const summaryVisible = computed(() => noOneAvailable.value || exitRequested.value)
+
+// the flashcards can also run out outside the page's own steps (the last one removed in the deck)
+watch(noOneAvailable, (noneLeft) => {
+  if (noneLeft) sessionAttendant.freeze()
+})
 
 const viewedFlashcardIds = ref(new Set<number>())
 
@@ -328,9 +333,7 @@ async function next() {
   viewedFlashcardIds.value.add(currFlashcard.value.id)
   sessionAttendant.track(currFlashcard.value.id)
   await sessionAttendant.flush()
-  if (!(await reviewStore.nextFlashcard())) {
-    sessionAttendant.freeze()
-  }
+  await reviewStore.nextFlashcard()
 }
 
 async function moveBack() {

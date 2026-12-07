@@ -99,7 +99,7 @@ import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
 import SlideUpOverlay from '@/components/common/SlideUpOverlay.vue'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { usePageHidden } from '@/utils/page-hidden.ts'
 import { storeToRefs } from 'pinia'
 import { copyFlashcard, updateFlashcard } from '@/core-logic/flashcard-logic.ts'
@@ -195,6 +195,11 @@ const spaceDeck = ref<InstanceType<typeof SpaceDeck>>()
 
 const exitRequested = ref(false)
 const summaryVisible = computed(() => noOneAvailable.value || exitRequested.value)
+
+// the flashcards can also run out outside the page's own steps (the last one removed in the deck)
+watch(noOneAvailable, (noneLeft) => {
+  if (noneLeft) sessionAttendant.freeze()
+})
 
 const correctCount = ref(0)
 const incorrectCount = ref(0)
