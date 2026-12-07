@@ -4,16 +4,37 @@ import {
   loadGalleryZoomFromCookies,
   loadSelectedSetIdFromCookies,
   loadSidebarExpandedFromCookies,
+  loadWaitingRoomSidebarExpandedFromCookies,
+  loadWaitingRoomZoomFromCookies,
   removeSelectedSetIdCookie,
   saveGalleryZoomToCookies,
   saveSelectedSetIdToCookies,
   setGallerySidebarExpandedToCookies,
   setSidebarExpandedToCookies,
+  saveWaitingRoomZoomToCookies,
+  setWaitingRoomSidebarExpandedToCookies,
 } from '@/utils/cookies.ts'
+
+function zoomCookieRef(load: () => number | undefined, save: (value: number) => void) {
+  const zoom = ref(load())
+  let saveTimeout: ReturnType<typeof setTimeout> | undefined
+  watch(zoom, (newVal) => {
+    clearTimeout(saveTimeout)
+    if (newVal !== undefined) {
+      saveTimeout = setTimeout(() => save(newVal), 1000)
+    }
+  })
+  return zoom
+}
 
 const controlPanelSidebarExpandedCookie = ref(loadSidebarExpandedFromCookies())
 const gallerySidebarExpandedCookie = ref(loadGallerySidebarExpandedFromCookies())
-const galleryZoomCookie = ref(loadGalleryZoomFromCookies())
+const galleryZoomCookie = zoomCookieRef(loadGalleryZoomFromCookies, saveGalleryZoomToCookies)
+const waitingRoomSidebarExpandedCookie = ref(loadWaitingRoomSidebarExpandedFromCookies())
+const waitingRoomZoomCookie = zoomCookieRef(
+  loadWaitingRoomZoomFromCookies,
+  saveWaitingRoomZoomToCookies,
+)
 const selectedSetIdCookie = ref(loadSelectedSetIdFromCookies())
 
 watch(controlPanelSidebarExpandedCookie, (newVal) => {
@@ -24,12 +45,8 @@ watch(gallerySidebarExpandedCookie, (newVal) => {
   setGallerySidebarExpandedToCookies(newVal)
 })
 
-let zoomSaveTimeout: ReturnType<typeof setTimeout> | undefined
-watch(galleryZoomCookie, (newVal) => {
-  clearTimeout(zoomSaveTimeout)
-  if (newVal !== undefined) {
-    zoomSaveTimeout = setTimeout(() => saveGalleryZoomToCookies(newVal), 1000)
-  }
+watch(waitingRoomSidebarExpandedCookie, (newVal) => {
+  setWaitingRoomSidebarExpandedToCookies(newVal)
 })
 
 watch(selectedSetIdCookie, (newVal) => {
@@ -44,5 +61,7 @@ export {
   controlPanelSidebarExpandedCookie,
   gallerySidebarExpandedCookie,
   galleryZoomCookie,
+  waitingRoomSidebarExpandedCookie,
+  waitingRoomZoomCookie,
   selectedSetIdCookie,
 }
