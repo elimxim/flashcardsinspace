@@ -70,7 +70,7 @@ class FlashcardServiceTest {
 
         @Test
         fun `should update every flashcard and return them in request order`() {
-            givenFlashcards(flashcard(10L, FlashcardStage.OUTER_SPACE), flashcard(11L, FlashcardStage.OUTER_SPACE))
+            givenFlashcards(flashcard(10L, FlashcardStage.SP), flashcard(11L, FlashcardStage.SP))
             givenUpdates(11L to stageUpdate(FlashcardStage.S1), 10L to stageUpdate(FlashcardStage.S1))
 
             val response = service.updateBulk(user, SET_ID, FlashcardBulkUpdateRequest())

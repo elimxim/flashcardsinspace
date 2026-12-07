@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: 026-rename-old-stages-in-json
+      author: elimxim
+      changes:
+        - customChange:
+            class: com.github.elimxim.flashcardsinspace.db.StageRenameMigration

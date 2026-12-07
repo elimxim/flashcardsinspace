@@ -6,8 +6,8 @@ export interface Stage {
 
 export const specialStages = {
   WAITING_ROOM: { name: 'WR', displayName: 'Waiting Room', order: 0 } as Stage,
-  ATTEMPTED: { name: 'ATTEMPTED', displayName: 'Attempted', order: 0 } as Stage,
-  OUTER_SPACE: { name: 'OUTER_SPACE', displayName: 'Outer space', order: 8 } as Stage,
+  ATTEMPTED: { name: 'AT', displayName: 'Attempted', order: 0 } as Stage,
+  OUTER_SPACE: { name: 'SP', displayName: 'Outer space', order: 8 } as Stage,
 }
 
 export const learningStages = {
@@ -84,7 +84,7 @@ export function toSortedOrderNumbers(stages: string[]): number[] {
  * Determines and returns the next stage based on the current stage
  * with the following exclusion:
  * - flashcards cannot move from
- * "WAITING_ROOM", "ATTEMPTED" or "OUTER_SPACE" stages
+ * "WR", "AT" or "SP" stages
  */
 export function nextStage(name: string): Stage {
   const stage = getStage(name)
@@ -102,8 +102,8 @@ export function nextStage(name: string): Stage {
 /**
  * Determines and returns the previous stage of a flashcard according
  * to the following criteria:
- * - If the flashcard's in the “FIRST” stage or above, it moves to the “ATTEMPTED” stage;
- * - Flashcards in "WAITING_ROOM", "ATTEMPTED", and "OUTER_SPACE" stages cannot move down.
+ * - If the flashcard's in the “FIRST” stage or above, it moves to the “AT” stage;
+ * - Flashcards in "WR", "AT", and "SP" stages cannot move down.
  */
 export function prevStage(name: string): Stage {
   const stage = getStage(name)

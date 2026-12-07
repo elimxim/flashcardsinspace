@@ -37,7 +37,7 @@ URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth.
 
 ## Key Domain Concepts
 
-**Flashcard Stages**: WR → S1 → … → S7 → OUTER_SPACE. New flashcards are created in WR (the Waiting Room) and stay there until moved to S1; like OUTER_SPACE it is stored and never scheduled. ATTEMPTED is not stored: it is an S1 flashcard reviewed on the day (`flashcardStageOn`).
+**Flashcard Stages**: WR → S1 → … → S7 → SP (Outer space). New flashcards are created in WR (the Waiting Room) and stay there until moved to S1; like SP it is stored and never scheduled. The review types keep the long names (WAITING_ROOM, OUTER_SPACE), so never compare a stage name with a review type. AT (Attempted) is not stored: it is an S1 flashcard reviewed on the day (`flashcardStageOn`).
 
 **Chronodays**: Days in a set's timeline; the Lightspeed Schedule picks the stages reviewed on each. Statuses: INITIAL, NOT_STARTED, IN_PROGRESS, COMPLETED, OFF (suspended).
 
