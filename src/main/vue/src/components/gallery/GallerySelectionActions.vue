@@ -13,7 +13,11 @@
         >
           <SmartButton
             class="selection-action-button"
-            :class="{ 'dangerous-button': action.danger, 'calm-button': action.calm }"
+            :class="{
+              'dangerous-button': action.danger,
+              'calm-button': action.calm,
+              'safe-button': action.safe,
+            }"
             :disabled="busy || selectedFlashcards.length === 0 || !!action.unavailableReason"
             :hold-time="action.danger ? CONFIRM_HOLD_TIME : 0"
             :on-click="() => run(action)"
@@ -33,6 +37,10 @@
   <SelectedViewModal :flashcards="selectedFlashcards" />
 </template>
 
+<script lang="ts">
+export type SelectionActionKey = 'move-back' | 'move-to-s1' | 'review' | 'remove'
+</script>
+
 <script setup lang="ts">
 import SmartButton from '@/components/common/SmartButton.vue'
 import SelectedViewModal from '@/modals/SelectedViewModal.vue'
@@ -50,11 +58,12 @@ import { errorResponseData } from '@/core-logic/media-error.ts'
 import { type UserApiError, userApiErrors } from '@/api/user-api-error.ts'
 
 interface SelectionAction {
-  key: string
+  key: SelectionActionKey
   text: string
   icon: string
   danger?: boolean
   calm?: boolean
+  safe?: boolean
   unavailableReason?: string
   run: () => Promise<void>
 }
@@ -63,9 +72,15 @@ const CONFIRM_HOLD_TIME = 1.2
 
 const selectedIds = defineModel<number[]>('selectedIds', { required: true })
 
-defineProps<{
-  open: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    open: boolean
+    actionKeys?: SelectionActionKey[]
+  }>(),
+  {
+    actionKeys: () => ['move-back', 'review', 'remove'],
+  },
+)
 
 const flashcardStore = useFlashcardStore()
 const { flashcardSet, flashcardMap, isSuspended } = storeToRefs(flashcardStore)
@@ -73,7 +88,7 @@ const { currDay } = storeToRefs(useChronoStore())
 const toaster = useSpaceToaster()
 
 const busy = ref(false)
-const hintedKey = ref<string>()
+const hintedKey = ref<SelectionActionKey>()
 
 const selectedFlashcards = computed(() =>
   selectedIds.value
@@ -96,7 +111,7 @@ const reviewUnavailableReason = computed(() => {
   return allSpecial ? undefined : 'Flashcards from Stage 1–7 can only be reviewed on schedule'
 })
 
-const actions = computed<SelectionAction[]>(() => [
+const allActions = computed<SelectionAction[]>(() => [
   {
     key: 'move-back',
     text: 'Move back',
@@ -104,6 +119,13 @@ const actions = computed<SelectionAction[]>(() => [
     danger: true,
     unavailableReason: moveBackUnavailableReason.value,
     run: moveBackSelected,
+  },
+  {
+    key: 'move-to-s1',
+    text: 'Move to S1',
+    icon: 'fa-solid fa-circle-up',
+    safe: true,
+    run: moveToS1Selected,
   },
   {
     key: 'review',
@@ -121,6 +143,12 @@ const actions = computed<SelectionAction[]>(() => [
     run: removeSelected,
   },
 ])
+
+const actions = computed(() =>
+  props.actionKeys
+    .map((key) => allActions.value.find((action) => action.key === key))
+    .filter((action): action is SelectionAction => action !== undefined),
+)
 
 const hint = computed(() => {
   const reason = actions.value.find((action) => action.key === hintedKey.value)?.unavailableReason
@@ -178,6 +206,10 @@ async function moveBackSelected() {
     'moved back',
     userApiErrors.FLASHCARD__PROGRESSION_FAILED,
   )
+}
+
+async function moveToS1Selected() {
+  // TODO: move the selected flashcards to Stage 1
 }
 
 async function removeSelected() {

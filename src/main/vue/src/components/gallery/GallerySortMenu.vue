@@ -4,7 +4,7 @@
       ref="trigger"
       type="button"
       class="sort-menu-trigger"
-      :class="{ 'sort-menu-trigger--active': !!sort || !grouped }"
+      :class="{ 'sort-menu-trigger--active': active }"
       :disabled="disabled"
       aria-haspopup="menu"
       :aria-expanded="open"
@@ -24,10 +24,14 @@
           v-if="open"
           ref="panelWrapper"
           :class="inline ? 'sort-menu-inline' : 'sort-menu-popover'"
-          :style="{ '--sort-menu--options': gallerySortOptions.length }"
+          :style="{
+            '--sort-menu--categories': groupable ? 1 : 0,
+            '--sort-menu--options': options.length,
+          }"
         >
           <div class="sort-menu-panel" role="menu">
             <div
+              v-if="groupable"
               class="sort-menu-row sort-menu-row--category"
               :class="{
                 'sort-menu-row--active': !sort,
@@ -44,10 +48,10 @@
                 <font-awesome-icon icon="fa-solid fa-layer-group" class="sort-menu-row-icon" />
                 <span class="sort-menu-row-label">By category</span>
               </button>
-              <Toggle v-model="grouped" class="sort-menu-toggle" size="L" track-length="S"/>
+              <Toggle v-model="grouped" class="sort-menu-toggle" size="L" track-length="S" />
             </div>
             <div
-              v-for="option in gallerySortOptions"
+              v-for="option in options"
               :key="option.key"
               class="sort-menu-row sort-menu-row--option"
               :class="{
@@ -72,6 +76,19 @@
                 @pick="(direction: GallerySortDirection) => choose(option.key, direction)"
               />
             </div>
+            <div class="sort-menu-row sort-menu-row--badges">
+              <button
+                type="button"
+                class="sort-menu-row-main"
+                role="menuitemcheckbox"
+                :aria-checked="badges"
+                @click="badges = !badges"
+              >
+                <font-awesome-icon icon="fa-solid fa-tag" class="sort-menu-row-icon" />
+                <span class="sort-menu-row-label">Sort badges</span>
+              </button>
+              <Toggle v-model="badges" class="sort-menu-toggle" size="L" track-length="S" />
+            </div>
           </div>
         </div>
       </Transition>
@@ -93,15 +110,36 @@ import {
 
 const sort = defineModel<GallerySort | undefined>('sort', { required: true })
 const grouped = defineModel<boolean>('grouped', { required: true })
+const badges = defineModel<boolean>('badges', { required: true })
 
 const props = withDefaults(
   defineProps<{
     inlineTarget: string
     disabled?: boolean
+    groupable?: boolean
+    sortKeys?: GallerySortKey[]
+    defaultSort?: GallerySort
   }>(),
   {
     disabled: false,
+    groupable: true,
+    sortKeys: undefined,
+    defaultSort: undefined,
   },
+)
+
+const options = computed(() =>
+  props.sortKeys
+    ? gallerySortOptions.filter((option) => props.sortKeys!.includes(option.key))
+    : gallerySortOptions,
+)
+
+const active = computed(
+  () =>
+    sort.value?.key !== props.defaultSort?.key ||
+    sort.value?.direction !== props.defaultSort?.direction ||
+    (props.groupable && !grouped.value) ||
+    !badges.value,
 )
 
 const INLINE_BELOW_WIDTH = 520
@@ -317,8 +355,6 @@ onUnmounted(() => {
   border-radius: 0 0 14px 14px;
 }
 
-/* inline, the rows sit right on the viewer, between its toolbar and the groups. The panel
-   sits on the bottom edge, so as the height folds the rows slide up under the toolbar */
 .sort-menu-inline {
   --sort-menu-row--bg-hover: rgba(73, 74, 108, 0.05);
   --sort-menu-row--bg-active: rgba(73, 74, 108, 0.08);
@@ -326,9 +362,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  /* + the panel's bottom border */
   height: calc(
-    var(--sort-menu--category-row-height) +
+    (var(--sort-menu--categories) + 1) * var(--sort-menu--category-row-height) +
       var(--sort-menu--options) * var(--sort-menu--option-row-height) + 1px
   );
   overflow: hidden;
@@ -360,7 +395,8 @@ onUnmounted(() => {
 
 @media (hover: hover) {
   .sort-menu-row--option:hover,
-  .sort-menu-row--category:has(.sort-menu-row-main:hover) {
+  .sort-menu-row--category:has(.sort-menu-row-main:hover),
+  .sort-menu-row--badges:has(.sort-menu-row-main:hover) {
     background: var(--sort-menu-row--bg-hover);
   }
 
@@ -382,12 +418,14 @@ onUnmounted(() => {
   border-top: 1px solid rgba(47, 51, 64, 0.08);
 }
 
-.sort-menu-row--category {
+.sort-menu-row--category,
+.sort-menu-row--badges {
   height: var(--sort-menu--category-row-height);
   padding: 10px;
 }
 
-.sort-menu-row--category + .sort-menu-row {
+.sort-menu-row--category + .sort-menu-row,
+.sort-menu-row + .sort-menu-row--badges {
   border-top-color: rgba(47, 51, 64, 0.16);
 }
 

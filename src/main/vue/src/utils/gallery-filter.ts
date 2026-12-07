@@ -36,6 +36,15 @@ export function emptyGalleryFilter(): GalleryFilter {
   }
 }
 
+export function isEmptyGalleryFilter(filter: GalleryFilter): boolean {
+  const { stages, text, ...toggles } = filter
+  return (
+    stages.length === 0 &&
+    text.trim().length === 0 &&
+    Object.values(toggles).every((on) => !on)
+  )
+}
+
 export type GalleryFilterGroup = 'selected' | 'stages' | 'due' | 'pictures' | 'audio'
 
 export interface GalleryFilterContext {

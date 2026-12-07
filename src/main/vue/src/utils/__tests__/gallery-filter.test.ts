@@ -4,6 +4,7 @@ import {
   type GalleryFilterContext,
   countGalleryFilter,
   emptyGalleryFilter,
+  isEmptyGalleryFilter,
   matchesGalleryFilter,
 } from '@/utils/gallery-filter.ts'
 import { chronodayStatuses } from '@/core-logic/chrono-logic.ts'
@@ -160,3 +161,17 @@ function flashcard(id: number, stage: Stage): Flashcard {
     creationDate: '2026-03-01',
   }
 }
+
+describe('isEmptyGalleryFilter', () => {
+  it('is empty with nothing switched on and only spaces searched', () => {
+    expect(isEmptyGalleryFilter(emptyGalleryFilter())).toBe(true)
+    expect(isEmptyGalleryFilter({ ...emptyGalleryFilter(), text: '  ' })).toBe(true)
+  })
+
+  it('is not empty with any toggle, stage or search text', () => {
+    expect(isEmptyGalleryFilter({ ...emptyGalleryFilter(), audio: true })).toBe(false)
+    expect(isEmptyGalleryFilter({ ...emptyGalleryFilter(), selected: true })).toBe(false)
+    expect(isEmptyGalleryFilter({ ...emptyGalleryFilter(), stages: ['S2'] })).toBe(false)
+    expect(isEmptyGalleryFilter({ ...emptyGalleryFilter(), text: 'moon' })).toBe(false)
+  })
+})

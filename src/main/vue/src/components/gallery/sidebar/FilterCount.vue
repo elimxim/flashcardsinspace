@@ -1,5 +1,5 @@
 <template>
-  <span class="cp-count-box" :class="{ 'gallery-filter-count--empty': count === 0 }">
+  <span class="cp-count-box" :class="{ 'filter-count--empty': count === 0 }">
     {{ count }}
   </span>
 </template>
@@ -11,7 +11,7 @@ defineProps<{
 </script>
 
 <style scoped>
-.gallery-filter-count--empty {
+.filter-count--empty {
   opacity: 0.4;
 }
 </style>
