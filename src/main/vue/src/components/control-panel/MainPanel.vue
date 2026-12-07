@@ -19,7 +19,8 @@ import GalleryWidget from '@/components/control-panel/widgets/GalleryWidget.vue'
 import FlashcardWidget from '@/components/control-panel/widgets/FlashcardWidget.vue'
 import CalendarWidget from '@/components/control-panel/widgets/CalendarWidget.vue'
 import ReviewInfoWidget from '@/components/control-panel/widgets/ReviewInfoWidget.vue'
-import SpecialStageWidget from '@/components/control-panel/widgets/SpecialStageWidget.vue'
+import AttemptedWidget from '@/components/control-panel/widgets/AttemptedWidget.vue'
+import WaitingRoomWidget from '@/components/control-panel/widgets/WaitingRoomWidget.vue'
 import DayStreakWidget from '@/components/control-panel/widgets/DayStreakWidget.vue'
 import LaunchWidget from '@/components/control-panel/widgets/LaunchWidget.vue'
 import QuizWidget from '@/components/control-panel/widgets/QuizWidget.vue'
@@ -33,9 +34,7 @@ import {
   shallowRef,
   watch,
 } from 'vue'
-import { specialStages } from '@/core-logic/stage-logic.ts'
 import { useFlip } from '@/utils/flip.ts'
-import { reviewIcons, ReviewSessionType } from '@/core-logic/review-logic.ts'
 import {
   type GridLayout,
   type GridMetrics,
@@ -88,12 +87,8 @@ const widgets: Widget[] = [
   },
   {
     id: 'unknown',
-    component: SpecialStageWidget,
+    component: WaitingRoomWidget,
     ...SQUARE,
-    props: {
-      stage: specialStages.UNKNOWN,
-      icon: reviewIcons.get(ReviewSessionType.UNKNOWN),
-    },
     hidden: computed(() => false),
   },
   {
@@ -131,12 +126,8 @@ const widgets: Widget[] = [
   },
   {
     id: 'attempted',
-    component: SpecialStageWidget,
+    component: AttemptedWidget,
     ...SQUARE,
-    props: {
-      stage: specialStages.ATTEMPTED,
-      icon: reviewIcons.get(ReviewSessionType.ATTEMPTED),
-    },
     hidden: computed(() => false),
   },
   {

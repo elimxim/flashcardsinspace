@@ -1,0 +1,54 @@
+<template>
+  <div class="waiting-room-widget">
+    <AwesomeButton
+      class="cp-widget"
+      :icon="ICON"
+      :disabled="flashcardsCount === 0"
+      :on-click="openWaitingRoom"
+      await-tap-animation
+      fill-space
+    >
+      <template #below>
+        <div class="cp-text">Waiting <br />Room</div>
+      </template>
+    </AwesomeButton>
+    <WidgetCountBadge :count="flashcardsCount" :disabled="flashcardsCount === 0" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import WidgetCountBadge from '@/components/control-panel/WidgetCountBadge.vue'
+import { specialStages } from '@/core-logic/stage-logic.ts'
+import { computed } from 'vue'
+import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import { useChronoStore } from '@/stores/chrono-store.ts'
+import { countFlashcards, reviewIcons, ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { storeToRefs } from 'pinia'
+import { routeNames } from '@/router'
+import { useRouter } from 'vue-router'
+
+const ICON = reviewIcons.get(ReviewSessionType.UNKNOWN)!
+
+const router = useRouter()
+
+const { flashcards } = storeToRefs(useFlashcardStore())
+const { currDay } = storeToRefs(useChronoStore())
+
+const flashcardsCount = computed(() =>
+  countFlashcards(flashcards.value, specialStages.UNKNOWN, currDay.value),
+)
+
+async function openWaitingRoom() {
+  if (flashcardsCount.value === 0) return
+  await router.push({ name: routeNames.waitingRoom })
+}
+</script>
+
+<style scoped>
+.waiting-room-widget {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+</style>

@@ -5,7 +5,7 @@ export interface Stage {
 }
 
 export const specialStages = {
-  UNKNOWN: { name: 'UNKNOWN', displayName: 'Unknown', order: 0 } as Stage,
+  UNKNOWN: { name: 'UNKNOWN', displayName: 'Waiting Room', order: 0 } as Stage,
   ATTEMPTED: { name: 'ATTEMPTED', displayName: 'Attempted', order: 0 } as Stage,
   OUTER_SPACE: { name: 'OUTER_SPACE', displayName: 'Outer space', order: 8 } as Stage,
 }
