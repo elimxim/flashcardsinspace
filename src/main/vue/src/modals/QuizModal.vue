@@ -23,14 +23,14 @@
         <div class="quiz-stage-grid">
           <div class="quiz-stage-grid-row">
             <div class="quiz-stage-toggle">
-              <Toggle v-model="includeUnknown" size="L" track-length="S">
+              <Toggle v-model="includeWaitingRoom" size="L" track-length="S">
                 <span class="quiz-toggle-label">
-                  {{ specialStages.UNKNOWN.displayName }}
+                  {{ specialStages.WAITING_ROOM.displayName }}
                 </span>
               </Toggle>
             </div>
             <div class="quiz-stage-flashcard-count">
-              {{ unknownCount }}
+              {{ waitingRoomCount }}
             </div>
           </div>
           <div class="quiz-stage-grid-row">
@@ -129,7 +129,7 @@ const { currDay } = storeToRefs(chronoStore)
 
 const { reversed, toggle: toggleReversed } = useReverseMode(ReviewSessionType.QUIZ)
 
-const includeUnknown = ref(false)
+const includeWaitingRoom = ref(false)
 const includeAttempted = ref(false)
 const includeOuterSpace = ref(false)
 
@@ -138,8 +138,8 @@ const startButton = ref<InstanceType<typeof SmartButton>>()
 
 const reviewStages = (): string[] => {
   const stages = []
-  if (includeUnknown.value) {
-    stages.push(specialStages.UNKNOWN.name)
+  if (includeWaitingRoom.value) {
+    stages.push(specialStages.WAITING_ROOM.name)
   }
   if (includeAttempted.value) {
     stages.push(specialStages.ATTEMPTED.name)
@@ -150,8 +150,8 @@ const reviewStages = (): string[] => {
   return stages
 }
 
-const unknownCount = computed(() =>
-  countFlashcards(flashcards.value, specialStages.UNKNOWN, currDay.value),
+const waitingRoomCount = computed(() =>
+  countFlashcards(flashcards.value, specialStages.WAITING_ROOM, currDay.value),
 )
 const attemptedCount = computed(() =>
   countFlashcards(flashcards.value, specialStages.ATTEMPTED, currDay.value),
@@ -162,8 +162,8 @@ const outerSpaceCount = computed(() =>
 
 const reviewCount = computed(() => {
   let count = 0
-  if (includeUnknown.value) {
-    count += unknownCount.value
+  if (includeWaitingRoom.value) {
+    count += waitingRoomCount.value
   }
   if (includeAttempted.value) {
     count += attemptedCount.value
@@ -178,7 +178,7 @@ const latestUncompletedSession = ref<QuizReviewSession | undefined>()
 const showBanner = ref(true)
 
 function resetState() {
-  includeUnknown.value = false
+  includeWaitingRoom.value = false
   includeAttempted.value = false
   includeOuterSpace.value = false
 }

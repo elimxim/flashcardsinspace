@@ -62,12 +62,25 @@ export async function moveFlashcardsBack(
   chronodate: string,
 ): Promise<Flashcard[]> {
   const moved = flashcards.map((flashcard) => movedBack(flashcard, chronodate))
-  const response = await sendFlashcardBulkUpdateRequest(setId, moved)
-  const flashcardStore = useFlashcardStore()
-  response.data.flashcards.forEach((flashcard) => flashcardStore.changeFlashcard(flashcard))
-  return response.data.flashcards
+  return saveFlashcards(setId, moved)
 }
 
 function movedBack(flashcard: Flashcard, chronodate: string): Flashcard {
   return updateFlashcard(copyFlashcard(flashcard), learningStages.S1, chronodate)
+}
+
+export async function moveFlashcardsToS1(setId: number, flashcards: Flashcard[]): Promise<Flashcard[]> {
+  const moved = flashcards.map((flashcard) => ({
+    ...copyFlashcard(flashcard),
+    stage: learningStages.S1.name,
+    lastUpdatedAt: new Date(),
+  }))
+  return saveFlashcards(setId, moved)
+}
+
+async function saveFlashcards(setId: number, flashcards: Flashcard[]): Promise<Flashcard[]> {
+  const response = await sendFlashcardBulkUpdateRequest(setId, flashcards)
+  const flashcardStore = useFlashcardStore()
+  response.data.flashcards.forEach((flashcard) => flashcardStore.changeFlashcard(flashcard))
+  return response.data.flashcards
 }

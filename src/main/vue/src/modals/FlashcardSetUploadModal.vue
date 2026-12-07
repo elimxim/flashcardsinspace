@@ -6,10 +6,6 @@
     :enter-button="uploadButton"
   >
     <div class="modal-main-area">
-      <p class="note-paragraph">
-        Please be careful when uploading a lot of flashcards. They will be added to UNKNOWN all at
-        once and be available for review next day.
-      </p>
       <div class="spinner-container">
         <KineticRingSpinner
           class="file-upload-spinner"

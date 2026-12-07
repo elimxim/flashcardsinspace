@@ -91,6 +91,10 @@ export const userApiErrors = {
     title: 'Could not track review progress',
     message: 'Your progress might not be saved.',
   } as UserApiError,
+  FLASHCARD__MOVING_FAILED: {
+    title: 'Could not move the flashcards',
+    message: 'None of them were moved. Please try again.',
+  } as UserApiError,
   FLASHCARD__REMOVING_FAILED: {
     title: 'Could not remove the flashcard',
     message: 'Please refresh the page and repeat the action.',

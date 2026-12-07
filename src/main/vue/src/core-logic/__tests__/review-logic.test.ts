@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import {
   calcStageReviews,
+  countFlashcards,
   createReviewQueue,
   createReviewQueueForFlashcards,
+  createReviewQueueForStages,
   EmptyReviewQueue,
   flashcardStageOn,
   isFlashcardDue,
@@ -401,10 +403,18 @@ describe('flashcardStageOn', () => {
     stages: [],
   }
 
-  it('should treat an S1 flashcard created today as unknown', () => {
-    const card = { ...flashcard(1, learningStages.S1), creationDate: '2026-03-20' }
+  it('should keep a waiting room flashcard there whenever it was created', () => {
+    const old = { ...flashcard(1, specialStages.WAITING_ROOM), creationDate: '2026-03-01' }
+    const fresh = { ...flashcard(6, specialStages.WAITING_ROOM), creationDate: '2026-03-20' }
 
-    expect(flashcardStageOn(card, today)).toBe(specialStages.UNKNOWN)
+    expect(flashcardStageOn(old, today)).toBe(specialStages.WAITING_ROOM)
+    expect(flashcardStageOn(fresh, today)).toBe(specialStages.WAITING_ROOM)
+  })
+
+  it('should keep an S1 flashcard created today in S1', () => {
+    const card = { ...flashcard(7, learningStages.S1), creationDate: '2026-03-20' }
+
+    expect(flashcardStageOn(card, today)).toBe(learningStages.S1)
   })
 
   it('should treat an S1 flashcard reviewed today as attempted', () => {
@@ -455,12 +465,18 @@ describe('isFlashcardDue', () => {
     expect(isFlashcardDue(card, day(['S2', 'S1']))).toBe(false)
   })
 
-  it('should not count unknown and attempted flashcards', () => {
-    const unknown = { ...flashcard(11, learningStages.S1), creationDate: '2026-03-20' }
+  it('should not count waiting room and attempted flashcards', () => {
+    const waiting = flashcard(11, specialStages.WAITING_ROOM)
     const attempted = { ...reviewedOn(12, learningStages.S1, '2026-03-20'), creationDate: '2026-03-01' }
 
-    expect(isFlashcardDue(unknown, day(['S1']))).toBe(false)
+    expect(isFlashcardDue(waiting, day(['S1']))).toBe(false)
     expect(isFlashcardDue(attempted, day(['S1']))).toBe(false)
+  })
+
+  it('should count an S1 flashcard created today', () => {
+    const card = { ...flashcard(13, learningStages.S1), creationDate: '2026-03-20' }
+
+    expect(isFlashcardDue(card, day(['S1']))).toBe(true)
   })
 
   it('should count a flashcard once it has rested in its stage', () => {
@@ -469,6 +485,38 @@ describe('isFlashcardDue', () => {
 
     expect(isFlashcardDue(early, day(['S3', 'S1']))).toBe(false)
     expect(isFlashcardDue(ready, day(['S3', 'S1']))).toBe(true)
+  })
+})
+
+describe('createReviewQueueForStages', () => {
+  const today: Chronoday = {
+    id: 1,
+    chronodate: '2026-03-20',
+    seqNumber: 40,
+    status: chronodayStatuses.NOT_STARTED,
+    stages: [],
+  }
+  const waiting = flashcard(1, specialStages.WAITING_ROOM)
+  const attempted = { ...reviewedOn(2, learningStages.S1, '2026-03-20'), creationDate: '2026-03-01' }
+  const s1 = { ...reviewedOn(3, learningStages.S1, '2026-03-19'), creationDate: '2026-03-01' }
+  const outer = flashcard(4, specialStages.OUTER_SPACE)
+  const cards = [waiting, attempted, s1, outer]
+
+  it('should hold each flashcard of the chosen stages once', () => {
+    const queue = createReviewQueueForStages(
+      cards,
+      [specialStages.WAITING_ROOM, specialStages.ATTEMPTED, learningStages.S1],
+      today,
+    )
+
+    expect(queueResult(queue).map((f) => f.id).sort()).toEqual([1, 2, 3])
+  })
+
+  it('should count each flashcard in its stage on the day', () => {
+    expect(countFlashcards(cards, specialStages.WAITING_ROOM, today)).toBe(1)
+    expect(countFlashcards(cards, specialStages.ATTEMPTED, today)).toBe(1)
+    expect(countFlashcards(cards, learningStages.S1, today)).toBe(1)
+    expect(countFlashcards(cards, specialStages.OUTER_SPACE, today)).toBe(1)
   })
 })
 

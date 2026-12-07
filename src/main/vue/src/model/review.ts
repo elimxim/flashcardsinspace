@@ -22,7 +22,7 @@ export interface SelectedReviewSession extends ReviewSessionFields {
 export interface PlainReviewSession extends ReviewSessionFields {
   type:
     | ReviewSessionType.LIGHTSPEED
-    | ReviewSessionType.UNKNOWN
+    | ReviewSessionType.WAITING_ROOM
     | ReviewSessionType.ATTEMPTED
     | ReviewSessionType.OUTER_SPACE
   metadata?: undefined

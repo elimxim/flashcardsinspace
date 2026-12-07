@@ -21,10 +21,6 @@
   background: rgba(255, 255, 255, 0.35);
 }
 
-.cp-widget--special-stage {
-  --awesome-button--icon--size: 44px;
-}
-
 .cp-text {
   color: var(--cp--text--color);
   font-weight: 600;

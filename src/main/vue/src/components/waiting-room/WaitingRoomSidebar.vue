@@ -1,0 +1,96 @@
+<template>
+  <SideBar ref="sidebar" v-model:expanded="expanded" title="FILTERS">
+    <template #left>
+      <AwesomeButton
+        icon="fa-regular fa-circle-xmark"
+        class="control-bar-button"
+        tooltip="Clear Filters"
+        tooltip-position="bottom-right"
+        :on-click="clear"
+      />
+    </template>
+    <div class="waiting-room-filter">
+      <template v-if="UXConfig.showZoomSlider">
+        <ZoomSlider v-model:zoom="zoom" />
+        <SidebarPartition />
+      </template>
+      <SidebarCounterButton
+        text="Start review"
+        :count="count"
+        :on-click="onStartReview"
+        primary
+      />
+      <SidebarCounterButton
+        text="Move to S1"
+        :count="count"
+        :on-click="onMoveToS1"
+      />
+      <SidebarPartition />
+      <template v-if="hasSelection">
+        <SelectedFilter v-model:filter="filter" :counts="counts" />
+        <SidebarPartition />
+      </template>
+      <SearchFilter v-model:filter="filter" />
+      <SidebarPartition />
+      <MediaFilter v-model:filter="filter" :counts="counts" />
+      <SidebarPartition />
+      <ClearFiltersButton v-model:filter="filter" />
+    </div>
+  </SideBar>
+</template>
+
+<script setup lang="ts">
+import SideBar from '@/components/common/SideBar.vue'
+import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import ZoomSlider from '@/components/gallery/sidebar/ZoomSlider.vue'
+import SidebarPartition from '@/components/gallery/sidebar/SidebarPartition.vue'
+import SelectedFilter from '@/components/gallery/sidebar/SelectedFilter.vue'
+import SearchFilter from '@/components/gallery/sidebar/SearchFilter.vue'
+import MediaFilter from '@/components/gallery/sidebar/MediaFilter.vue'
+import ClearFiltersButton from '@/components/gallery/sidebar/ClearFiltersButton.vue'
+import SidebarCounterButton from '@/components/gallery/sidebar/SidebarCounterButton.vue'
+import { UXConfig } from '@/utils/ux-config.ts'
+import { computed, ref } from 'vue'
+import {
+  type GalleryFilter,
+  type GalleryFilterCounts,
+  emptyGalleryFilter,
+} from '@/utils/gallery-filter.ts'
+
+const filter = defineModel<GalleryFilter>('filter', { required: true })
+const expanded = defineModel<boolean>('expanded', { required: true })
+const zoom = defineModel<number | undefined>('zoom', { required: true })
+
+defineProps<{
+  counts: GalleryFilterCounts
+  hasSelection: boolean
+  count: number
+  onStartReview: () => void | Promise<void>
+  onMoveToS1: () => void | Promise<void>
+}>()
+
+const sidebar = ref<InstanceType<typeof SideBar>>()
+const isOverlay = computed(() => sidebar.value?.isOverlay ?? false)
+
+function clear() {
+  filter.value = emptyGalleryFilter()
+}
+
+function toggle() {
+  sidebar.value?.toggle()
+}
+
+defineExpose({
+  toggle,
+  isOverlay,
+})
+</script>
+
+<style scoped>
+.waiting-room-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 16px;
+}
+</style>

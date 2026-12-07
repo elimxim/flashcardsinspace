@@ -14,7 +14,6 @@ package com.github.elimxim.flashcardsinspace.schedule
 
 import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
 import com.github.elimxim.flashcardsinspace.entity.FlashcardStage.*
-import com.github.elimxim.flashcardsinspace.entity.TERMINAL_STAGE_NAME
 
 val lightspeedCfg = mapOf(
     S1 to interval(delay = 0, gap = 1),
@@ -59,14 +58,10 @@ class ConfigurableSchedule(capacity: Int, cfg: Map<FlashcardStage, IntervalDefin
 data class Day(val number: Int, val stages: List<FlashcardStage>)
 
 class StageResolver(private val cfg: Map<FlashcardStage, Interval>) {
-    private val stages = FlashcardStage.entries
-        .filter { it.name != TERMINAL_STAGE_NAME }
-        .toTypedArray()
-        .sortedByDescending { stage -> stage.ordinal }
+    private val stages = cfg.keys.sortedByDescending { stage -> stage.ordinal }
 
-    private val stageMap: MutableMap<FlashcardStage, Int> = FlashcardStage.entries
-        .filter { it.name != TERMINAL_STAGE_NAME }
-        .associateWith { stage -> cfg.getValue(stage).next() }
+    private val stageMap: MutableMap<FlashcardStage, Int> = cfg
+        .mapValues { (_, interval) -> interval.next() }
         .toMutableMap()
 
     fun stages(day: Int): List<FlashcardStage> {

@@ -45,10 +45,8 @@ open class Flashcard(
     open var flashcardSet: FlashcardSet,
 )
 
-const val TERMINAL_STAGE_NAME = "OUTER_SPACE"
-
 enum class FlashcardStage {
-    S1, S2, S3, S4, S5, S6, S7, OUTER_SPACE;
+    WR, S1, S2, S3, S4, S5, S6, S7, SP;
 
     companion object {
         fun valueOfOrNull(value: String): FlashcardStage? = try {

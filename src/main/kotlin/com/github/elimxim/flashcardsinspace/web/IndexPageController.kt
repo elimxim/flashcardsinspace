@@ -20,6 +20,7 @@ class IndexPageController(
         "/",
         "/control-panel",
         "/flashcards-gallery",
+        "/waiting-room",
         "/user",
         "/get-help",
         "/website-guide",

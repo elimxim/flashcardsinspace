@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 025-rename-outer-space-stage-to-sp
+      author: elimxim
+      changes:
+        - update:
+            tableName: flashcard
+            columns:
+              - column:
+                  name: stage
+                  value: SP
+            where: stage = 'OUTER_SPACE'

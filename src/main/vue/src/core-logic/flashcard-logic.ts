@@ -5,7 +5,7 @@ import {
   FlashcardSetExtra,
   type ReviewInfo,
 } from '@/model/flashcard.ts'
-import { learningStages, type Stage } from '@/core-logic/stage-logic.ts'
+import { specialStages, type Stage } from '@/core-logic/stage-logic.ts'
 import type { Language } from '@/model/language.ts'
 
 export const flashcardSetStatuses = {
@@ -28,7 +28,7 @@ export function newFlashcard(
     id: 0,
     frontSide: frontSide,
     backSide: backSide,
-    stage: learningStages.S1.name,
+    stage: specialStages.WAITING_ROOM.name,
     timesReviewed: 0,
     reviewHistory: { history: [] },
     creationDate: chronodate,

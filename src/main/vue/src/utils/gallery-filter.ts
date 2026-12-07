@@ -10,7 +10,7 @@ import { useAudioStore } from '@/stores/audio-store.ts'
 
 export interface GalleryFilter {
   selected: boolean
-  unknown: boolean
+  waitingRoom: boolean
   attempted: boolean
   stages: string[]
   outerSpace: boolean
@@ -24,7 +24,7 @@ export interface GalleryFilter {
 export function emptyGalleryFilter(): GalleryFilter {
   return {
     selected: false,
-    unknown: false,
+    waitingRoom: false,
     attempted: false,
     stages: [],
     outerSpace: false,
@@ -34,6 +34,15 @@ export function emptyGalleryFilter(): GalleryFilter {
     dueTomorrow: false,
     text: '',
   }
+}
+
+export function isEmptyGalleryFilter(filter: GalleryFilter): boolean {
+  const { stages, text, ...toggles } = filter
+  return (
+    stages.length === 0 &&
+    text.trim().length === 0 &&
+    Object.values(toggles).every((on) => !on)
+  )
 }
 
 export type GalleryFilterGroup = 'selected' | 'stages' | 'due' | 'pictures' | 'audio'
@@ -56,9 +65,9 @@ export interface GalleryFilterCounts {
 }
 
 function isStageShown(stage: Stage, filter: GalleryFilter): boolean {
-  const { unknown, attempted, stages, outerSpace } = filter
-  if (!unknown && !attempted && stages.length === 0 && !outerSpace) return true
-  if (stage === specialStages.UNKNOWN) return unknown
+  const { waitingRoom, attempted, stages, outerSpace } = filter
+  if (!waitingRoom && !attempted && stages.length === 0 && !outerSpace) return true
+  if (stage === specialStages.WAITING_ROOM) return waitingRoom
   if (stage === specialStages.ATTEMPTED) return attempted
   if (stage === specialStages.OUTER_SPACE) return outerSpace
   return stages.includes(stage.name)

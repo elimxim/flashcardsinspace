@@ -71,7 +71,7 @@ import { useToggleStore } from '@/stores/toggle-store.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
 import { storeToRefs } from 'pinia'
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { routeNames } from '@/router'
 import { flashcardStageOn, ReviewSessionType } from '@/core-logic/review-logic.ts'
 
@@ -97,6 +97,7 @@ const props = defineProps<{
 }>()
 
 const router = useRouter()
+const route = useRoute()
 const toggleStore = useToggleStore()
 const { selectedReviewOpen } = storeToRefs(toggleStore)
 const { currDay } = storeToRefs(useChronoStore())
@@ -136,7 +137,7 @@ async function start() {
     stages: sessionType === ReviewSessionType.QUIZ ? quizStages() : undefined,
     flashcardIds: props.flashcards.map((flashcard) => flashcard.id).join(','),
     reversed: reversed.value ? 'true' : undefined,
-    returnTo: routeNames.flashcardsGallery,
+    returnTo: typeof route.name === 'string' ? route.name : routeNames.flashcardsGallery,
   }
   exit()
   await router.push({ name: routeNames.review, query: query })

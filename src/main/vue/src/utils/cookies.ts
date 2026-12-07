@@ -6,6 +6,8 @@ const COOKIE_USER_SIGNED_UP = 'userSignedUp'
 const COOKIE_CONTROL_PANEL_SIDEBAR_EXPANDED = 'controlPanelSidebarExpanded'
 const COOKIE_GALLERY_SIDEBAR_EXPANDED = 'gallerySidebarExpanded'
 const COOKIE_GALLERY_ZOOM = 'galleryZoom'
+const COOKIE_WAITING_ROOM_SIDEBAR_EXPANDED = 'waitingRoomSidebarExpanded'
+const COOKIE_WAITING_ROOM_ZOOM = 'waitingRoomZoom'
 const COOKIE_LOGGING_ENABLED = 'loggingEnabled'
 const COOKIE_REVERSED_REVIEWS = 'reversedReviews'
 
@@ -81,13 +83,37 @@ function loadGallerySidebarExpandedFromCookies(): boolean {
   return loadBooleanCookie(COOKIE_GALLERY_SIDEBAR_EXPANDED)
 }
 
+function saveZoomCookie(name: string, value: number) {
+  saveCookie(name, value.toFixed(3), 365)
+}
+
+function loadZoomCookie(name: string): number | undefined {
+  const value = parseFloat(loadCookie(name) ?? '')
+  return value >= 0 && value <= 1 ? value : undefined
+}
+
 function saveGalleryZoomToCookies(value: number) {
-  saveCookie(COOKIE_GALLERY_ZOOM, value.toFixed(3), 365)
+  saveZoomCookie(COOKIE_GALLERY_ZOOM, value)
 }
 
 function loadGalleryZoomFromCookies(): number | undefined {
-  const value = parseFloat(loadCookie(COOKIE_GALLERY_ZOOM) ?? '')
-  return value >= 0 && value <= 1 ? value : undefined
+  return loadZoomCookie(COOKIE_GALLERY_ZOOM)
+}
+
+function setWaitingRoomSidebarExpandedToCookies(value: boolean) {
+  saveCookie(COOKIE_WAITING_ROOM_SIDEBAR_EXPANDED, value.toString(), 30)
+}
+
+function loadWaitingRoomSidebarExpandedFromCookies(): boolean {
+  return loadBooleanCookie(COOKIE_WAITING_ROOM_SIDEBAR_EXPANDED)
+}
+
+function saveWaitingRoomZoomToCookies(value: number) {
+  saveZoomCookie(COOKIE_WAITING_ROOM_ZOOM, value)
+}
+
+function loadWaitingRoomZoomFromCookies(): number | undefined {
+  return loadZoomCookie(COOKIE_WAITING_ROOM_ZOOM)
 }
 
 function reversedReviewsCookieName(setId: number): string {
@@ -140,6 +166,10 @@ export {
   loadGallerySidebarExpandedFromCookies,
   saveGalleryZoomToCookies,
   loadGalleryZoomFromCookies,
+  setWaitingRoomSidebarExpandedToCookies,
+  loadWaitingRoomSidebarExpandedFromCookies,
+  saveWaitingRoomZoomToCookies,
+  loadWaitingRoomZoomFromCookies,
   saveReversedReviewsToCookies,
   loadReversedReviewsFromCookies,
   removeReversedReviewsCookie,

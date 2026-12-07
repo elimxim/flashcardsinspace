@@ -26,8 +26,12 @@
         <GallerySortMenu
           v-model:sort="sort"
           v-model:grouped="grouped"
+          v-model:badges="badges"
           inline-target="#gallery-sort-inline"
-          :disabled="!loaded || flashcards.length === 0"
+          :groupable="groupable"
+          :sort-keys="sortKeys"
+          :default-sort="defaultSort"
+          :disabled="!loaded || shownFlashcards.length === 0"
         />
       </div>
     </div>
@@ -44,8 +48,8 @@
         <KineticRingSpinner v-if="resolvedLoading" class="viewer-spinner" />
         <template v-else-if="!loaded" />
         <div v-else-if="!flashcardSet" class="viewer-empty">No flashcard set selected</div>
-        <div v-else-if="flashcards.length === 0" class="viewer-empty">
-          This flashcard set has no flashcards yet
+        <div v-else-if="shownFlashcards.length === 0" class="viewer-empty">
+          {{ emptyText }}
         </div>
         <div v-else class="viewer-empty">
           <span>No flashcards match the filters</span>
@@ -59,7 +63,11 @@
         </div>
       </template>
     </FlashcardGrid>
-    <GallerySelectionActions v-model:selected-ids="selectedIds" :open="selecting" />
+    <GallerySelectionActions
+      v-model:selected-ids="selectedIds"
+      :open="selecting"
+      :action-keys="selectionActions"
+    />
     <ZoomOverlay v-model:open="zoomOpen" :z-index="850" :close-on-escape="!flashcardEditOpen">
       <div v-if="zoomedFlashcard" class="viewer-zoomed-card">
         <SpaceCard
@@ -92,7 +100,9 @@
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
 import FlashcardGrid, { type FlashcardGridSection } from '@/components/gallery/FlashcardGrid.vue'
-import GallerySelectionActions from '@/components/gallery/GallerySelectionActions.vue'
+import GallerySelectionActions, {
+  type SelectionActionKey,
+} from '@/components/gallery/GallerySelectionActions.vue'
 import GallerySortMenu from '@/components/gallery/GallerySortMenu.vue'
 import SpaceCard from '@/components/SpaceCard.vue'
 import ZoomOverlay from '@/components/common/ZoomOverlay.vue'
@@ -115,6 +125,7 @@ import {
 } from '@/utils/gallery-filter.ts'
 import {
   type GallerySort,
+  type GallerySortKey,
   gallerySortBadge,
   groupGalleryFlashcards,
   sortGalleryFlashcards,
@@ -135,19 +146,48 @@ const filter = defineModel<GalleryFilter>('filter', { required: true })
 const selectedIds = defineModel<number[]>('selectedIds', { required: true })
 const zoom = defineModel<number | undefined>('zoom', { required: true })
 
+const props = withDefaults(
+  defineProps<{
+    /** the flashcards to show; all of the set's when not given */
+    flashcards?: Flashcard[]
+    /** shown when there are no flashcards to show at all */
+    emptyText?: string
+    /** groups the flashcards by stage, and offers to turn that off; one untitled section otherwise */
+    groupable?: boolean
+    showSortBadges?: boolean
+    defaultSort?: GallerySort
+    /** the sort options offered; all of them when not given */
+    sortKeys?: GallerySortKey[]
+    /** the actions for the selected flashcards, in this order */
+    selectionActions?: SelectionActionKey[]
+  }>(),
+  {
+    flashcards: undefined,
+    emptyText: 'This flashcard set has no flashcards yet',
+    groupable: true,
+    showSortBadges: true,
+    defaultSort: undefined,
+    sortKeys: undefined,
+    selectionActions: undefined,
+  },
+)
+
 const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()
 const toggleStore = useToggleStore()
 
-const { flashcardSet, flashcards } = storeToRefs(flashcardStore)
+const { flashcardSet, flashcards: setFlashcards } = storeToRefs(flashcardStore)
 const { currDay } = storeToRefs(chronoStore)
 const { flashcardEditOpen } = storeToRefs(toggleStore)
 const { resolvedLoading, loaded } = storeToRefs(useFlashcardSetLoading())
 
 const filterContext = useGalleryFilterContext(() => selectedIds.value)
 
-const sort = ref<GallerySort>()
-const grouped = ref(true)
+const shownFlashcards = computed(() => props.flashcards ?? setFlashcards.value)
+
+const sort = ref<GallerySort | undefined>(props.defaultSort)
+const grouped = ref(props.groupable)
+const badges = ref(props.showSortBadges)
 
 const locale = computed(() => {
   const languageId = flashcardSet.value?.languageId
@@ -155,7 +195,7 @@ const locale = computed(() => {
 })
 
 const sections = computed<FlashcardGridSection[]>(() => {
-  const shown = flashcards.value.filter((f) =>
+  const shown = shownFlashcards.value.filter((f) =>
     matchesGalleryFilter(f, filter.value, filterContext.value),
   )
   if (!grouped.value) {
@@ -176,6 +216,7 @@ const sections = computed<FlashcardGridSection[]>(() => {
 })
 
 function badgeOf(flashcard: Flashcard) {
+  if (!badges.value) return undefined
   return gallerySortBadge(flashcard, sort.value, currDay.value.chronodate)
 }
 
@@ -320,6 +361,10 @@ watch(flashcardEditOpen, (open) => {
 function clearFilter() {
   filter.value = emptyGalleryFilter()
 }
+
+defineExpose({
+  visibleIds,
+})
 
 onUnmounted(() => {
   mediaController?.abort()
