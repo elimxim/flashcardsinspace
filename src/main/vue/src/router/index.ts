@@ -8,6 +8,7 @@ import { storeToRefs } from 'pinia'
 import HomePage from '@/pages/HomePage.vue'
 import ControlPanel from '@/pages/ControlPanel.vue'
 import FlashcardsGalleryPage from '@/pages/FlashcardsGalleryPage.vue'
+import WaitingRoomPage from '@/pages/WaitingRoomPage.vue'
 import GetHelpPage from '@/pages/GetHelpPage.vue'
 import EmotionalSupportPage from '@/pages/EmotionalSupportPage.vue'
 import WebsiteGuidePage from '@/pages/WebsiteGuidePage.vue'
@@ -28,6 +29,7 @@ export const routeNames = {
   home: 'home',
   controlPanel: 'controlPanel',
   flashcardsGallery: 'flashcardsGallery',
+  waitingRoom: 'waitingRoom',
   user: 'user',
   getHelp: 'getHelp',
   signup: 'signup',
@@ -68,6 +70,16 @@ const routes: RouteRecordRaw[] = [
     component: FlashcardsGalleryPage,
     meta: {
       title: 'Flashcards Gallery',
+      requiresAuth: true,
+      requiresEmailVerified: true,
+    },
+  },
+  {
+    path: '/waiting-room',
+    name: routeNames.waitingRoom,
+    component: WaitingRoomPage,
+    meta: {
+      title: 'Waiting Room',
       requiresAuth: true,
       requiresEmailVerified: true,
     },
