@@ -53,7 +53,11 @@ import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 import { specialStages, specialStageSet } from '@/core-logic/stage-logic.ts'
 import { flashcardStageOn } from '@/core-logic/review-logic.ts'
-import { moveFlashcardsBack, removeFlashcards } from '@/core-logic/flashcard-operations.ts'
+import {
+  moveFlashcardsBack,
+  moveFlashcardsToS1,
+  removeFlashcards,
+} from '@/core-logic/flashcard-operations.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 import { type UserApiError, userApiErrors } from '@/api/user-api-error.ts'
 
@@ -104,6 +108,13 @@ const moveBackUnavailableReason = computed(() => {
   return allInOuterSpace ? undefined : 'Only flashcards in Outer space can be moved back'
 })
 
+const moveToS1UnavailableReason = computed(() => {
+  const allWaiting = selectedFlashcards.value.every(
+    (flashcard) => flashcard.stage === specialStages.WAITING_ROOM.name,
+  )
+  return allWaiting ? undefined : 'Only flashcards in the Waiting Room can be moved to Stage 1'
+})
+
 const reviewUnavailableReason = computed(() => {
   const allSpecial = selectedFlashcards.value.every((flashcard) =>
     specialStageSet.has(flashcardStageOn(flashcard, currDay.value)),
@@ -125,6 +136,7 @@ const allActions = computed<SelectionAction[]>(() => [
     text: 'Move to S1',
     icon: 'fa-solid fa-circle-up',
     safe: true,
+    unavailableReason: moveToS1UnavailableReason.value,
     run: moveToS1Selected,
   },
   {
@@ -204,12 +216,16 @@ async function moveBackSelected() {
   await runOnSelected(
     (setId, flashcards) => moveFlashcardsBack(setId, flashcards, chronodate),
     'moved back',
-    userApiErrors.FLASHCARD__PROGRESSION_FAILED,
+    userApiErrors.FLASHCARD__MOVING_FAILED,
   )
 }
 
 async function moveToS1Selected() {
-  // TODO: move the selected flashcards to Stage 1
+  await runOnSelected(
+    moveFlashcardsToS1,
+    'moved to Stage 1',
+    userApiErrors.FLASHCARD__MOVING_FAILED,
+  )
 }
 
 async function removeSelected() {

@@ -61,6 +61,11 @@ import FlashcardsViewer from '@/components/gallery/FlashcardsViewer.vue'
 import { type SelectionActionKey } from '@/components/gallery/GallerySelectionActions.vue'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { moveFlashcardsToS1 } from '@/core-logic/flashcard-operations.ts'
+import { errorResponseData } from '@/core-logic/media-error.ts'
+import { userApiErrors } from '@/api/user-api-error.ts'
+import { type Flashcard } from '@/model/flashcard.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -82,8 +87,9 @@ const SORT_KEYS: GallerySortKey[] = ['alphabetical', 'created']
 const SELECTION_ACTIONS: SelectionActionKey[] = ['move-to-s1', 'review', 'remove']
 
 const router = useRouter()
+const toaster = useSpaceToaster()
 
-const { flashcardSet, flashcards } = storeToRefs(useFlashcardStore())
+const { flashcardSet, flashcards, flashcardMap } = storeToRefs(useFlashcardStore())
 
 const waitingFlashcards = computed(() =>
   flashcards.value.filter((flashcard) => flashcard.stage === specialStages.WAITING_ROOM.name),
@@ -129,7 +135,24 @@ async function startReview() {
 }
 
 async function moveToS1() {
-  // TODO: move the flashcards in targetIds to Stage 1
+  const setId = flashcardSet.value?.id
+  const moving = targetIds.value
+    .map((id) => flashcardMap.value.get(id))
+    .filter((flashcard): flashcard is Flashcard => flashcard !== undefined)
+
+  if (setId === undefined || moving.length === 0) return
+
+  try {
+    await moveFlashcardsToS1(setId, moving)
+  } catch (error) {
+    toaster.bakeError(userApiErrors.FLASHCARD__MOVING_FAILED, errorResponseData(error))
+    return
+  }
+
+  const movedIds = new Set(moving.map((flashcard) => flashcard.id))
+  selectedIds.value = selectedIds.value.filter((id) => !movedIds.has(id))
+  const countText = moving.length === 1 ? '1 flashcard' : `${moving.length} flashcards`
+  toaster.bakeSuccess('Success', `${countText} moved to Stage 1`, 200)
 }
 
 async function exit() {
