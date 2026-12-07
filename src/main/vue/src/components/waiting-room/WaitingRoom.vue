@@ -44,6 +44,7 @@
         :flashcards="waitingFlashcards"
         empty-text="No flashcards are waiting"
         :groupable="false"
+        :showSortBadges="false"
         :default-sort="DEFAULT_SORT"
         :sort-keys="SORT_KEYS"
         :selection-actions="SELECTION_ACTIONS"

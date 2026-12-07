@@ -154,6 +154,7 @@ const props = withDefaults(
     emptyText?: string
     /** groups the flashcards by stage, and offers to turn that off; one untitled section otherwise */
     groupable?: boolean
+    showSortBadges?: boolean
     defaultSort?: GallerySort
     /** the sort options offered; all of them when not given */
     sortKeys?: GallerySortKey[]
@@ -164,6 +165,7 @@ const props = withDefaults(
     flashcards: undefined,
     emptyText: 'This flashcard set has no flashcards yet',
     groupable: true,
+    showSortBadges: true,
     defaultSort: undefined,
     sortKeys: undefined,
     selectionActions: undefined,
@@ -185,7 +187,7 @@ const shownFlashcards = computed(() => props.flashcards ?? setFlashcards.value)
 
 const sort = ref<GallerySort | undefined>(props.defaultSort)
 const grouped = ref(props.groupable)
-const badges = ref(true)
+const badges = ref(props.showSortBadges)
 
 const locale = computed(() => {
   const languageId = flashcardSet.value?.languageId
