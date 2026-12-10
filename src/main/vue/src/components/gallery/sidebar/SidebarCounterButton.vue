@@ -1,24 +1,20 @@
 <template>
-  <SmartButton
-    class="counter-button sidebar-counter-button"
+  <CounterButton
+    class="sidebar-counter-button"
     :class="{ 'sidebar-counter-button--primary': primary }"
+    :count="count"
     :disabled="count === 0"
     :on-click="onClick"
     fill-width
     auto-blur
   >
-    <span class="counter-button--layout">
-      <span class="sidebar-counter-button-text">
-        <font-awesome-icon v-if="icon" :icon="icon" />
-        <span>{{ text }}</span>
-      </span>
-      <span class="counter-button--number sidebar-counter-button-number">{{ count }}</span>
-    </span>
-  </SmartButton>
+    <font-awesome-icon v-if="icon" :icon="icon" />
+    <span>{{ text }}</span>
+  </CounterButton>
 </template>
 
 <script setup lang="ts">
-import SmartButton from '@/components/common/SmartButton.vue'
+import CounterButton from '@/components/common/CounterButton.vue'
 
 withDefaults(
   defineProps<{
@@ -51,6 +47,10 @@ withDefaults(
   --smart-button--border-color: #575e68;
   --smart-button--border-color--hover: #8a9cff;
   --smart-button--spinner--color: #8a9cff;
+  --counter-button--number--color: #e6e8f0;
+  --counter-button--number--bg: rgba(255, 255, 255, 0.12);
+  --counter-button--number--color--disabled: #808daa;
+  --counter-button--number--bg--disabled: rgba(255, 255, 255, 0.06);
 }
 
 .sidebar-counter-button--primary {
@@ -62,26 +62,7 @@ withDefaults(
   --smart-button--border-color: transparent;
   --smart-button--border-color--hover: transparent;
   --smart-button--spinner--color: #1b1f3b;
-}
-
-.sidebar-counter-button-text {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.sidebar-counter-button-number {
-  color: #e6e8f0;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.sidebar-counter-button--primary .sidebar-counter-button-number {
-  color: #1b1f3b;
-  background: rgba(255, 255, 255, 0.45);
-}
-
-.smart-button--disabled .sidebar-counter-button-number {
-  color: #808daa;
-  background: rgba(255, 255, 255, 0.06);
+  --counter-button--number--color: #1b1f3b;
+  --counter-button--number--bg: rgba(255, 255, 255, 0.45);
 }
 </style>

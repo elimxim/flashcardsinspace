@@ -79,21 +79,15 @@
           :on-click="exit"
           auto-blur
         />
-        <SmartButton
+        <CounterButton
           ref="startButton"
-          class="calm-button counter-button"
+          class="calm-button"
           text="Start"
+          :count="reviewCount"
           :on-click="startNew"
           :disabled="reviewCount <= 0"
           auto-blur
-        >
-          <span class="counter-button--layout">
-            <span> Start </span>
-            <span class="counter-button--number">
-              {{ reviewCount }}
-            </span>
-          </span>
-        </SmartButton>
+        />
       </div>
     </div>
   </Modal>
@@ -102,6 +96,7 @@
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
+import CounterButton from '@/components/common/CounterButton.vue'
 import Toggle from '@/components/common/Toggle.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
@@ -134,7 +129,7 @@ const includeAttempted = ref(false)
 const includeOuterSpace = ref(false)
 
 const cancelButton = ref<InstanceType<typeof SmartButton>>()
-const startButton = ref<InstanceType<typeof SmartButton>>()
+const startButton = ref<InstanceType<typeof CounterButton>>()
 
 const reviewStages = (): string[] => {
   const stages = []

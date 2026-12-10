@@ -43,18 +43,15 @@
           :on-click="exit"
           auto-blur
         />
-        <SmartButton
+        <CounterButton
           ref="startButton"
-          class="calm-button counter-button"
+          class="calm-button"
+          text="Start"
+          :count="flashcards.length"
           :on-click="start"
           :disabled="!chosen || flashcards.length === 0"
           auto-blur
-        >
-          <span class="counter-button--layout">
-            <span>Start</span>
-            <span class="counter-button--number">{{ flashcards.length }}</span>
-          </span>
-        </SmartButton>
+        />
       </div>
     </div>
   </Modal>
@@ -63,6 +60,7 @@
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
+import CounterButton from '@/components/common/CounterButton.vue'
 import Toggle from '@/components/common/Toggle.vue'
 import DealingDeck from '@/components/common/animations/DealingDeck.vue'
 import FlippingCard from '@/components/common/animations/FlippingCard.vue'
@@ -107,7 +105,7 @@ const chosen = ref<ChoiceType>()
 const hovered = ref<ChoiceType>()
 
 const cancelButton = ref<InstanceType<typeof SmartButton>>()
-const startButton = ref<InstanceType<typeof SmartButton>>()
+const startButton = ref<InstanceType<typeof CounterButton>>()
 
 function isPlaying(type: ChoiceType): boolean {
   return chosen.value === type || hovered.value === type

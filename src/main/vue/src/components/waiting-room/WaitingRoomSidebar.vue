@@ -14,17 +14,8 @@
         <ZoomSlider v-model:zoom="zoom" />
         <SidebarPartition />
       </template>
-      <SidebarCounterButton
-        text="Start review"
-        :count="count"
-        :on-click="onStartReview"
-        primary
-      />
-      <SidebarCounterButton
-        text="Move to S1"
-        :count="count"
-        :on-click="onMoveToS1"
-      />
+      <SidebarCounterButton text="Move to S1" :count="count" :on-click="onMoveToS1" primary/>
+      <SidebarCounterButton text="Practice" :count="count" :on-click="onStartReview"/>
       <SidebarPartition />
       <template v-if="hasSelection">
         <SelectedFilter v-model:filter="filter" :counts="counts" />

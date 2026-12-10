@@ -53,20 +53,15 @@
         :on-click="cancel"
         auto-blur
       />
-      <SmartButton
+      <CounterButton
         ref="uploadButton"
-        class="calm-button counter-button"
+        class="calm-button"
+        text="Upload"
+        :count="uploadCount"
         :on-click="upload"
         :disabled="uploadState !== 'success' || uploadCount <= 0"
         auto-blur
-      >
-        <span class="counter-button--layout">
-          <span class="counter-button--text"> Upload </span>
-          <span class="counter-button--number">
-            {{ uploadCount }}
-          </span>
-        </span>
-      </SmartButton>
+      />
     </div>
   </Modal>
 </template>
@@ -74,6 +69,7 @@
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
+import CounterButton from '@/components/common/CounterButton.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import { computed, onUnmounted, ref } from 'vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
@@ -108,7 +104,7 @@ const parsedRows = ref<FlashcardContent[]>([])
 const duplicateIndices = ref<Set<number>>(new Set())
 
 const cancelButton = ref<InstanceType<typeof SmartButton>>()
-const uploadButton = ref<InstanceType<typeof SmartButton>>()
+const uploadButton = ref<InstanceType<typeof CounterButton>>()
 
 const parsedCount = computed(() => parsedRows.value.length)
 const duplicateCount = computed(() => duplicateIndices.value.size)

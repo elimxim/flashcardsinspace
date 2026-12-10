@@ -40,7 +40,7 @@ const props = withDefaults(
     focusOn?: Pick<HTMLElement, 'focus'>
     overflow?: string
     exitButton?: InstanceType<typeof SmartButton>
-    enterButton?: InstanceType<typeof SmartButton>
+    enterButton?: Pick<InstanceType<typeof SmartButton>, 'click'>
     deleteButton?: InstanceType<typeof SmartButton>
     onExit?: () => void
   }>(),
