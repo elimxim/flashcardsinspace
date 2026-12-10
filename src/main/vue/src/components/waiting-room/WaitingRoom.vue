@@ -10,7 +10,7 @@
       :has-selection="selectedIds.length > 0"
       :count="targetIds.length"
       :on-start-review="startReview"
-      :on-move-to-s1="moveToS1"
+      :on-move-to-s1="toggleStore.toggleMoveToS1"
     />
     <div class="waiting-room-main">
       <ControlBar :title="title" shadow>
@@ -50,6 +50,7 @@
         :selection-actions="SELECTION_ACTIONS"
       />
     </div>
+    <MoveToS1Modal :count="targetIds.length" :on-confirm="moveToS1" />
   </div>
 </template>
 
@@ -58,6 +59,7 @@ import ControlBar from '@/components/ControlBar.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import WaitingRoomSidebar from '@/components/waiting-room/WaitingRoomSidebar.vue'
 import FlashcardsViewer from '@/components/gallery/FlashcardsViewer.vue'
+import MoveToS1Modal from '@/modals/MoveToS1Modal.vue'
 import { type SelectionActionKey } from '@/components/gallery/GallerySelectionActions.vue'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
@@ -88,6 +90,7 @@ const SELECTION_ACTIONS: SelectionActionKey[] = ['move-to-s1', 'review', 'remove
 
 const router = useRouter()
 const toaster = useSpaceToaster()
+const toggleStore = useToggleStore()
 
 const { flashcardSet, flashcards, flashcardMap } = storeToRefs(useFlashcardStore())
 
@@ -160,7 +163,6 @@ async function exit() {
 }
 
 const exitButton = ref<InstanceType<typeof AwesomeButton>>()
-const toggleStore = useToggleStore()
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key !== 'Escape' || toggleStore.isAnyModalOpen()) return

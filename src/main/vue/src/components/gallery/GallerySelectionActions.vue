@@ -53,11 +53,7 @@ import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 import { specialStages, specialStageSet } from '@/core-logic/stage-logic.ts'
 import { flashcardStageOn } from '@/core-logic/review-logic.ts'
-import {
-  moveFlashcardsBack,
-  moveFlashcardsToS1,
-  removeFlashcards,
-} from '@/core-logic/flashcard-operations.ts'
+import { moveFlashcardsBack, removeFlashcards } from '@/core-logic/flashcard-operations.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 import { type UserApiError, userApiErrors } from '@/api/user-api-error.ts'
 
@@ -137,7 +133,7 @@ const allActions = computed<SelectionAction[]>(() => [
     icon: 'fa-solid fa-circle-up',
     safe: true,
     unavailableReason: moveToS1UnavailableReason.value,
-    run: moveToS1Selected,
+    run: async () => useToggleStore().toggleMoveToS1(),
   },
   {
     key: 'review',
@@ -216,14 +212,6 @@ async function moveBackSelected() {
   await runOnSelected(
     (setId, flashcards) => moveFlashcardsBack(setId, flashcards, chronodate),
     'moved back',
-    userApiErrors.FLASHCARD__MOVING_FAILED,
-  )
-}
-
-async function moveToS1Selected() {
-  await runOnSelected(
-    moveFlashcardsToS1,
-    'moved to Stage 1',
     userApiErrors.FLASHCARD__MOVING_FAILED,
   )
 }
