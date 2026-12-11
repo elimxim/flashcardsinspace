@@ -174,7 +174,6 @@ async function settle() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-left: var(--s2c--thumb--size);
   font-family: var(--button--font-family);
   font-size: var(--s2c--text--font-size);
   font-weight: 500;
