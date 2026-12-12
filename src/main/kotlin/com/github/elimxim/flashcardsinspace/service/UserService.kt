@@ -52,7 +52,7 @@ class UserService(
     @Transactional
     fun updateTimezone(user: User, request: UserTimezoneUpdateRequest): UserDto {
         val validRequest = requestValidator.validate(request)
-        val updatedUser = if (user.tryChangeTimezone(validRequest.timezone)) {
+        val updatedUser = if (user.changeTimezone(validRequest.timezone)) {
             userRepository.save(user)
         } else user
         return updatedUser.toDto()
@@ -85,12 +85,12 @@ class UserService(
     }
 }
 
-fun User.tryChangeTimezone(timezone: String): Boolean {
-    val changed = this.timezone == timezone
-    if (changed) {
+fun User.changeTimezone(timezone: String): Boolean {
+    val timezoneChanged = this.timezone != timezone
+    if (timezoneChanged) {
         log.info("Updating timezone for user $id: ${this.timezone} -> $timezone")
         this.timezone = timezone
         lastUpdatedAt = ZonedDateTime.now()
     }
-    return changed
+    return timezoneChanged
 }
