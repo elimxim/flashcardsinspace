@@ -218,6 +218,9 @@ onUnmounted(() => toaster.$reset())
   -webkit-backdrop-filter: blur(6px);
   background: var(--toast--bg);
   box-shadow: 0 0 0 0 var(--color--glow);
+  --progressbar--from: var(--color--from);
+  --progressbar--via: var(--color--via);
+  --progressbar--to: var(--color--to);
   font-family: var(--toast--font-family);
   pointer-events: auto;
 }

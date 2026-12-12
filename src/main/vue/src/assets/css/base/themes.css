@@ -1,4 +1,33 @@
 :root {
+  --palette--primary: #3b6ef5;
+  --palette--secondary: #7c4dff;
+  --palette--success: #0c8a64;
+  --palette--danger: #e0245e;
+  --palette--warning: #f5a524;
+  --palette--neutral: #5b6080;
+
+  --palette--primary--dark: color-mix(in oklab, var(--palette--primary), black 15%);
+  --palette--primary--light: color-mix(in oklab, var(--palette--primary), white 40%);
+  --palette--primary--glow: rgb(from var(--palette--primary) r g b / 0.3);
+
+  --palette--secondary--dark: color-mix(in oklab, var(--palette--secondary), black 15%);
+  --palette--secondary--light: color-mix(in oklab, var(--palette--secondary), white 40%);
+  --palette--secondary--glow: rgb(from var(--palette--secondary) r g b / 0.3);
+
+  --palette--success--dark: color-mix(in oklab, var(--palette--success), black 15%);
+  --palette--success--light: color-mix(in oklab, var(--palette--success), white 40%);
+  --palette--success--glow: rgb(from var(--palette--success) r g b / 0.3);
+
+  --palette--danger--dark: color-mix(in oklab, var(--palette--danger), black 15%);
+  --palette--danger--light: color-mix(in oklab, var(--palette--danger), white 40%);
+  --palette--danger--glow: rgb(from var(--palette--danger) r g b / 0.3);
+
+  --palette--warning--dark: color-mix(in oklab, var(--palette--warning), black 15%);
+  --palette--warning--light: color-mix(in oklab, var(--palette--warning), white 40%);
+  --palette--warning--glow: rgb(from var(--palette--warning) r g b / 0.3);
+
+  --palette--neutral--dark: color-mix(in oklab, var(--palette--neutral), black 15%);
+
   /* global */
 
   --navbar-height: 8dvh;
@@ -61,30 +90,28 @@
   --smart-button--title--color--disabled: #a3a3a3;
   --smart-button--bg--disabled: rgba(255, 255, 255, 0.2);
 
-  /* themed buttons: one muted, space-dusk family; danger is the only warm hue */
+  --off-button--bg-color: var(--palette--neutral);
+  --off-button--bg-color--hover: var(--palette--neutral--dark);
 
-  --off-button--bg-color: #5c5e74;
-  --off-button--bg-color--hover: #6e7089;
-
-  --calm-button--bg-color: #3f5f94;
-  --calm-button--bg-color--hover: #4a6ea8;
-  --calm-button--bg-color--loading: #8ea6cf;
+  --calm-button--bg-color: var(--palette--primary);
+  --calm-button--bg-color--hover: var(--palette--primary--dark);
+  --calm-button--bg-color--loading: var(--palette--primary--light);
   --calm-button--spinner--color: #ededed;
 
-  --space-button--bg-color: #5b4f9e;
-  --space-button--bg-color--hover: #6a5db3;
-  --space-button--bg-color--loading: #9a90d0;
+  --space-button--bg-color: var(--palette--secondary);
+  --space-button--bg-color--hover: var(--palette--secondary--dark);
+  --space-button--bg-color--loading: var(--palette--secondary--light);
   --space-button--spinner--color: #ededed;
 
-  --safe-button--bg-color: #2b7065;
-  --safe-button--bg-color--hover: #317d71;
-  --safe-button--bg-color--disabled: #8cc2b6;
+  --safe-button--bg-color: var(--palette--success);
+  --safe-button--bg-color--hover: var(--palette--success--dark);
+  --safe-button--bg-color--disabled: var(--palette--success--light);
   --safe-button--spinner--color: #ededed;
 
-  --dangerous-button--bg-color: #a3324f;
-  --dangerous-button--bg-color--hover: #b83c5b;
-  --dangerous-button--bg-color--progress: #d4506e;
-  --dangerous-button--bg-color--disabled: #dca0b0;
+  --dangerous-button--bg-color: var(--palette--danger);
+  --dangerous-button--bg-color--hover: var(--palette--danger--dark);
+  --dangerous-button--bg-color--progress: var(--palette--danger--light);
+  --dangerous-button--bg-color--disabled: var(--palette--danger--light);
   --dangerous-button--spinner--color: #ededed;
 
   /* calendar */
@@ -165,37 +192,44 @@
   /*--space-toast--progressbar--bg-color: ;*/
   /*--space-toast--starfield__star--color: ;*/
 
-  --success-toast--from: #34d399;
-  --success-toast--via: #6ee7b7;
-  --success-toast--to: #10b981;
-  --success-toast--glow: rgba(52, 211, 153, 0.3);
+  --success-toast--from: var(--palette--success--light);
+  --success-toast--via: color-mix(in oklab, var(--palette--success), white 60%);
+  --success-toast--to: var(--palette--success);
+  --success-toast--glow: var(--palette--success--glow);
 
-  --error-toast--from: #fb7185;
-  --error-toast--via: #fda4af;
-  --error-toast--to: #f43f5e;
-  --error-toast--glow: rgba(251, 113, 133, 0.3);
+  --error-toast--from: var(--palette--danger--light);
+  --error-toast--via: color-mix(in oklab, var(--palette--danger), white 60%);
+  --error-toast--to: var(--palette--danger);
+  --error-toast--glow: var(--palette--danger--glow);
 
-  --info-toast--from: #38bdf8;
-  --info-toast--via: #7dd3fc;
-  --info-toast--to: #0ea5e9;
-  --info-toast--glow: rgba(56, 189, 248, 0.3);
+  --info-toast--from: var(--palette--primary--light);
+  --info-toast--via: color-mix(in oklab, var(--palette--primary), white 60%);
+  --info-toast--to: var(--palette--primary);
+  --info-toast--glow: var(--palette--primary--glow);
 
-  --warning-toast--from: #fbbf24;
-  --warning-toast--via: #fcd34d;
-  --warning-toast--to: #f59e0b;
-  --warning-toast--glow: rgba(251, 191, 36, 0.3);
+  --warning-toast--from: var(--palette--warning--light);
+  --warning-toast--via: color-mix(in oklab, var(--palette--warning), white 60%);
+  --warning-toast--to: var(--palette--warning);
+  --warning-toast--glow: var(--palette--warning--glow);
 
   /* progress bars */
 
-  --review-progressbar--from: #60a5fa;
-  --review-progressbar--via: #3b82f6;
-  --review-progressbar--to: #2563eb;
+  --review-progressbar--from: var(--palette--primary--light);
+  --review-progressbar--via: var(--palette--primary);
+  --review-progressbar--to: var(--palette--primary--dark);
   --review-progressbar--bg-color: rgba(0, 0, 0, 0.1);
 
-  --logout-progressbar--from: #60a5fa;
-  --logout-progressbar--via: #3b82f6;
-  --logout-progressbar--to: #2563eb;
+  --logout-progressbar--from: var(--palette--primary--light);
+  --logout-progressbar--via: var(--palette--primary);
+  --logout-progressbar--to: var(--palette--primary--dark);
   --logout-progressbar--bg-color: rgba(0, 0, 0, 0.1);
+
+  /* charts */
+
+  --chart--correct--color: var(--palette--success);
+  --chart--incorrect--color: var(--palette--danger);
+  --chart--done--color: var(--palette--primary);
+  --chart--remaining--color: rgb(225, 228, 240);
 
   /* space card */
 

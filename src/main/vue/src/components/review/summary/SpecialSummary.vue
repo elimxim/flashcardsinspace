@@ -70,12 +70,12 @@ const pieces = computed<DoughnutPiece[]>(() => [
   {
     value: props.viewed,
     legend: 'Viewed',
-    color: props.outerSpace ? '#8b5cf6' : '#3b82f6',
+    color: props.outerSpace ? 'var(--palette--secondary)' : 'var(--chart--done--color)',
   },
   {
     value: props.total - props.viewed,
     legend: 'Remaining',
-    color: props.outerSpace ? 'rgba(255, 255, 255, 0.25)' : 'rgb(225, 228, 240)',
+    color: props.outerSpace ? 'rgba(255, 255, 255, 0.25)' : 'var(--chart--remaining--color)',
     liftOnHover: false,
   },
 ])
@@ -101,7 +101,7 @@ const pieces = computed<DoughnutPiece[]>(() => [
   --stopwatch--separator--color: rgba(255, 255, 255, 0.3);
   --doughnut-chart--text--color: rgba(255, 255, 255, 0.8);
   --doughnut-chart--total--color: #ffffff;
-  --special-summary--viewed--color: #8b5cf6;
+  --special-summary--viewed--color: var(--palette--secondary);
   --special-summary--unviewed--color: rgba(255, 255, 255, 0.25);
 }
 

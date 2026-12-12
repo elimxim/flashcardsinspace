@@ -94,13 +94,13 @@ const props = withDefaults(
 const answersCorrect = computed<SplitProgressbarSide>(() => ({
   label: 'Correct',
   count: props.overallCorrect,
-  color: '#4caf50',
+  color: 'var(--chart--correct--color)',
 }))
 
 const answersIncorrect = computed<SplitProgressbarSide>(() => ({
   label: 'Incorrect',
   count: props.overallIncorrect,
-  color: '#f44336',
+  color: 'var(--chart--incorrect--color)',
 }))
 
 const remainingCount = computed(() => props.roundIncorrect + props.roundRemaining)
@@ -109,13 +109,13 @@ const totalCount = computed(() => props.overallCorrect + remainingCount.value)
 const flashcardsTotal = computed<SplitProgressbarSide>(() => ({
   label: 'Total',
   count: totalCount.value,
-  color: 'var(--calm-button--bg-color--hover)',
+  color: 'var(--chart--done--color)',
 }))
 
 const flashcardsRemaining = computed<SplitProgressbarSide>(() => ({
   label: 'Remaining',
   count: remainingCount.value,
-  color: 'rgb(225, 228, 240)',
+  color: 'var(--chart--remaining--color)',
 }))
 
 const flashcardsDoneShare = computed(() =>
@@ -126,15 +126,15 @@ const pieces = computed<DoughnutPiece[]>(() => [
   {
     value: props.roundTotal - props.roundRemaining - props.roundIncorrect,
     legend: 'Correct',
-    color: '#4caf50',
+    color: 'var(--chart--correct--color)',
   },
   {
     value: props.roundRemaining,
     legend: 'Remaining',
-    color: 'rgb(225, 228, 240)',
+    color: 'var(--chart--remaining--color)',
     liftOnHover: false,
   },
-  { value: props.roundIncorrect, legend: 'Incorrect', color: '#f44336' },
+  { value: props.roundIncorrect, legend: 'Incorrect', color: 'var(--chart--incorrect--color)' },
 ])
 </script>
 

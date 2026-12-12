@@ -53,13 +53,13 @@ const props = withDefaults(
 const title = computed(() => (props.completed ? deckEmptyMessage() : deckNotEmptyMessage()))
 
 const pieces = computed<DoughnutPiece[]>(() => [
-  { value: props.correct, legend: 'Correct', color: '#4caf50' },
+  { value: props.correct, legend: 'Correct', color: 'var(--chart--correct--color)' },
   {
     value: props.total - props.correct - props.incorrect,
     legend: 'Remaining',
-    color: 'rgb(225, 228, 240)',
+    color: 'var(--chart--remaining--color)',
   },
-  { value: props.incorrect, legend: 'Incorrect', color: '#f44336' },
+  { value: props.incorrect, legend: 'Incorrect', color: 'var(--chart--incorrect--color)' },
 ])
 </script>
 

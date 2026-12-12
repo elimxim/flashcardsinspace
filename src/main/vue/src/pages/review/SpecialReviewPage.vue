@@ -427,9 +427,9 @@ async function handleKeydown(event: KeyboardEvent) {
 }
 
 .review-progressbar--outer-space {
-  --review-progressbar--from: #a78bfa;
-  --review-progressbar--via: #8b5cf6;
-  --review-progressbar--to: #7c3aed;
+  --review-progressbar--from: var(--palette--secondary--light);
+  --review-progressbar--via: var(--palette--secondary);
+  --review-progressbar--to: var(--palette--secondary--dark);
   --review-progressbar--bg-color: rgba(255, 255, 255, 0.15);
 }
 
