@@ -25,7 +25,11 @@
       @click.stop="handleClick"
       @contextmenu.prevent
     >
-      <span class="smart-button-progress" :style="{ width: progressPercentage }" />
+      <span
+        class="smart-button-progress"
+        :class="{ 'smart-button-progress--drain': holdFill === 'drain' }"
+        :style="{ width: progressPercentage }"
+      />
       <span class="smart-button-title">
         <span v-if="resolvedLoading">
           <font-awesome-icon icon="fa-solid fa-spinner" spin-pulse class="smart-button-spinner" />
@@ -55,6 +59,7 @@ const props = withDefaults(
     clicked?: boolean
     rounded?: boolean
     holdTime?: number
+    holdFill?: 'grow' | 'drain'
     autoBlur?: boolean
     fillWidth?: boolean
     fillHeight?: boolean
@@ -72,6 +77,7 @@ const props = withDefaults(
     clicked: false,
     rounded: false,
     holdTime: 0,
+    holdFill: 'drain',
     autoBlur: false,
     fillWidth: false,
     fillHeight: false,
@@ -231,7 +237,10 @@ function handleGlobalMouseUp() {
   --s-btn--title--word-spacing: var(--smart-button--title--word-spacing, 0.05rem);
   --s-btn--title--letter-spacing: var(--smart-button--title--letter-spacing, 0.05rem);
   --s-btn--border-color: var(--smart-button--border-color, transparent);
-  --s-btn--border-color--hover: var(--smart-button--border-color--hover, transparent);
+  --s-btn--border-color--hover: var(
+    --smart-button--border-color--hover,
+    var(--smart-button--border-color)
+  );
   --s-btn--border-radius: var(--smart-button--border-radius, 3px);
   --s-btn--border-width: var(--smart-button--border-width, 1px);
   --s-btn--spinner--color: var(--smart-button--spinner--color, #a3a3a3);
@@ -272,9 +281,13 @@ function handleGlobalMouseUp() {
   left: 0;
   height: 100%;
   background-color: var(--s-btn--bg--progress);
-  border-radius: var(--s-btn--border-radius);
   transition: width 0.05s linear;
   z-index: 0;
+}
+
+.smart-button-progress--drain {
+  left: auto;
+  right: 0;
 }
 
 .smart-button-title {
