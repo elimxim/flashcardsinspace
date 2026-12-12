@@ -6,7 +6,6 @@ import com.github.elimxim.flashcardsinspace.service.ChronoService
 import com.github.elimxim.flashcardsinspace.service.ChronoSyncDay
 import com.github.elimxim.flashcardsinspace.util.withLoggingContext
 import com.github.elimxim.flashcardsinspace.web.dto.ChronoBulkUpdateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ChronoSyncRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ChronoSyncResponse
 import com.github.elimxim.flashcardsinspace.web.dto.ChronoUpdateResponse
 import org.springframework.http.ResponseEntity
@@ -24,9 +23,8 @@ class ChronoController(
     fun synchronizeChronodays(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
-        @RequestBody request: ChronoSyncRequest,
     ): ResponseEntity<ChronoSyncResponse> = withLoggingContext(user) {
-        val response = chronoService.sync(user, setId, request.normalize())
+        val response = chronoService.sync(user, setId)
         return ResponseEntity.ok(response)
     }
 

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZonedDateTime
 
 private val log = LoggerFactory.getLogger(ChronoService::class.java)
 
@@ -32,17 +33,13 @@ class ChronoService(
     private val chronodayRepository: ChronodayRepository,
 ) {
     @Transactional
-    fun sync(user: User, setId: Long, request: ChronoSyncRequest): ChronoSyncResponse {
+    fun sync(user: User, setId: Long): ChronoSyncResponse {
         log.info("Syncing chronodays for flashcard set $setId, timezone: ${user.timezone}")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
         flashcardSetService.verifyUserHasAccess(user, flashcardSet)
-        val validRequest = requestValidator.validate(request)
-        val clientDatetime = validRequest.clientDatetime
-        val clientTimezone = user.timezone
 
-        val clientZoneId = ZoneId.of(clientTimezone)
-        val datetimeInUserZone = clientDatetime.withZoneSameInstant(clientZoneId)
+        val datetimeInUserZone = ZonedDateTime.now(ZoneId.of(user.timezone))
         val currDate = datetimeInUserZone.toLocalDate()
 
         if (flashcardSet.chronodays.isEmpty()) {

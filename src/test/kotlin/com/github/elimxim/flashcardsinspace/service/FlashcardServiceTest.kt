@@ -9,12 +9,19 @@ import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRe
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkCreationRequest
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkRemovalRequest
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardCreationRequest
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchRequest
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchResponse
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionDto
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardBulkCreationRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardBulkRemovalRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardBulkUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardCreationRequest
+import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardLaunchRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
@@ -41,6 +48,7 @@ class FlashcardServiceTest {
     private val flashcardPictureThumbnailRepository = mockk<FlashcardPictureThumbnailRepository>(relaxed = true)
     private val requestValidator = mockk<RequestValidator>()
     private val reviewSessionService = mockk<ReviewSessionService>()
+    private val flashcardLaunchService = mockk<FlashcardLaunchService>()
 
     private val service = FlashcardService(
         flashcardSetService = flashcardSetService,
@@ -49,7 +57,7 @@ class FlashcardServiceTest {
         flashcardPictureRepository = flashcardPictureRepository,
         flashcardPictureThumbnailRepository = flashcardPictureThumbnailRepository,
         requestValidator = requestValidator,
-        flashcardAddService = mockk(),
+        flashcardLaunchService = flashcardLaunchService,
         reviewSessionService = reviewSessionService,
     )
 
@@ -63,6 +71,61 @@ class FlashcardServiceTest {
     fun setUp() {
         every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
         every { flashcardRepository.save(any<Flashcard>()) } answers { firstArg() }
+        every { flashcardRepository.saveAll(any<Iterable<Flashcard>>()) } answers {
+            firstArg<Iterable<Flashcard>>().toList()
+        }
+    }
+
+    @Nested
+    inner class Add {
+
+        @Test
+        fun `should create the flashcard in the Waiting Room whatever stage is asked`() {
+            every { requestValidator.validate(any<FlashcardCreationRequest>()) } returns creation("front")
+
+            val response = service.add(user, SET_ID, FlashcardCreationRequest())
+
+            assertThat(response.flashcard.frontSide).isEqualTo("front")
+            assertThat(response.flashcard.stage).isEqualTo(FlashcardStage.WR.name)
+        }
+
+        @Test
+        fun `should create every flashcard of a bulk in the Waiting Room whatever stage is asked`() {
+            every { requestValidator.validate(any<FlashcardBulkCreationRequest>()) } returns
+                    ValidFlashcardBulkCreationRequest(listOf(creation("one"), creation("two")))
+
+            val response = service.addBulk(user, SET_ID, FlashcardBulkCreationRequest())
+
+            assertThat(response.flashcards.map { it.frontSide }).containsExactly("one", "two")
+            assertThat(response.flashcards.map { it.stage }).containsOnly(FlashcardStage.WR.name)
+        }
+
+        private fun creation(frontSide: String) = ValidFlashcardCreationRequest(
+            frontSide = frontSide,
+            backSide = "back",
+            stage = FlashcardStage.S3,
+            creationDate = LocalDate.of(2025, 1, 1),
+        )
+    }
+
+    @Nested
+    inner class Launch {
+
+        @Test
+        fun `should launch the requested flashcards`() {
+            val launched = FlashcardLaunchResponse(flashcards = emptyList(), initialized = true)
+            givenLaunch(10L, 11L)
+            every { flashcardLaunchService.launch(user, flashcardSet, listOf(10L, 11L)) } returns launched
+
+            val response = service.launch(user, SET_ID, FlashcardLaunchRequest())
+
+            assertThat(response).isSameAs(launched)
+        }
+
+        private fun givenLaunch(vararg ids: Long) {
+            every { requestValidator.validate(any<FlashcardLaunchRequest>()) } returns
+                    ValidFlashcardLaunchRequest(ids.toList())
+        }
     }
 
     @Nested

@@ -4,8 +4,11 @@ import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
 import com.github.elimxim.flashcardsinspace.security.JwtService
 import com.github.elimxim.flashcardsinspace.service.FlashcardService
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkCreationResponse
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkUpdateResponse
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardCreationResponse
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardDto
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchResponse
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardUpdateResponse
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewHistoryDto
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionDto
@@ -33,6 +36,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.delete
+import org.springframework.test.web.servlet.post
 import org.springframework.test.web.servlet.put
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -154,6 +158,88 @@ class FlashcardControllerTest {
                 .contains("\"id\":1")
                 .contains("\"session\":{\"id\":7")
                 .doesNotContain("\"flashcard\"")
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /api/flashcard-sets/{setId}/flashcards")
+    inner class AddFlashcard {
+
+        @Test
+        fun `should return the created flashcard`() {
+            given(flashcardService.add(any(), anyLong(), any()))
+                .willReturn(FlashcardCreationResponse(flashcardDto(1L)))
+
+            mockMvc.post("/api/flashcard-sets/1/flashcards") {
+                with(user(mockUser))
+                with(csrf())
+                contentType = MediaType.APPLICATION_JSON
+                content = "{\"frontSide\":\"front\",\"stage\":\"S3\",\"creationDate\":\"2025-01-01\"}"
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.flashcard.id") { value(1) }
+            }
+
+            then(flashcardService).should().add(any(), eq(1L), argThat { stage == "S3" })
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /api/flashcard-sets/{setId}/flashcards/bulk")
+    inner class AddFlashcardsBulk {
+
+        @Test
+        fun `should return the created flashcards`() {
+            given(flashcardService.addBulk(any(), anyLong(), any()))
+                .willReturn(FlashcardBulkCreationResponse(listOf(flashcardDto(1L), flashcardDto(2L))))
+
+            mockMvc.post("/api/flashcard-sets/1/flashcards/bulk") {
+                with(user(mockUser))
+                with(csrf())
+                contentType = MediaType.APPLICATION_JSON
+                content = "{\"requests\":[" +
+                        "{\"frontSide\":\"one\",\"stage\":\"S3\",\"creationDate\":\"2025-01-01\"}," +
+                        "{\"frontSide\":\"two\",\"creationDate\":\"2025-01-01\"}]}"
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.flashcards.length()") { value(2) }
+            }
+
+            then(flashcardService).should().addBulk(
+                any(),
+                eq(1L),
+                argThat { requests?.map { it.frontSide } == listOf("one", "two") },
+            )
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /api/flashcard-sets/{setId}/flashcards/launch")
+    inner class LaunchFlashcards {
+
+        @Test
+        fun `should return the launched flashcards and whether the set was started`() {
+            given(flashcardService.launch(any(), anyLong(), any()))
+                .willReturn(FlashcardLaunchResponse(listOf(flashcardDto(1L), flashcardDto(2L)), initialized = true))
+
+            val result = mockMvc.post("/api/flashcard-sets/1/flashcards/launch") {
+                with(user(mockUser))
+                with(csrf())
+                contentType = MediaType.APPLICATION_JSON
+                content = "{\"ids\":[{\"id\":\"1\"},{\"id\":\"2\"}]}"
+            }.andExpect {
+                status { isOk() }
+            }.andReturn()
+
+            assertThat(result.response.contentAsString)
+                .contains("\"flashcards\":[{\"id\":1")
+                .contains("{\"id\":2")
+                .contains("\"initialized\":true")
+            then(flashcardService).should().launch(
+                any(),
+                eq(1L),
+                argThat { ids?.map { it.id } == listOf("1", "2") },
+            )
         }
     }
 

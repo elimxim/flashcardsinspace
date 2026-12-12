@@ -5,6 +5,7 @@ import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
 import com.github.elimxim.flashcardsinspace.security.maskSecret
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.UserDto
+import com.github.elimxim.flashcardsinspace.web.dto.UserTimezoneUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.UserUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidUserUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toDto
@@ -48,6 +49,15 @@ class UserService(
         return updatedUser.toDto()
     }
 
+    @Transactional
+    fun updateTimezone(user: User, request: UserTimezoneUpdateRequest): UserDto {
+        val validRequest = requestValidator.validate(request)
+        val updatedUser = if (user.tryChangeTimezone(validRequest.timezone)) {
+            userRepository.save(user)
+        } else user
+        return updatedUser.toDto()
+    }
+
     private fun mergeUser(user: User, request: ValidUserUpdateRequest): Boolean {
         var changed = false
         if (request.name != user.name) {
@@ -73,4 +83,14 @@ class UserService(
         userRepository.save(user)
         log.info("User verified")
     }
+}
+
+fun User.tryChangeTimezone(timezone: String): Boolean {
+    val changed = this.timezone == timezone
+    if (changed) {
+        log.info("Updating timezone for user $id: ${this.timezone} -> $timezone")
+        this.timezone = timezone
+        lastUpdatedAt = ZonedDateTime.now()
+    }
+    return changed
 }

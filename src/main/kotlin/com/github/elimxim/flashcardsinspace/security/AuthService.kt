@@ -4,7 +4,7 @@ import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.VerificationType
 import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
 import com.github.elimxim.flashcardsinspace.service.LanguageService
-import com.github.elimxim.flashcardsinspace.service.UserService
+import com.github.elimxim.flashcardsinspace.service.tryChangeTimezone
 import com.github.elimxim.flashcardsinspace.service.mail.EmailService
 import com.github.elimxim.flashcardsinspace.service.mail.client.Recipient
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
@@ -92,11 +92,7 @@ class AuthService(
         }
 
         user.lastLoginAt = ZonedDateTime.now()
-        if (user.timezone != timezone) {
-            user.timezone = timezone
-            user.lastUpdatedAt = ZonedDateTime.now()
-            log.info("Updated timezone for user ${user.id}: ${timezone}")
-        }
+        user.tryChangeTimezone(timezone)
         userRepository.save(user)
 
         log.info("Login successful ${maskSecret(user.email)} => ${user.id}, timezone: ${user.timezone}")

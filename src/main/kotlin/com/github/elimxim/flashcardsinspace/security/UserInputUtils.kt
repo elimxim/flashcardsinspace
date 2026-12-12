@@ -123,6 +123,14 @@ fun FlashcardBulkRemovalRequest.escapeJava() = FlashcardBulkRemovalRequest(
     ids = ids?.map { FlashcardBulkRemovalRequest.FlashcardId(it.id?.escapeJava()) },
 )
 
+fun FlashcardLaunchRequest.normalize() = FlashcardLaunchRequest(
+    ids = ids?.map { FlashcardLaunchRequest.FlashcardId(it.id?.normalize()) },
+)
+
+fun FlashcardLaunchRequest.escapeJava() = FlashcardLaunchRequest(
+    ids = ids?.map { FlashcardLaunchRequest.FlashcardId(it.id?.escapeJava()) },
+)
+
 fun FlashcardPictureThumbnailsRequest.normalize() = FlashcardPictureThumbnailsRequest(
     ids = ids?.map { FlashcardPictureThumbnailsRequest.FlashcardId(it.id?.normalize()) },
 )
@@ -155,14 +163,6 @@ fun FlashcardSetUpdateRequest.escapeJava() = FlashcardSetUpdateRequest(
     startedAt = startedAt?.escapeJava(),
 )
 
-fun ChronoSyncRequest.normalize() = ChronoSyncRequest(
-    clientDatetime = clientDatetime?.normalize(),
-)
-
-fun ChronoSyncRequest.escapeJava() = ChronoSyncRequest(
-    clientDatetime = clientDatetime?.escapeJava(),
-)
-
 fun ChronoBulkUpdateRequest.normalize() = ChronoBulkUpdateRequest(
     ids = ids.map { ChronoBulkUpdateRequest.ChronodayId(it.id?.normalize()) },
     status = status?.normalize(),
@@ -171,6 +171,14 @@ fun ChronoBulkUpdateRequest.normalize() = ChronoBulkUpdateRequest(
 fun ChronoBulkUpdateRequest.escapeJava() = ChronoBulkUpdateRequest(
     ids = ids.map { ChronoBulkUpdateRequest.ChronodayId(it.id?.escapeJava()) },
     status = status?.escapeJava(),
+)
+
+fun UserTimezoneUpdateRequest.normalize() = UserTimezoneUpdateRequest(
+    timezone = timezone?.normalize(),
+)
+
+fun UserTimezoneUpdateRequest.escapeJava() = UserTimezoneUpdateRequest(
+    timezone = timezone?.escapeJava(),
 )
 
 fun UserUpdateRequest.normalize() = UserUpdateRequest(

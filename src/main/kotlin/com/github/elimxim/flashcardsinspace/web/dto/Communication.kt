@@ -66,6 +66,18 @@ data class ValidLoginRequest(
     val timezone: String,
 )
 
+class UserTimezoneUpdateRequest(
+    @field:NotNull
+    @field:NotBlank
+    @field:Size(max = 50)
+    @field:ValidTimezone
+    var timezone: String? = null,
+)
+
+data class ValidUserTimezoneUpdateRequest(
+    val timezone: String,
+)
+
 class FlashcardCreationRequest(
     @field:Size(max = 512)
     var frontSide: String? = null,
@@ -188,6 +200,27 @@ data class ValidFlashcardBulkRemovalRequest(
     val ids: List<Long>,
 )
 
+class FlashcardLaunchRequest(
+    @field:NotNull
+    @field:Size(min = 1)
+    var ids: List<@Valid FlashcardId>? = null,
+) {
+    class FlashcardId(
+        @field:NotNull
+        @field:Pattern(regexp="^\\d+$")
+        var id: String? = null,
+    )
+}
+
+data class ValidFlashcardLaunchRequest(
+    val ids: List<Long>,
+)
+
+data class FlashcardLaunchResponse(
+    val flashcards: List<FlashcardDto>,
+    val initialized: Boolean,
+)
+
 class FlashcardPictureThumbnailsRequest(
     @field:NotNull
     @field:Size(min = 1, max = MAX_THUMBNAILS_PER_REQUEST)
@@ -242,17 +275,6 @@ class ValidFlashcardSetUpdateRequest(
     val startedAt: ZonedDateTime? = null,
 )
 
-class ChronoSyncRequest(
-    @field:NotNull
-    @field:NotBlank
-    @field:IsoZonedDateTime
-    var clientDatetime: String? = null,
-)
-
-data class ValidChronoSyncRequest(
-    val clientDatetime: ZonedDateTime,
-)
-
 data class ChronoSyncResponse(
     val currDay: ChronodayDto,
     val chronodays: List<ChronodayDto>,
@@ -284,28 +306,12 @@ data class ChronoUpdateResponse(
     val dayStreak: DayStreakDto,
 )
 
-/**
- * Response for flashcard creation, which may include FlashcardSet initialization data.
- *
- * If [initialized] is `true`, it was the first flashcard(s)
- * in FlashcardSet that led to its initialization.
- * The following fields will be set in this case:
- *
- * - [flashcardSet]
- * - [flashcard] or [flashcards] depending on the number of flashcards sent
- * - [currDay]
- * - [chronodays]
- *
- * If [initialized] is `false`, it was a regular request.
- * In this case [flashcard] or [flashcards] will be set.
- */
 data class FlashcardCreationResponse(
-    val initialized: Boolean,
-    val flashcardSet: FlashcardSetDto? = null,
-    val flashcard: FlashcardDto? = null,
-    val flashcards: List<FlashcardDto>? = null,
-    val currDay: ChronodayDto? = null,
-    val chronodays: List<ChronodayDto>? = null,
+    val flashcard: FlashcardDto,
+)
+
+data class FlashcardBulkCreationResponse(
+    val flashcards: List<FlashcardDto>,
 )
 
 data class FlashcardSetSuspendResponse(

@@ -41,8 +41,18 @@ class FlashcardController(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
         @RequestBody request: FlashcardBulkCreationRequest,
-    ): ResponseEntity<FlashcardCreationResponse> = withLoggingContext(user) {
+    ): ResponseEntity<FlashcardBulkCreationResponse> = withLoggingContext(user) {
         val result = flashcardService.addBulk(user, setId, request.normalize())
+        return ResponseEntity.ok(result)
+    }
+
+    @PostMapping("/launch")
+    fun launchFlashcards(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+        @RequestBody request: FlashcardLaunchRequest,
+    ): ResponseEntity<FlashcardLaunchResponse> = withLoggingContext(user) {
+        val result = flashcardService.launch(user, setId, request.normalize())
         return ResponseEntity.ok(result)
     }
 

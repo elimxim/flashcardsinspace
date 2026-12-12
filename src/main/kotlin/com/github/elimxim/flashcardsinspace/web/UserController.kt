@@ -5,6 +5,7 @@ import com.github.elimxim.flashcardsinspace.security.normalize
 import com.github.elimxim.flashcardsinspace.service.UserService
 import com.github.elimxim.flashcardsinspace.util.withLoggingContext
 import com.github.elimxim.flashcardsinspace.web.dto.UserDto
+import com.github.elimxim.flashcardsinspace.web.dto.UserTimezoneUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.UserUpdateRequest
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -21,6 +22,15 @@ class UserController(
         @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<UserDto> = withLoggingContext {
         val dto = userService.findByEmail(userDetails.username)
+        return ResponseEntity.ok(dto)
+    }
+
+    @PutMapping("/me/timezone")
+    fun updateTimezone(
+        @AuthenticationPrincipal user: User,
+        @RequestBody request: UserTimezoneUpdateRequest,
+    ): ResponseEntity<UserDto> = withLoggingContext(user) {
+        val dto = userService.updateTimezone(user, request.normalize())
         return ResponseEntity.ok(dto)
     }
 

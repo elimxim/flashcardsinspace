@@ -13,6 +13,7 @@ import org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerA
 import org.springframework.boot.liquibase.autoconfigure.LiquibaseAutoConfiguration
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.transaction.PlatformTransactionManager
 
 @Configuration
 @EnableAutoConfiguration(
@@ -61,4 +62,7 @@ class TestConfigurationContext {
 
     @Bean
     fun entityManager() = mockk<EntityManager>()
+
+    @Bean
+    fun transactionManager() = mockk<PlatformTransactionManager>(relaxed = true)
 }

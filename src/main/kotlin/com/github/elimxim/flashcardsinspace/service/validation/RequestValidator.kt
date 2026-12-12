@@ -103,6 +103,17 @@ class RequestValidator(private val validator: Validator) {
         return request.toValidRequest()
     }
 
+    fun validate(request: FlashcardLaunchRequest): ValidFlashcardLaunchRequest {
+        validateRequest<FlashcardLaunchRequest>(request) { violations ->
+            throw HttpInvalidRequestFieldsException(
+                fields(violations),
+                "Request is invalid ${request.escapeJava()}, violations: $violations",
+            )
+        }
+
+        return request.toValidRequest()
+    }
+
     fun validate(request: FlashcardPictureThumbnailsRequest): ValidFlashcardPictureThumbnailsRequest {
         validateRequest<FlashcardPictureThumbnailsRequest>(request) { violations ->
             throw HttpInvalidRequestFieldsException(
@@ -136,8 +147,8 @@ class RequestValidator(private val validator: Validator) {
         return request.toValidRequest()
     }
 
-    fun validate(request: ChronoSyncRequest): ValidChronoSyncRequest {
-        validateRequest<ChronoSyncRequest>(request) { violations ->
+    fun validate(request: ChronoBulkUpdateRequest): ValidChronoBulkUpdateRequest {
+        validateRequest<ChronoBulkUpdateRequest>(request) { violations ->
             throw HttpInvalidRequestFieldsException(
                 fields(violations),
                 "Request is invalid ${request.escapeJava()}, violations: $violations",
@@ -147,8 +158,8 @@ class RequestValidator(private val validator: Validator) {
         return request.toValidRequest()
     }
 
-    fun validate(request: ChronoBulkUpdateRequest): ValidChronoBulkUpdateRequest {
-        validateRequest<ChronoBulkUpdateRequest>(request) { violations ->
+    fun validate(request: UserTimezoneUpdateRequest): ValidUserTimezoneUpdateRequest {
+        validateRequest<UserTimezoneUpdateRequest>(request) { violations ->
             throw HttpInvalidRequestFieldsException(
                 fields(violations),
                 "Request is invalid ${request.escapeJava()}, violations: $violations",
@@ -309,6 +320,10 @@ fun FlashcardBulkRemovalRequest.toValidRequest() = ValidFlashcardBulkRemovalRequ
     ids = ids!!.map { it.id!!.toLong() }.distinct(),
 )
 
+fun FlashcardLaunchRequest.toValidRequest() = ValidFlashcardLaunchRequest(
+    ids = ids!!.map { it.id!!.toLong() }.distinct(),
+)
+
 fun FlashcardPictureThumbnailsRequest.toValidRequest() = ValidFlashcardPictureThumbnailsRequest(
     ids = ids!!.map { it.id!!.toLong() }.distinct(),
 )
@@ -325,13 +340,13 @@ fun FlashcardSetUpdateRequest.toValidRequest() = ValidFlashcardSetUpdateRequest(
     startedAt = startedAt?.let { ZonedDateTime.parse(it, DateTimeFormatter.ISO_ZONED_DATE_TIME) },
 )
 
-fun ChronoSyncRequest.toValidRequest() = ValidChronoSyncRequest(
-    clientDatetime = ZonedDateTime.parse(clientDatetime!!, DateTimeFormatter.ISO_ZONED_DATE_TIME),
-)
-
 fun ChronoBulkUpdateRequest.toValidRequest() = ValidChronoBulkUpdateRequest(
     ids = ids.map { it.id!!.toLong() },
     status = ChronodayStatus.valueOf(status!!),
+)
+
+fun UserTimezoneUpdateRequest.toValidRequest() = ValidUserTimezoneUpdateRequest(
+    timezone = timezone!!,
 )
 
 fun UserUpdateRequest.toValidRequest() = ValidUserUpdateRequest(
