@@ -23,7 +23,7 @@
           primary
         />
         <span v-if="isSuspended" class="waiting-room-launch-note">
-          The flashcard set is on vacation
+          The flashcard set is suspended
         </span>
       </div>
       <SidebarCounterButton text="Practice" :count="count" :on-click="onStartReview"/>

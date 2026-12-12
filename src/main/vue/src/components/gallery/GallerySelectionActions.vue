@@ -105,7 +105,7 @@ const moveBackUnavailableReason = computed(() => {
 })
 
 const moveToS1UnavailableReason = computed(() => {
-  if (isSuspended.value) return 'The flashcard set is on vacation'
+  if (isSuspended.value) return 'The flashcard set is suspended'
   const allWaiting = selectedFlashcards.value.every(
     (flashcard) => flashcard.stage === specialStages.WAITING_ROOM.name,
   )
