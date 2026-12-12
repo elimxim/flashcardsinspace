@@ -12,6 +12,11 @@ import jakarta.validation.Valid
 import jakarta.validation.constraints.*
 import java.time.LocalDate
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+
+interface ValidatableRequest<V : Any> {
+    fun toValidRequest(): V
+}
 
 class SignUpRequest(
     @field:NotNull
@@ -36,7 +41,15 @@ class SignUpRequest(
     @field:Size(max = 50)
     @field:ValidTimezone
     var timezone: String? = null,
-)
+) : ValidatableRequest<ValidSignUpRequest> {
+    override fun toValidRequest() = ValidSignUpRequest(
+        email = email!!,
+        name = name!!,
+        secret = secret!!,
+        languageId = languageId!!.toLong(),
+        timezone = timezone!!,
+    )
+}
 
 data class ValidSignUpRequest(
     val email: String,
@@ -58,7 +71,13 @@ class LoginRequest(
     @field:Size(max = 50)
     @field:ValidTimezone
     var timezone: String? = null,
-)
+) : ValidatableRequest<ValidLoginRequest> {
+    override fun toValidRequest() = ValidLoginRequest(
+        email = email!!,
+        secret = secret!!,
+        timezone = timezone!!,
+    )
+}
 
 data class ValidLoginRequest(
     val email: String,
@@ -72,7 +91,11 @@ class UserTimezoneUpdateRequest(
     @field:Size(max = 50)
     @field:ValidTimezone
     var timezone: String? = null,
-)
+) : ValidatableRequest<ValidUserTimezoneUpdateRequest> {
+    override fun toValidRequest() = ValidUserTimezoneUpdateRequest(
+        timezone = timezone!!,
+    )
+}
 
 data class ValidUserTimezoneUpdateRequest(
     val timezone: String,
@@ -91,7 +114,14 @@ class FlashcardCreationRequest(
     @field:NotBlank
     @field:IsoLocalDate
     var creationDate: String? = null,
-)
+) : ValidatableRequest<ValidFlashcardCreationRequest> {
+    override fun toValidRequest() = ValidFlashcardCreationRequest(
+        frontSide = frontSide,
+        backSide = backSide,
+        stage = FlashcardStage.valueOf(stage!!),
+        creationDate = LocalDate.parse(creationDate!!, DateTimeFormatter.ISO_LOCAL_DATE),
+    )
+}
 
 data class ValidFlashcardCreationRequest(
     val frontSide: String? = null,
@@ -115,7 +145,26 @@ class FlashcardUpdateRequest(
     var lastReviewDate: String? = null,
     @field:Valid
     var sessionRequest: ReviewSessionUpdateRequest? = null,
-) {
+) : ValidatableRequest<ValidFlashcardUpdateRequest> {
+    override fun toValidRequest() = ValidFlashcardUpdateRequest(
+        frontSide = frontSide,
+        backSide = backSide,
+        stage = stage?.let { FlashcardStage.valueOf(it) },
+        timesReviewed = timesReviewed?.toInt(),
+        reviewHistory = reviewHistory?.let {
+            ValidFlashcardUpdateRequest.ReviewHistory(
+                history = it.history.map { info ->
+                    ValidFlashcardUpdateRequest.ReviewInfo(
+                        stage = FlashcardStage.valueOf(info.stage!!),
+                        reviewDate = LocalDate.parse(info.reviewDate!!, DateTimeFormatter.ISO_LOCAL_DATE),
+                    )
+                }
+            )
+        },
+        lastReviewDate = lastReviewDate?.let { LocalDate.parse(it, DateTimeFormatter.ISO_LOCAL_DATE) },
+        sessionRequest = sessionRequest?.toValidRequest()
+    )
+
     class ReviewHistory(
         var history: List<@Valid ReviewInfo> = emptyList()
     )
@@ -149,19 +198,30 @@ class FlashcardBulkCreationRequest(
     @field:NotNull
     @field:Size(min = 1)
     var requests: List<@Valid FlashcardCreationRequest>? = null,
-)
+) : ValidatableRequest<ValidFlashcardBulkCreationRequest> {
+    override fun toValidRequest() = ValidFlashcardBulkCreationRequest(
+        requests = requests!!.map { it.toValidRequest() },
+    )
+}
 
 class ValidFlashcardBulkCreationRequest(
     val requests: List<ValidFlashcardCreationRequest>
 )
 
+@ValidFlashcardBulkUpdate
 class FlashcardBulkUpdateRequest(
     @field:NotNull
     @field:Size(min = 1)
     var requests: List<@Valid Item>? = null,
     @field:Valid
     var sessionRequest: ReviewSessionUpdateRequest? = null,
-) {
+) : ValidatableRequest<ValidFlashcardBulkUpdateRequest> {
+    override fun toValidRequest() = ValidFlashcardBulkUpdateRequest(
+        requests = requests!!.map {
+            ValidFlashcardBulkUpdateRequest.Item(id = it.id!!.toLong(), flashcard = it.flashcard!!.toValidRequest())
+        },
+    )
+
     class Item(
         @field:NotNull
         @field:Pattern(regexp="^\\d+$")
@@ -188,7 +248,11 @@ class FlashcardBulkRemovalRequest(
     @field:NotNull
     @field:Size(min = 1)
     var ids: List<@Valid FlashcardId>? = null,
-) {
+) : ValidatableRequest<ValidFlashcardBulkRemovalRequest> {
+    override fun toValidRequest() = ValidFlashcardBulkRemovalRequest(
+        ids = ids!!.map { it.id!!.toLong() }.distinct(),
+    )
+
     class FlashcardId(
         @field:NotNull
         @field:Pattern(regexp="^\\d+$")
@@ -204,7 +268,11 @@ class FlashcardLaunchRequest(
     @field:NotNull
     @field:Size(min = 1)
     var ids: List<@Valid FlashcardId>? = null,
-) {
+) : ValidatableRequest<ValidFlashcardLaunchRequest> {
+    override fun toValidRequest() = ValidFlashcardLaunchRequest(
+        ids = ids!!.map { it.id!!.toLong() }.distinct(),
+    )
+
     class FlashcardId(
         @field:NotNull
         @field:Pattern(regexp="^\\d+$")
@@ -225,7 +293,11 @@ class FlashcardPictureThumbnailsRequest(
     @field:NotNull
     @field:Size(min = 1, max = MAX_THUMBNAILS_PER_REQUEST)
     var ids: List<@Valid FlashcardId>? = null,
-) {
+) : ValidatableRequest<ValidFlashcardPictureThumbnailsRequest> {
+    override fun toValidRequest() = ValidFlashcardPictureThumbnailsRequest(
+        ids = ids!!.map { it.id!!.toLong() }.distinct(),
+    )
+
     class FlashcardId(
         @field:NotNull
         @field:Pattern(regexp="^\\d+$")
@@ -249,7 +321,12 @@ class FlashcardSetCreationRequest(
     @field:NotBlank
     @field:Pattern(regexp="^\\d+$")
     var languageId: String? = null,
-)
+) : ValidatableRequest<ValidFlashcardSetCreationRequest> {
+    override fun toValidRequest() = ValidFlashcardSetCreationRequest(
+        name = name!!,
+        languageId = languageId!!.toLong(),
+    )
+}
 
 data class ValidFlashcardSetCreationRequest(
     val name: String,
@@ -266,7 +343,14 @@ class FlashcardSetUpdateRequest(
     var languageId: String? = null,
     @field:IsoZonedDateTime
     var startedAt: String? = null,
-)
+) : ValidatableRequest<ValidFlashcardSetUpdateRequest> {
+    override fun toValidRequest() = ValidFlashcardSetUpdateRequest(
+        name = name,
+        status = status?.let { FlashcardSetStatus.valueOf(it) },
+        languageId = languageId?.toLong(),
+        startedAt = startedAt?.let { ZonedDateTime.parse(it, DateTimeFormatter.ISO_ZONED_DATE_TIME) },
+    )
+}
 
 class ValidFlashcardSetUpdateRequest(
     val name: String? = null,
@@ -288,7 +372,12 @@ class ChronoBulkUpdateRequest(
     @field:NotNull
     @field:ValidChronodayStatus
     var status: String? = null,
-) {
+) : ValidatableRequest<ValidChronoBulkUpdateRequest> {
+    override fun toValidRequest() = ValidChronoBulkUpdateRequest(
+        ids = ids.map { it.id!!.toLong() },
+        status = ChronodayStatus.valueOf(status!!),
+    )
+
     class ChronodayId(
         @field:NotNull
         @field:Pattern(regexp="^\\d+$")
@@ -330,7 +419,12 @@ data class UserUpdateRequest(
     @field:NotBlank
     @field:Pattern(regexp="^\\d+$")
     var languageId: String? = null,
-)
+) : ValidatableRequest<ValidUserUpdateRequest> {
+    override fun toValidRequest() = ValidUserUpdateRequest(
+        name = name!!,
+        languageId = languageId!!.toLong(),
+    )
+}
 
 data class ValidUserUpdateRequest(
     val name: String,
@@ -348,7 +442,13 @@ data class ReviewSessionCreateRequest(
     var chronodayId: String? = null,
     @field:ValidMetadata
     var metadata: Map<String, Any>? = null,
-)
+) : ValidatableRequest<ValidReviewSessionCreateRequest> {
+    override fun toValidRequest() = ValidReviewSessionCreateRequest(
+        type = ReviewSessionType.valueOf(type!!),
+        chronodayId = chronodayId!!.toLong(),
+        metadata = metadata ?: emptyMap(),
+    )
+}
 
 data class ValidReviewSessionCreateRequest(
     val type: ReviewSessionType,
@@ -366,7 +466,14 @@ data class ReviewSessionUpdateRequest(
     var finished: String? = null,
     @field:ValidMetadata
     var metadata: Map<String, Any>? = null,
-) {
+) : ValidatableRequest<ValidReviewSessionUpdateRequest> {
+    override fun toValidRequest() = ValidReviewSessionUpdateRequest(
+        elapsedTime = elapsedTime!!.toLong(),
+        flashcardIds = flashcardIds?.map { it.id!!.toLong() }?.toSet() ?: emptySet(),
+        finished = finished?.toBoolean() ?: false,
+        metadata = metadata ?: emptyMap(),
+    )
+
     class FlashcardId(
         @field:NotNull
         @field:NotBlank
@@ -391,7 +498,12 @@ class VerificationIntentRequest(
     @field:NotBlank
     @field:ValidVerificationType
     var type: String? = null,
-)
+) : ValidatableRequest<ValidVerificationIntentRequest> {
+    override fun toValidRequest() = ValidVerificationIntentRequest(
+        email = email!!,
+        type = VerificationType.valueOf(type!!),
+    )
+}
 
 data class ValidVerificationIntentRequest(
     val email: String,
@@ -403,7 +515,11 @@ class VerificationCodeRequest(
     @field:NotBlank
     @field:Pattern(regexp = "^\\d+$")
     var code: String? = null,
-)
+) : ValidatableRequest<ValidVerificationCodeRequest> {
+    override fun toValidRequest() = ValidVerificationCodeRequest(
+        code = code!!,
+    )
+}
 
 data class ValidVerificationCodeRequest(
     val code: String,
@@ -420,7 +536,11 @@ class PasswordResetRequest(
     @field:ConfidentialLength(min = 6, max = 64)
     @field:ConfidentialPattern(regexp = PASSWORD_REGEX)
     var secret: Password? = null,
-)
+) : ValidatableRequest<ValidPasswordResetRequest> {
+    override fun toValidRequest() = ValidPasswordResetRequest(
+        secret = secret!!,
+    )
+}
 
 class ValidPasswordResetRequest(
     val secret: Password,

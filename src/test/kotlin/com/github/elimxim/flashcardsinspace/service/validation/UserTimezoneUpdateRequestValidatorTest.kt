@@ -37,4 +37,16 @@ class UserTimezoneUpdateRequestValidatorTest {
 
         assertThat(exception.fields).containsExactly("timezone")
     }
+
+    @Test
+    fun `should escape the invalid value it logs`() {
+        val request = UserTimezoneUpdateRequest(timezone = "Fake/Zone\nINFO forged log line")
+
+        val exception = assertThrows<HttpInvalidRequestFieldsException> {
+            validator.validate(request)
+        }
+
+        assertThat(exception.message).contains("Fake/Zone\\nINFO forged log line")
+        assertThat(exception.message).doesNotContain("\n")
+    }
 }

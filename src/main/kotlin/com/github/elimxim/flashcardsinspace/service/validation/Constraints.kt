@@ -1,6 +1,7 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.entity.*
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkUpdateRequest
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator
 import jakarta.validation.ConstraintValidatorContext
@@ -245,4 +246,42 @@ class VerificationTypeValidator : ConstraintValidator<ValidVerificationType, Str
             return false
         }
     }
+}
+
+@Target(AnnotationTarget.CLASS)
+@Retention(AnnotationRetention.RUNTIME)
+@Constraint(validatedBy = [FlashcardBulkUpdateValidator::class])
+annotation class ValidFlashcardBulkUpdate(
+    val message: String = "{jakarta.validation.constraints.flashcardBulkUpdate.invalid.message}",
+    val groups: Array<KClass<*>> = [],
+    val payload: Array<KClass<out Payload>> = [],
+)
+
+class FlashcardBulkUpdateValidator : ConstraintValidator<ValidFlashcardBulkUpdate, FlashcardBulkUpdateRequest> {
+    override fun isValid(value: FlashcardBulkUpdateRequest?, context: ConstraintValidatorContext): Boolean {
+        val items = value?.requests ?: return true
+        context.disableDefaultConstraintViolation()
+        var valid = true
+
+        if (items.any { it.flashcard?.sessionRequest != null }) {
+            context.addViolation(
+                "{jakarta.validation.constraints.flashcardBulkUpdate.sessionRequest.message}",
+                "sessionRequest",
+            )
+            valid = false
+        }
+
+        if (items.map { it.id }.toSet().size != items.size) {
+            context.addViolation("{jakarta.validation.constraints.flashcardBulkUpdate.duplicateId.message}", "id")
+            valid = false
+        }
+
+        return valid
+    }
+}
+
+private fun ConstraintValidatorContext.addViolation(template: String, field: String) {
+    buildConstraintViolationWithTemplate(template)
+        .addPropertyNode(field)
+        .addConstraintViolation()
 }
