@@ -80,6 +80,11 @@
   --calm-button--bg-color--loading: #4da3ff;
   --calm-button--spinner--color: #ededed;
 
+  --space-button--bg-color: #6d28d9;
+  --space-button--bg-color--hover: #7c3aed;
+  --space-button--bg-color--loading: #a78bfa;
+  --space-button--spinner--color: #ededed;
+
   /* calendar */
 
   --calendar--weekday--color: #6b7280;

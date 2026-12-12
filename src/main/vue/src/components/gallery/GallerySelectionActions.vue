@@ -14,12 +14,13 @@
           <SmartButton
             class="selection-action-button"
             :class="{
-              'dangerous-button': action.danger,
-              'calm-button': action.calm,
-              'safe-button': action.safe,
+              'dangerous-button': action.buttonType === 'danger',
+              'calm-button': action.buttonType === 'calm',
+              'safe-button': action.buttonType === 'safe',
+              'space-button': action.buttonType === 'space',
             }"
             :disabled="busy || selectedFlashcards.length === 0 || !!action.unavailableReason"
-            :hold-time="action.danger ? CONFIRM_HOLD_TIME : 0"
+            :hold-time="action.buttonType === 'danger' ? CONFIRM_HOLD_TIME : 0"
             :on-click="() => run(action)"
             rounded
             auto-blur
@@ -61,9 +62,7 @@ interface SelectionAction {
   key: SelectionActionKey
   text: string
   icon: string
-  danger?: boolean
-  calm?: boolean
-  safe?: boolean
+  buttonType: 'danger' | 'calm' | 'safe' | 'space'
   unavailableReason?: string
   run: () => Promise<void>
 }
@@ -78,7 +77,7 @@ const props = withDefaults(
     actionKeys?: SelectionActionKey[]
   }>(),
   {
-    actionKeys: () => ['move-back', 'review', 'remove'],
+    actionKeys: () => ['review', 'remove', 'move-back'],
   },
 )
 
@@ -121,18 +120,10 @@ const reviewUnavailableReason = computed(() => {
 
 const allActions = computed<SelectionAction[]>(() => [
   {
-    key: 'move-back',
-    text: 'Move back',
-    icon: 'fa-solid fa-rotate-left',
-    danger: true,
-    unavailableReason: moveBackUnavailableReason.value,
-    run: moveBackSelected,
-  },
-  {
     key: 'move-to-s1',
-    text: 'Move to S1',
-    icon: 'fa-solid fa-circle-up',
-    safe: true,
+    text: 'To S1',
+    icon: 'fa-solid fa-circle-right',
+    buttonType: 'space',
     unavailableReason: moveToS1UnavailableReason.value,
     run: async () => useToggleStore().toggleMoveToS1(),
   },
@@ -140,7 +131,7 @@ const allActions = computed<SelectionAction[]>(() => [
     key: 'review',
     text: 'View',
     icon: 'fa-solid fa-eye',
-    calm: true,
+    buttonType: 'calm',
     unavailableReason: reviewUnavailableReason.value,
     run: async () => useToggleStore().toggleSelectedReview(),
   },
@@ -148,8 +139,16 @@ const allActions = computed<SelectionAction[]>(() => [
     key: 'remove',
     text: 'Remove',
     icon: 'fa-solid fa-trash',
-    danger: true,
+    buttonType: 'danger',
     run: removeSelected,
+  },
+  {
+    key: 'move-back',
+    text: 'Move back',
+    icon: 'fa-solid fa-rotate-left',
+    buttonType: 'danger',
+    unavailableReason: moveBackUnavailableReason.value,
+    run: moveBackSelected,
   },
 ])
 
@@ -277,7 +276,7 @@ async function removeSelected() {
 
 .selection-action-button {
   --smart-button--width: fit-content;
-  --smart-button--min-width: 90px;
+  --smart-button--min-width: 100px;
   --smart-button--padding: 0 10px;
   --smart-button--height: 40px;
   --smart-button--title--font-size: 14px;

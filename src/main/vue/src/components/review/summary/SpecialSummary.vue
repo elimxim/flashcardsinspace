@@ -25,7 +25,16 @@
         />
       </div>
       <div v-if="onBack" class="special-right-button">
-        <SmartButton text="Continue" class="calm-button" :on-click="onBack" fill-width auto-blur />
+        <SmartButton
+          text="Continue"
+          :class="{
+            'calm-button': !outerSpace,
+            'space-button': outerSpace,
+          }"
+          :on-click="onBack"
+          fill-width
+          auto-blur
+        />
       </div>
     </div>
   </ReviewSummary>
@@ -97,9 +106,6 @@ const pieces = computed<DoughnutPiece[]>(() => [
   --doughnut-chart--total--color: #ffffff;
   --special-summary--viewed--color: #8b5cf6;
   --special-summary--unviewed--color: rgba(255, 255, 255, 0.25);
-  --calm-button--bg-color: #6d28d9;
-  --calm-button--bg-color--hover: #7c3aed;
-  --calm-button--bg-color--loading: #a78bfa;
 }
 
 .special-clock {

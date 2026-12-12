@@ -18,6 +18,13 @@
   --smart-button--spinner--color: var(--calm-button--spinner--color);
 }
 
+.space-button {
+  --smart-button--bg: var(--space-button--bg-color);
+  --smart-button--bg--hover: var(--space-button--bg-color--hover);
+  --smart-button--bg--loading: var(--space-button--bg-color--loading);
+  --smart-button--spinner--color: var(--space-button--spinner--color);
+}
+
 .safe-button {
   --smart-button--bg: var(--safe-button--bg-color);
   --smart-button--bg--hover: var(--safe-button--bg-color--hover);
