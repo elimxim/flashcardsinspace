@@ -94,8 +94,8 @@
           :when="confirmPasswordMismatch"
           text="The passwords do not match. Please try again"
         />
-        <SmartButton
-          class="calm-button"
+        <ThemedButton
+          variant="calm"
           text="Sign Up"
           type="submit"
           :disabled="formInvalid"
@@ -116,7 +116,7 @@
 import FuzzySelect from '@/components/common/FuzzySelect.vue'
 import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
 import SmartInput from '@/components/common/SmartInput.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
 import ErrorText from '@/components/common/ErrorText.vue'
 import { computed, ref, watch } from 'vue'

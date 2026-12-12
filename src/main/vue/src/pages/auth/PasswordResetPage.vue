@@ -49,8 +49,8 @@
           :when="confirmPasswordMismatch"
           text="The passwords do not match. Please try again"
         />
-        <SmartButton
-          class="calm-button"
+        <ThemedButton
+          variant="calm"
           text="Submit"
           type="submit"
           :disabled="formInvalid"
@@ -66,7 +66,7 @@
 <script setup lang="ts">
 import SpaceToast from '@/components/common/SpaceToast.vue'
 import SmartInput from '@/components/common/SmartInput.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import ErrorText from '@/components/common/ErrorText.vue'
 import { computed, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'

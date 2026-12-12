@@ -51,18 +51,20 @@
               swipe-right-text="Know"
             />
             <div v-if="UXConfig.showNavButtons" class="review-nav">
-              <SmartButton
+              <ThemedButton
                 text="Don't know"
-                class="decision-button dangerous-button"
+                class="decision-button"
+                variant="danger"
                 :disabled="noOneAvailable"
                 :hidden="noOneAvailable"
                 :on-click="spaceDeck?.slideLeft"
                 auto-blur
                 rounded
               />
-              <SmartButton
+              <ThemedButton
                 text="Know"
-                class="decision-button safe-button"
+                class="decision-button"
+                variant="safe"
                 :disabled="noOneAvailable"
                 :hidden="noOneAvailable"
                 :on-click="spaceDeck?.slideRight"
@@ -94,7 +96,7 @@ import ControlBar from '@/components/ControlBar.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import Progressbar from '@/components/common/Progressbar.vue'
 import SpaceDeck from '@/components/SpaceDeck.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
 import SlideUpOverlay from '@/components/common/SlideUpOverlay.vue'

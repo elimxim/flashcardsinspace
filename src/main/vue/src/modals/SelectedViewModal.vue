@@ -36,16 +36,16 @@
         <span class="review-reversed-label">Reversed</span>
       </Toggle>
       <div class="modal-control-buttons">
-        <SmartButton
+        <ThemedButton
           ref="cancelButton"
-          class="off-button"
+          variant="off"
           text="Cancel"
           :on-click="exit"
           auto-blur
         />
         <CounterButton
           ref="startButton"
-          class="calm-button"
+          variant="calm"
           text="Start"
           :count="flashcards.length"
           :on-click="start"
@@ -59,7 +59,7 @@
 
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import CounterButton from '@/components/common/CounterButton.vue'
 import Toggle from '@/components/common/Toggle.vue'
 import DealingDeck from '@/components/common/animations/DealingDeck.vue'
@@ -104,7 +104,7 @@ const reversed = ref(false)
 const chosen = ref<ChoiceType>()
 const hovered = ref<ChoiceType>()
 
-const cancelButton = ref<InstanceType<typeof SmartButton>>()
+const cancelButton = ref<InstanceType<typeof ThemedButton>>()
 const startButton = ref<InstanceType<typeof CounterButton>>()
 
 function isPlaying(type: ChoiceType): boolean {

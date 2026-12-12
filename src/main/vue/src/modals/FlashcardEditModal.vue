@@ -17,24 +17,24 @@
     />
 
     <div class="modal-control-buttons">
-      <SmartButton
+      <ThemedButton
         ref="cancelButton"
-        class="off-button"
+        variant="off"
         text="Cancel"
         :on-click="cancel"
         auto-blur
       />
-      <SmartButton
+      <ThemedButton
         ref="removeButton"
-        class="dangerous-button"
+        variant="danger"
         text="Remove"
         :hold-time="1.2"
         :on-click="remove"
         auto-blur
       />
-      <SmartButton
+      <ThemedButton
         ref="updateButton"
-        class="calm-button"
+        variant="calm"
         text="Save"
         :on-click="update"
         :disabled="!stateChanged || sidesRef?.invalid"
@@ -47,7 +47,7 @@
 
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import FlashcardInput from '@/components/FlashcardInput.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -106,9 +106,9 @@ const backSideAudioSize = ref<number | undefined>()
 const backSidePicture = ref<Blob | undefined>()
 const backSidePictureId = ref(pictureStore.getPictureId(flashcard.value?.id, flashcardSides.BACK))
 const backSidePictureSize = ref<number | undefined>()
-const cancelButton = ref<InstanceType<typeof SmartButton>>()
-const removeButton = ref<InstanceType<typeof SmartButton>>()
-const updateButton = ref<InstanceType<typeof SmartButton>>()
+const cancelButton = ref<InstanceType<typeof ThemedButton>>()
+const removeButton = ref<InstanceType<typeof ThemedButton>>()
+const updateButton = ref<InstanceType<typeof ThemedButton>>()
 const sidesRef = ref<InstanceType<typeof FlashcardInput>>()
 
 const stateChanged = computed(() => {

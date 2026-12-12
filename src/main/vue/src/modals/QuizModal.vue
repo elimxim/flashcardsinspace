@@ -72,16 +72,16 @@
         </div>
       </div>
       <div class="modal-control-buttons">
-        <SmartButton
+        <ThemedButton
           ref="cancelButton"
-          class="off-button"
+          variant="off"
           text="Cancel"
           :on-click="exit"
           auto-blur
         />
         <CounterButton
           ref="startButton"
-          class="calm-button"
+          variant="calm"
           text="Start"
           :count="reviewCount"
           :on-click="startNew"
@@ -96,6 +96,7 @@
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import CounterButton from '@/components/common/CounterButton.vue'
 import Toggle from '@/components/common/Toggle.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
@@ -128,7 +129,7 @@ const includeWaitingRoom = ref(false)
 const includeAttempted = ref(false)
 const includeOuterSpace = ref(false)
 
-const cancelButton = ref<InstanceType<typeof SmartButton>>()
+const cancelButton = ref<InstanceType<typeof ThemedButton>>()
 const startButton = ref<InstanceType<typeof CounterButton>>()
 
 const reviewStages = (): string[] => {

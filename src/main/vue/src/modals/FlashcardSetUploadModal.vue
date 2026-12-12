@@ -46,16 +46,16 @@
       </div>
     </div>
     <div class="modal-control-buttons">
-      <SmartButton
+      <ThemedButton
         ref="cancelButton"
-        class="off-button"
+        variant="off"
         text="Cancel"
         :on-click="cancel"
         auto-blur
       />
       <CounterButton
         ref="uploadButton"
-        class="calm-button"
+        variant="calm"
         text="Upload"
         :count="uploadCount"
         :on-click="upload"
@@ -68,7 +68,7 @@
 
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import CounterButton from '@/components/common/CounterButton.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import { computed, onUnmounted, ref } from 'vue'
@@ -103,7 +103,7 @@ const uploadState = ref<UploadState>('parsing')
 const parsedRows = ref<FlashcardContent[]>([])
 const duplicateIndices = ref<Set<number>>(new Set())
 
-const cancelButton = ref<InstanceType<typeof SmartButton>>()
+const cancelButton = ref<InstanceType<typeof ThemedButton>>()
 const uploadButton = ref<InstanceType<typeof CounterButton>>()
 
 const parsedCount = computed(() => parsedRows.value.length)

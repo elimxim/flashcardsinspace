@@ -61,29 +61,31 @@
   --smart-button--title--color--disabled: #a3a3a3;
   --smart-button--bg--disabled: rgba(255, 255, 255, 0.2);
 
-  --off-button--bg-color: #4e4e4e;
-  --off-button--bg-color--hover: #7e7e7e;
+  /* themed buttons: one muted, space-dusk family; danger is the only warm hue */
 
-  --dangerous-button--bg-color: #830000;
-  --dangerous-button--bg-color--hover: #aa0000;
-  --dangerous-button--bg-color--progress: #d60000;
-  --dangerous-button--bg-color--disabled: #ff8080;
-  --dangerous-button--spinner--color: #ededed;
+  --off-button--bg-color: #5c5e74;
+  --off-button--bg-color--hover: #6e7089;
 
-  --safe-button--bg-color: #118300;
-  --safe-button--bg-color--hover: #00bd10;
-  --safe-button--bg-color--disabled: #80df88;
-  --safe-button--spinner--color: #ededed;
-
-  --calm-button--bg-color: #0056b3;
-  --calm-button--bg-color--hover: #0070e6;
-  --calm-button--bg-color--loading: #4da3ff;
+  --calm-button--bg-color: #3f5f94;
+  --calm-button--bg-color--hover: #4a6ea8;
+  --calm-button--bg-color--loading: #8ea6cf;
   --calm-button--spinner--color: #ededed;
 
-  --space-button--bg-color: #6d28d9;
-  --space-button--bg-color--hover: #7c3aed;
-  --space-button--bg-color--loading: #a78bfa;
+  --space-button--bg-color: #5b4f9e;
+  --space-button--bg-color--hover: #6a5db3;
+  --space-button--bg-color--loading: #9a90d0;
   --space-button--spinner--color: #ededed;
+
+  --safe-button--bg-color: #2b7065;
+  --safe-button--bg-color--hover: #317d71;
+  --safe-button--bg-color--disabled: #8cc2b6;
+  --safe-button--spinner--color: #ededed;
+
+  --dangerous-button--bg-color: #a3324f;
+  --dangerous-button--bg-color--hover: #b83c5b;
+  --dangerous-button--bg-color--progress: #d4506e;
+  --dangerous-button--bg-color--disabled: #dca0b0;
+  --dangerous-button--spinner--color: #ededed;
 
   /* calendar */
 

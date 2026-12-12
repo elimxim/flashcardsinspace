@@ -44,16 +44,16 @@
       </div>
     </div>
     <div class="modal-control-buttons">
-      <SmartButton
+      <ThemedButton
         ref="cancelButton"
-        class="off-button"
+        variant="off"
         text="Cancel"
         :on-click="cancel"
         auto-blur
       />
-      <SmartButton
+      <ThemedButton
         ref="createButton"
-        class="safe-button"
+        variant="safe"
         text="Create"
         :on-click="create"
         :disabled="formInvalid"
@@ -66,7 +66,7 @@
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
 import SmartInput from '@/components/common/SmartInput.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import FuzzySelect from '@/components/common/FuzzySelect.vue'
 import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
 import ErrorText from '@/components/common/ErrorText.vue'
@@ -99,8 +99,8 @@ const { languages } = storeToRefs(languageStore)
 const name = ref('')
 const nameInput = ref<HTMLElement>()
 const language = ref<Language>()
-const cancelButton = ref<InstanceType<typeof SmartButton>>()
-const createButton = ref<InstanceType<typeof SmartButton>>()
+const cancelButton = ref<InstanceType<typeof ThemedButton>>()
+const createButton = ref<InstanceType<typeof ThemedButton>>()
 
 const validationRules = {
   name: {

@@ -10,16 +10,16 @@
         </div>
       </div>
       <div :class="onBack ? 'lightspeed-left-button' : 'lightspeed-central-button'">
-        <SmartButton
+        <ThemedButton
           text="Finish Review"
-          class="off-button"
+          variant="off"
           :on-click="onFinish"
           fill-width
           auto-blur
         />
       </div>
       <div v-if="onBack" class="lightspeed-right-button">
-        <SmartButton text="Continue" class="calm-button" :on-click="onBack" fill-width auto-blur />
+        <ThemedButton text="Continue" variant="calm" :on-click="onBack" fill-width auto-blur />
       </div>
     </div>
   </ReviewSummary>
@@ -27,7 +27,7 @@
 
 <script setup lang="ts">
 import DoughnutChart, { type DoughnutPiece } from '@/components/common/DoughnutChart.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import Clock from '@/components/common/Clock.vue'
 import ReviewSummary from '@/components/review/summary/ReviewSummary.vue'
 import { deckEmptyMessage, deckNotEmptyMessage } from '@/core-logic/review-logic.ts'

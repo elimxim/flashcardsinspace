@@ -29,16 +29,16 @@
     />
 
     <div class="modal-control-buttons">
-      <SmartButton
+      <ThemedButton
         ref="cancelButton"
-        class="off-button"
+        variant="off"
         text="Cancel"
         :on-click="cancel"
         auto-blur
       />
-      <SmartButton
+      <ThemedButton
         ref="createButton"
-        class="safe-button"
+        variant="safe"
         text="Create"
         :on-click="create"
         :disabled="flashcardSidesRef?.invalid"
@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import FlashcardInput from '@/components/FlashcardInput.vue'
 import Modal from '@/components/common/Modal.vue'
@@ -91,8 +91,8 @@ const backSideAudioBlob = ref<Blob | undefined>()
 const backSidePictureBlob = ref<Blob | undefined>()
 const flashcardSidesRef = ref<InstanceType<typeof FlashcardInput>>()
 const infiniteLoopButtonRef = ref<InstanceType<typeof AwesomeButton>>()
-const cancelButton = ref<InstanceType<typeof SmartButton>>()
-const createButton = ref<InstanceType<typeof SmartButton>>()
+const cancelButton = ref<InstanceType<typeof ThemedButton>>()
+const createButton = ref<InstanceType<typeof ThemedButton>>()
 const createdFlashcard = ref<Flashcard | undefined>()
 const duplicateFlashcard = ref<Flashcard | undefined>()
 

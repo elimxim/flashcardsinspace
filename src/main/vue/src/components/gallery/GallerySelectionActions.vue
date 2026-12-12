@@ -11,16 +11,11 @@
           @pointerdown="hintedKey = action.key"
           @pointerleave="onPointerLeave"
         >
-          <SmartButton
+          <ThemedButton
             class="selection-action-button"
-            :class="{
-              'dangerous-button': action.buttonType === 'danger',
-              'calm-button': action.buttonType === 'calm',
-              'safe-button': action.buttonType === 'safe',
-              'space-button': action.buttonType === 'space',
-            }"
+            :variant="action.variant"
             :disabled="busy || selectedFlashcards.length === 0 || !!action.unavailableReason"
-            :hold-time="action.buttonType === 'danger' ? CONFIRM_HOLD_TIME : 0"
+            :hold-time="action.variant === 'danger' ? CONFIRM_HOLD_TIME : 0"
             :on-click="() => run(action)"
             rounded
             auto-blur
@@ -29,7 +24,7 @@
               <font-awesome-icon :icon="action.icon" />
               <span>{{ action.text }}</span>
             </span>
-          </SmartButton>
+          </ThemedButton>
         </span>
       </div>
       <span class="selection-actions-hint">{{ hint }}</span>
@@ -43,7 +38,7 @@ export type SelectionActionKey = 'move-back' | 'move-to-s1' | 'review' | 'remove
 </script>
 
 <script setup lang="ts">
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton, { type ButtonVariant } from '@/components/common/ThemedButton.vue'
 import SelectedViewModal from '@/modals/SelectedViewModal.vue'
 import { type Flashcard } from '@/model/flashcard.ts'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
@@ -62,7 +57,7 @@ interface SelectionAction {
   key: SelectionActionKey
   text: string
   icon: string
-  buttonType: 'danger' | 'calm' | 'safe' | 'space'
+  variant: ButtonVariant
   unavailableReason?: string
   run: () => Promise<void>
 }
@@ -123,7 +118,7 @@ const allActions = computed<SelectionAction[]>(() => [
     key: 'move-to-s1',
     text: 'To S1',
     icon: 'fa-solid fa-circle-right',
-    buttonType: 'space',
+    variant: 'space',
     unavailableReason: moveToS1UnavailableReason.value,
     run: async () => useToggleStore().toggleMoveToS1(),
   },
@@ -131,7 +126,7 @@ const allActions = computed<SelectionAction[]>(() => [
     key: 'review',
     text: 'View',
     icon: 'fa-solid fa-eye',
-    buttonType: 'calm',
+    variant: 'calm',
     unavailableReason: reviewUnavailableReason.value,
     run: async () => useToggleStore().toggleSelectedReview(),
   },
@@ -139,14 +134,14 @@ const allActions = computed<SelectionAction[]>(() => [
     key: 'remove',
     text: 'Remove',
     icon: 'fa-solid fa-trash',
-    buttonType: 'danger',
+    variant: 'danger',
     run: removeSelected,
   },
   {
     key: 'move-back',
     text: 'Move back',
     icon: 'fa-solid fa-rotate-left',
-    buttonType: 'danger',
+    variant: 'danger',
     unavailableReason: moveBackUnavailableReason.value,
     run: moveBackSelected,
   },

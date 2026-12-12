@@ -29,9 +29,9 @@
           'quiz-left-button': roundRemaining > 0 || roundIncorrect > 0,
         }"
       >
-        <SmartButton
+        <ThemedButton
           text="Exit Quiz"
-          class="off-button"
+          variant="off"
           :on-click="onFinish"
           fill-width
           auto-blur
@@ -62,6 +62,7 @@
 <script setup lang="ts">
 import DoughnutChart, { type DoughnutPiece } from '@/components/common/DoughnutChart.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import Clock from '@/components/common/Clock.vue'
 import SplitProgressbar, {
   type SplitProgressbarSide,

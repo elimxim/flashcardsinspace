@@ -24,8 +24,8 @@
           :when="userEmailWrongFormat"
           text="This email seems to be lost in a cosmic dust cloud. Please check the format"
         />
-        <SmartButton
-          class="calm-button"
+        <ThemedButton
+          variant="calm"
           text="Send Code"
           type="submit"
           :disabled="formInvalid"
@@ -41,7 +41,7 @@
 <script setup lang="ts">
 import SmartInput from '@/components/common/SmartInput.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import ErrorText from '@/components/common/ErrorText.vue'
 import { computed, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'

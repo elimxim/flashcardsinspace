@@ -58,10 +58,10 @@
     </div>
     <div class="user-info-item select-text">Timezone: {{ user?.timezone ?? 'Unknown' }}</div>
     <div class="user-controls">
-      <SmartButton text="Logout" class="off-button" :on-click="logout" fill-width auto-blur />
-      <SmartButton
+      <ThemedButton text="Logout" variant="off" :on-click="logout" fill-width auto-blur />
+      <ThemedButton
         text="Save"
-        class="calm-button"
+        variant="calm"
         :on-click="save"
         :disabled="!stateChanged || validationFailed"
         auto-blur
@@ -73,7 +73,7 @@
 <script setup lang="ts">
 import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
 import SmartInput from '@/components/common/SmartInput.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import FuzzySelect from '@/components/common/FuzzySelect.vue'
 import ErrorText from '@/components/common/ErrorText.vue'
 import { useAuthStore } from '@/stores/auth-store.ts'

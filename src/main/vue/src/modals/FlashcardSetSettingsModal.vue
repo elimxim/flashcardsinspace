@@ -53,24 +53,24 @@
       </div>
     </div>
     <div class="modal-control-buttons">
-      <SmartButton
+      <ThemedButton
         ref="cancelButton"
-        class="off-button"
+        variant="off"
         text="Cancel"
         :on-click="cancel"
         auto-blur
       />
-      <SmartButton
+      <ThemedButton
         ref="removeButton"
-        class="dangerous-button"
+        variant="danger"
         text="Remove"
         :hold-time="4"
         :on-click="remove"
         auto-blur
       />
-      <SmartButton
+      <ThemedButton
         ref="updateButton"
-        class="calm-button"
+        variant="calm"
         text="Save"
         :on-click="update"
         :disabled="!stateChanged || formInvalid"
@@ -83,7 +83,7 @@
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
 import SmartInput from '@/components/common/SmartInput.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import Toggle from '@/components/common/Toggle.vue'
 import FuzzySelect from '@/components/common/FuzzySelect.vue'
 import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
@@ -123,9 +123,9 @@ const { flashcardSet, isStarted } = storeToRefs(flashcardStore)
 const { currDay } = storeToRefs(chronoStore)
 
 const language = computed(() => languageStore.getLanguage(flashcardSet.value?.languageId ?? -1))
-const cancelButton = ref<InstanceType<typeof SmartButton>>()
-const removeButton = ref<InstanceType<typeof SmartButton>>()
-const updateButton = ref<InstanceType<typeof SmartButton>>()
+const cancelButton = ref<InstanceType<typeof ThemedButton>>()
+const removeButton = ref<InstanceType<typeof ThemedButton>>()
+const updateButton = ref<InstanceType<typeof ThemedButton>>()
 const nameInput = ref<HTMLElement>()
 const newName = ref<string | undefined>(flashcardSet.value?.name)
 const newLanguage = ref<Language | undefined>(language.value)

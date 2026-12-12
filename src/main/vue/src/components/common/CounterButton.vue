@@ -1,16 +1,16 @@
 <template>
-  <SmartButton ref="button" class="counter-button" v-bind="$attrs">
+  <ThemedButton ref="button" class="counter-button" :variant="variant" v-bind="$attrs">
     <span class="counter-button-layout">
       <span class="counter-button-text">
         <slot>{{ text }}</slot>
       </span>
       <span class="counter-button-number">{{ count }}</span>
     </span>
-  </SmartButton>
+  </ThemedButton>
 </template>
 
 <script setup lang="ts">
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton, { type ButtonVariant } from '@/components/common/ThemedButton.vue'
 import { ref } from 'vue'
 
 defineOptions({ inheritAttrs: false })
@@ -19,13 +19,15 @@ withDefaults(
   defineProps<{
     count: number
     text?: string
+    variant?: ButtonVariant
   }>(),
   {
     text: '',
+    variant: undefined,
   },
 )
 
-const button = ref<InstanceType<typeof SmartButton>>()
+const button = ref<InstanceType<typeof ThemedButton>>()
 
 defineExpose({
   click: async () => button.value?.click(),

@@ -75,17 +75,18 @@
               swipe-right-text="Next"
             />
             <div v-if="UXConfig.showNavButtons" class="review-nav">
-              <SmartButton
-                class="calm-button"
+              <ThemedButton
+                variant="calm"
                 text="Prev"
                 :disabled="noPrevAvailable"
                 :on-click="slideLeft"
                 auto-blur
                 rounded
               />
-              <SmartButton
+              <ThemedButton
                 v-if="reviewMode.isOuterSpace()"
-                class="decision-button dangerous-button"
+                class="decision-button"
+                variant="danger"
                 text="Move back"
                 :disabled="noOneAvailable"
                 :hidden="noOneAvailable"
@@ -94,8 +95,8 @@
                 auto-blur
                 rounded
               />
-              <SmartButton
-                class="calm-button"
+              <ThemedButton
+                variant="calm"
                 text="Next"
                 :disabled="noOneAvailable"
                 :on-click="spaceDeck?.slideRight"
@@ -104,8 +105,9 @@
               />
             </div>
             <div v-else-if="reviewMode.isOuterSpace()" class="review-nav review-nav--centered">
-              <SmartButton
-                class="decision-button dangerous-button"
+              <ThemedButton
+                class="decision-button"
+                variant="danger"
                 text="Move back"
                 :disabled="noOneAvailable"
                 :on-click="moveBack"
@@ -138,7 +140,7 @@ import ControlBar from '@/components/ControlBar.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import Progressbar from '@/components/common/Progressbar.vue'
 import SpaceDeck from '@/components/SpaceDeck.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
 import Starfield from '@/components/common/Starfield.vue'

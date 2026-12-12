@@ -48,8 +48,8 @@
           :when="userPasswordMaxLengthInvalid"
           text="This secret is expanding faster than the universe! Please keep it under 64 characters"
         />
-        <SmartButton
-          class="calm-button"
+        <ThemedButton
+          variant="calm"
           text="Log in"
           type="submit"
           :disabled="formInvalid"
@@ -72,7 +72,7 @@
 
 <script setup lang="ts">
 import SmartInput from '@/components/common/SmartInput.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
 import SmartPicture from '@/components/common/SmartPicture.vue'
 import ErrorText from '@/components/common/ErrorText.vue'

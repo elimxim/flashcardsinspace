@@ -6,3 +6,22 @@
   --awesome-button--icon--color: var(--dangerous-button--bg-color);
   --awesome-button--icon--color--hover: var(--dangerous-button--bg-color--hover);
 }
+
+.control-bar-button {
+  --awesome-button--icon--color: var(--control-bar--button--color);
+  --awesome-button--icon--color--hover: var(--control-bar--button--color--hover);
+  --awesome-button--bg: var(--control-bar--button--bg);
+  --awesome-button--bg--hover: var(--control-bar--button--bg--hover);
+}
+
+.navigation-button {
+  --awesome-button--icon--size: 1.3rem;
+  --awesome-button--icon--width: 40px;
+  --awesome-button--icon--color: #faf9f6;
+  --awesome-button--icon--color--hover: #dad0f8;
+  --awesome-button--icon--color--active: #dad0f8;
+  --awesome-button--icon--color--disabled: rgba(250, 249, 246, 0.15);
+  --awesome-button--bg--hover: rgba(250, 249, 246, 0.15);
+  --awesome-button--border-radius: 999px;
+  --awesome-button--padding: 0px;
+}
