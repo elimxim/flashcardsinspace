@@ -69,4 +69,5 @@ interface FlashcardCount {
 }
 
 fun FlashcardSet.isSuspended(): Boolean = status == FlashcardSetStatus.SUSPENDED
+fun FlashcardSet.isStarted(): Boolean = startedAt != null
 fun FlashcardSet.isNotStarted(): Boolean = startedAt == null

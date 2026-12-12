@@ -39,7 +39,7 @@ URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth.
 
 **Flashcard Stages**: WR → S1 → … → S7 → SP (Outer space). New flashcards are created in WR (the Waiting Room) and stay there until moved to S1; like SP it is stored and never scheduled. The review types keep the long names (WAITING_ROOM, OUTER_SPACE), so never compare a stage name with a review type. AT (Attempted) is not stored: it is an S1 flashcard reviewed on the day (`flashcardStageOn`).
 
-**Chronodays**: Days in a set's timeline; the Lightspeed Schedule picks the stages reviewed on each. Statuses: INITIAL, NOT_STARTED, IN_PROGRESS, COMPLETED, OFF (suspended).
+**Chronodays**: Days in a set's timeline; the Lightspeed Schedule picks the stages reviewed on each. Statuses: CREATED, PRELAUNCH, INITIAL, NOT_STARTED, IN_PROGRESS, COMPLETED, OFF (suspended). A set has chronodays from its creation: a CREATED day, then PRELAUNCH days until the first move to S1 makes today INITIAL. The schedule counts from INITIAL: the days up to it have no stages and no sequence number, and only the server sets these three statuses. A set started on the day it was created has CREATED and INITIAL on the same date — the one date with two chronodays — so never order or look up chronodays by date alone: use `sortedChronologically()` / `lastChronoday()` on the backend, and take the last day on a date on the frontend.
 
 **Due flashcards**: a stage on today's chronoday isn't enough — S3+ flashcards are due only after resting `minDaysInStage` days since `lastReviewDate` (`review-logic.ts`). Get due flashcards and counts from `createReviewQueue` / `calcStageReviews` (or `isFlashcardDue` for one flashcard on a given day), never by filtering on `currDay.stages` alone.
 

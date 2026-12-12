@@ -3,6 +3,8 @@ import type { Chronoday, DayStreak } from '@/model/chrono.ts'
 import { asIsoDateStr, dateMinusDays, parseIsoDate } from '@/utils/utils.ts'
 
 export const chronodayStatuses = {
+  CREATED: 'CREATED',
+  PRELAUNCH: 'PRELAUNCH',
   INITIAL: 'INITIAL',
   NOT_STARTED: 'NOT_STARTED',
   IN_PROGRESS: 'IN_PROGRESS',
@@ -17,9 +19,15 @@ export interface CalendarDay {
   stages?: string
   seqNumber?: number
   isCurrMonth: boolean
+  isCreationDay: boolean
   isCurrDay: boolean
   isStreak: boolean
 }
+
+export const chronodayStatusesBeforeLaunch = new Set([
+  chronodayStatuses.CREATED,
+  chronodayStatuses.PRELAUNCH,
+])
 
 export const chronodayStatusesToProgressDay = new Set([chronodayStatuses.NOT_STARTED])
 
@@ -61,7 +69,7 @@ export function selectConsecutiveDaysBefore(
 }
 
 export function nextChronoday(chronodays: Chronoday[], currDay: Chronoday): Chronoday | undefined {
-  const currIndex = chronodays.findIndex((day) => day.chronodate === currDay.chronodate)
+  const currIndex = chronodays.map((day) => day.chronodate).lastIndexOf(currDay.chronodate)
   if (currIndex === -1) return undefined
   return chronodays[currIndex + 1]
 }
@@ -72,7 +80,11 @@ export function calcCalendarPage(
   chronodays: Chronoday[],
   dayStreak: DayStreak,
 ): CalendarDay[] {
+  // on a CREATED + INITIAL date the INITIAL day, which comes later, takes the cell
   const chronodayMap = new Map(chronodays.map((day) => [day.chronodate, day]))
+  const creationDate = chronodays.find(
+    (day) => day.status === chronodayStatuses.CREATED,
+  )?.chronodate
   const year = currMonth.getFullYear()
   const month = currMonth.getMonth()
 
@@ -95,6 +107,7 @@ export function calcCalendarPage(
       number: date.getDate(),
       date: date.toDateString(),
       isCurrMonth: false,
+      isCreationDay: false,
       isCurrDay: false,
       isStreak: false,
     })
@@ -115,6 +128,7 @@ export function calcCalendarPage(
       stages: toSortedOrderNumbers(chronoday?.stages ?? []).toString(),
       seqNumber: chronoday?.seqNumber,
       isCurrMonth: true,
+      isCreationDay: isoDateStr === creationDate,
       isCurrDay: isoDateStr === currDay.chronodate,
       isStreak: date >= streakFrom && date <= streakTo && dayStreak.streak > 0,
     })
@@ -134,6 +148,7 @@ export function calcCalendarPage(
       number: date.getDate(),
       date: date.toDateString(),
       isCurrMonth: false,
+      isCreationDay: false,
       isCurrDay: false,
       isStreak: false,
     })
@@ -149,6 +164,7 @@ export function calcCalendarPage(
         number: date.getDate(),
         date: date.toDateString(),
         isCurrMonth: false,
+        isCreationDay: false,
         isCurrDay: false,
         isStreak: false,
       })

@@ -3,93 +3,51 @@ package com.github.elimxim.flashcardsinspace.service
 import com.github.elimxim.flashcardsinspace.entity.Chronoday
 import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus
 import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
+import com.github.elimxim.flashcardsinspace.entity.findTimelineProblem
+import com.github.elimxim.flashcardsinspace.entity.isInitial
+import com.github.elimxim.flashcardsinspace.entity.sortedChronologically
 import com.github.elimxim.flashcardsinspace.schedule.LightspeedSchedule
 import com.github.elimxim.flashcardsinspace.util.trimOneLine
 import com.github.elimxim.flashcardsinspace.web.dto.ChronodayDto
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInternalServerErrorException
 import org.springframework.stereotype.Service
-import java.time.ZonedDateTime
 
 @Service
 class LightspeedService {
-    fun createSchedule(
-        startDatetime: ZonedDateTime,
-        capacity: Int = 200,
-    ): List<ChronodayDto> {
-        val scheduleDays = LightspeedSchedule(capacity).days()
-        val startDate = startDatetime.toLocalDate()
-        val result = mutableListOf<ChronodayDto>()
-        for (i in 1..scheduleDays.size) {
-            val date = startDate.plusDays(i.toLong())
-            val scheduleDay = scheduleDays[i - 1]
 
-            result.add(
-                ChronodayDto(
-                    id = 0,
-                    chronodate = date,
-                    seqNumber = scheduleDay.number,
-                    status = ChronodayStatus.NOT_STARTED.name,
-                    stages = scheduleDay.stages.map { it.name }
-                )
-            )
-        }
-
-        result.addFirst(
-            ChronodayDto(
-                id = 0,
-                chronodate = startDate,
-                seqNumber = 0,
-                status = ChronodayStatus.INITIAL.name,
-                stages = listOf()
-            )
-        )
-
-        return result.toList()
-    }
-
+    /**
+     * Lays the Lightspeed Schedule over the set's chronodays. The days before the INITIAL day
+     * (CREATED, PRELAUNCH) and the INITIAL day itself get no stages; the schedule counts from
+     * the day after INITIAL, skipping OFF days, and runs `daysAhead + 1` days past the last chronoday.
+     * A set that isn't started yet has no INITIAL day, so it gets no schedule at all.
+     */
     fun createSchedule(
         flashcardSet: FlashcardSet,
         chronodays: List<Chronoday>,
         daysAhead: Int = 200,
     ): List<ChronodayDto> {
-        if (chronodays.isEmpty()) return listOf()
+        val chronodays = chronodays.sortedChronologically()
+        checkTimeline(flashcardSet, chronodays)
 
-        val scheduleDays = LightspeedSchedule(chronodays.size + daysAhead).days()
-        val chronodays = chronodays.sortedBy { it.chronodate }
+        val initialIdx = chronodays.indexOfFirst { it.isInitial() }
+        val prelaunchDays = if (initialIdx == -1) chronodays else chronodays.subList(0, initialIdx)
+        val result = prelaunchDays.map { it.toUnscheduledDto(seqNumber = null) }.toMutableList()
+        if (initialIdx == -1) return result
 
-        val initialChronoday = chronodays.first()
-        val startChronodate = initialChronoday.chronodate
-        var prevChronoday: Chronoday? = initialChronoday
+        val initialChronoday = chronodays[initialIdx]
+        val scheduledChronodays = chronodays.subList(initialIdx + 1, chronodays.size)
+        result.add(initialChronoday.toUnscheduledDto(seqNumber = 0))
 
-        val result = mutableListOf<ChronodayDto>()
+        val totalDays = scheduledChronodays.size + 1 + daysAhead
+        val scheduleDays = LightspeedSchedule(totalDays).days()
         var scheduleIndex = 0
-        for (chronoIdx in 1..scheduleDays.size) {
-            val date = startChronodate.plusDays(chronoIdx.toLong())
-            val chronoday = chronodays.getOrElse(chronoIdx) { null }
-
-            if (chronoday != null) {
-                if (chronoday.chronodate.isEqual(prevChronoday?.chronodate)) {
-                    throw HttpInternalServerErrorException(
-                        ApiErrorCode.DCD500,
-                        """
-                        Duplicated dates ${chronoday.chronodate} were detected
-                        in flashcard set with id=${flashcardSet.id}
-                        """.trimOneLine()
-                    )
-                }
-            }
+        for (dayIdx in 0 until totalDays) {
+            val date = initialChronoday.chronodate.plusDays(dayIdx + 1L)
+            val chronoday = scheduledChronodays.getOrNull(dayIdx)
 
             if (chronoday?.status == ChronodayStatus.OFF) {
-                result.add(
-                    ChronodayDto(
-                        id = chronoday.id,
-                        chronodate = date,
-                        seqNumber = null,
-                        status = chronoday.status.name,
-                        stages = listOf()
-                    )
-                )
+                result.add(chronoday.toUnscheduledDto(seqNumber = null))
             } else {
                 val scheduleDay = scheduleDays[scheduleIndex]
                 result.add(
@@ -103,20 +61,28 @@ class LightspeedService {
                 )
                 scheduleIndex++
             }
-
-            prevChronoday = chronoday
         }
-
-        result.addFirst(
-            ChronodayDto(
-                id = initialChronoday.id,
-                chronodate = initialChronoday.chronodate,
-                seqNumber = 0,
-                status = initialChronoday.status.name,
-                stages = listOf()
-            )
-        )
 
         return result.toList()
     }
+
+    private fun checkTimeline(flashcardSet: FlashcardSet, chronodays: List<Chronoday>) {
+        val problem = findTimelineProblem(chronodays.map { it.chronodate to it.status }) ?: return
+        val chronoday = chronodays[problem.index]
+        throw HttpInternalServerErrorException(
+            if (problem.duplicateDate) ApiErrorCode.DCD500 else ApiErrorCode.ICT500,
+            """
+            Invalid chronoday timeline in flashcard set with id=${flashcardSet.id}:
+            ${problem.description} (chronoday ${chronoday.id})
+            """.trimOneLine()
+        )
+    }
 }
+
+private fun Chronoday.toUnscheduledDto(seqNumber: Int?) = ChronodayDto(
+    id = id,
+    chronodate = chronodate,
+    seqNumber = seqNumber,
+    status = status.name,
+    stages = listOf()
+)

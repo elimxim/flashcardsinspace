@@ -125,6 +125,12 @@
   --calendar--day--checkmark--color: #0cdc0f;
   --calendar--today-ring: #7c3aed;
   --calendar--day--empty--bg-color: rgba(142, 142, 142, 0.51);
+  --calendar--day--created--color: #e5e7eb;
+  --calendar--day--created--bg-color: rgba(109, 76, 214, 0.62);
+  --calendar--day--created--stripe-color: rgba(124, 92, 230, 0.5);
+  --calendar--day--prelaunch--color: #5a5a5a;
+  --calendar--day--prelaunch--bg-color: rgba(109, 76, 214, 0.12);
+  --calendar--day--prelaunch--stripe-color: rgba(109, 76, 214, 0.06);
   --calendar--day--initial--color: #e5e7eb;
   --calendar--day--initial--bg-color: rgba(205, 128, 5, 0.66);
   --calendar--day--initial--stripe-color: rgba(211, 141, 18, 0.55);

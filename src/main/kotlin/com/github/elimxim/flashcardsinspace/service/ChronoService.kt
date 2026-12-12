@@ -42,23 +42,19 @@ class ChronoService(
         val datetimeInUserZone = ZonedDateTime.now(ZoneId.of(user.timezone))
         val currDate = datetimeInUserZone.toLocalDate()
 
-        if (flashcardSet.chronodays.isEmpty()) {
-            val schedule = lightspeedService.createSchedule(startDatetime = datetimeInUserZone)
-            val currDay = schedule.find { it.chronodate.isEqual(currDate) }
-                ?: throw HttpInternalServerErrorException(
-                    ApiErrorCode.CCF500,
-                    "Can't find current day $currDate in schedule"
-                )
-            return ChronoSyncResponse(
-                currDay = currDay,
-                chronodays = schedule,
-                dayStreak = DayStreakDto(0, currDate),
+        val lastDate = flashcardSet.chronodays.lastChronoday()?.chronodate
+            ?: throw HttpInternalServerErrorException(
+                ApiErrorCode.LCF500,
+                "Flashcard set $setId has no chronodays"
             )
-        }
 
-        val lastDate = flashcardSet.chronodays.maxByOrNull { it.chronodate }?.chronodate ?: currDate
+        // the last day can be ahead of today: the user moved to the next day or west since it was added
         val updatedFlashcardSet = if (currDate.isAfter(lastDate)) {
-            val status = if (flashcardSet.isSuspended()) ChronodayStatus.OFF else ChronodayStatus.NOT_STARTED
+            val status = when {
+                flashcardSet.isNotStarted() -> ChronodayStatus.PRELAUNCH
+                flashcardSet.isSuspended() -> ChronodayStatus.OFF
+                else -> ChronodayStatus.NOT_STARTED
+            }
 
             lastDate.plusDays(1).datesUntil(currDate.plusDays(1)).forEach {
                 flashcardSet.chronodays.add(
@@ -92,8 +88,12 @@ class ChronoService(
         flashcardSetService.verifyUserHasAccess(user, flashcardSet)
         flashcardSetService.verifyNotSuspended(flashcardSet)
 
-        val lastChronoday = flashcardSet.chronodays.maxByOrNull { it.chronodate }
-            ?: throw HttpBadRequestException(ApiErrorCode.FSI400, "Flashcard set $setId is not started")
+        if (flashcardSet.isNotStarted()) {
+            throw HttpBadRequestException(ApiErrorCode.FSI400, "Flashcard set $setId is not started")
+        }
+
+        val lastChronoday = flashcardSet.chronodays.lastChronoday()
+            ?: throw HttpBadRequestException(ApiErrorCode.CDN400, "Flashcard set $setId has no chronodays")
 
         if (flashcardSet.flashcards.isEmpty()) {
             throw HttpBadRequestException(ApiErrorCode.FNC400, "Flashcard set $setId has no flashcards")
@@ -123,7 +123,7 @@ class ChronoService(
                         flashcard set $setId with flashcards get reviewed on this date
                         """.trimOneLine()
                     )
-                } else if (lastChronoday.status == ChronodayStatus.OFF) {
+                } else if (lastChronoday.isOff() || lastChronoday.isInitial() || lastChronoday.isPrelaunch()) {
                     throw HttpBadRequestException(
                         ApiErrorCode.CDO400,
                         """
@@ -137,7 +137,7 @@ class ChronoService(
                 if (dayStreak != null && dayStreak.lastDay.id == lastChronoday.id) {
                     val prevChronoday = flashcardSet.chronodays
                         .filter { it.id != lastChronoday.id }
-                        .maxByOrNull { it.chronodate }
+                        .lastChronoday()
 
                     if (prevChronoday != null) {
                         dayStreak.streak -= 1
@@ -165,8 +165,19 @@ class ChronoService(
 
         val chronodaysToUpdate = flashcardSet.chronodays
             .filter { it.id in validRequest.ids }
-            .sortedBy { it.chronodate }
+            .sortedChronologically()
             .toMutableList()
+
+        val unschedulable = chronodaysToUpdate.filter { it.isInitial() || it.isPrelaunch() }.map { it.id }
+        if (validRequest.status in UNSCHEDULED_STATUSES || unschedulable.isNotEmpty()) {
+            throw HttpBadRequestException(
+                ApiErrorCode.CDS400,
+                """
+                Can't set status ${validRequest.status} to chronodays ${validRequest.ids}
+                of flashcard set $setId: days $unschedulable are before its schedule
+                """.trimOneLine()
+            )
+        }
 
         val updatedFlashcardSet = if (chronodaysToUpdate.isNotEmpty()) {
             chronodaysToUpdate.forEach { it.status = validRequest.status }
@@ -193,8 +204,9 @@ class ChronoService(
 
     private fun applySchedule(flashcardSet: FlashcardSet): Pair<ChronodayDto, List<ChronodayDto>> {
         val schedule = lightspeedService.createSchedule(flashcardSet, flashcardSet.chronodays)
-        val lastChronoDate = flashcardSet.chronodays.maxByOrNull { it.chronodate }?.chronodate
-        val currDay = schedule.find { it.chronodate.isEqual(lastChronoDate) }
+        val lastChronoDate = flashcardSet.chronodays.lastChronoday()?.chronodate
+        // the schedule is in chronological order: on a CREATED + INITIAL date, INITIAL is the last
+        val currDay = schedule.lastOrNull { it.chronodate.isEqual(lastChronoDate) }
             ?: throw HttpInternalServerErrorException(
                 ApiErrorCode.LCF500,
                 """

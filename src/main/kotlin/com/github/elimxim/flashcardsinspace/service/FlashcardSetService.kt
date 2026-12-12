@@ -11,6 +11,7 @@ import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.ZoneId
 import java.time.ZonedDateTime
 
 private val log = LoggerFactory.getLogger(FlashcardSetService::class.java)
@@ -20,7 +21,6 @@ private const val SOFT_DELETE_THRESHOLD = 30
 @Service
 class FlashcardSetService(
     private val flashcardSetRepository: FlashcardSetRepository,
-    private val chronodayRepository: ChronodayRepository,
     private val flashcardRepository: FlashcardRepository,
     private val flashcardAudioRepository: FlashcardAudioRepository,
     private val flashcardPictureRepository: FlashcardPictureRepository,
@@ -70,12 +70,21 @@ class FlashcardSetService(
         val validRequest = requestValidator.validate(request)
         val language = languageService.getEntity(validRequest.languageId)
 
+        val now = ZonedDateTime.now()
         val flashcardSet = FlashcardSet(
             name = validRequest.name,
             language = language,
-            createdAt = ZonedDateTime.now(),
+            createdAt = now,
             flashcards = arrayListOf(),
             user = user,
+        )
+
+        flashcardSet.chronodays.add(
+            Chronoday(
+                chronodate = now.withZoneSameInstant(ZoneId.of(user.timezone)).toLocalDate(),
+                status = ChronodayStatus.CREATED,
+                flashcardSet = flashcardSet,
+            )
         )
 
         return flashcardSetRepository.save(flashcardSet).toDto()
@@ -161,17 +170,6 @@ class FlashcardSetService(
             throw HttpBadRequestException(
                 ApiErrorCode.FSS400,
                 "Flashcard set $${flashcardSet.id} is suspended"
-            )
-        }
-    }
-
-    @Transactional(readOnly = true)
-    fun verifyInitialized(flashcardSet: FlashcardSet) {
-        val chronodayCount = chronodayRepository.countByFlashcardSetId(flashcardSet.id)
-        if (chronodayCount == 0) {
-            throw HttpBadRequestException(
-                ApiErrorCode.FSI400,
-                "Flashcard set $${flashcardSet.id} is not started"
             )
         }
     }

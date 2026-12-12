@@ -34,7 +34,6 @@ class ReviewSessionService(
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
         flashcardSetService.verifyUserHasAccess(user, flashcardSet)
-        flashcardSetService.verifyInitialized(flashcardSet)
 
         val validRequest = requestValidator.validate(request)
         val session = createNewReviewSession(flashcardSet, validRequest)
@@ -53,7 +52,6 @@ class ReviewSessionService(
         user.checkVerified()
         val session = getEntity(id)
         flashcardSetService.verifyUserHasAccess(user, session.flashcardSet)
-        flashcardSetService.verifyInitialized(session.flashcardSet)
 
         val validRequest = requestValidator.validate(request)
         val changed = mergeReviewSession(session, validRequest)
@@ -105,7 +103,6 @@ class ReviewSessionService(
         user.checkVerified()
         val parentSession = getEntity(parentId)
         flashcardSetService.verifyUserHasAccess(user, parentSession.flashcardSet)
-        flashcardSetService.verifyInitialized(parentSession.flashcardSet)
 
         val validRequest = requestValidator.validate(request)
         if (validRequest.type != parentSession.type) {

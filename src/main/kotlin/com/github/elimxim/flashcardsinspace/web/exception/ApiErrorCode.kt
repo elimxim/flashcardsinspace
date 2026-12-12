@@ -15,6 +15,8 @@ enum class ApiErrorCode {
     FNC400,
     CDU400,
     CDO400,
+    CDS400,
+    CDN400,
     WFS400,
     FPI400,
     FNW400,
@@ -39,8 +41,8 @@ enum class ApiErrorCode {
     MIW429,
     UNE500,
     LCF500,
-    CCF500,
     CNF500,
     DCD500,
+    ICT500,
     ESF500,
 }

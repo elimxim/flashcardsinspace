@@ -51,7 +51,7 @@ import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
-import { chronodayStatuses } from '@/core-logic/chrono-logic.ts'
+import { chronodayStatuses, chronodayStatusesBeforeLaunch } from '@/core-logic/chrono-logic.ts'
 import { tomorrowMidnight } from '@/utils/utils.ts'
 import { createReviewQueue } from '@/core-logic/review-logic.ts'
 import { UXConfig } from '@/utils/ux-config.ts'
@@ -72,9 +72,12 @@ const toggleAlarmPopup = () => {
 }
 
 const isOnVacation = computed(() => isSuspended.value || isDayOff.value)
-const currDayNumber = computed(() =>
-  isOnVacation.value ? '🌴' : (currDay.value?.seqNumber ?? '?'),
-)
+const isBeforeLaunch = computed(() => chronodayStatusesBeforeLaunch.has(currDay.value.status))
+const currDayNumber = computed(() => {
+  if (isOnVacation.value) return '🌴'
+  if (isBeforeLaunch.value) return '–'
+  return currDay.value?.seqNumber ?? '?'
+})
 
 const isUserCloseToLoseDayStreak = computed(() => {
   if (currDay.value.status === chronodayStatuses.COMPLETED || reviewQueueIsEmpty.value) {
@@ -107,7 +110,11 @@ function calcMinutesBeforeMidnight() {
 }
 
 const calendarIcon = computed(() => {
-  if (isOnVacation.value || currDay.value.status === chronodayStatuses.INITIAL) {
+  if (
+    isOnVacation.value ||
+    isBeforeLaunch.value ||
+    currDay.value.status === chronodayStatuses.INITIAL
+  ) {
     return 'fa-solid fa-calendar'
   } else if (currDay.value.status === chronodayStatuses.COMPLETED) {
     return 'fa-solid fa-calendar-check'

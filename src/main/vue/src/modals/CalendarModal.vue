@@ -1,8 +1,5 @@
 <template>
-  <Modal
-    :visible="toggleStore.calendarOpen"
-    :on-exit="exit"
-  >
+  <Modal :visible="toggleStore.calendarOpen" :on-exit="exit">
     <template #controls-center>
       <AwesomeButton
         v-if="hasAccess"
@@ -21,7 +18,6 @@
         tooltip="Forward, into the future"
         :on-click="goNextDay"
         :disabled="!isDaySwitchPossible"
-        square
       />
     </template>
 
@@ -156,8 +152,15 @@ function dayCssClasses(day: CalendarDay): string {
 
   const result: string[] = []
   switch (day?.status) {
+    case chronodayStatuses.CREATED:
+      result.push('calendar-day--created')
+      break
+    case chronodayStatuses.PRELAUNCH:
+      result.push('calendar-day--prelaunch')
+      break
     case chronodayStatuses.INITIAL:
       result.push('calendar-day--initial')
+      if (day.isCreationDay) result.push('calendar-day--created-initial')
       break
     case chronodayStatuses.COMPLETED:
       result.push('calendar-day--completed')
@@ -188,7 +191,7 @@ function dayCssClasses(day: CalendarDay): string {
 }
 
 function canShowSeq(day: CalendarDay): boolean {
-  return day.isCurrMonth && day.seqNumber !== undefined && day.seqNumber !== 0
+  return day.isCurrMonth && !!day.seqNumber
 }
 
 function canShowStages(day: CalendarDay): boolean {
@@ -260,6 +263,18 @@ function handleKeydown(event: KeyboardEvent) {
   --day--checkmark--color: var(--calendar--day--checkmark--color, #166534);
   --today-ring: var(--calendar--today-ring, #7c3aed);
   --day--empty--bg-color: var(--calendar--day--empty--bg-color, rgba(115, 115, 115, 0.4));
+  --day--created--color: var(--calendar--day--created--color, white);
+  --day--created--bg-color: var(--calendar--day--created--bg-color, #6d4cd6);
+  --day--created--stripe-color: var(
+    --calendar--day--created--stripe-color,
+    rgba(124, 92, 230, 0.35)
+  );
+  --day--prelaunch--color: var(--calendar--day--prelaunch--color, #6b7280);
+  --day--prelaunch--bg-color: var(--calendar--day--prelaunch--bg-color, #efebfb);
+  --day--prelaunch--stripe-color: var(
+    --calendar--day--prelaunch--stripe-color,
+    rgba(109, 76, 214, 0.06)
+  );
   --day--initial--color: var(--calendar--day--initial--color, white);
   --day--initial--bg-color: var(--calendar--day--initial--bg-color, #f59e0b);
   --day--initial--stripe-color: var(
@@ -369,12 +384,42 @@ function handleKeydown(event: KeyboardEvent) {
   opacity: 0.4;
 }
 
+.calendar-day--created {
+  color: var(--day--created--color);
+  background-color: var(--day--created--bg-color);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--day--created--stripe-color) 0 10px,
+    transparent 10px 20px
+  );
+}
+
+.calendar-day--prelaunch {
+  color: var(--day--prelaunch--color);
+  background-color: var(--day--prelaunch--bg-color);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--day--prelaunch--stripe-color) 0 10px,
+    transparent 10px 20px
+  );
+}
+
 .calendar-day--initial {
   color: var(--day--initial--color);
   background-color: var(--day--initial--bg-color);
   background-image: repeating-linear-gradient(
     135deg,
     var(--day--initial--stripe-color) 0 10px,
+    transparent 10px 20px
+  );
+}
+
+.calendar-day--created-initial {
+  color: var(--day--initial--color);
+  background-color: var(--day--initial--bg-color);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--day--created--stripe-color) 0 10px,
     transparent 10px 20px
   );
 }

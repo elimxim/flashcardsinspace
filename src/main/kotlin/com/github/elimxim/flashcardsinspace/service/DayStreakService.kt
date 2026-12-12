@@ -21,7 +21,7 @@ class DayStreakService {
 
     @Transactional
     fun calcDayStreak(flashcardSet: FlashcardSet, chronodays: List<Chronoday>) {
-        val chronodays = chronodays.sortedBy { it.chronodate }
+        val chronodays = chronodays.filterNot { it.isPrelaunch() }.sortedBy { it.chronodate }
         if (chronodays.size < 2) return
 
         val dayStreak = getOrCreateDayStreak(flashcardSet, chronodays)

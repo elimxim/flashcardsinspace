@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: 027-backfill-chronoday-timeline
+      author: elimxim
+      changes:
+        - customChange:
+            class: com.github.elimxim.flashcardsinspace.db.ChronodayTimelineBackfill

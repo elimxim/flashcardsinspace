@@ -35,7 +35,11 @@ class FlashcardSetSuspendService(
             throw HttpBadRequestException(ApiErrorCode.FAS400, "Flashcard set $id is already suspended")
         }
 
-        val lastChronoday = flashcardSet.chronodays.maxByOrNull { it.chronodate }
+        if (flashcardSet.isNotStarted()) {
+            throw HttpBadRequestException(ApiErrorCode.FSI400, "Flashcard set $id is not started")
+        }
+
+        val lastChronoday = flashcardSet.chronodays.lastChronoday()
             ?: throw HttpBadRequestException(ApiErrorCode.FNC400, "Flashcard set $id has no chronodays")
 
         flashcardSetService.mergeFlashcardSet(flashcardSet, validRequest)
@@ -48,18 +52,15 @@ class FlashcardSetSuspendService(
         val updatedFlashcardSet = flashcardSetRepository.save(flashcardSet)
         val schedule = lightspeedService.createSchedule(updatedFlashcardSet,updatedFlashcardSet.chronodays)
 
-        val currDay = if (lastChronoday.status == ChronodayStatus.INITIAL) {
-            schedule.first()
-        } else {
-            schedule.find { it.chronodate.isEqual(lastChronoday.chronodate) }
-                ?: throw HttpInternalServerErrorException(
-                    ApiErrorCode.LCF500,
-                    """
-                    Can't find last chrono day ${lastChronoday.chronodate}
-                    in schedule for flashcard set ${flashcardSet.id}
-                    """.trimOneLine()
-                )
-        }
+        // the schedule is in chronological order: on a CREATED + INITIAL date, INITIAL is the last
+        val currDay = schedule.lastOrNull { it.chronodate.isEqual(lastChronoday.chronodate) }
+            ?: throw HttpInternalServerErrorException(
+                ApiErrorCode.LCF500,
+                """
+                Can't find last chrono day ${lastChronoday.chronodate}
+                in schedule for flashcard set ${flashcardSet.id}
+                """.trimOneLine()
+            )
 
         return FlashcardSetSuspendResponse(
             flashcardSet = updatedFlashcardSet.toDto(),

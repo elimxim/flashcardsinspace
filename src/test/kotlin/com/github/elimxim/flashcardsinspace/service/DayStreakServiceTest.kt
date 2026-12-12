@@ -55,6 +55,41 @@ class DayStreakServiceTest {
         }
 
         @Test
+        fun `should not create DayStreak for a set that is not started`() {
+            val flashcardSet = testFlashcardSet()
+            val startDate = LocalDate.of(2024, 1, 1)
+
+            val createdDay = testChronoday(1, startDate, ChronodayStatus.CREATED, flashcardSet)
+            val prelaunchDay = testChronoday(2, startDate.plusDays(1), ChronodayStatus.PRELAUNCH, flashcardSet)
+            flashcardSet.chronodays.addAll(listOf(createdDay, prelaunchDay))
+
+            service.calcDayStreak(flashcardSet, flashcardSet.chronodays)
+
+            assertThat(flashcardSet.dayStreak).isNull()
+        }
+
+        @Test
+        fun `should count the streak from the initial day after the prelaunch days`() {
+            val flashcardSet = testFlashcardSet()
+            val startDate = LocalDate.of(2024, 1, 1)
+
+            flashcardSet.chronodays.addAll(
+                listOf(
+                    testChronoday(1, startDate, ChronodayStatus.CREATED, flashcardSet),
+                    testChronoday(2, startDate.plusDays(1), ChronodayStatus.PRELAUNCH, flashcardSet),
+                    testChronoday(3, startDate.plusDays(2), ChronodayStatus.INITIAL, flashcardSet),
+                    testChronoday(4, startDate.plusDays(3), ChronodayStatus.COMPLETED, flashcardSet),
+                    testChronoday(5, startDate.plusDays(4), ChronodayStatus.COMPLETED, flashcardSet),
+                )
+            )
+
+            service.calcDayStreak(flashcardSet, flashcardSet.chronodays)
+
+            assertThat(flashcardSet.dayStreak!!.streak).isEqualTo(2)
+            assertThat(flashcardSet.dayStreak!!.lastDay.id).isEqualTo(5)
+        }
+
+        @Test
         fun `should update streak when progress is made`() {
             val flashcardSet = testFlashcardSet()
             val startDate = LocalDate.of(2024, 1, 1)
