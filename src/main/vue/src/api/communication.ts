@@ -16,10 +16,6 @@ export interface ErrorResponseBody {
   message?: string
 }
 
-export interface ChronoSyncRequest {
-  clientDatetime: Date
-}
-
 export interface ChronoSyncResponse {
   chronodays: Chronoday[]
   currDay: Chronoday
@@ -41,12 +37,20 @@ export interface ChronodayId {
 }
 
 export interface FlashcardCreationResponse {
+  flashcard: Flashcard
+}
+
+export interface FlashcardBulkCreationResponse {
+  flashcards: Flashcard[]
+}
+
+export interface FlashcardLaunchRequest {
+  ids: { id: number }[]
+}
+
+export interface FlashcardLaunchResponse {
+  flashcards: Flashcard[]
   initialized: boolean
-  flashcardSet?: FlashcardSet
-  flashcard?: Flashcard
-  flashcards?: Flashcard[]
-  currDay?: Chronoday
-  chronodays?: Chronoday[]
 }
 
 export interface FlashcardUpdateRequest extends Flashcard {

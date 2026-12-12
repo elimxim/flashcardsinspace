@@ -2,12 +2,14 @@ import axios from 'axios'
 import {
   type ChronoBulkUpdateRequest,
   type ChronodayId,
-  ChronoSyncRequest,
   ChronoSyncResponse,
   ChronoUpdateResponse,
   FlashcardBulkUpdateRequest,
   FlashcardBulkUpdateResponse,
+  FlashcardBulkCreationResponse,
   FlashcardCreationResponse,
+  type FlashcardLaunchRequest,
+  FlashcardLaunchResponse,
   FlashcardSetSuspendResponse,
   Page,
   ReviewSessionCreateRequest,
@@ -107,9 +109,15 @@ export async function sendFlashcardCreationRequest(setId: number, flashcard: Fla
 
 export async function sendFlashcardBulkCreationRequest(setId: number, flashcards: Flashcard[]) {
   Log.log(LogTag.POST, `/flashcard-sets/${setId}/flashcards/bulk`)
-  return apiClient.post<FlashcardCreationResponse>(`/flashcard-sets/${setId}/flashcards/bulk`, {
+  return apiClient.post<FlashcardBulkCreationResponse>(`/flashcard-sets/${setId}/flashcards/bulk`, {
     requests: flashcards,
   })
+}
+
+export async function sendFlashcardLaunchRequest(setId: number, ids: number[]) {
+  Log.log(LogTag.POST, `/flashcard-sets/${setId}/flashcards/launch`)
+  const request: FlashcardLaunchRequest = { ids: ids.map((id) => ({ id })) }
+  return apiClient.post<FlashcardLaunchResponse>(`/flashcard-sets/${setId}/flashcards/launch`, request)
 }
 
 export async function sendFlashcardUpdateRequest(setId: number, flashcard: Flashcard) {
@@ -147,12 +155,8 @@ export async function sendFlashcardRemovalRequest(setId: number, id: number) {
 }
 
 export async function sendChronoSyncRequest(setId: number) {
-  const request: ChronoSyncRequest = {
-    clientDatetime: new Date(),
-  }
-
   Log.log(LogTag.POST, `/flashcard-sets/${setId}/chrono/sync`)
-  return apiClient.post<ChronoSyncResponse>(`/flashcard-sets/${setId}/chrono/sync`, request)
+  return apiClient.post<ChronoSyncResponse>(`/flashcard-sets/${setId}/chrono/sync`)
 }
 
 export async function sendChronoSyncNextDay(setId: number) {
@@ -324,6 +328,13 @@ export async function sendFlashcardPictureRemovalRequest(
 ) {
   Log.log(LogTag.DELETE, `/flashcard-sets/${setId}/flashcards/${flashcardId}/picture/${pictureId}`)
   return apiClient.delete(`/flashcard-sets/${setId}/flashcards/${flashcardId}/picture/${pictureId}`)
+}
+
+export async function sendUserTimezoneUpdateRequest(timezone: string) {
+  Log.log(LogTag.PUT, `/users/me/timezone`)
+  return apiClient.put<User>(`/users/me/timezone`, {
+    timezone: timezone,
+  })
 }
 
 export async function sendUserUpdateRequest(

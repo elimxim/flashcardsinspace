@@ -213,6 +213,26 @@ export async function loadStoresForFlashcardSetId(
     })
 }
 
+export async function reloadInitializedFlashcardSet(setId: number): Promise<boolean> {
+  const toaster = useSpaceToaster()
+  return await Promise.all([sendFlashcardSetGetRequest(setId), sendChronoSyncRequest(setId)])
+    .then(([setResponse, chronoResponse]) => {
+      useFlashcardSetStore().updateSet(setResponse.data)
+      useFlashcardStore().changeSet(setResponse.data)
+      useChronoStore().loadState(
+        chronoResponse.data.chronodays,
+        chronoResponse.data.currDay,
+        chronoResponse.data.dayStreak,
+      )
+      return true
+    })
+    .catch((error) => {
+      Log.error(LogTag.STORE, `Failed to reload initialized FlashcardSet.id=${setId}`, error)
+      toaster.bakeError(userApiErrors.DATA_LOADING, error.response?.data)
+      return false
+    })
+}
+
 // If the current day is empty (nothing to review), it's marked as completed.
 // To keep the day streak the user needs to log in every day but doesn't need to start the review;
 // If there is nothing to review (the review button is simply locked in this case) -

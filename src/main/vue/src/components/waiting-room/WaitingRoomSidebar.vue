@@ -14,7 +14,18 @@
         <ZoomSlider v-model:zoom="zoom" />
         <SidebarPartition />
       </template>
-      <SidebarCounterButton text="Move to S1" :count="count" :on-click="onMoveToS1" primary/>
+      <div class="waiting-room-launch">
+        <SidebarCounterButton
+          text="Move to S1"
+          :count="count"
+          :disabled="isSuspended"
+          :on-click="onMoveToS1"
+          primary
+        />
+        <span v-if="isSuspended" class="waiting-room-launch-note">
+          The flashcard set is on vacation
+        </span>
+      </div>
       <SidebarCounterButton text="Practice" :count="count" :on-click="onStartReview"/>
       <SidebarPartition />
       <template v-if="hasSelection">
@@ -41,6 +52,8 @@ import MediaFilter from '@/components/gallery/sidebar/MediaFilter.vue'
 import ClearFiltersButton from '@/components/gallery/sidebar/ClearFiltersButton.vue'
 import SidebarCounterButton from '@/components/gallery/sidebar/SidebarCounterButton.vue'
 import { UXConfig } from '@/utils/ux-config.ts'
+import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 import {
   type GalleryFilter,
@@ -60,6 +73,8 @@ defineProps<{
   onMoveToS1: () => void | Promise<void>
 }>()
 
+const { isSuspended } = storeToRefs(useFlashcardStore())
+
 const sidebar = ref<InstanceType<typeof SideBar>>()
 const isOverlay = computed(() => sidebar.value?.isOverlay ?? false)
 
@@ -78,6 +93,18 @@ defineExpose({
 </script>
 
 <style scoped>
+.waiting-room-launch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.waiting-room-launch-note {
+  color: #808daa;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
 .waiting-room-filter {
   display: flex;
   flex-direction: column;

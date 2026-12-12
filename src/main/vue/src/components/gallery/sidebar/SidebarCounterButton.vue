@@ -3,7 +3,7 @@
     class="sidebar-counter-button"
     :class="{ 'sidebar-counter-button--primary': primary }"
     :count="count"
-    :disabled="count === 0"
+    :disabled="disabled || count === 0"
     :on-click="onClick"
     fill-width
     auto-blur
@@ -22,11 +22,13 @@ withDefaults(
     count: number
     icon?: string
     primary?: boolean
+    disabled?: boolean
     onClick: () => void | Promise<void>
   }>(),
   {
     icon: undefined,
     primary: false,
+    disabled: false,
   },
 )
 </script>

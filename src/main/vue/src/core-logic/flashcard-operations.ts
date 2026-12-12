@@ -2,6 +2,7 @@ import { type Flashcard } from '@/model/flashcard.ts'
 import {
   sendFlashcardBulkRemovalRequest,
   sendFlashcardBulkUpdateRequest,
+  sendFlashcardLaunchRequest,
   sendFlashcardRemovalRequest,
   sendFlashcardUpdateRequest,
 } from '@/api/api-client.ts'
@@ -14,6 +15,7 @@ import { useAudioCache } from '@/stores/audio-cache.ts'
 import { usePictureStore } from '@/stores/picture-store.ts'
 import { usePictureCache } from '@/stores/picture-cache.ts'
 import { usePictureThumbnailStore } from '@/stores/picture-thumbnail-store.ts'
+import { reloadInitializedFlashcardSet } from '@/utils/store-loading.ts'
 
 export async function removeFlashcard(setId: number, flashcardId: number): Promise<void> {
   await sendFlashcardRemovalRequest(setId, flashcardId)
@@ -69,13 +71,16 @@ function movedBack(flashcard: Flashcard, chronodate: string): Flashcard {
   return updateFlashcard(copyFlashcard(flashcard), learningStages.S1, chronodate)
 }
 
-export async function moveFlashcardsToS1(setId: number, flashcards: Flashcard[]): Promise<Flashcard[]> {
-  const moved = flashcards.map((flashcard) => ({
-    ...copyFlashcard(flashcard),
-    stage: learningStages.S1.name,
-    lastUpdatedAt: new Date(),
-  }))
-  return saveFlashcards(setId, moved)
+export async function moveFlashcardsToS1(
+  setId: number,
+  flashcards: Flashcard[],
+): Promise<Flashcard[]> {
+  const flashcardIds = flashcards.map((flashcard) => flashcard.id)
+  const response = await sendFlashcardLaunchRequest(setId, flashcardIds)
+  const flashcardStore = useFlashcardStore()
+  response.data.flashcards.forEach((flashcard) => flashcardStore.changeFlashcard(flashcard))
+  if (response.data.initialized) await reloadInitializedFlashcardSet(setId)
+  return response.data.flashcards
 }
 
 async function saveFlashcards(setId: number, flashcards: Flashcard[]): Promise<Flashcard[]> {

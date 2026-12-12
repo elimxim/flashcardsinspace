@@ -59,8 +59,6 @@ import { useToggleStore } from '@/stores/toggle-store.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
 import { useFlashcardSetStore } from '@/stores/flashcard-set-store.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
-import { useAudioStore } from '@/stores/audio-store.ts'
-import { usePictureStore } from '@/stores/picture-store.ts'
 import {
   findExactDuplicateFlashcard,
   flashcardSides,
@@ -70,11 +68,7 @@ import { specialStages, stageNameMap } from '@/core-logic/stage-logic.ts'
 import { uploadFlashcardAudioBlob } from '@/core-logic/flashcard-audio-logic.ts'
 import { uploadFlashcardPictureBlob } from '@/core-logic/flashcard-picture-logic.ts'
 import { storeToRefs } from 'pinia'
-import {
-  sendFlashcardAudioMetadataGetRequest,
-  sendFlashcardCreationRequest,
-  sendFlashcardPictureMetadataRequest,
-} from '@/api/api-client.ts'
+import { sendFlashcardCreationRequest } from '@/api/api-client.ts'
 import { Flashcard } from '@/model/flashcard.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
@@ -84,8 +78,6 @@ const toggleStore = useToggleStore()
 const chronoStore = useChronoStore()
 const flashcardSetStore = useFlashcardSetStore()
 const flashcardStore = useFlashcardStore()
-const audioStore = useAudioStore()
-const pictureStore = usePictureStore()
 const toaster = useSpaceToaster()
 
 const { flashcardSet, flashcards } = storeToRefs(flashcardStore)
@@ -228,59 +220,12 @@ async function addNewFlashcard(): Promise<boolean> {
   const setId = flashcardSet.value.id
   const flashcard = newFlashcard(frontSide.value, backSide.value, currDay.value.chronodate)
   return await sendFlashcardCreationRequest(setId, flashcard)
-    .then(async (response) => {
-      if (response.data.initialized) {
-        if (
-          !response.data.flashcardSet ||
-          !response.data.flashcard ||
-          !response.data.chronodays ||
-          !response.data.currDay
-        ) {
-          Log.log(
-            LogTag.LOGIC,
-            `Response doesn't have required fields: ${JSON.stringify(response.data)}`,
-          )
-          toaster.bakeError(userApiErrors.FLASHCARD__CREATION_FAILED)
-          return false
-        }
-
-        createdFlashcard.value = response.data.flashcard
-        flashcardSetStore.updateSet(response.data.flashcardSet)
-        flashcardStore.changeSet(response.data.flashcardSet)
-        flashcardStore.addNewFlashcard(response.data.flashcard)
-        chronoStore.loadState(response.data.chronodays, response.data.currDay, {
-          streak: 0,
-          lastDate: currDay.value.chronodate,
-        })
-        flashcardSetStore.addExtra(setId)
-        flashcardSetStore.incrementFlashcardsNumber(setId)
-
-        return await Promise.all([
-          sendFlashcardAudioMetadataGetRequest(setId),
-          sendFlashcardPictureMetadataRequest(setId),
-        ])
-          .then(([audioResponse, pictureResponse]) => {
-            audioStore.loadState(audioResponse.data)
-            pictureStore.loadState(pictureResponse.data)
-            return true
-          })
-          .catch((error) => {
-            Log.error(LogTag.LOGIC, `Failed to init FlashcardSet.id=${setId}`, error.response?.data)
-            toaster.bakeError(userApiErrors.FLASHCARD__CREATION_FAILED, error.response?.data)
-            return false
-          })
-      } else {
-        if (!response.data.flashcard) {
-          Log.log(LogTag.LOGIC, `Response doesn't have flashcard: ${JSON.stringify(response.data)}`)
-          toaster.bakeError(userApiErrors.FLASHCARD__CREATION_FAILED)
-          return false
-        }
-
-        createdFlashcard.value = response.data.flashcard
-        flashcardStore.addNewFlashcard(response.data.flashcard)
-        flashcardSetStore.incrementFlashcardsNumber(setId)
-        return true
-      }
+    .then((response) => {
+      createdFlashcard.value = response.data.flashcard
+      flashcardStore.addNewFlashcard(response.data.flashcard)
+      flashcardSetStore.addExtra(setId)
+      flashcardSetStore.incrementFlashcardsNumber(setId)
+      return true
     })
     .catch((error) => {
       Log.error(

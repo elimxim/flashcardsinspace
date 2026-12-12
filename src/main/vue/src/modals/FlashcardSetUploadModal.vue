@@ -153,59 +153,18 @@ async function upload() {
 
   const success = await sendFlashcardBulkCreationRequest(setId, newFlashcards)
     .then((response) => {
-      if (response.data.initialized) {
-        if (
-          !response.data.flashcardSet ||
-          !response.data.flashcards ||
-          !response.data.chronodays ||
-          !response.data.currDay
-        ) {
-          Log.log(
-            LogTag.LOGIC,
-            `Response doesn't have required fields: ${JSON.stringify(response.data)}`,
-          )
-          toaster.bakeError(userApiErrors.FLASHCARD__CREATION_FAILED)
-          return false
-        }
-
-        flashcardSetStore.updateSet(response.data.flashcardSet)
-        flashcardStore.changeSet(response.data.flashcardSet)
-        flashcardSetStore.addExtra(setId)
-        for (const flashcard of response.data.flashcards) {
-          flashcardStore.addNewFlashcard(flashcard)
-          flashcardSetStore.incrementFlashcardsNumber(setId)
-        }
-        chronoStore.loadState(response.data.chronodays, response.data.currDay, {
-          streak: 0,
-          lastDate: currDay.value.chronodate,
-        })
-        toaster.bakeSuccess(
-          'Success',
-          `${response.data.flashcards.length} flashcard${response.data.flashcards.length !== 1 ? 's' : ''} uploaded`,
-          400,
-        )
-        return true
-      } else {
-        if (!response.data.flashcards) {
-          Log.log(
-            LogTag.LOGIC,
-            `Response doesn't have flashcards: ${JSON.stringify(response.data)}`,
-          )
-          toaster.bakeError(userApiErrors.FLASHCARD__BULK_CREATION_FAILED)
-          return false
-        }
-
-        for (const flashcard of response.data.flashcards) {
-          flashcardStore.addNewFlashcard(flashcard)
-          flashcardSetStore.incrementFlashcardsNumber(setId)
-        }
-        toaster.bakeSuccess(
-          'Success',
-          `${response.data.flashcards.length} flashcard${response.data.flashcards.length !== 1 ? 's' : ''} uploaded`,
-          400,
-        )
-        return true
+      const created = response.data.flashcards
+      flashcardSetStore.addExtra(setId)
+      for (const flashcard of created) {
+        flashcardStore.addNewFlashcard(flashcard)
+        flashcardSetStore.incrementFlashcardsNumber(setId)
       }
+      toaster.bakeSuccess(
+        'Success',
+        `${created.length} flashcard${created.length !== 1 ? 's' : ''} uploaded`,
+        400,
+      )
+      return true
     })
     .catch((error) => {
       Log.error(
