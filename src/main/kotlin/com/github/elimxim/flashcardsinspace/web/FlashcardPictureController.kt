@@ -115,7 +115,7 @@ class FlashcardPictureController(
 private fun fetchPictureResponseEntity(picture: FlashcardPicture) = ResponseEntity.ok().run {
     header("X-Picture-Id", picture.id.toString())
     val mimeType = picture.mimeType
-    if (mimeType != null) {
+    if (mimeType.isNotBlank()) {
         contentType(MediaType.parseMediaType(mimeType))
     } else {
         contentType(MediaType.parseMediaType("image/webp"))
