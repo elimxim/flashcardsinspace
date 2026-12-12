@@ -44,7 +44,7 @@
         </AwesomeContainer>
       </div>
       <div class="modal-main-area--toggle">
-        <Toggle v-model="newSuspended" size="L" reverse>
+        <Toggle v-model="newSuspended" size="L" reverse :disabled="!isStarted">
           <span class="toggle-label"> Suspended (vacation mode 🌴) </span>
         </Toggle>
       </div>
@@ -119,7 +119,7 @@ const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()
 
 const { languages } = storeToRefs(languageStore)
-const { flashcardSet } = storeToRefs(flashcardStore)
+const { flashcardSet, isStarted } = storeToRefs(flashcardStore)
 const { currDay } = storeToRefs(chronoStore)
 
 const language = computed(() => languageStore.getLanguage(flashcardSet.value?.languageId ?? -1))

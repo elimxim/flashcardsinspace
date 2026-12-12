@@ -14,7 +14,13 @@
     }"
   >
     <label class="toggle-track">
-      <input v-model="model" type="checkbox" role="switch" class="toggle-input" />
+      <input
+        v-model="model"
+        type="checkbox"
+        role="switch"
+        class="toggle-input"
+        :disabled="disabled"
+      />
       <span class="toggle-switcher" aria-hidden="true" />
     </label>
     <div v-if="$slots.default" class="toggle-label-container">
@@ -36,6 +42,7 @@ const props = withDefaults(
     trackLength?: 'S' | 'M' | 'L'
     speed?: number
     reverse?: boolean
+    disabled?: boolean
   }>(),
   {
     position: 'horizontal',
@@ -44,6 +51,7 @@ const props = withDefaults(
     trackLength: 'S',
     speed: 200,
     reverse: false,
+    disabled: false,
   },
 )
 

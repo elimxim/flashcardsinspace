@@ -29,7 +29,7 @@ export const useFlashcardStore = defineStore('flashcard', {
       return this.flashcardMap.size === 0
     },
     isStarted(): boolean {
-      return this.flashcardSet?.startedAt !== undefined
+      return !!this.flashcardSet?.startedAt
     },
     isSuspended(): boolean {
       return this.flashcardSet?.status === flashcardSetStatuses.SUSPENDED
