@@ -3,7 +3,6 @@ import { Log, LogTag } from '@/utils/logger.ts'
 import { attemptTokenRefresh } from '@/api/token-refresh.ts'
 import { useAuthStore } from '@/stores/auth-store.ts'
 import { sendUserTimezoneUpdateRequest } from '@/api/api-client.ts'
-import { User } from '@/model/user.ts'
 
 export enum VerificationResult {
   SUCCESS = 'SUCCESS',
