@@ -44,7 +44,7 @@ class FlashcardLaunchService(
         flashcardSetService.verifyNotSuspended(flashcardSet)
 
         val flashcards = flashcardRepository.findAllById(ids)
-        verifyFlashcardsBelongToSet(user, setId, ids, flashcards.associateBy { it.id })
+        verifyFlashcardsBelongToSet(user, setId, ids, flashcards)
         val notWaiting = flashcards.filter { it.stage != FlashcardStage.WR }.map { it.id }
         if (notWaiting.isNotEmpty()) {
             throw HttpBadRequestException(
