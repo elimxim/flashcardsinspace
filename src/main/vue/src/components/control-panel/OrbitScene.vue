@@ -446,6 +446,9 @@ interface Geometry {
 interface Orbiter {
   orbit: number
   angle: number
+  // its own tumble, in degrees, and how fast it tumbles, in degrees a second
+  turn: number
+  spin: number
   color: string
   el?: SVGGElement
 }
@@ -668,12 +671,17 @@ function randomColor(): string {
   return COLORS[Math.floor(Math.random() * COLORS.length)]
 }
 
+// how fast the cards tumble as they go round, in degrees a second, either way
+const ORBITER_SPIN = { min: 6, max: 30 }
+
 // the longer orbits further out carry a few more cards
 const orbiters: Orbiter[] = Array.from({ length: STAGES }, (_, orbit) => {
   const count = 7 + orbit
   return Array.from({ length: count }, (_, j) => ({
     orbit,
     angle: ((j + Math.random() * 0.7) / count) * 2 * Math.PI,
+    turn: Math.random() * 360,
+    spin: (Math.random() < 0.5 ? -1 : 1) * (ORBITER_SPIN.min + Math.random() * (ORBITER_SPIN.max - ORBITER_SPIN.min)),
     color: randomColor(),
   }))
 }).flat()
@@ -696,8 +704,9 @@ function drawOrbiter(g: Geometry, o: Orbiter) {
   const by = orbitShift(o.orbit)
   const x = g.cx + orbit.a * Math.cos(o.angle) - view.x * by
   const y = g.cy - orbit.b * Math.sin(o.angle) - view.y * by
-  // the way it is going, along the ellipse
-  const turn = (Math.atan2(orbit.b * Math.cos(o.angle), orbit.a * Math.sin(o.angle)) * 180) / Math.PI
+  // the way it is going, along the ellipse, and its own tumble on top
+  const heading = (Math.atan2(orbit.b * Math.cos(o.angle), orbit.a * Math.sin(o.angle)) * 180) / Math.PI
+  const turn = heading + o.turn
   o.el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)})`)
 }
 
@@ -754,6 +763,7 @@ function tick(now: number) {
   for (const o of orbiters) {
     // over the top from left to right
     o.angle = (o.angle - g.orbits[o.orbit].speed * dt) % (2 * Math.PI)
+    o.turn = (o.turn + o.spin * dt) % 360
     drawOrbiter(g, o)
   }
   for (const f of floaters) {
