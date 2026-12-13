@@ -55,8 +55,10 @@ const props = withDefaults(
 const CONFIRM_AT = 0.92
 const KEY_STEP = 0.25
 
+// 0..1, how far the thumb has slid; a parent can follow it with v-model:progress
+const progress = defineModel<number>('progress', { default: 0 })
+
 const track = ref<HTMLElement>()
-const progress = ref(0)
 const dragging = ref(false)
 const confirming = ref(false)
 
