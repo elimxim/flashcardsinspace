@@ -1,48 +1,22 @@
 <template>
   <div class="flashcard-set-list">
-    <div
+    <FlashcardSetCard
       v-for="set in flashcardSets"
       :key="set.id"
-      class="flashcard-set"
-      :class="{
-        'flashcard-set--active': set.id === selectedSetIdCookie,
-        'flashcard-set--loading': resolvedLoading,
-      }"
+      :set="set"
+      :active="set.id === selectedSetIdCookie"
+      :loading="resolvedLoading"
       @click="selectFlashcardSet(set.id)"
-    >
-      <div class="flashcard-set-content">
-        <div class="flashcard-set-name">{{ set.name }}</div>
-        <AwesomeContainer class="flashcard-set-language-container" icon="fa-solid fa-globe">
-          <div class="flashcard-set-language">
-            {{ getLanguageName(set) }}
-          </div>
-        </AwesomeContainer>
-      </div>
-      <div v-if="!extraLoaded" class="cp-count-box cp-count-box--pulsing">#</div>
-      <div v-else class="cp-count-box">
-        {{ getFlashcardsNumber(set) }}
-      </div>
-      <div
-        v-if="set.id === selectedSetIdCookie && resolvedLoading"
-        class="flashcard-set-spinner-container"
-      >
-        <KineticRingSpinner
-          :ring-size="42"
-          :track-size="6"
-          :track-color="'rgba(241,245,249,0.2)'"
-        />
-      </div>
-    </div>
+    />
+    <FlashcardSetCard @click="toggleStore.toggleFlashcardSetCreation()" />
   </div>
 </template>
 
 <script setup lang="ts">
-import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
-import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
+import FlashcardSetCard from '@/components/control-panel/FlashcardSetCard.vue'
 import { useFlashcardSetStore } from '@/stores/flashcard-set-store.ts'
-import { useLanguageStore } from '@/stores/language-store.ts'
+import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
-import { FlashcardSet } from '@/model/flashcard.ts'
 import { loadFlashcardSetExtras } from '@/utils/store-loading.ts'
 import { onMounted } from 'vue'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
@@ -52,12 +26,10 @@ const props = defineProps<{
   onFlashcardSetChanged: (setId: number) => Promise<boolean>
 }>()
 
-const languageStore = useLanguageStore()
-const flashcardSetStore = useFlashcardSetStore()
+const toggleStore = useToggleStore()
+const { flashcardSets } = storeToRefs(useFlashcardSetStore())
 
 const { resolvedLoading, startLoading, stopLoading } = useDeferredLoading()
-
-const { flashcardSets, extraLoaded } = storeToRefs(flashcardSetStore)
 
 async function selectFlashcardSet(setId: number) {
   try {
@@ -67,16 +39,6 @@ async function selectFlashcardSet(setId: number) {
   } finally {
     await stopLoading()
   }
-}
-
-function getLanguageName(set: FlashcardSet): string {
-  const language = languageStore.getLanguage(set.languageId)
-  return language ? language.name : 'Unknown'
-}
-
-function getFlashcardsNumber(set: FlashcardSet) {
-  const extra = flashcardSetStore.getExtra(set.id)
-  return extra?.flashcardsNumber ?? 0
 }
 
 onMounted(async () => {
@@ -91,100 +53,5 @@ onMounted(async () => {
   flex-direction: column;
   gap: 10px;
   padding: 1rem;
-}
-
-.flashcard-set {
-  display: flex;
-  align-items: center;
-  padding: 10px;
-  cursor: pointer;
-  background: var(--cp--widget--color);
-  border: 1px solid var(--cp--border-color);
-  border-radius: 6px;
-  transition:
-    transform 0.2s ease-in-out,
-    box-shadow 0.2s ease-in-out;
-}
-
-.flashcard-set--loading {
-  cursor: default;
-  pointer-events: none;
-}
-
-@media (hover: hover) {
-  .flashcard-set:hover {
-    background: var(--cp--widget--color--active);
-    backdrop-filter: none;
-    transform: translateX(-6px);
-  }
-
-  .flashcard-set:hover .flashcard-set-name {
-    color: var(--cp--text--color--active);
-  }
-
-  .flashcard-set:hover .flashcard-set-language {
-    color: var(--cp--text--color--active);
-  }
-}
-
-.flashcard-set--active {
-  background: var(--cp--widget--color--active);
-  border-color: rgba(255, 255, 255, 0.81);
-  backdrop-filter: none;
-  transform: translateX(-6px);
-}
-
-.flashcard-set--active .flashcard-set-name {
-  color: var(--cp--text--color--active);
-}
-
-.flashcard-set--active .flashcard-set-language {
-  color: var(--cp--text--color--active);
-}
-
-.flashcard-set-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.flashcard-set-name {
-  color: var(--cp--text--color);
-  font-size: 1.1rem;
-  font-weight: 400;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color 0.2s ease-in-out;
-}
-
-.flashcard-set-language-container {
-  --awesome-container--icon--size: 0.8rem;
-  --awesome-container--icon--color: var(--cp--text--color--active);
-  --awesome-container--gap: 4px;
-}
-
-.flashcard-set-language {
-  color: var(--cp--text--color);
-  font-size: 0.75rem;
-  font-weight: 400;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color 0.2s ease-in-out;
-}
-
-.flashcard-set-spinner-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.4);
 }
 </style>
