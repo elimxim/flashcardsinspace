@@ -1,10 +1,11 @@
 <template>
   <ThemedButton ref="button" class="counter-button" :variant="variant" v-bind="$attrs">
     <span class="counter-button-layout">
+      <font-awesome-icon v-if="icon" :icon="icon" class="counter-button-icon" />
       <span class="counter-button-text">
         <slot>{{ text }}</slot>
       </span>
-      <span class="counter-button-number">{{ count }}</span>
+      <span v-if="count !== null" class="counter-button-number">{{ count }}</span>
     </span>
   </ThemedButton>
 </template>
@@ -17,12 +18,15 @@ defineOptions({ inheritAttrs: false })
 
 withDefaults(
   defineProps<{
-    count: number
     text?: string
+    icon?: string
+    count?: number | null
     variant?: ButtonVariant
   }>(),
   {
     text: '',
+    icon: undefined,
+    count: null,
     variant: undefined,
   },
 )
@@ -41,12 +45,21 @@ defineExpose({
 }
 
 .counter-button-layout {
+  position: relative;
   display: flex;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
   padding: 4px;
+}
+
+.counter-button-icon {
+  position: absolute;
+  right: 100%;
+  margin-right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .counter-button-text {

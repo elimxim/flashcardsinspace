@@ -6,7 +6,7 @@
         class="control-bar-button"
         tooltip="Clear Filters"
         tooltip-position="bottom-right"
-        :on-click="clear"
+        :on-click="clearFilters"
       />
     </template>
     <div class="gallery-filter">
@@ -43,13 +43,18 @@
       <SidebarPartition />
       <MediaFilter v-model:filter="filter" :counts="counts" />
       <SidebarPartition />
-      <ClearFiltersButton v-model:filter="filter" />
+      <SidebarButton
+        icon="fa-solid fa-filter-circle-xmark"
+        text="Clear filters"
+        :on-click="clearFilters"
+      />
     </div>
   </Sidebar>
 </template>
 
 <script setup lang="ts">
 import Sidebar from '@/components/common/Sidebar.vue'
+import SidebarButton from '@/components/gallery/sidebar/SidebarButton.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import ZoomSlider from '@/components/gallery/sidebar/ZoomSlider.vue'
 import SidebarPartition from '@/components/gallery/sidebar/SidebarPartition.vue'
@@ -59,7 +64,6 @@ import DueFilter from '@/components/gallery/sidebar/DueFilter.vue'
 import SpecialStageFilter from '@/components/gallery/sidebar/SpecialStageFilter.vue'
 import LearningStagesFilter from '@/components/gallery/sidebar/LearningStagesFilter.vue'
 import MediaFilter from '@/components/gallery/sidebar/MediaFilter.vue'
-import ClearFiltersButton from '@/components/gallery/sidebar/ClearFiltersButton.vue'
 import { UXConfig } from '@/utils/ux-config.ts'
 import { computed, ref } from 'vue'
 import { specialStages } from '@/core-logic/stage-logic.ts'
@@ -81,7 +85,7 @@ defineProps<{
 const sidebar = ref<InstanceType<typeof Sidebar>>()
 const isOverlay = computed(() => sidebar.value?.isOverlay ?? false)
 
-function clear() {
+function clearFilters() {
   filter.value = emptyGalleryFilter()
 }
 

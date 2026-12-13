@@ -2,15 +2,14 @@
   <CounterButton
     class="sidebar-counter-button"
     :class="{ 'sidebar-counter-button--primary': primary }"
+    :text="text"
+    :icon="icon"
     :count="count"
     :disabled="disabled || count === 0"
     :on-click="onClick"
     fill-width
     auto-blur
-  >
-    <font-awesome-icon v-if="icon" :icon="icon" />
-    <span>{{ text }}</span>
-  </CounterButton>
+  />
 </template>
 
 <script setup lang="ts">
@@ -19,14 +18,15 @@ import CounterButton from '@/components/common/CounterButton.vue'
 withDefaults(
   defineProps<{
     text: string
-    count: number
     icon?: string
+    count?: number | null
     primary?: boolean
     disabled?: boolean
     onClick: () => void | Promise<void>
   }>(),
   {
     icon: undefined,
+    count: null,
     primary: false,
     disabled: false,
   },

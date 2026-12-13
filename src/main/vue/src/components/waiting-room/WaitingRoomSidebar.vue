@@ -6,7 +6,7 @@
         class="control-bar-button"
         tooltip="Clear Filters"
         tooltip-position="bottom-right"
-        :on-click="clear"
+        :on-click="clearFilters"
       />
     </template>
     <div class="waiting-room-filter">
@@ -15,7 +15,7 @@
         <SidebarPartition />
       </template>
       <div class="waiting-room-launch">
-        <SidebarCounterButton
+        <SidebarButton
           text="Move to S1"
           :count="count"
           :disabled="isSuspended"
@@ -26,7 +26,7 @@
           The flashcard set is suspended
         </span>
       </div>
-      <SidebarCounterButton text="Practice" :count="count" :on-click="onStartReview"/>
+      <SidebarButton text="Practice" :count="count" :on-click="onStartReview" />
       <SidebarPartition />
       <template v-if="hasSelection">
         <SelectedFilter v-model:filter="filter" :counts="counts" />
@@ -36,7 +36,11 @@
       <SidebarPartition />
       <MediaFilter v-model:filter="filter" :counts="counts" />
       <SidebarPartition />
-      <ClearFiltersButton v-model:filter="filter" />
+      <SidebarButton
+        icon="fa-solid fa-filter-circle-xmark"
+        text="Clear filters"
+        :on-click="clearFilters"
+      />
     </div>
   </Sidebar>
 </template>
@@ -49,8 +53,7 @@ import SidebarPartition from '@/components/gallery/sidebar/SidebarPartition.vue'
 import SelectedFilter from '@/components/gallery/sidebar/SelectedFilter.vue'
 import SearchFilter from '@/components/gallery/sidebar/SearchFilter.vue'
 import MediaFilter from '@/components/gallery/sidebar/MediaFilter.vue'
-import ClearFiltersButton from '@/components/gallery/sidebar/ClearFiltersButton.vue'
-import SidebarCounterButton from '@/components/gallery/sidebar/SidebarCounterButton.vue'
+import SidebarButton from '@/components/gallery/sidebar/SidebarButton.vue'
 import { UXConfig } from '@/utils/ux-config.ts'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
@@ -78,7 +81,7 @@ const { isSuspended } = storeToRefs(useFlashcardStore())
 const sidebar = ref<InstanceType<typeof Sidebar>>()
 const isOverlay = computed(() => sidebar.value?.isOverlay ?? false)
 
-function clear() {
+function clearFilters() {
   filter.value = emptyGalleryFilter()
 }
 
