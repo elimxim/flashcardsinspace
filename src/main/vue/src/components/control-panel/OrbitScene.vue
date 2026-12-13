@@ -142,14 +142,17 @@
             :cy="geometry.cy"
             :r="geometry.R * GLOW_LIT"
           >
-            <stop :offset="1 / GLOW_LIT" :stop-color="PLANET.glow" stop-opacity="0.16" />
+            <!-- none on the planet itself: the warm light would turn it brown -->
+            <stop :offset="0.999 / GLOW_LIT" :stop-color="ORBIT_GLOW" stop-opacity="0" />
+            <stop :offset="1 / GLOW_LIT" :stop-color="ORBIT_GLOW" stop-opacity="0.5" />
             <stop
-              :offset="(1 + (GLOW_LIT - 1) * 0.35) / GLOW_LIT"
-              :stop-color="PLANET.glow"
-              stop-opacity="0.06"
+              :offset="(1 + (GLOW_LIT - 1) * 0.3) / GLOW_LIT"
+              :stop-color="ORBIT_GLOW"
+              stop-opacity="0.2"
             />
-            <stop offset="1" :stop-color="PLANET.glow" stop-opacity="0" />
+            <stop offset="1" :stop-color="ORBIT_GLOW" stop-opacity="0" />
           </radialGradient>
+          <!-- and the same light inside the rim, brightest at the edge -->
           <radialGradient
             id="orbit-scene-core-lit"
             gradientUnits="userSpaceOnUse"
@@ -157,8 +160,9 @@
             :cy="geometry.cy"
             :r="geometry.R"
           >
-            <stop offset="0.7" :stop-color="PLANET.glow" stop-opacity="0" />
-            <stop offset="1" :stop-color="PLANET.glow" stop-opacity="0.08" />
+            <stop offset="0.8" :stop-color="PLANET.inner" stop-opacity="0" />
+            <stop offset="0.95" :stop-color="PLANET.inner" stop-opacity="0.16" />
+            <stop offset="1" :stop-color="PLANET.inner" stop-opacity="0.4" />
           </radialGradient>
           <path id="orbit-scene-call" :d="geometry.call.path" />
         </defs>
@@ -211,6 +215,27 @@
           <stop offset="0%" stop-color="#9dcee2" stop-opacity="0.45" />
           <stop offset="100%" stop-color="#9dcee2" stop-opacity="0" />
         </radialGradient>
+        <radialGradient id="orbit-scene-glow-warm">
+          <stop offset="0%" :stop-color="ORBIT_GLOW" stop-opacity="0.6" />
+          <stop offset="100%" :stop-color="ORBIT_GLOW" stop-opacity="0" />
+        </radialGradient>
+        <!-- an orbit's light rises from its line and fades out upwards: a gradient shaped
+             like the orbit, starting on it -->
+        <radialGradient
+          v-for="(orbit, k) in geometry.orbits"
+          :id="`orbit-scene-orbit-glow-${k}`"
+          :key="`glow-${k}`"
+          gradientUnits="userSpaceOnUse"
+          :cx="geometry.cx"
+          :cy="geometry.cy"
+          :r="orbit.a + (orbit.glow * orbit.a) / orbit.b"
+          :gradientTransform="`translate(${geometry.cx} ${geometry.cy}) scale(1 ${orbit.b / orbit.a}) translate(${-geometry.cx} ${-geometry.cy})`"
+        >
+          <stop :offset="orbitGlowStart(orbit) - 0.0001" :stop-color="ORBIT_GLOW" stop-opacity="0" />
+          <stop :offset="orbitGlowStart(orbit)" :stop-color="ORBIT_GLOW" stop-opacity="0.32" />
+          <stop :offset="orbitGlowStart(orbit) + (1 - orbitGlowStart(orbit)) * 0.3" :stop-color="ORBIT_GLOW" stop-opacity="0.1" />
+          <stop offset="1" :stop-color="ORBIT_GLOW" stop-opacity="0" />
+        </radialGradient>
         <path
           v-for="(orbit, k) in geometry.orbits"
           :id="`orbit-scene-orbit-${k}`"
@@ -228,6 +253,12 @@
           :opacity="floater.opacity"
           :visibility="i < geometry.floaters ? 'visible' : 'hidden'"
         >
+          <circle
+            class="orbit-scene-card-glow"
+            :class="{ 'orbit-scene-card-glow--on': isLit(OUTER_SPACE) }"
+            :r="geometry.floaterHeight * floater.size * 1.6"
+            fill="url(#orbit-scene-glow-warm)"
+          />
           <rect
             class="orbit-scene-card"
             :x="(-geometry.floaterHeight * floater.size * 0.72) / 2"
@@ -241,20 +272,37 @@
       </g>
 
       <g ref="outerSpaceLayer">
-        <text class="orbit-scene-outer-space" :font-size="geometry.outerSpace.size">
+        <text
+          class="orbit-scene-outer-space"
+          :class="{ 'orbit-scene-outer-space--on': isLit(OUTER_SPACE) }"
+          :font-size="geometry.outerSpace.size"
+        >
           <textPath href="#orbit-scene-outer-space" :startOffset="geometry.outerSpace.offset">
             OUTER SPACE
           </textPath>
         </text>
       </g>
 
+      <rect
+        v-for="(orbit, k) in geometry.orbits"
+        :key="`orbit-glow-${k}`"
+        :ref="(el) => (glowEls[k] = el as SVGRectElement | undefined)"
+        class="orbit-scene-orbit-glow"
+        :class="{ 'orbit-scene-orbit-glow--on': isLit(k) }"
+        :x="-PARALLAX"
+        :y="geometry.cy - orbit.b - orbit.glow"
+        :width="geometry.width + PARALLAX * 2"
+        :height="orbit.b + orbit.glow"
+        :fill="`url(#orbit-scene-orbit-glow-${k})`"
+      />
       <path
         v-for="(orbit, k) in geometry.orbits"
         :key="`orbit-${k}`"
         :ref="(el) => (orbitEls[k] = el as SVGPathElement | undefined)"
         class="orbit-scene-orbit"
+        :class="{ 'orbit-scene-orbit--on': isLit(k) }"
         :d="orbit.path"
-        :stroke-opacity="orbit.fade * 0.5"
+        :style="{ '--orbit-opacity': orbit.fade * 0.5 }"
       />
       <g
         v-for="(orbiter, i) in orbiters"
@@ -262,6 +310,12 @@
         :ref="(el) => (orbiter.el = el as SVGGElement | undefined)"
       >
         <circle :r="cardHeightOn(orbiter) * 1.1" fill="url(#orbit-scene-glow)" />
+        <circle
+          class="orbit-scene-card-glow"
+          :class="{ 'orbit-scene-card-glow--on': isLit(orbiter.orbit) }"
+          :r="cardHeightOn(orbiter) * 1.5"
+          fill="url(#orbit-scene-glow-warm)"
+        />
         <rect
           class="orbit-scene-card"
           :x="(-cardHeightOn(orbiter) * 0.72) / 2"
@@ -278,14 +332,37 @@
         :key="`label-${k}`"
         :ref="(el) => (labelEls[k] = el as SVGTextElement | undefined)"
         class="orbit-scene-label"
+        :class="{ 'orbit-scene-label--on': isLit(k) }"
         :font-size="orbit.labelSize"
-        :fill-opacity="orbit.fade * 0.85"
+        :style="{ '--label-opacity': orbit.fade * 0.85 }"
         :dy="-orbit.labelSize * 0.45"
       >
         <textPath :href="`#orbit-scene-orbit-${k}`" :startOffset="orbit.labelOffset">
           {{ orbit.name }}
         </textPath>
       </text>
+      <!-- outer space is lit like an orbit: all the dark above the last one -->
+      <path
+        ref="outerSpaceHit"
+        class="orbit-scene-outer-space-hit"
+        :d="geometry.outerSpace.hit"
+        @pointerenter="hoverOrbit($event, OUTER_SPACE, true)"
+        @pointerleave="hoverOrbit($event, OUTER_SPACE, false)"
+        @click.stop="pick(OUTER_SPACE)"
+      />
+      <!-- on top of everything, a band along each orbit to point at or tap: as wide as the
+           gap to the next orbit, so the bands never overlap -->
+      <path
+        v-for="(orbit, k) in geometry.orbits"
+        :key="`orbit-hit-${k}`"
+        :ref="(el) => (hitEls[k] = el as SVGPathElement | undefined)"
+        class="orbit-scene-orbit-hit"
+        :d="orbit.path"
+        :stroke-width="orbit.gap"
+        @pointerenter="hoverOrbit($event, k, true)"
+        @pointerleave="hoverOrbit($event, k, false)"
+        @click.stop="pick(k)"
+      />
     </svg>
   </div>
 </template>
@@ -334,6 +411,8 @@ const PLANET = {
   rim: '#333d57',
   night: '#0a0e1a',
   shine: '#c9d0e0',
+  // its light inside the rim, when it is lit: a bright orange, so it doesn't turn brown
+  inner: '#ffb870',
   glow: '#6aa8ff',
 }
 
@@ -417,6 +496,9 @@ interface Ellipse {
 }
 
 interface Orbit extends Ellipse {
+  // how far it is to the next orbit up, and how high its light rises when it is lit
+  gap: number
+  glow: number
   name: string
   path: string
   labelOffset: number
@@ -435,7 +517,7 @@ interface Geometry {
   cy: number
   R: number
   orbits: Orbit[]
-  outerSpace: { path: string; offset: number; size: number; y: number }
+  outerSpace: { path: string; offset: number; size: number; y: number; hit: string }
   call: { path: string; offset: number; size: number }
   craters: (Spot & { light: number })[]
   cardHeight: number
@@ -476,11 +558,42 @@ const floaterLayer = ref<SVGGElement>()
 const outerSpaceLayer = ref<SVGGElement>()
 const planetLayer = ref<HTMLElement>()
 const orbitEls: (SVGPathElement | undefined)[] = []
+const glowEls: (SVGRectElement | undefined)[] = []
+const hitEls: (SVGPathElement | undefined)[] = []
+const outerSpaceHit = ref<SVGPathElement>()
 const labelEls: (SVGTextElement | undefined)[] = []
 const width = ref(0)
 const height = ref(0)
 
 // the planet lights up when the journey is about to start
+// outer space lights up like one more orbit, past the last
+const OUTER_SPACE = STAGES
+
+// An orbit lights up while the mouse is on it. A click or a tap lights it until the next
+// click, wherever it lands: on the same orbit it puts the light out, on another it moves
+// the light there.
+const hoveredOrbit = ref<number | null>(null)
+const pickedOrbit = ref<number | null>(null)
+
+function isLit(k: number): boolean {
+  return hoveredOrbit.value === k || pickedOrbit.value === k
+}
+
+function pick(k: number) {
+  pickedOrbit.value = pickedOrbit.value === k ? null : k
+}
+
+// a click anywhere else on the page: the orbits' own clicks stop before they get here
+function letGo() {
+  pickedOrbit.value = null
+}
+
+function hoverOrbit(event: PointerEvent, k: number, on: boolean) {
+  if (event.pointerType !== 'mouse') return
+  if (on) hoveredOrbit.value = k
+  else if (hoveredOrbit.value === k) hoveredOrbit.value = null
+}
+
 const planetHovered = ref(false)
 const planetPressed = ref(false)
 const focused = ref(false)
@@ -601,8 +714,11 @@ const geometry = computed<Geometry | undefined>(() => {
     const scale = 1 - (1 - FAR_SCALE) * depth(k)
     const along = FIRST_SPEED * Math.pow(LAST_SPEED / FIRST_SPEED, depth(k))
     const label = arc(e, MARGIN)
+    const gap = heightOf(k + 1) - heightOf(k)
     return {
       ...e,
+      gap,
+      glow: gap * ORBIT_GLOW_RISE,
       name: learningStageArray[k].displayName.toUpperCase(),
       path: label.path,
       labelOffset: label.offset,
@@ -616,6 +732,15 @@ const geometry = computed<Geometry | undefined>(() => {
 
   // outer space is named right in the middle of the panel
   const outerSpace = arc(ellipse(STAGES), W / 2)
+  // where it can be pointed at: above the last orbit's band, past the panel's edges by
+  // the parallax's reach
+  const last = orbits[STAGES - 1]
+  const hitB = last.b + last.gap / 2
+  const hitA = (last.a * hitB) / last.b
+  const P = PARALLAX
+  const outerSpaceHit =
+    `M ${-P} ${-P} L ${W + P} ${-P} L ${W + P} ${cy} L ${cx + hitA} ${cy} ` +
+    `A ${hitA} ${hitB} 0 0 0 ${cx - hitA} ${cy} L ${-P} ${cy} Z`
 
   // the call runs just above the rim, centred over the dome in view: from the panel's
   // left side to where the planet meets the bottom edge
@@ -652,7 +777,7 @@ const geometry = computed<Geometry | undefined>(() => {
     cy,
     R,
     orbits,
-    outerSpace: { ...outerSpace, size: outerSpaceSize },
+    outerSpace: { ...outerSpace, size: outerSpaceSize, hit: outerSpaceHit },
     call: { path: call.path, offset: call.offset, size: callSize },
     craters,
     cardHeight,
@@ -669,6 +794,16 @@ function cardHeightOn(o: Orbiter): number {
 
 function randomColor(): string {
   return COLORS[Math.floor(Math.random() * COLORS.length)]
+}
+
+// the warm light of a lit orbit, its name and its cards, and how high it rises from the
+// orbit, as a share of the gap to the next one
+const ORBIT_GLOW = '#ff9f43'
+const ORBIT_GLOW_RISE = 0.8
+
+// where the light starts in an orbit's gradient: on the orbit itself
+function orbitGlowStart(o: Orbit): number {
+  return o.a / (o.a + (o.glow * o.a) / o.b)
 }
 
 // how fast the cards tumble as they go round, in degrees a second, either way
@@ -741,8 +876,11 @@ function drawLayers() {
   outerSpaceLayer.value?.setAttribute('transform', shift(PARALLAX * DEPTH.outerSpace))
   for (let k = 0; k < STAGES; k++) {
     orbitEls[k]?.setAttribute('transform', shift(orbitShift(k)))
+    glowEls[k]?.setAttribute('transform', shift(orbitShift(k)))
+    hitEls[k]?.setAttribute('transform', shift(orbitShift(k)))
     labelEls[k]?.setAttribute('transform', shift(orbitShift(k)))
   }
+  outerSpaceHit.value?.setAttribute('transform', shift(orbitShift(STAGES - 1)))
 }
 
 let frame = 0
@@ -798,6 +936,7 @@ const resizeObserver = new ResizeObserver(([entry]) => {
 onMounted(() => {
   if (scene.value) resizeObserver.observe(scene.value)
   if (!reducedMotion.matches) frame = requestAnimationFrame(tick)
+  document.addEventListener('click', letGo)
 })
 
 onUnmounted(() => {
@@ -805,6 +944,7 @@ onUnmounted(() => {
   clearTimeout(glowTimer)
   clearTimeout(openTimer)
   resizeObserver.disconnect()
+  document.removeEventListener('click', letGo)
 })
 </script>
 
@@ -904,20 +1044,66 @@ onUnmounted(() => {
 .orbit-scene-orbit {
   fill: none;
   stroke: #9dcee2;
+  stroke-opacity: var(--orbit-opacity);
   stroke-width: 1;
   stroke-dasharray: 3 6;
+  transition: stroke 0.4s ease, stroke-opacity 0.4s ease;
+}
+
+.orbit-scene-orbit--on {
+  stroke: #ffd2a1;
+  stroke-opacity: 0.9;
+}
+
+.orbit-scene-orbit-glow,
+.orbit-scene-card-glow {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.orbit-scene-orbit-glow--on,
+.orbit-scene-card-glow--on {
+  opacity: 1;
+}
+
+.orbit-scene-outer-space-hit {
+  fill: transparent;
+  pointer-events: fill;
+  cursor: pointer;
+}
+
+.orbit-scene-outer-space.orbit-scene-outer-space--on {
+  fill: #ffb870;
+  fill-opacity: 0.85;
+  filter: drop-shadow(0 0 4px rgb(255 159 67 / 0.9)) drop-shadow(0 0 16px rgb(255 159 67 / 0.6));
+}
+
+.orbit-scene-orbit-hit {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+  cursor: pointer;
 }
 
 .orbit-scene-label {
   fill: #9dcee2;
+  fill-opacity: var(--label-opacity);
   font-family: var(--button--font-family);
   font-weight: 700;
   letter-spacing: 0.18em;
+  transition: fill 0.4s ease, fill-opacity 0.4s ease, filter 0.4s ease;
+}
+
+.orbit-scene-label--on {
+  fill: #ffe2c2;
+  fill-opacity: 1;
+  filter: drop-shadow(0 0 4px rgb(255 159 67 / 0.9));
 }
 
 .orbit-scene-outer-space {
   fill: #4091c9;
   fill-opacity: 0.2;
+  transition: fill 0.4s ease, fill-opacity 0.4s ease, filter 0.4s ease;
   font-family: var(--main--font-family);
   font-weight: 800;
   letter-spacing: 0.16em;
