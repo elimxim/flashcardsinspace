@@ -330,10 +330,10 @@ const FLOATERS_WIDTH = 900
 // faces us and towards its rim, the shadow in its craters and at its very edge, the light
 // on the far walls of its craters, and the light it sheds into space.
 const PLANET = {
-  lit: '#3a68c4',
-  rim: '#1f3f8c',
-  night: '#050c22',
-  shine: '#a9c1ff',
+  lit: '#64728f',
+  rim: '#333d57',
+  night: '#0a0e1a',
+  shine: '#c9d0e0',
   glow: '#6aa8ff',
 }
 
@@ -341,7 +341,7 @@ const PLANET = {
 // the planet, how much they show, and how much a fine light grain shows over all of it.
 // Drawn once, so its filters cost nothing while the scene moves.
 const DUST = {
-  sea: [0.05, 0.12, 0.3],
+  sea: [0.14, 0.16, 0.22],
   seas: 1.4,
   seaOpacity: 0.6,
   grainOpacity: 0.12,
