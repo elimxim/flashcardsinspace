@@ -8,7 +8,11 @@
       :loading="resolvedLoading"
       @click="selectFlashcardSet(set.id)"
     />
-    <FlashcardSetCard @click="toggleStore.toggleFlashcardSetCreation()" />
+    <FlashcardSetCard
+      @click="toggleStore.toggleFlashcardSetCreation()"
+      @pointerenter="hoverNewSet($event, true)"
+      @pointerleave="hoverNewSet($event, false)"
+    />
   </div>
 </template>
 
@@ -39,6 +43,11 @@ async function selectFlashcardSet(setId: number) {
   } finally {
     await stopLoading()
   }
+}
+
+// a mouse only: a tap leaves no pointer behind to take the hover away
+function hoverNewSet(event: PointerEvent, hovered: boolean) {
+  if (event.pointerType === 'mouse') toggleStore.newFlashcardSetHovered = hovered
 }
 
 onMounted(async () => {

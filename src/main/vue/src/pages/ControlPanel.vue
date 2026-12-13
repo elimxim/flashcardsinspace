@@ -29,8 +29,9 @@
       </ControlBar>
       <div class="control-panel-content scrollbar-hidden">
         <KineticRingSpinner v-if="resolvedLoading" />
-        <WelcomeWidget v-else-if="!loadingStarted && !flashcardSet" class="control-welcome" />
+        <OrbitScene v-else-if="!loadingStarted && !flashcardSet" class="control-orbit-scene" />
         <WidgetBoard
+          class="control-widget-board"
           v-else-if="!loadingStarted"
           :show-info-bar="controlPanelSidebarExpandedCookie && !isSidebarOverlay"
         />
@@ -50,7 +51,7 @@
 import FlashcardSetListSideBar from '@/components/control-panel/FlashcardSetListSideBar.vue'
 import ControlBar from '@/components/ControlBar.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
-import WelcomeWidget from '@/components/control-panel/widgets/WelcomeWidget.vue'
+import OrbitScene from '@/components/control-panel/OrbitScene.vue'
 import WidgetBoard from '@/components/control-panel/WidgetBoard.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import FlashcardSetSettingsModal from '@/modals/FlashcardSetSettingsModal.vue'
@@ -149,13 +150,17 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px 10px 10px 10px;
+  padding: 0;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
 }
 
-.control-welcome {
-  margin: auto;
+.control-orbit-scene {
+  flex: 1;
+}
+
+.control-widget-board {
+  padding: 14px 10px 10px 10px;
 }
 </style>

@@ -2,6 +2,7 @@
   <Modal
     title="New Flashcard Set"
     :visible="toggleStore.flashcardSetCreationOpen"
+    :from-origin="!toggleStore.flashcardSetCreationInPlace"
     :focus-on="nameInput"
     :exit-button="cancelButton"
     :enter-button="createButton"

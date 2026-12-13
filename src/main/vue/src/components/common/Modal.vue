@@ -43,6 +43,7 @@ const props = withDefaults(
     enterButton?: Pick<InstanceType<typeof SmartButton>, 'click'>
     deleteButton?: Pick<InstanceType<typeof SmartButton>, 'hold' | 'release'>
     onExit?: () => void
+    fromOrigin?: boolean
   }>(),
   {
     title: '',
@@ -52,6 +53,7 @@ const props = withDefaults(
     enterButton: undefined,
     deleteButton: undefined,
     onExit: () => {},
+    fromOrigin: true,
   },
 )
 
@@ -62,7 +64,9 @@ watchEffect(() => {
   if (!props.visible) isSheet.value = UXConfig.showSheetModals
 })
 const frame = computed(() => isSheet.value ? ModalSheet : ModalWindow)
-const frameProps = computed(() => isSheet.value ? { onDismiss: pressExit } : {})
+const frameProps = computed(() =>
+  isSheet.value ? { onDismiss: pressExit } : { fromOrigin: props.fromOrigin },
+)
 
 function pressExit() {
   props.exitButton?.click()

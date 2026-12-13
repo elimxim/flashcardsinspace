@@ -39,9 +39,11 @@ const props = withDefaults(
     focusOn?: Pick<HTMLElement, 'focus'>
     zIndex?: number
     onBackdropClick?: () => void
+    fromOrigin?: boolean
   }>(),
   {
     focusOn: undefined,
+    fromOrigin: true,
     zIndex: 900,
     onBackdropClick: undefined,
   },
@@ -58,7 +60,7 @@ let origin: Element | undefined
 watch(
   () => props.visible,
   (visible) => {
-    if (visible) origin = takeOrigin()
+    if (visible) origin = props.fromOrigin ? takeOrigin() : undefined
   },
 )
 

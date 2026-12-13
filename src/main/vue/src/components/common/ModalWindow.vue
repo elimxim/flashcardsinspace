@@ -1,5 +1,5 @@
 <template>
-  <CenteredOverlay :visible="visible" :focus-on="focusOn ?? panel">
+  <CenteredOverlay :visible="visible" :focus-on="focusOn ?? panel" :from-origin="fromOrigin">
     <div ref="panel" class="modal-window touch-none" tabindex="-1">
       <div class="modal-window-content">
         <slot name="header" />
@@ -13,10 +13,17 @@
 import CenteredOverlay from '@/components/common/CenteredOverlay.vue'
 import { ref } from 'vue'
 
-defineProps<{
-  visible: boolean
-  focusOn?: Pick<HTMLElement, 'focus'>
-}>()
+withDefaults(
+  defineProps<{
+    visible: boolean
+    focusOn?: Pick<HTMLElement, 'focus'>
+    fromOrigin?: boolean
+  }>(),
+  {
+    focusOn: undefined,
+    fromOrigin: true,
+  },
+)
 
 const panel = ref<HTMLDivElement>()
 </script>

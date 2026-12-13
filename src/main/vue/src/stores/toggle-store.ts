@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 export interface ToggleState {
   flashcardSetSettingsOpen: boolean
   flashcardSetCreationOpen: boolean
+  flashcardSetCreationInPlace: boolean
   flashcardCreationOpen: boolean
   flashcardEditOpen: boolean
   calendarOpen: boolean
@@ -11,6 +12,7 @@ export interface ToggleState {
   fileUploadOpen: boolean
   moveToS1Open: boolean
   openZoomOverlays: symbol[]
+  newFlashcardSetHovered: boolean
 }
 
 export const useToggleStore = defineStore('toggle', {
@@ -18,6 +20,7 @@ export const useToggleStore = defineStore('toggle', {
     return {
       flashcardSetSettingsOpen: false,
       flashcardSetCreationOpen: false,
+      flashcardSetCreationInPlace: false,
       flashcardCreationOpen: false,
       flashcardEditOpen: false,
       calendarOpen: false,
@@ -26,6 +29,7 @@ export const useToggleStore = defineStore('toggle', {
       fileUploadOpen: false,
       moveToS1Open: false,
       openZoomOverlays: [],
+      newFlashcardSetHovered: false,
     }
   },
   actions: {
@@ -33,6 +37,11 @@ export const useToggleStore = defineStore('toggle', {
       this.flashcardSetSettingsOpen = !this.flashcardSetSettingsOpen
     },
     toggleFlashcardSetCreation() {
+      if (!this.flashcardSetCreationOpen) this.flashcardSetCreationInPlace = false
+      this.flashcardSetCreationOpen = !this.flashcardSetCreationOpen
+    },
+    toggleFlashcardSetCreationInPlace() {
+      if (!this.flashcardSetCreationOpen) this.flashcardSetCreationInPlace = true
       this.flashcardSetCreationOpen = !this.flashcardSetCreationOpen
     },
     toggleFlashcardCreation() {
