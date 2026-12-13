@@ -1,8 +1,8 @@
 import { mulberry32 } from '@/utils/utils.ts'
 
-/** All colours are hex: #rgb or #rrggbb */
+/** All colors are hex: #rgb or #rrggbb */
 export interface OrbitScenePalette {
-  /** The sky's upper half (the navbar's colour) and where it meets the planet */
+  /** The sky's upper half (the navbar's color) and where it meets the planet */
   sky: string
   horizon: string
   /** Fills of the cards in orbit and adrift */
@@ -29,10 +29,10 @@ export interface OrbitSceneOptions {
   margin: number
   /** The planet's radius as a share of the panel's smaller side */
   planetSize: number
-  /** How far below the panel its centre is, and how much of it the left edge cuts off, in radii */
+  /** How far below the panel its center is, and how much of it the left edge cuts off, in radii */
   planetCenterBelow: number
   planetCutLeft: number
-  /** How far its glow reaches at rest and lit, in radii from its centre */
+  /** How far its glow reaches at rest and lit, in radii from its center */
   glow: number
   glowLit: number
   /** How much narrower each gap between orbits is than the one below it */
@@ -55,7 +55,13 @@ export interface OrbitSceneOptions {
   /** How far the planet shifts with the pointer at the scene's edge, in px */
   parallax: number
   /** How far the other layers shift, against the planet */
-  depth: { stars: number; floaters: number; outerSpace: number; farOrbit: number; nearOrbit: number }
+  depth: {
+    stars: number
+    floaters: number
+    outerSpace: number
+    farOrbit: number
+    nearOrbit: number
+  }
   /** Craters over the whole planet and how wide the biggest are, in radii */
   craters: number
   craterSize: number
@@ -103,7 +109,7 @@ export const DEFAULT_OPTIONS: OrbitSceneOptions = {
   spin: [6, 30],
   floaters: 16,
   floatersWidth: 900,
-  parallax: 48,
+  parallax: 100,
   depth: { stars: 0.1, floaters: 0.2, outerSpace: 0.16, farOrbit: 0.3, nearOrbit: 0.7 },
   craters: 900,
   craterSize: 0.09,
@@ -312,7 +318,14 @@ export function buildGeometry(
  * Craters scattered evenly over the planet, the same way every time, mostly small. Only those
  * facing the eye and in view are kept, each squashed by how far it faces away.
  */
-function scatterCraters(cx: number, cy: number, R: number, W: number, H: number, o: OrbitSceneOptions) {
+function scatterCraters(
+  cx: number,
+  cy: number,
+  R: number,
+  W: number,
+  H: number,
+  o: OrbitSceneOptions,
+) {
   const random = mulberry32(o.craterSeed)
   const pad = o.parallax + o.craterSize * R
   const craters: Crater[] = []
