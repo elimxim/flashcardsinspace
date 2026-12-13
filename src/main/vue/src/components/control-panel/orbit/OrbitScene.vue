@@ -60,16 +60,10 @@
       </svg>
     </div>
 
-    <svg v-if="g" class="orbit-scene-svg" :viewBox="`0 0 ${g.width} ${g.height}`" aria-hidden="true">
+    <!-- the orbits' light has a layer of its own: the cards moving over it every frame
+         would paint its gradients again, and they shimmer -->
+    <svg v-if="g" class="orbit-scene-glows" :viewBox="`0 0 ${g.width} ${g.height}`" aria-hidden="true">
       <defs>
-        <radialGradient id="orbit-scene-card-glow">
-          <stop offset="0" :stop-color="colors.line" stop-opacity="0.45" />
-          <stop offset="1" :stop-color="colors.line" stop-opacity="0" />
-        </radialGradient>
-        <radialGradient id="orbit-scene-card-glow-lit">
-          <stop offset="0" :stop-color="colors.warm" stop-opacity="0.6" />
-          <stop offset="1" :stop-color="colors.warm" stop-opacity="0" />
-        </radialGradient>
         <!-- a lit orbit's light starts on its line and fades upwards: a gradient shaped like the orbit -->
         <radialGradient
           v-for="(orbit, k) in g.orbits"
@@ -84,6 +78,34 @@
           <stop :offset="orbit.glowStart - 0.0001" :stop-color="colors.warm" stop-opacity="0" />
           <stop :offset="orbit.glowStart" :stop-color="colors.warm" stop-opacity="0.32" />
           <stop :offset="orbit.glowStart + (1 - orbit.glowStart) * 0.3" :stop-color="colors.warm" stop-opacity="0.1" />
+          <stop offset="1" :stop-color="colors.warm" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <g
+        v-for="(orbit, k) in g.orbits"
+        :key="k"
+        :ref="(el) => (glowEls[k] = el as SVGGElement | undefined)"
+        class="orbit-scene-fade"
+        :class="{ 'orbit-scene-fade--on': isLit(k) }"
+      >
+        <rect
+          :x="-opts.parallax"
+          :y="g.cy - orbit.glowRadius * (orbit.b / orbit.a)"
+          :width="g.width + opts.parallax * 2"
+          :height="orbit.glowRadius * (orbit.b / orbit.a)"
+          :fill="`url(#orbit-scene-orbit-glow-${k})`"
+        />
+      </g>
+    </svg>
+
+    <svg v-if="g" class="orbit-scene-svg" :viewBox="`0 0 ${g.width} ${g.height}`" aria-hidden="true">
+      <defs>
+        <radialGradient id="orbit-scene-card-glow">
+          <stop offset="0" :stop-color="colors.line" stop-opacity="0.45" />
+          <stop offset="1" :stop-color="colors.line" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="orbit-scene-card-glow-lit">
+          <stop offset="0" :stop-color="colors.warm" stop-opacity="0.6" />
           <stop offset="1" :stop-color="colors.warm" stop-opacity="0" />
         </radialGradient>
         <path v-for="(orbit, k) in g.orbits" :id="`orbit-scene-orbit-${k}`" :key="k" :d="orbit.path" />
@@ -122,15 +144,6 @@
         :key="k"
         :ref="(el) => (underEls[k] = el as SVGGElement | undefined)"
       >
-        <rect
-          class="orbit-scene-fade"
-          :class="{ 'orbit-scene-fade--on': isLit(k) }"
-          :x="-opts.parallax"
-          :y="g.cy - orbit.glowRadius * (orbit.b / orbit.a)"
-          :width="g.width + opts.parallax * 2"
-          :height="orbit.glowRadius * (orbit.b / orbit.a)"
-          :fill="`url(#orbit-scene-orbit-glow-${k})`"
-        />
         <path
           class="orbit-scene-orbit"
           :d="orbit.path"
@@ -244,6 +257,7 @@ const planetLayer = ref<HTMLElement>()
 const floaterLayer = ref<SVGGElement>()
 const outerSpaceLayer = ref<SVGGElement>()
 const underEls: (SVGGElement | undefined)[] = []
+const glowEls: (SVGGElement | undefined)[] = []
 const overEls: (SVGGElement | undefined)[] = []
 
 const width = ref(0)
@@ -425,6 +439,7 @@ function drawLayers() {
   outerSpaceLayer.value?.setAttribute('transform', shift(parallax * depth.outerSpace))
   orbitShifts.value.forEach((by, k) => {
     underEls[k]?.setAttribute('transform', shift(by))
+    glowEls[k]?.setAttribute('transform', shift(by))
     overEls[k]?.setAttribute('transform', shift(by))
   })
 }
@@ -548,6 +563,7 @@ onUnmounted(() => {
 }
 
 .orbit-scene-planet-face,
+.orbit-scene-glows,
 .orbit-scene-svg {
   position: absolute;
   inset: 0;
@@ -556,9 +572,14 @@ onUnmounted(() => {
   overflow: visible;
 }
 
+.orbit-scene-glows,
 .orbit-scene-svg {
   z-index: 1;
   pointer-events: none;
+}
+
+.orbit-scene-glows {
+  will-change: transform;
 }
 
 .orbit-scene-target {
