@@ -114,6 +114,8 @@ async function onFlashcardSetChanged(setId: number): Promise<boolean> {
 watch(flashcardSet, (newVal) => {
   if (newVal) {
     flashcardSetName.value = newVal.name
+  } else if (flashcardSetStore.isNoFlashcardSets) {
+    flashcardSetName.value = ''
   }
 })
 
