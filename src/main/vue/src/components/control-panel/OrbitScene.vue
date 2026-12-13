@@ -18,6 +18,188 @@
     </button>
     <!-- between the sky and the svg: behind the planet and everything in orbit -->
     <Starfield ref="stars" twinkle :density="90" :star-size="1.5" />
+    <!-- the planet is under everything in orbit. The parallax moves its layer whole -->
+    <div v-if="geometry" ref="planetLayer" class="orbit-scene-planet-layer">
+      <!-- drawn once: its craters are never painted again -->
+      <svg
+        class="orbit-scene-planet-surface"
+        :viewBox="`0 0 ${geometry.width} ${geometry.height}`"
+      >
+        <defs>
+          <!-- the light it sheds, fading out far into space -->
+          <radialGradient
+            id="orbit-scene-glow-planet"
+            gradientUnits="userSpaceOnUse"
+            :cx="geometry.cx"
+            :cy="geometry.cy"
+            :r="geometry.R * GLOW"
+          >
+            <stop :offset="1 / GLOW" :stop-color="PLANET.glow" stop-opacity="0.32" />
+            <stop :offset="(1 + (GLOW - 1) * 0.35) / GLOW" :stop-color="PLANET.glow" stop-opacity="0.1" />
+            <stop offset="1" :stop-color="PLANET.glow" stop-opacity="0" />
+          </radialGradient>
+          <!-- the face turned to the Sun, which is behind the eye: brightest where it faces
+               us, dimmer towards the rim, where it turns away -->
+          <radialGradient
+            id="orbit-scene-planet"
+            gradientUnits="userSpaceOnUse"
+            :cx="geometry.cx"
+            :cy="geometry.cy"
+            :r="geometry.R"
+          >
+            <stop offset="0.55" :stop-color="PLANET.lit" />
+            <stop offset="1" :stop-color="PLANET.rim" />
+          </radialGradient>
+          <!-- A crater is a hollow lit from the left: its wall nearest the Sun lies in
+               shadow, the far one catches the light. Craters turn with the curve of the
+               planet, so the light falls on each from its own angle: one gradient for each
+               of a few turns, the nearest one serving. -->
+          <linearGradient
+            v-for="(light, b) in CRATER_LIGHTS"
+            :id="`orbit-scene-crater-${b}`"
+            :key="`crater-light-${b}`"
+            :x1="0.5 + 0.5 * light.x"
+            :y1="0.5 + 0.5 * light.y"
+            :x2="0.5 - 0.5 * light.x"
+            :y2="0.5 - 0.5 * light.y"
+          >
+            <stop offset="0" :stop-color="PLANET.night" stop-opacity="0.45" />
+            <stop offset="0.5" :stop-color="PLANET.night" stop-opacity="0.12" />
+            <stop offset="0.75" :stop-color="PLANET.shine" stop-opacity="0" />
+            <stop offset="1" :stop-color="PLANET.shine" stop-opacity="0.25" />
+          </linearGradient>
+          <!-- Moon dust: broad, soft seas of darker dust, flattened along the planet's
+               latitudes as it curves away, and a fine grain over all of it -->
+          <clipPath id="orbit-scene-planet-clip">
+            <circle :cx="geometry.cx" :cy="geometry.cy" :r="geometry.R" />
+          </clipPath>
+          <filter id="orbit-scene-seas" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+            <feTurbulence
+              type="fractalNoise"
+              :baseFrequency="`${DUST.seas / geometry.R} ${(DUST.seas * 2.2) / geometry.R}`"
+              numOctaves="4"
+              :seed="DUST.seed"
+            />
+            <feColorMatrix
+              type="matrix"
+              :values="`0 0 0 0 ${DUST.sea[0]}  0 0 0 0 ${DUST.sea[1]}  0 0 0 0 ${DUST.sea[2]}  4 0 0 0 -1.7`"
+            />
+          </filter>
+          <filter id="orbit-scene-grain" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.8 1.6" numOctaves="2" :seed="DUST.seed + 1" />
+            <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.25" />
+          </filter>
+          <!-- darker towards the edge, where the ball turns away -->
+          <radialGradient
+            id="orbit-scene-limb"
+            gradientUnits="userSpaceOnUse"
+            :cx="geometry.cx"
+            :cy="geometry.cy"
+            :r="geometry.R"
+          >
+            <stop offset="0.9" :stop-color="PLANET.night" stop-opacity="0" />
+            <stop offset="1" :stop-color="PLANET.night" stop-opacity="0.25" />
+          </radialGradient>
+        </defs>
+        <circle
+          :cx="geometry.cx"
+          :cy="geometry.cy"
+          :r="geometry.R * GLOW"
+          fill="url(#orbit-scene-glow-planet)"
+        />
+        <circle
+          :cx="geometry.cx"
+          :cy="geometry.cy"
+          :r="geometry.R"
+          fill="url(#orbit-scene-planet)"
+        />
+        <g clip-path="url(#orbit-scene-planet-clip)">
+          <rect v-bind="dustBox(geometry)" :opacity="DUST.seaOpacity" filter="url(#orbit-scene-seas)" />
+          <rect v-bind="dustBox(geometry)" :opacity="DUST.grainOpacity" filter="url(#orbit-scene-grain)" />
+        </g>
+        <ellipse
+          v-for="(crater, i) in geometry.craters"
+          :key="`crater-${i}`"
+          :rx="crater.rx"
+          :ry="crater.ry"
+          :transform="`translate(${crater.x} ${crater.y}) rotate(${crater.turn})`"
+          :fill="`url(#orbit-scene-crater-${crater.light})`"
+        />
+        <circle
+          :cx="geometry.cx"
+          :cy="geometry.cy"
+          :r="geometry.R"
+          fill="url(#orbit-scene-limb)"
+        />
+      </svg>
+      <!-- what changes: the light on hover, the call, and the planet to click -->
+      <svg class="orbit-scene-planet-face" :viewBox="`0 0 ${geometry.width} ${geometry.height}`">
+        <defs>
+          <radialGradient
+            id="orbit-scene-glow-lit"
+            gradientUnits="userSpaceOnUse"
+            :cx="geometry.cx"
+            :cy="geometry.cy"
+            :r="geometry.R * GLOW_LIT"
+          >
+            <stop :offset="1 / GLOW_LIT" :stop-color="PLANET.glow" stop-opacity="0.16" />
+            <stop
+              :offset="(1 + (GLOW_LIT - 1) * 0.35) / GLOW_LIT"
+              :stop-color="PLANET.glow"
+              stop-opacity="0.06"
+            />
+            <stop offset="1" :stop-color="PLANET.glow" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient
+            id="orbit-scene-core-lit"
+            gradientUnits="userSpaceOnUse"
+            :cx="geometry.cx"
+            :cy="geometry.cy"
+            :r="geometry.R"
+          >
+            <stop offset="0.7" :stop-color="PLANET.glow" stop-opacity="0" />
+            <stop offset="1" :stop-color="PLANET.glow" stop-opacity="0.08" />
+          </radialGradient>
+          <path id="orbit-scene-call" :d="geometry.call.path" />
+        </defs>
+        <circle
+          class="orbit-scene-lit"
+          :cx="geometry.cx"
+          :cy="geometry.cy"
+          :r="geometry.R * GLOW_LIT"
+          fill="url(#orbit-scene-glow-lit)"
+        />
+        <circle
+          class="orbit-scene-lit"
+          :cx="geometry.cx"
+          :cy="geometry.cy"
+          :r="geometry.R"
+          fill="url(#orbit-scene-core-lit)"
+        />
+        <!-- what a click on the planet does, just above its rim -->
+        <text
+          class="orbit-scene-call"
+          :class="{ 'orbit-scene-call--grown': planetHovered || planetPressed }"
+          :style="{ '--call-size': `${geometry.call.size}px` }">
+          <textPath href="#orbit-scene-call" :startOffset="geometry.call.offset">
+            CREATE A NEW FLASHCARD SET
+          </textPath>
+        </text>
+        <circle
+          class="orbit-scene-planet"
+          :cx="geometry.cx"
+          :cy="geometry.cy"
+          :r="geometry.R"
+          fill="transparent"
+          @click="startJourney"
+          @pointerdown="pressPlanet"
+          @pointerup="releasePlanet"
+          @pointercancel="releasePlanet"
+          @pointerenter="hoverPlanet($event, true)"
+          @pointerleave="hoverPlanet($event, false)"
+        />
+      </svg>
+    </div>
     <svg
       v-if="geometry"
       class="orbit-scene-svg"
@@ -25,59 +207,6 @@
       aria-hidden="true"
     >
       <defs>
-        <radialGradient
-          id="orbit-scene-dawn"
-          gradientUnits="userSpaceOnUse"
-          :cx="geometry.cx"
-          :cy="geometry.cy - geometry.R"
-          :r="geometry.R * 1.1"
-        >
-          <stop offset="0%" stop-color="#4091c9" stop-opacity="0.45" />
-          <stop offset="100%" stop-color="#4091c9" stop-opacity="0" />
-        </radialGradient>
-        <linearGradient
-          id="orbit-scene-planet"
-          gradientUnits="userSpaceOnUse"
-          x1="0"
-          :y1="geometry.cy - geometry.R"
-          x2="0"
-          :y2="geometry.height"
-        >
-          <stop offset="0%" stop-color="#4091c9" />
-          <stop offset="100%" stop-color="#1368aa" />
-        </linearGradient>
-        <radialGradient
-          id="orbit-scene-atmosphere"
-          gradientUnits="userSpaceOnUse"
-          :cx="geometry.cx"
-          :cy="geometry.cy"
-          :r="geometry.R * 1.12"
-        >
-          <stop :offset="1 / 1.12" stop-color="#9dcee2" stop-opacity="0.4" />
-          <stop offset="1" stop-color="#9dcee2" stop-opacity="0" />
-        </radialGradient>
-        <radialGradient
-          id="orbit-scene-atmosphere-lit"
-          gradientUnits="userSpaceOnUse"
-          :cx="geometry.cx"
-          :cy="geometry.cy"
-          :r="geometry.R * 1.16"
-        >
-          <stop :offset="1 / 1.16" stop-color="#9dcee2" stop-opacity="0.2" />
-          <stop offset="1" stop-color="#9dcee2" stop-opacity="0" />
-        </radialGradient>
-        <!-- lit from within: brightest under the rim, fading towards the core -->
-        <radialGradient
-          id="orbit-scene-core-lit"
-          gradientUnits="userSpaceOnUse"
-          :cx="geometry.cx"
-          :cy="geometry.cy"
-          :r="geometry.R"
-        >
-          <stop offset="0.55" stop-color="#9dcee2" stop-opacity="0" />
-          <stop offset="0.92" stop-color="#9dcee2" stop-opacity="0.15" />
-          <stop offset="1" stop-color="#9dcee2" stop-opacity="0.3" />
-        </radialGradient>
         <radialGradient id="orbit-scene-glow">
           <stop offset="0%" stop-color="#9dcee2" stop-opacity="0.45" />
           <stop offset="100%" stop-color="#9dcee2" stop-opacity="0" />
@@ -89,7 +218,6 @@
           :d="orbit.path"
         />
         <path id="orbit-scene-outer-space" :d="geometry.outerSpace.path" />
-        <path id="orbit-scene-call" :d="geometry.call.path" />
       </defs>
 
       <g ref="floaterLayer">
@@ -116,55 +244,6 @@
         <text class="orbit-scene-outer-space" :font-size="geometry.outerSpace.size">
           <textPath href="#orbit-scene-outer-space" :startOffset="geometry.outerSpace.offset">
             OUTER SPACE
-          </textPath>
-        </text>
-      </g>
-
-      <g ref="planetLayer">
-        <!-- bigger than the panel, so a shift never shows its edge -->
-        <rect
-          :x="-PARALLAX"
-          :y="-PARALLAX"
-          :width="geometry.width + PARALLAX * 2"
-          :height="geometry.height + PARALLAX * 2"
-          fill="url(#orbit-scene-dawn)"
-        />
-        <circle
-          :cx="geometry.cx"
-          :cy="geometry.cy"
-          :r="geometry.R * 1.12"
-          fill="url(#orbit-scene-atmosphere)"
-        />
-        <circle
-          class="orbit-scene-atmosphere-lit"
-          :cx="geometry.cx"
-          :cy="geometry.cy"
-          :r="geometry.R * 1.16"
-          fill="url(#orbit-scene-atmosphere-lit)"
-        />
-        <circle
-          class="orbit-scene-planet"
-          :cx="geometry.cx"
-          :cy="geometry.cy"
-          :r="geometry.R"
-          fill="url(#orbit-scene-planet)"
-          @click="startJourney"
-          @pointerdown="pressPlanet"
-          @pointerup="releasePlanet"
-          @pointercancel="releasePlanet"
-          @pointerenter="hoverPlanet($event, true)"
-          @pointerleave="hoverPlanet($event, false)"
-        />
-        <circle
-          class="orbit-scene-core-lit"
-          :cx="geometry.cx"
-          :cy="geometry.cy"
-          :r="geometry.R"
-          fill="url(#orbit-scene-core-lit)"
-        />
-        <text class="orbit-scene-call" :font-size="geometry.call.size">
-          <textPath href="#orbit-scene-call" :startOffset="geometry.call.offset">
-            CREATE A NEW FLASHCARD SET
           </textPath>
         </text>
       </g>
@@ -215,6 +294,7 @@
 import Starfield from '@/components/common/Starfield.vue'
 import { learningStageArray } from '@/core-logic/stage-logic.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
+import { mulberry32 } from '@/utils/utils.ts'
 import { type ComponentPublicInstance, computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 const COLORS = ['#9dcee2', '#4091c9', '#1368aa', '#033270']
@@ -245,6 +325,79 @@ const LAST_SPEED = 0.01
 // fewer in a narrower one, where outer space is a thin strip
 const FLOATERS = 16
 const FLOATERS_WIDTH = 900
+
+// The planet: scattered with craters, its face turned to the Sun. Its colours: where it
+// faces us and towards its rim, the shadow in its craters and at its very edge, the light
+// on the far walls of its craters, and the light it sheds into space.
+const PLANET = {
+  lit: '#3a68c4',
+  rim: '#1f3f8c',
+  night: '#050c22',
+  shine: '#a9c1ff',
+  glow: '#6aa8ff',
+}
+
+// The dust on its face, like the Moon's: the colour of its darker seas, how many across
+// the planet, how much they show, and how much a fine light grain shows over all of it.
+// Drawn once, so its filters cost nothing while the scene moves.
+const DUST = {
+  sea: [0.05, 0.12, 0.3],
+  seas: 1.4,
+  seaOpacity: 0.6,
+  grainOpacity: 0.12,
+  seed: 7,
+}
+
+// the part of the planet the dust needs to cover: what the panel can show of it, with the
+// parallax's reach to spare
+function dustBox(g: Geometry) {
+  const x = Math.max(g.cx - g.R, -PARALLAX)
+  const y = g.cy - g.R
+  return {
+    x,
+    y,
+    width: Math.min(g.cx + g.R, g.width + PARALLAX) - x,
+    height: Math.min(g.cy + g.R, g.height + PARALLAX) - y,
+  }
+}
+
+// Craters, scattered at random over the whole planet: how many, how wide the biggest are
+// (in planet radii), and the seed of their scatter. Most are small, a few are big.
+const CRATERS = { count: 900, size: 0.09, seed: 11 }
+
+// the Sun, a little to the left of the eye, as each crater turned with the curve of the planet sees it
+const LIGHT = { x: -0.87, y: -0.5 }
+const CRATER_TURNS = 24
+const CRATER_LIGHTS = Array.from({ length: CRATER_TURNS }, (_, b) => {
+  const turn = (b * 2 * Math.PI) / CRATER_TURNS
+  return {
+    x: Math.cos(-turn) * LIGHT.x - Math.sin(-turn) * LIGHT.y,
+    y: Math.sin(-turn) * LIGHT.x + Math.cos(-turn) * LIGHT.y,
+  }
+})
+
+interface Spot {
+  x: number
+  y: number
+  // across the curve and along it, foreshortened as the ball turns away
+  rx: number
+  ry: number
+  // degrees, so the foreshortened side points to the ball's centre
+  turn: number
+}
+
+// A spot on the ball's surface where its normal points (nx, ny, nz), d across: seen face
+// on, it shows as an ellipse squashed towards the centre by how much it faces away.
+function spotOn(cx: number, cy: number, R: number, nx: number, ny: number, nz: number, d: number) {
+  const x = cx + nx * R
+  const y = cy - ny * R
+  const turn = Math.atan2(-nx, -ny)
+  return { x, y, rx: d / 2, ry: Math.max(0.08, nz) * (d / 2), turn: (turn * 180) / Math.PI }
+}
+
+// how far the planet's glow reaches, in planet radii from its centre: at rest, and lit
+const GLOW = 1.3
+const GLOW_LIT = 1.42
 
 // how far the nearest layer, the planet, shifts in px with the pointer at the scene's
 // edge; the layers behind it shift less, by their share of it
@@ -284,6 +437,7 @@ interface Geometry {
   orbits: Orbit[]
   outerSpace: { path: string; offset: number; size: number; y: number }
   call: { path: string; offset: number; size: number }
+  craters: (Spot & { light: number })[]
   cardHeight: number
   floaterHeight: number
   floaters: number
@@ -317,7 +471,7 @@ const scene = ref<HTMLElement>()
 const stars = ref<ComponentPublicInstance>()
 const floaterLayer = ref<SVGGElement>()
 const outerSpaceLayer = ref<SVGGElement>()
-const planetLayer = ref<SVGGElement>()
+const planetLayer = ref<HTMLElement>()
 const orbitEls: (SVGPathElement | undefined)[] = []
 const labelEls: (SVGTextElement | undefined)[] = []
 const width = ref(0)
@@ -460,11 +614,33 @@ const geometry = computed<Geometry | undefined>(() => {
   // outer space is named right in the middle of the panel
   const outerSpace = arc(ellipse(STAGES), W / 2)
 
-  // the call runs just inside the rim, centred over the dome in view: from the panel's
+  // the call runs just above the rim, centred over the dome in view: from the panel's
   // left side to where the planet meets the bottom edge
-  const callSize = Math.min(16, Math.max(11, R * 0.026))
+  const callSize = Math.min(15, Math.max(11, R * 0.024))
   const domeRight = Math.min(W, cx + Math.sqrt(Math.max(0, R * R - (cy - H) ** 2)))
-  const call = arc({ a: R - callSize * 2.2, b: R - callSize * 2.2 }, domeRight / 2)
+  const callRadius = R + callSize * 0.9
+  const call = arc({ a: callRadius, b: callRadius }, domeRight / 2)
+
+  // craters scattered evenly over the planet's area, the same scatter every time; only
+  // those facing the eye and inside the panel are drawn
+  const random = mulberry32(CRATERS.seed)
+  const pad = PARALLAX + CRATERS.size * R
+  const craters = []
+  for (let i = 0; i < CRATERS.count; i++) {
+    const ny = random() * 2 - 1
+    const around = random() * 2 * Math.PI
+    const size = CRATERS.size * (0.15 + 0.85 * random() ** 3)
+    const ring = Math.sqrt(1 - ny * ny)
+    const nx = ring * Math.cos(around)
+    const nz = ring * Math.sin(around)
+    if (nz <= 0.02) continue
+    const x = cx + nx * R
+    const y = cy - ny * R
+    if (x < -pad || x > W + pad || y > H + pad) continue
+    const spot = spotOn(cx, cy, R, nx, ny, nz, size * R)
+    const turn = ((spot.turn % 360) + 360) % 360
+    craters.push({ ...spot, light: Math.round((turn / 360) * CRATER_TURNS) % CRATER_TURNS })
+  }
   const cardHeight = Math.min(30, Math.max(14, R * 0.04))
   return {
     width: W,
@@ -475,6 +651,7 @@ const geometry = computed<Geometry | undefined>(() => {
     orbits,
     outerSpace: { ...outerSpace, size: outerSpaceSize },
     call: { path: call.path, offset: call.offset, size: callSize },
+    craters,
     cardHeight,
     // further away than the last orbit
     floaterHeight: cardHeight * FAR_SCALE * 0.85,
@@ -540,15 +717,19 @@ function drawFloater(g: Geometry, f: Floater, now: number) {
   f.el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${f.turn.toFixed(1)})`)
 }
 
-function drawLayers() {
-  const starsEl = stars.value?.$el as HTMLElement | undefined
-  starsEl?.style.setProperty(
+// an html layer, moved without painting it again
+function move(el: HTMLElement | undefined, by: number) {
+  el?.style.setProperty(
     'transform',
-    `translate(${(-view.x * PARALLAX * DEPTH.stars).toFixed(2)}px, ${(-view.y * PARALLAX * DEPTH.stars).toFixed(2)}px)`,
+    `translate(${(-view.x * by).toFixed(2)}px, ${(-view.y * by).toFixed(2)}px)`,
   )
+}
+
+function drawLayers() {
+  move(stars.value?.$el as HTMLElement | undefined, PARALLAX * DEPTH.stars)
+  move(planetLayer.value, PARALLAX * DEPTH.planet)
   floaterLayer.value?.setAttribute('transform', shift(PARALLAX * DEPTH.floaters))
   outerSpaceLayer.value?.setAttribute('transform', shift(PARALLAX * DEPTH.outerSpace))
-  planetLayer.value?.setAttribute('transform', shift(PARALLAX * DEPTH.planet))
   for (let k = 0; k < STAGES; k++) {
     orbitEls[k]?.setAttribute('transform', shift(orbitShift(k)))
     labelEls[k]?.setAttribute('transform', shift(orbitShift(k)))
@@ -628,8 +809,29 @@ onUnmounted(() => {
   isolation: isolate;
   /* a finger drags the scene around, as a mouse does by hovering; pinching still zooms */
   touch-action: pinch-zoom;
-  /* outer space is the night of the navbar above it, and turns blue towards the planet */
-  background: linear-gradient(to bottom, #1a1f2e 0%, #1a1f2e 25%, #0d2550 65%, #033270 100%);
+  /* outer space is the night of the navbar above it, a little deeper towards the planet */
+  background: linear-gradient(to bottom, #1a1f2e 0%, #1a1f2e 50%, #192238 80%, #1b2a42 100%);
+}
+
+.orbit-scene-planet-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.orbit-scene-planet-surface,
+.orbit-scene-planet-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* a layer of its own: the face changing on hover doesn't paint the surface again */
+.orbit-scene-planet-surface {
+  will-change: transform;
 }
 
 .orbit-scene-svg {
@@ -654,27 +856,16 @@ onUnmounted(() => {
 }
 
 .orbit-scene-planet {
-  stroke: #9dcee2;
-  stroke-opacity: 0.7;
-  stroke-width: 1.5;
-  pointer-events: visiblePainted;
+  pointer-events: fill;
   cursor: pointer;
-  transition: filter 0.6s ease;
 }
 
-.orbit-scene-atmosphere-lit,
-.orbit-scene-core-lit {
+.orbit-scene-lit {
   opacity: 0;
-  pointer-events: none;
   transition: opacity 0.6s ease;
 }
 
-.orbit-scene--lit .orbit-scene-planet {
-  filter: brightness(1.04);
-}
-
-.orbit-scene--lit .orbit-scene-atmosphere-lit,
-.orbit-scene--lit .orbit-scene-core-lit {
+.orbit-scene--lit .orbit-scene-lit {
   opacity: 1;
 }
 
@@ -683,14 +874,21 @@ onUnmounted(() => {
   fill-opacity: 0.7;
   font-family: var(--button--font-family);
   font-weight: 700;
+  font-size: var(--call-size);
   letter-spacing: 0.2em;
   text-anchor: middle;
-  pointer-events: none;
-  transition: fill-opacity 0.6s ease;
+  transition:
+    fill-opacity 0.6s ease,
+    font-size 0.6s ease;
 }
 
 .orbit-scene--lit .orbit-scene-call {
   fill-opacity: 1;
+}
+
+/* it grows in place: its arc stays put and the letters widen along it */
+.orbit-scene-call--grown {
+  font-size: calc(var(--call-size) * 1.15);
 }
 
 .orbit-scene-orbit {
@@ -709,18 +907,11 @@ onUnmounted(() => {
 
 .orbit-scene-outer-space {
   fill: #4091c9;
-  fill-opacity: 0.4;
+  fill-opacity: 0.2;
   font-family: var(--main--font-family);
   font-weight: 800;
   letter-spacing: 0.16em;
   text-anchor: middle;
-  animation: orbit-scene-breathe 9s ease-in-out infinite;
-}
-
-@keyframes orbit-scene-breathe {
-  50% {
-    opacity: 0.55;
-  }
 }
 
 .orbit-scene-card {
