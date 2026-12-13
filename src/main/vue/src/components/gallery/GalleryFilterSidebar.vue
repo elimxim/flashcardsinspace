@@ -1,8 +1,8 @@
 <template>
-  <SideBar ref="sidebar" v-model:expanded="expanded" title="FILTERS">
+  <Sidebar ref="sidebar" v-model:expanded="expanded" title="FILTERS">
     <template #left>
       <AwesomeButton
-        icon="fa-regular fa-circle-xmark"
+        icon="fa-solid fa-filter-circle-xmark"
         class="control-bar-button"
         tooltip="Clear Filters"
         tooltip-position="bottom-right"
@@ -22,22 +22,34 @@
       <SidebarPartition />
       <DueFilter v-model:filter="filter" :counts="counts" />
       <SidebarPartition />
-      <SpecialStageFilter v-model:filter="filter" :stage="specialStages.WAITING_ROOM" :counts="counts" />
-      <SpecialStageFilter v-model:filter="filter" :stage="specialStages.ATTEMPTED" :counts="counts" />
+      <SpecialStageFilter
+        v-model:filter="filter"
+        :stage="specialStages.WAITING_ROOM"
+        :counts="counts"
+      />
+      <SpecialStageFilter
+        v-model:filter="filter"
+        :stage="specialStages.ATTEMPTED"
+        :counts="counts"
+      />
       <SidebarPartition />
       <LearningStagesFilter v-model:filter="filter" :counts="counts" />
       <SidebarPartition />
-      <SpecialStageFilter v-model:filter="filter" :stage="specialStages.OUTER_SPACE" :counts="counts" />
+      <SpecialStageFilter
+        v-model:filter="filter"
+        :stage="specialStages.OUTER_SPACE"
+        :counts="counts"
+      />
       <SidebarPartition />
       <MediaFilter v-model:filter="filter" :counts="counts" />
       <SidebarPartition />
       <ClearFiltersButton v-model:filter="filter" />
     </div>
-  </SideBar>
+  </Sidebar>
 </template>
 
 <script setup lang="ts">
-import SideBar from '@/components/common/SideBar.vue'
+import Sidebar from '@/components/common/Sidebar.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import ZoomSlider from '@/components/gallery/sidebar/ZoomSlider.vue'
 import SidebarPartition from '@/components/gallery/sidebar/SidebarPartition.vue'
@@ -66,7 +78,7 @@ defineProps<{
   hasSelection: boolean
 }>()
 
-const sidebar = ref<InstanceType<typeof SideBar>>()
+const sidebar = ref<InstanceType<typeof Sidebar>>()
 const isOverlay = computed(() => sidebar.value?.isOverlay ?? false)
 
 function clear() {

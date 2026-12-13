@@ -1,5 +1,5 @@
 <template>
-  <SideBar ref="sidebar" v-model:expanded="controlPanelSidebarExpandedCookie" title="FLASHCARD SETS">
+  <Sidebar ref="sidebar" v-model:expanded="controlPanelSidebarExpandedCookie" title="FLASHCARD SETS">
     <template #left>
       <AwesomeButton
         icon="fa-solid fa-plus"
@@ -15,11 +15,11 @@
         <FlashcardSetListSkeleton />
       </template>
     </DeferredLoading>
-  </SideBar>
+  </Sidebar>
 </template>
 
 <script setup lang="ts">
-import SideBar from '@/components/common/SideBar.vue'
+import Sidebar from '@/components/common/Sidebar.vue'
 import DeferredLoading from '@/components/common/DeferredLoading.vue'
 import FlashcardSetList from '@/components/control-panel/FlashcardSetList.vue'
 import FlashcardSetListSkeleton from '@/components/control-panel/FlashcardSetListSkeleton.vue'
@@ -39,7 +39,7 @@ const toggleStore = useToggleStore()
 const languageStore = useLanguageStore()
 const flashcardSetStore = useFlashcardSetStore()
 
-const sidebar = ref<InstanceType<typeof SideBar>>()
+const sidebar = ref<InstanceType<typeof Sidebar>>()
 const isOverlay = computed(() => sidebar.value?.isOverlay ?? false)
 
 const flashcardSetListAwaitCond = () =>

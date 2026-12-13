@@ -1,6 +1,6 @@
 <template>
   <div class="gallery">
-    <GalleryFilterSideBar
+    <GalleryFilterSidebar
       ref="sidebar"
       v-model:filter="filter"
       v-model:expanded="gallerySidebarExpandedCookie"
@@ -45,7 +45,7 @@
 <script setup lang="ts">
 import ControlBar from '@/components/ControlBar.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
-import GalleryFilterSideBar from '@/components/gallery/GalleryFilterSideBar.vue'
+import GalleryFilterSidebar from '@/components/gallery/GalleryFilterSidebar.vue'
 import FlashcardsViewer from '@/components/gallery/FlashcardsViewer.vue'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
@@ -77,7 +77,7 @@ watch(selectedIds, (ids) => {
   }
 })
 
-const sidebar = ref<InstanceType<typeof GalleryFilterSideBar>>()
+const sidebar = ref<InstanceType<typeof GalleryFilterSidebar>>()
 const isSidebarOverlay = computed(() => sidebar.value?.isOverlay ?? false)
 
 const title = computed(() => flashcardSet.value?.name ?? '')
