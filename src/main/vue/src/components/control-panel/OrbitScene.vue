@@ -5,6 +5,7 @@
     :class="{ 'orbit-scene--lit': lit }"
     @pointermove="aim"
     @pointerleave="pointer = { x: 0, y: 0 }"
+    @pointercancel="pointer = { x: 0, y: 0 }"
   >
     <h2 class="orbit-scene-hidden">No flashcard sets yet. Create one to start your journey.</h2>
     <button
@@ -52,7 +53,7 @@
           :cy="geometry.cy"
           :r="geometry.R * 1.12"
         >
-          <stop :offset="1 / 1.12" stop-color="#9dcee2" stop-opacity="0.55" />
+          <stop :offset="1 / 1.12" stop-color="#9dcee2" stop-opacity="0.4" />
           <stop offset="1" stop-color="#9dcee2" stop-opacity="0" />
         </radialGradient>
         <radialGradient
@@ -60,39 +61,27 @@
           gradientUnits="userSpaceOnUse"
           :cx="geometry.cx"
           :cy="geometry.cy"
-          :r="geometry.R * 1.3"
+          :r="geometry.R * 1.16"
         >
-          <stop :offset="1 / 1.3" stop-color="#9dcee2" stop-opacity="0.8" />
-          <stop :offset="1.1 / 1.3" stop-color="#4091c9" stop-opacity="0.35" />
-          <stop offset="1" stop-color="#4091c9" stop-opacity="0" />
+          <stop :offset="1 / 1.16" stop-color="#9dcee2" stop-opacity="0.2" />
+          <stop offset="1" stop-color="#9dcee2" stop-opacity="0" />
+        </radialGradient>
+        <!-- lit from within: brightest under the rim, fading towards the core -->
+        <radialGradient
+          id="orbit-scene-core-lit"
+          gradientUnits="userSpaceOnUse"
+          :cx="geometry.cx"
+          :cy="geometry.cy"
+          :r="geometry.R"
+        >
+          <stop offset="0.55" stop-color="#9dcee2" stop-opacity="0" />
+          <stop offset="0.92" stop-color="#9dcee2" stop-opacity="0.15" />
+          <stop offset="1" stop-color="#9dcee2" stop-opacity="0.3" />
         </radialGradient>
         <radialGradient id="orbit-scene-glow">
           <stop offset="0%" stop-color="#9dcee2" stop-opacity="0.45" />
           <stop offset="100%" stop-color="#9dcee2" stop-opacity="0" />
         </radialGradient>
-        <!-- the name of outer space is dim, and fades out towards the dark above it -->
-        <linearGradient
-          id="orbit-scene-dissolve"
-          gradientUnits="userSpaceOnUse"
-          x1="0"
-          :y1="geometry.outerSpace.y"
-          x2="0"
-          :y2="geometry.outerSpace.y - geometry.outerSpace.size * 1.1"
-        >
-          <stop offset="0%" stop-color="#4091c9" stop-opacity="0.6" />
-          <stop offset="55%" stop-color="#1368aa" stop-opacity="0.35" />
-          <stop offset="100%" stop-color="#1368aa" stop-opacity="0" />
-        </linearGradient>
-        <!-- and the dark eats into its letters: grain knocks holes in them -->
-        <filter id="orbit-scene-erode">
-          <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" />
-          <feColorMatrix
-            type="matrix"
-            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.45"
-            result="grain"
-          />
-          <feComposite in="SourceGraphic" in2="grain" operator="in" />
-        </filter>
         <path
           v-for="(orbit, k) in geometry.orbits"
           :id="`orbit-scene-orbit-${k}`"
@@ -100,6 +89,7 @@
           :d="orbit.path"
         />
         <path id="orbit-scene-outer-space" :d="geometry.outerSpace.path" />
+        <path id="orbit-scene-call" :d="geometry.call.path" />
       </defs>
 
       <g ref="floaterLayer">
@@ -123,11 +113,7 @@
       </g>
 
       <g ref="outerSpaceLayer">
-        <text
-          class="orbit-scene-outer-space"
-          :font-size="geometry.outerSpace.size"
-          filter="url(#orbit-scene-erode)"
-        >
+        <text class="orbit-scene-outer-space" :font-size="geometry.outerSpace.size">
           <textPath href="#orbit-scene-outer-space" :startOffset="geometry.outerSpace.offset">
             OUTER SPACE
           </textPath>
@@ -137,10 +123,10 @@
       <g ref="planetLayer">
         <!-- bigger than the panel, so a shift never shows its edge -->
         <rect
-          :x="-PARALLAX.planet"
-          :y="-PARALLAX.planet"
-          :width="geometry.width + PARALLAX.planet * 2"
-          :height="geometry.height + PARALLAX.planet * 2"
+          :x="-PARALLAX"
+          :y="-PARALLAX"
+          :width="geometry.width + PARALLAX * 2"
+          :height="geometry.height + PARALLAX * 2"
           fill="url(#orbit-scene-dawn)"
         />
         <circle
@@ -153,7 +139,7 @@
           class="orbit-scene-atmosphere-lit"
           :cx="geometry.cx"
           :cy="geometry.cy"
-          :r="geometry.R * 1.3"
+          :r="geometry.R * 1.16"
           fill="url(#orbit-scene-atmosphere-lit)"
         />
         <circle
@@ -162,10 +148,25 @@
           :cy="geometry.cy"
           :r="geometry.R"
           fill="url(#orbit-scene-planet)"
-          @click="toggleStore.toggleFlashcardSetCreationInPlace()"
-          @pointerenter="planetHovered = true"
-          @pointerleave="planetHovered = false"
+          @click="startJourney"
+          @pointerdown="pressPlanet"
+          @pointerup="releasePlanet"
+          @pointercancel="releasePlanet"
+          @pointerenter="hoverPlanet($event, true)"
+          @pointerleave="hoverPlanet($event, false)"
         />
+        <circle
+          class="orbit-scene-core-lit"
+          :cx="geometry.cx"
+          :cy="geometry.cy"
+          :r="geometry.R"
+          fill="url(#orbit-scene-core-lit)"
+        />
+        <text class="orbit-scene-call" :font-size="geometry.call.size">
+          <textPath href="#orbit-scene-call" :startOffset="geometry.call.offset">
+            CREATE A NEW FLASHCARD SET
+          </textPath>
+        </text>
       </g>
 
       <path
@@ -245,15 +246,16 @@ const LAST_SPEED = 0.01
 const FLOATERS = 16
 const FLOATERS_WIDTH = 900
 
-// how far a layer shifts, in px, with the pointer at the scene's edge: the further back,
-// the less
-const PARALLAX = {
-  stars: 4,
-  floaters: 8,
-  outerSpace: 6,
-  farOrbit: 10,
-  nearOrbit: 22,
-  planet: 30,
+// how far the nearest layer, the planet, shifts in px with the pointer at the scene's
+// edge; the layers behind it shift less, by their share of it
+const PARALLAX = 48
+const DEPTH = {
+  stars: 0.1,
+  floaters: 0.2,
+  outerSpace: 0.16,
+  farOrbit: 0.3,
+  nearOrbit: 0.7,
+  planet: 1,
 }
 
 interface Ellipse {
@@ -281,6 +283,7 @@ interface Geometry {
   R: number
   orbits: Orbit[]
   outerSpace: { path: string; offset: number; size: number; y: number }
+  call: { path: string; offset: number; size: number }
   cardHeight: number
   floaterHeight: number
   floaters: number
@@ -322,16 +325,57 @@ const height = ref(0)
 
 // the planet lights up when the journey is about to start
 const planetHovered = ref(false)
+const planetPressed = ref(false)
 const focused = ref(false)
-const lit = computed(() => planetHovered.value || focused.value || toggleStore.newFlashcardSetHovered)
+const lit = computed(
+  () =>
+    planetHovered.value ||
+    planetPressed.value ||
+    focused.value ||
+    toggleStore.newFlashcardSetHovered,
+)
+
+// a touch has no hover: the planet lights up under the finger and stays lit a moment
+// after, and the modal waits for the glow to show
+const TAP_GLOW_MS = 700
+const TAP_OPEN_DELAY_MS = 350
+let pressedBy = ''
+let glowTimer = 0
+let openTimer = 0
+
+function hoverPlanet(event: PointerEvent, hovered: boolean) {
+  if (event.pointerType === 'mouse') planetHovered.value = hovered
+}
+
+function pressPlanet(event: PointerEvent) {
+  pressedBy = event.pointerType
+  if (pressedBy === 'mouse') return
+  clearTimeout(glowTimer)
+  planetPressed.value = true
+}
+
+function releasePlanet() {
+  clearTimeout(glowTimer)
+  glowTimer = window.setTimeout(() => (planetPressed.value = false), TAP_GLOW_MS)
+}
+
+function startJourney() {
+  if (pressedBy === 'mouse' || reducedMotion.matches) {
+    toggleStore.toggleFlashcardSetCreationInPlace()
+    return
+  }
+  clearTimeout(openTimer)
+  openTimer = window.setTimeout(() => toggleStore.toggleFlashcardSetCreationInPlace(), TAP_OPEN_DELAY_MS)
+}
 
 // the pointer against the scene's center, -1..1 each way, and where the layers are on
 // their way to it
 const pointer = ref({ x: 0, y: 0 })
 const view = { x: 0, y: 0 }
 
+// a mouse moves the scene by hovering, a finger by dragging across it
 function aim(event: PointerEvent) {
-  if (event.pointerType !== 'mouse' || !scene.value) return
+  if (!scene.value) return
   const box = scene.value.getBoundingClientRect()
   pointer.value = {
     x: ((event.clientX - box.left) / box.width) * 2 - 1,
@@ -345,7 +389,7 @@ function shift(by: number): string {
 }
 
 function orbitShift(k: number): number {
-  return PARALLAX.nearOrbit + (PARALLAX.farOrbit - PARALLAX.nearOrbit) * depth(k)
+  return PARALLAX * (DEPTH.nearOrbit + (DEPTH.farOrbit - DEPTH.nearOrbit) * depth(k))
 }
 
 // share of the way from the nearest orbit (0) to the furthest one (1)
@@ -415,6 +459,12 @@ const geometry = computed<Geometry | undefined>(() => {
 
   // outer space is named right in the middle of the panel
   const outerSpace = arc(ellipse(STAGES), W / 2)
+
+  // the call runs just inside the rim, centred over the dome in view: from the panel's
+  // left side to where the planet meets the bottom edge
+  const callSize = Math.min(16, Math.max(11, R * 0.026))
+  const domeRight = Math.min(W, cx + Math.sqrt(Math.max(0, R * R - (cy - H) ** 2)))
+  const call = arc({ a: R - callSize * 2.2, b: R - callSize * 2.2 }, domeRight / 2)
   const cardHeight = Math.min(30, Math.max(14, R * 0.04))
   return {
     width: W,
@@ -424,6 +474,7 @@ const geometry = computed<Geometry | undefined>(() => {
     R,
     orbits,
     outerSpace: { ...outerSpace, size: outerSpaceSize },
+    call: { path: call.path, offset: call.offset, size: callSize },
     cardHeight,
     // further away than the last orbit
     floaterHeight: cardHeight * FAR_SCALE * 0.85,
@@ -493,11 +544,11 @@ function drawLayers() {
   const starsEl = stars.value?.$el as HTMLElement | undefined
   starsEl?.style.setProperty(
     'transform',
-    `translate(${(-view.x * PARALLAX.stars).toFixed(2)}px, ${(-view.y * PARALLAX.stars).toFixed(2)}px)`,
+    `translate(${(-view.x * PARALLAX * DEPTH.stars).toFixed(2)}px, ${(-view.y * PARALLAX * DEPTH.stars).toFixed(2)}px)`,
   )
-  floaterLayer.value?.setAttribute('transform', shift(PARALLAX.floaters))
-  outerSpaceLayer.value?.setAttribute('transform', shift(PARALLAX.outerSpace))
-  planetLayer.value?.setAttribute('transform', shift(PARALLAX.planet))
+  floaterLayer.value?.setAttribute('transform', shift(PARALLAX * DEPTH.floaters))
+  outerSpaceLayer.value?.setAttribute('transform', shift(PARALLAX * DEPTH.outerSpace))
+  planetLayer.value?.setAttribute('transform', shift(PARALLAX * DEPTH.planet))
   for (let k = 0; k < STAGES; k++) {
     orbitEls[k]?.setAttribute('transform', shift(orbitShift(k)))
     labelEls[k]?.setAttribute('transform', shift(orbitShift(k)))
@@ -560,6 +611,8 @@ onMounted(() => {
 
 onUnmounted(() => {
   cancelAnimationFrame(frame)
+  clearTimeout(glowTimer)
+  clearTimeout(openTimer)
   resizeObserver.disconnect()
 })
 </script>
@@ -573,7 +626,10 @@ onUnmounted(() => {
   min-height: 360px;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(to bottom, #010916 0%, #021631 45%, #033270 100%);
+  /* a finger drags the scene around, as a mouse does by hovering; pinching still zooms */
+  touch-action: pinch-zoom;
+  /* outer space is the night of the navbar above it, and turns blue towards the planet */
+  background: linear-gradient(to bottom, #1a1f2e 0%, #1a1f2e 25%, #0d2550 65%, #033270 100%);
 }
 
 .orbit-scene-svg {
@@ -606,17 +662,35 @@ onUnmounted(() => {
   transition: filter 0.6s ease;
 }
 
-.orbit-scene-atmosphere-lit {
+.orbit-scene-atmosphere-lit,
+.orbit-scene-core-lit {
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.6s ease;
 }
 
 .orbit-scene--lit .orbit-scene-planet {
-  filter: brightness(1.2);
+  filter: brightness(1.04);
 }
 
-.orbit-scene--lit .orbit-scene-atmosphere-lit {
+.orbit-scene--lit .orbit-scene-atmosphere-lit,
+.orbit-scene--lit .orbit-scene-core-lit {
   opacity: 1;
+}
+
+.orbit-scene-call {
+  fill: #f5f5f5;
+  fill-opacity: 0.7;
+  font-family: var(--button--font-family);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-anchor: middle;
+  pointer-events: none;
+  transition: fill-opacity 0.6s ease;
+}
+
+.orbit-scene--lit .orbit-scene-call {
+  fill-opacity: 1;
 }
 
 .orbit-scene-orbit {
@@ -634,7 +708,8 @@ onUnmounted(() => {
 }
 
 .orbit-scene-outer-space {
-  fill: url(#orbit-scene-dissolve);
+  fill: #4091c9;
+  fill-opacity: 0.4;
   font-family: var(--main--font-family);
   font-weight: 800;
   letter-spacing: 0.16em;
