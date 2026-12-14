@@ -5,12 +5,14 @@ import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
+import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.spyk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -25,15 +27,16 @@ private const val SET_ID = 1L
 private const val OTHER_SET_ID = 2L
 
 class FlashcardLaunchServiceTest {
-    private val flashcardSetService = mockk<FlashcardSetService>(relaxed = true)
     private val flashcardSetInitService = mockk<FlashcardSetInitService>(relaxed = true)
     private val flashcardRepository = mockk<FlashcardRepository>()
     private val transactionManager = mockk<PlatformTransactionManager>(relaxed = true)
+    // real checks on the flashcards; the set lookup is stubbed below
+    private val verificationService = spyk(VerificationService(mockk(), flashcardRepository))
 
     private val service = FlashcardLaunchService(
-        flashcardSetService = flashcardSetService,
         flashcardSetInitService = flashcardSetInitService,
         flashcardRepository = flashcardRepository,
+        verificationService = verificationService,
         transactionManager = transactionManager,
     )
 
@@ -45,7 +48,7 @@ class FlashcardLaunchServiceTest {
 
     @BeforeEach
     fun setUp() {
-        every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
+        every { verificationService.getVerifiedFlashcardSet(user, SET_ID) } returns flashcardSet
         every { flashcardRepository.saveAll(any<Iterable<Flashcard>>()) } answers {
             firstArg<Iterable<Flashcard>>().toList()
         }
@@ -149,7 +152,7 @@ class FlashcardLaunchServiceTest {
 
     @Test
     fun `should launch nothing in a suspended set`() {
-        every { flashcardSetService.verifyNotSuspended(flashcardSet) } throws
+        every { flashcardSet.verifyNotSuspended() } throws
                 HttpBadRequestException(ApiErrorCode.FSS400, "suspended")
         givenFlashcards(flashcard(10L))
 

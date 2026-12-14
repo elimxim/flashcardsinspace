@@ -9,6 +9,7 @@ import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRe
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkCreationRequest
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkRemovalRequest
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkUpdateRequest
@@ -29,6 +30,7 @@ import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.spyk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -41,7 +43,6 @@ private const val SET_ID = 1L
 private const val OTHER_SET_ID = 2L
 
 class FlashcardServiceTest {
-    private val flashcardSetService = mockk<FlashcardSetService>(relaxed = true)
     private val flashcardRepository = mockk<FlashcardRepository>(relaxed = true)
     private val flashcardAudioRepository = mockk<FlashcardAudioRepository>(relaxed = true)
     private val flashcardPictureRepository = mockk<FlashcardPictureRepository>(relaxed = true)
@@ -49,9 +50,10 @@ class FlashcardServiceTest {
     private val requestValidator = mockk<RequestValidator>()
     private val reviewSessionService = mockk<ReviewSessionService>()
     private val flashcardLaunchService = mockk<FlashcardLaunchService>()
+    // real checks on the flashcards; the set lookup is stubbed below
+    private val verificationService = spyk(VerificationService(mockk(), flashcardRepository))
 
     private val service = FlashcardService(
-        flashcardSetService = flashcardSetService,
         flashcardRepository = flashcardRepository,
         flashcardAudioRepository = flashcardAudioRepository,
         flashcardPictureRepository = flashcardPictureRepository,
@@ -59,6 +61,7 @@ class FlashcardServiceTest {
         requestValidator = requestValidator,
         flashcardLaunchService = flashcardLaunchService,
         reviewSessionService = reviewSessionService,
+        verificationService = verificationService,
     )
 
     private val user = mockk<User>(relaxed = true) {
@@ -69,7 +72,7 @@ class FlashcardServiceTest {
 
     @BeforeEach
     fun setUp() {
-        every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
+        every { verificationService.getVerifiedFlashcardSet(user, SET_ID) } returns flashcardSet
         every { flashcardRepository.save(any<Flashcard>()) } answers { firstArg() }
         every { flashcardRepository.saveAll(any<Iterable<Flashcard>>()) } answers {
             firstArg<Iterable<Flashcard>>().toList()
@@ -170,7 +173,7 @@ class FlashcardServiceTest {
 
         @Test
         fun `should change nothing when a review change hits a suspended set`() {
-            every { flashcardSetService.verifyNotSuspended(flashcardSet) } throws
+            every { flashcardSet.verifyNotSuspended() } throws
                     HttpBadRequestException(ApiErrorCode.FSS400, "suspended")
             givenFlashcards(flashcard(10L), flashcard(11L))
             givenUpdates(
@@ -187,7 +190,7 @@ class FlashcardServiceTest {
 
         @Test
         fun `should allow text changes in a suspended set`() {
-            every { flashcardSetService.verifyNotSuspended(flashcardSet) } throws
+            every { flashcardSet.verifyNotSuspended() } throws
                     HttpBadRequestException(ApiErrorCode.FSS400, "suspended")
             givenFlashcards(flashcard(10L))
             givenUpdates(10L to ValidFlashcardUpdateRequest(frontSide = "new front"))
