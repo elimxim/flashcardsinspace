@@ -27,19 +27,22 @@
           />
         </template>
       </ControlBar>
-      <div class="control-panel-content scrollbar-hidden">
+      <div
+        class="control-panel-content scrollbar-hidden"
+        :class="{ 'control-panel-content--padding': flashcardSet }"
+      >
         <KineticRingSpinner v-if="resolvedLoading" />
-        <OrbitScene
-          v-else-if="!loadingStarted && !flashcardSet"
-          class="control-orbit-scene"
-          :lit="toggleStore.newFlashcardSetHovered"
-          @launch="toggleStore.toggleFlashcardSetCreationInPlace()"
-        />
-        <WidgetBoard
-          v-else-if="!loadingStarted"
-          class="control-widget-board"
-          :show-info-bar="controlPanelSidebarExpandedCookie && !isSidebarOverlay"
-        />
+        <template v-else-if="!loadingStarted">
+          <WidgetBoard
+            v-if="flashcardSet"
+            :show-info-bar="controlPanelSidebarExpandedCookie && !isSidebarOverlay"
+          />
+          <OrbitScene
+            v-else
+            :lit="toggleStore.newFlashcardSetHovered"
+            @launch="toggleStore.toggleFlashcardSetCreationInPlace()"
+          />
+        </template>
       </div>
     </div>
   </div>
@@ -161,11 +164,7 @@ onMounted(async () => {
   overscroll-behavior: contain;
 }
 
-.control-orbit-scene {
-  flex: 1;
-}
-
-.control-widget-board {
+.control-panel-content--padding {
   padding: 14px 10px 10px 10px;
 }
 </style>
