@@ -6,12 +6,11 @@ import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.util.addQuizMetadata
 import com.github.elimxim.flashcardsinspace.util.addSelectedMetadata
 import com.github.elimxim.flashcardsinspace.util.updateQuizMetadata
+import com.github.elimxim.flashcardsinspace.util.verifyUserHasAccess
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpUnprocessableEntityException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -33,7 +32,7 @@ class ReviewSessionService(
         log.info("Creating a new review session for set $setId")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSetService.verifyUserHasAccess(user, flashcardSet)
+        flashcardSet.verifyUserHasAccess(user)
 
         val validRequest = requestValidator.validate(request)
         val session = createNewReviewSession(flashcardSet, validRequest)
@@ -51,7 +50,7 @@ class ReviewSessionService(
         log.info("Updating review session $id for set $setId")
         user.checkVerified()
         val session = getEntity(id)
-        flashcardSetService.verifyUserHasAccess(user, session.flashcardSet)
+        session.flashcardSet.verifyUserHasAccess(user)
 
         val validRequest = requestValidator.validate(request)
         val changed = mergeReviewSession(session, validRequest)
@@ -102,7 +101,7 @@ class ReviewSessionService(
         log.info("Creating a child review session of $parentId for set $setId")
         user.checkVerified()
         val parentSession = getEntity(parentId)
-        flashcardSetService.verifyUserHasAccess(user, parentSession.flashcardSet)
+        parentSession.flashcardSet.verifyUserHasAccess(user)
 
         val validRequest = requestValidator.validate(request)
         if (validRequest.type != parentSession.type) {
@@ -133,7 +132,7 @@ class ReviewSessionService(
         log.info("Getting review session $id for set $setId")
         user.checkVerified()
         val session = getEntity(id)
-        flashcardSetService.verifyUserHasAccess(user, session.flashcardSet)
+        session.flashcardSet.verifyUserHasAccess(user)
         return session.toDto()
     }
 
@@ -142,7 +141,7 @@ class ReviewSessionService(
         log.info("Getting latest uncompleted review session for set $setId")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSetService.verifyUserHasAccess(user, flashcardSet)
+        flashcardSet.verifyUserHasAccess(user)
         val latestUncompletedSession = reviewSessionRepository
             .findLatestQuizSessionWithoutChildren(setId, 30)
             .filter {

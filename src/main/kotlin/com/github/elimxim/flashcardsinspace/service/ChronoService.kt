@@ -6,6 +6,8 @@ import com.github.elimxim.flashcardsinspace.entity.repository.DayStreakRepositor
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSetRepository
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.util.trimOneLine
+import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
+import com.github.elimxim.flashcardsinspace.util.verifyUserHasAccess
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
@@ -37,7 +39,7 @@ class ChronoService(
         log.info("Syncing chronodays for flashcard set $setId, timezone: ${user.timezone}")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSetService.verifyUserHasAccess(user, flashcardSet)
+        flashcardSet.verifyUserHasAccess(user)
 
         val datetimeInUserZone = ZonedDateTime.now(ZoneId.of(user.timezone))
         val currDate = datetimeInUserZone.toLocalDate()
@@ -85,8 +87,8 @@ class ChronoService(
         log.info("Syncing day $day for flashcard set $setId")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSetService.verifyUserHasAccess(user, flashcardSet)
-        flashcardSetService.verifyNotSuspended(flashcardSet)
+        flashcardSet.verifyUserHasAccess(user)
+        flashcardSet.verifyNotSuspended()
 
         if (flashcardSet.isNotStarted()) {
             throw HttpBadRequestException(ApiErrorCode.FSI400, "Flashcard set $setId is not started")
@@ -159,8 +161,8 @@ class ChronoService(
         log.info("Bulk updating chronodays for flashcard set $setId")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSetService.verifyUserHasAccess(user, flashcardSet)
-        flashcardSetService.verifyNotSuspended(flashcardSet)
+        flashcardSet.verifyUserHasAccess(user)
+        flashcardSet.verifyNotSuspended()
         val validRequest = requestValidator.validate(request)
 
         val chronodaysToUpdate = flashcardSet.chronodays

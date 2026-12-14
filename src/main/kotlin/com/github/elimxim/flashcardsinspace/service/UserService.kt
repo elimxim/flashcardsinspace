@@ -3,6 +3,7 @@ package com.github.elimxim.flashcardsinspace.service
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
 import com.github.elimxim.flashcardsinspace.security.maskSecret
+import com.github.elimxim.flashcardsinspace.service.task.UserTaskService
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.UserDto
 import com.github.elimxim.flashcardsinspace.web.dto.UserTimezoneUpdateRequest
@@ -24,6 +25,7 @@ class UserService(
     private val userRepository: UserRepository,
     private val requestValidator: RequestValidator,
     private val languageService: LanguageService,
+    private val userTaskService: UserTaskService,
 ) {
     @Transactional(readOnly = true)
     fun getEntity(email: String): User {
@@ -54,7 +56,8 @@ class UserService(
     fun updateTimezone(user: User, request: UserTimezoneUpdateRequest): UserDto {
         val validRequest = requestValidator.validate(request)
         val updatedUser = if (user.changeTimezone(validRequest.timezone)) {
-            userRepository.save(user)
+            // the principal is detached: reschedule once the new timezone is merged into the session
+            userRepository.save(user).also { userTaskService.rescheduleAll(it) }
         } else user
         return updatedUser.toDto()
     }

@@ -4,6 +4,7 @@ import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSetRepository
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.util.trimOneLine
+import com.github.elimxim.flashcardsinspace.util.verifyUserHasAccess
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetSuspendResponse
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toDto
@@ -28,7 +29,7 @@ class FlashcardSetSuspendService(
         log.info("Suspending flashcard set $id")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(id)
-        flashcardSetService.verifyUserHasAccess(user, flashcardSet)
+        flashcardSet.verifyUserHasAccess(user)
         val validRequest = requestValidator.validate(request)
 
         if (flashcardSet.isSuspended()) {

@@ -3,10 +3,9 @@ package com.github.elimxim.flashcardsinspace.service
 import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.entity.repository.*
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.util.verifyUserHasAccess
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpForbiddenException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -28,6 +27,8 @@ class FlashcardSetService(
     private val languageService: LanguageService,
     private val requestValidator: RequestValidator,
     private val reviewSessionRepository: ReviewSessionRepository,
+    private val userTaskRepository: UserTaskRepository,
+    private val userTaskRunRepository: UserTaskRunRepository,
 ) {
     @Transactional(readOnly = true)
     fun getAll(user: User): List<FlashcardSetDto> {
@@ -59,7 +60,7 @@ class FlashcardSetService(
         log.info("Retrieving flashcard set $id")
         user.checkVerified()
         val flashcardSet = getEntity(id)
-        verifyUserHasAccess(user, flashcardSet)
+        flashcardSet.verifyUserHasAccess(user)
         return flashcardSet.toDto()
     }
 
@@ -95,7 +96,7 @@ class FlashcardSetService(
         log.info("Updating flashcard set $id")
         user.checkVerified()
         val flashcardSet = getEntity(id)
-        verifyUserHasAccess(user, flashcardSet)
+        flashcardSet.verifyUserHasAccess(user)
         val validRequest = requestValidator.validate(request)
         val changed = mergeFlashcardSet(flashcardSet, validRequest)
 
@@ -134,10 +135,11 @@ class FlashcardSetService(
         log.info("Removing flashcard set $id")
         user.checkVerified()
         val flashcardSet = getEntity(id)
-        verifyUserHasAccess(user, flashcardSet)
+        flashcardSet.verifyUserHasAccess(user)
         val flashcardCount = flashcardRepository.countByFlashcardSet(flashcardSet)
         if (flashcardCount >= SOFT_DELETE_THRESHOLD) {
             flashcardSet.status = FlashcardSetStatus.DELETED
+            userTaskRepository.archiveByFlashcardSet(flashcardSet, ZonedDateTime.now())
             flashcardSetRepository.save(flashcardSet)
         } else {
             flashcardSet.dayStreak = null
@@ -145,6 +147,8 @@ class FlashcardSetService(
             flashcardPictureThumbnailRepository.deleteByFlashcardSetId(id)
             flashcardPictureRepository.deleteByFlashcardSetId(id)
             reviewSessionRepository.deleteByFlashcardSet(flashcardSet)
+            userTaskRunRepository.deleteByFlashcardSet(flashcardSet)
+            userTaskRepository.deleteByFlashcardSet(flashcardSet)
             flashcardSetRepository.delete(flashcardSet)
         }
     }
@@ -155,23 +159,4 @@ class FlashcardSetService(
             HttpNotFoundException(ApiErrorCode.FSE404, "Flashcard set with id $id not found")
         }
     }
-
-    fun verifyUserHasAccess(user: User, flashcardSet: FlashcardSet) {
-        if (flashcardSet.user.id != user.id) {
-            throw HttpForbiddenException(
-                ApiErrorCode.FSU403,
-                "User ${user.id} does not have access to flashcard set ${flashcardSet.id}"
-            )
-        }
-    }
-
-    fun verifyNotSuspended(flashcardSet: FlashcardSet) {
-        if (flashcardSet.isSuspended()) {
-            throw HttpBadRequestException(
-                ApiErrorCode.FSS400,
-                "Flashcard set $${flashcardSet.id} is suspended"
-            )
-        }
-    }
-
 }

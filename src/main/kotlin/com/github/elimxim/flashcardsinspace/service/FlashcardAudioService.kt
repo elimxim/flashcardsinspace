@@ -5,7 +5,9 @@ import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.checkVerified
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardAudioRepository
 import com.github.elimxim.flashcardsinspace.entity.sizeKB
+import com.github.elimxim.flashcardsinspace.util.verifyUserHasAccess
 import com.github.elimxim.flashcardsinspace.util.parseSideOrThrow
+import com.github.elimxim.flashcardsinspace.util.verifyRelation
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardAudioDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardAudioMetadataDto
 import com.github.elimxim.flashcardsinspace.web.dto.toDto
@@ -24,14 +26,12 @@ private val log = LoggerFactory.getLogger(FlashcardAudioService::class.java)
 class FlashcardAudioService(
     private val flashcardAudioRepository: FlashcardAudioRepository,
     private val flashcardService: FlashcardService,
-    private val flashcardSetService: FlashcardSetService,
+    private val verificationService: VerificationService,
 ) {
     @Transactional(readOnly = true)
     fun getMetadata(user: User, setId: Long): List<FlashcardAudioMetadataDto> {
         log.info("Getting audio metadata for flashcard set $setId")
-        user.checkVerified()
-        val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSetService.verifyUserHasAccess(user, flashcardSet)
+        verificationService.verifyFlashcardSet(user, setId)
 
         return flashcardAudioRepository.findAllMetadata(setId).map {
             FlashcardAudioMetadataDto(
@@ -45,10 +45,8 @@ class FlashcardAudioService(
     @Transactional(readOnly = true)
     fun fetchAudio(user: User, setId: Long, flashcardId: Long, side: String): FlashcardAudio? {
         log.info("Fetching audio for flashcard $flashcardId in set $setId, side: $side")
-        user.checkVerified()
-        val flashcard = flashcardService.getEntity(flashcardId)
-        flashcardSetService.verifyUserHasAccess(user, flashcard.flashcardSet)
-        flashcardService.verifyUserOperation(user, setId, flashcard)
+        verificationService.verifyFlashcard(user, setId, flashcardId)
+
         val side = side.parseSideOrThrow {
             HttpBadRequestException(ApiErrorCode.WFS400, "Invalid side $it for uploading audio")
         }
@@ -58,10 +56,7 @@ class FlashcardAudioService(
     @Transactional(readOnly = true)
     fun fetchAudio(user: User, setId: Long, flashcardId: Long, audioId: Long): FlashcardAudio {
         log.info("Fetching audio $audioId for flashcard $flashcardId in set $setId")
-        user.checkVerified()
-        val flashcard = flashcardService.getEntity(flashcardId)
-        flashcardSetService.verifyUserHasAccess(user, flashcard.flashcardSet)
-        flashcardService.verifyUserOperation(user, setId, flashcard)
+        verificationService.verifyFlashcard(user, setId, flashcardId)
         return getEntity(audioId)
     }
 
@@ -74,10 +69,7 @@ class FlashcardAudioService(
         file: MultipartFile,
     ): FlashcardAudioDto {
         log.info("Uploading audio file ${file.originalFilename} for flashcard $flashcardId in set $setId, size: ${file.size} bytes")
-        user.checkVerified()
-        val flashcard = flashcardService.getEntity(flashcardId)
-        flashcardSetService.verifyUserHasAccess(user, flashcard.flashcardSet)
-        flashcardService.verifyUserOperation(user, setId, flashcard)
+        val flashcard = verificationService.getVerifiedFlashcard(user, setId, flashcardId)
 
         val flashcardSide = side.parseSideOrThrow {
             HttpBadRequestException(ApiErrorCode.WFS400, "Invalid side $it for uploading audio")
@@ -113,10 +105,7 @@ class FlashcardAudioService(
     @Transactional
     fun removeAudio(user: User, setId: Long, flashcardId: Long, audioId: Long) {
         log.info("Removing audio $audioId for flashcard $flashcardId in set $setId")
-        user.checkVerified()
-        val flashcard = flashcardService.getEntity(flashcardId)
-        flashcardSetService.verifyUserHasAccess(user, flashcard.flashcardSet)
-        flashcardService.verifyUserOperation(user, setId, flashcard)
+        verificationService.verifyFlashcard(user, setId, flashcardId)
 
         val audio = getEntity(audioId)
         flashcardAudioRepository.delete(audio)

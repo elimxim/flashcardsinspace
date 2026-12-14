@@ -5,6 +5,7 @@ import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.isNotStarted
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
+import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.util.withLock
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchResponse
 import com.github.elimxim.flashcardsinspace.web.dto.toDto
@@ -18,9 +19,9 @@ import java.time.ZonedDateTime
 
 @Service
 class FlashcardLaunchService(
-    private val flashcardSetService: FlashcardSetService,
     private val flashcardSetInitService: FlashcardSetInitService,
     private val flashcardRepository: FlashcardRepository,
+    private val verificationService: VerificationService,
     transactionManager: PlatformTransactionManager,
 ) {
     private val transactionTemplate = TransactionTemplate(transactionManager).apply {
@@ -40,11 +41,11 @@ class FlashcardLaunchService(
     }
 
     private fun launchInTransaction(user: User, setId: Long, ids: List<Long>): FlashcardLaunchResponse {
-        val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSetService.verifyNotSuspended(flashcardSet)
+        val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
+        flashcardSet.verifyNotSuspended()
 
         val flashcards = flashcardRepository.findAllById(ids)
-        verifyFlashcardsBelongToSet(user, setId, ids, flashcards)
+        verificationService.verifyFlashcards(setId, ids, flashcards)
         val notWaiting = flashcards.filter { it.stage != FlashcardStage.WR }.map { it.id }
         if (notWaiting.isNotEmpty()) {
             throw HttpBadRequestException(
