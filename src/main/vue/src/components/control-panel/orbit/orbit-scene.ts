@@ -163,35 +163,35 @@ export interface Crater {
   light: number
 }
 
+/**
+ * The planet and what is drawn on it, in a box of its own from the panel's top left corner.
+ * It doesn't depend on the panel's width while the planet fits in, so a panel growing wider
+ * or narrower, e.g. as the sidebar slides, never paints its filters again.
+ */
+export interface Planet {
+  /** Whatever it was built from: the same key builds the same planet */
+  key: string
+  width: number
+  height: number
+  cx: number
+  cy: number
+  R: number
+  call: { path: string; offset: number; size: number }
+  craters: Crater[]
+  dustBox: { x: number; y: number; width: number; height: number }
+}
+
 export interface Geometry {
   width: number
   height: number
   cx: number
   cy: number
   R: number
+  planet: Planet
   orbits: Orbit[]
   outerSpace: { path: string; offset: number; size: number; hit: string }
-  call: { path: string; offset: number; size: number }
-  craters: Crater[]
-  dustBox: { x: number; y: number; width: number; height: number }
   floaterHeight: number
   floaters: number
-}
-
-/** A hex colour (#rgb or #rrggbb) at this opacity */
-export function withAlpha(hex: string, alpha: number): string {
-  const digits = hex.replace('#', '')
-  const full = digits.length === 3 ? [...digits].map((d) => d + d).join('') : digits
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16))
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`
-}
-
-/**
- * A CSS glow of this colour, this wide in px and this strong. A plain rgba colour, not
- * color-mix: Chrome fades a color-mix shadow in black and shows its colour only at the end.
- */
-export function glowShadow(hex: string, width: number, strength: number): string {
-  return `drop-shadow(0 0 ${width}px ${withAlpha(hex, strength)})`
 }
 
 const clamp = (min: number, value: number, max: number) => Math.min(max, Math.max(min, value))
@@ -207,11 +207,13 @@ export function cardRect(height: number) {
   return { x: -width / 2, y: -height / 2, width, height, rx: height * 0.1 }
 }
 
+/** The previous geometry's planet is kept when it would come out the same */
 export function buildGeometry(
   W: number,
   H: number,
   stages: string[],
   o: OrbitSceneOptions,
+  previous?: Geometry,
 ): Geometry | undefined {
   if (W <= 0 || H <= 0 || stages.length === 0) return undefined
   const count = stages.length
@@ -234,22 +236,8 @@ export function buildGeometry(
     return { a: b * (first + ((last - first) * k) / count), b }
   }
 
-  // the top half of an ellipse, left to right so text on it stands upright, and the length
-  // along it to the point above x
-  const arc = (e: Ellipse, x: number) => {
-    const path = `M ${cx - e.a} ${cy} A ${e.a} ${e.b} 0 0 1 ${cx + e.a} ${cy}`
-    const mark = Math.acos(clamp(-1, (x - cx) / e.a, 1))
-    const steps = 400
-    let offset = 0
-    let prev = { x: cx - e.a, y: cy }
-    for (let i = 1; i <= steps; i++) {
-      const t = Math.PI - ((Math.PI - mark) * i) / steps
-      const p = { x: cx + e.a * Math.cos(t), y: cy - e.b * Math.sin(t) }
-      offset += Math.hypot(p.x - prev.x, p.y - prev.y)
-      prev = p
-    }
-    return { path, offset }
-  }
+
+  const arc = (e: Ellipse, x: number) => arcOf(cx, cy, e, x)
 
   const cardHeight = clamp(14, R * 0.04, 30)
   const labelSize = clamp(11, R * 0.02, 14)
@@ -286,12 +274,10 @@ export function buildGeometry(
     `A ${hitA} ${hitB} 0 0 0 ${cx - hitA} ${cy} L ${-P} ${cy} Z`
 
   // the call runs just above the rim, centred over the part of the dome in view
-  const callSize = clamp(11, R * 0.024, 15)
   const domeRight = Math.min(W, cx + Math.sqrt(Math.max(0, R * R - (cy - H) ** 2)))
-  const callRadius = R + callSize * 0.9
-
-  const dustX = Math.max(cx - R, -P)
-  const dustY = cy - R
+  const planetKey = `${R} ${H} ${domeRight} ${JSON.stringify(o)}`
+  const planet =
+    previous?.planet.key === planetKey ? previous.planet : buildPlanet(planetKey, cx, cy, R, H, domeRight, o)
 
   return {
     width: W,
@@ -299,33 +285,67 @@ export function buildGeometry(
     cx,
     cy,
     R,
+    planet,
     orbits,
     outerSpace: { ...arc(ellipse(count), W / 2), size: outerSpaceSize, hit: outerSpaceHit },
-    call: { ...arc({ a: callRadius, b: callRadius }, domeRight / 2), size: callSize },
-    craters: scatterCraters(cx, cy, R, W, H, o),
-    dustBox: {
-      x: dustX,
-      y: dustY,
-      width: Math.min(cx + R, W + P) - dustX,
-      height: Math.min(cy + R, H + P) - dustY,
-    },
     floaterHeight: cardHeight * o.farScale * 0.85,
     floaters: Math.round(o.floaters * Math.min(1, W / o.floatersWidth)),
   }
 }
 
-/**
- * Craters scattered evenly over the planet, the same way every time, mostly small. Only those
- * facing the eye and in view are kept, each squashed by how far it faces away.
- */
-function scatterCraters(
+// the top half of an ellipse, left to right so text on it stands upright, and the length
+// along it to the point above x
+function arcOf(cx: number, cy: number, e: Ellipse, x: number) {
+  const path = `M ${cx - e.a} ${cy} A ${e.a} ${e.b} 0 0 1 ${cx + e.a} ${cy}`
+  const mark = Math.acos(clamp(-1, (x - cx) / e.a, 1))
+  const steps = 400
+  let offset = 0
+  let prev = { x: cx - e.a, y: cy }
+  for (let i = 1; i <= steps; i++) {
+    const t = Math.PI - ((Math.PI - mark) * i) / steps
+    const p = { x: cx + e.a * Math.cos(t), y: cy - e.b * Math.sin(t) }
+    offset += Math.hypot(p.x - prev.x, p.y - prev.y)
+    prev = p
+  }
+  return { path, offset }
+}
+
+function buildPlanet(
+  key: string,
   cx: number,
   cy: number,
   R: number,
-  W: number,
   H: number,
+  domeRight: number,
   o: OrbitSceneOptions,
-) {
+): Planet {
+  const callSize = clamp(11, R * 0.024, 15)
+  const callRadius = R + callSize * 0.9
+  const dustX = Math.max(cx - R, -o.parallax)
+  const dustY = cy - R
+  return {
+    key,
+    width: cx + R * Math.max(o.glow, o.glowLit),
+    height: H,
+    cx,
+    cy,
+    R,
+    call: { ...arcOf(cx, cy, { a: callRadius, b: callRadius }, domeRight / 2), size: callSize },
+    craters: scatterCraters(cx, cy, R, H, o),
+    dustBox: {
+      x: dustX,
+      y: dustY,
+      width: cx + R - dustX,
+      height: Math.min(cy + R, H + o.parallax) - dustY,
+    },
+  }
+}
+
+/**
+ * Craters scattered evenly over the planet, the same way every time, mostly small. Only those
+ * facing the eye and above the panel's bottom are kept, each squashed by how far it faces away.
+ */
+function scatterCraters(cx: number, cy: number, R: number, H: number, o: OrbitSceneOptions) {
   const random = mulberry32(o.craterSeed)
   const pad = o.parallax + o.craterSize * R
   const craters: Crater[] = []
@@ -338,7 +358,7 @@ function scatterCraters(
     const nz = ring * Math.sin(around)
     const x = cx + nx * R
     const y = cy - ny * R
-    if (nz <= 0.02 || x < -pad || x > W + pad || y > H + pad) continue
+    if (nz <= 0.02 || x < -pad || y > H + pad) continue
     const turn = (Math.atan2(-nx, -ny) * 180) / Math.PI
     const normalized = (turn + 360) % 360
     craters.push({

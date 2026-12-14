@@ -13,43 +13,48 @@
     </button>
     <Starfield ref="stars" twinkle :density="90" :star-size="1.5" />
 
-    <div v-if="g" ref="planetLayer" class="orbit-scene-planet-layer">
-      <OrbitScenePlanet :g="g" :palette="colors" :options="opts" />
-      <svg class="orbit-scene-planet-face" :viewBox="`0 0 ${g.width} ${g.height}`">
+    <div v-if="g && planet" ref="planetLayer" class="orbit-scene-planet-layer">
+      <OrbitScenePlanet :planet="planet" :palette="colors" :options="opts" />
+      <svg
+        class="orbit-scene-planet-face"
+        :width="planet.width"
+        :height="planet.height"
+        :viewBox="`0 0 ${planet.width} ${planet.height}`"
+      >
         <defs>
           <!-- none of the warm light on the planet itself: it would turn it brown -->
-          <radialGradient id="orbit-scene-glow-lit" gradientUnits="userSpaceOnUse" :cx="g.cx" :cy="g.cy" :r="g.R * opts.glowLit">
+          <radialGradient id="orbit-scene-glow-lit" gradientUnits="userSpaceOnUse" :cx="planet.cx" :cy="planet.cy" :r="planet.R * opts.glowLit">
             <stop :offset="0.999 / opts.glowLit" :stop-color="colors.warm" stop-opacity="0" />
             <stop :offset="1 / opts.glowLit" :stop-color="colors.warm" stop-opacity="0.5" />
             <stop :offset="(1 + (opts.glowLit - 1) * 0.3) / opts.glowLit" :stop-color="colors.warm" stop-opacity="0.2" />
             <stop offset="1" :stop-color="colors.warm" stop-opacity="0" />
           </radialGradient>
-          <radialGradient id="orbit-scene-core-lit" gradientUnits="userSpaceOnUse" :cx="g.cx" :cy="g.cy" :r="g.R">
+          <radialGradient id="orbit-scene-core-lit" gradientUnits="userSpaceOnUse" :cx="planet.cx" :cy="planet.cy" :r="planet.R">
             <stop offset="0.8" :stop-color="colors.warmLight" stop-opacity="0" />
             <stop offset="0.95" :stop-color="colors.warmLight" stop-opacity="0.16" />
             <stop offset="1" :stop-color="colors.warmLight" stop-opacity="0.4" />
           </radialGradient>
-          <path id="orbit-scene-call" :d="g.call.path" />
+          <path id="orbit-scene-call" :d="planet.call.path" />
         </defs>
         <g class="orbit-scene-fade orbit-scene-fade--slow" :class="{ 'orbit-scene-fade--on': planetLit }">
-          <circle :cx="g.cx" :cy="g.cy" :r="g.R * opts.glowLit" fill="url(#orbit-scene-glow-lit)" />
-          <circle :cx="g.cx" :cy="g.cy" :r="g.R" fill="url(#orbit-scene-core-lit)" />
+          <circle :cx="planet.cx" :cy="planet.cy" :r="planet.R * opts.glowLit" fill="url(#orbit-scene-glow-lit)" />
+          <circle :cx="planet.cx" :cy="planet.cy" :r="planet.R" fill="url(#orbit-scene-core-lit)" />
         </g>
         <text
           class="orbit-scene-call"
           :class="{ 'orbit-scene-call--lit': planetLit, 'orbit-scene-call--grown': planetHovered || planetPressed }"
           :fill="colors.call"
-          :style="{ '--call-size': `${g.call.size}px` }"
+          :style="{ '--call-size': `${planet.call.size}px` }"
         >
-          <textPath href="#orbit-scene-call" :startOffset="g.call.offset">
+          <textPath href="#orbit-scene-call" :startOffset="planet.call.offset">
             {{ callLabel.toUpperCase() }}
           </textPath>
         </text>
         <circle
           class="orbit-scene-target orbit-scene-target--fill"
-          :cx="g.cx"
-          :cy="g.cy"
-          :r="g.R"
+          :cx="planet.cx"
+          :cy="planet.cy"
+          :r="planet.R"
           @click="launch"
           @pointerdown="pressPlanet"
           @pointerup="releasePlanet"
@@ -98,6 +103,7 @@
       </g>
     </svg>
 
+    <!-- the cards adrift go under the name of outer space, and the orbits' cards use their glows -->
     <svg v-if="g" class="orbit-scene-svg" :viewBox="`0 0 ${g.width} ${g.height}`" aria-hidden="true">
       <defs>
         <radialGradient id="orbit-scene-card-glow">
@@ -108,10 +114,7 @@
           <stop offset="0" :stop-color="colors.warm" stop-opacity="0.6" />
           <stop offset="1" :stop-color="colors.warm" stop-opacity="0" />
         </radialGradient>
-        <path v-for="(orbit, k) in g.orbits" :id="`orbit-scene-orbit-${k}`" :key="k" :d="orbit.path" />
-        <path id="orbit-scene-outer-space" :d="g.outerSpace.path" />
       </defs>
-
       <g ref="floaterLayer">
         <g
           v-for="(floater, i) in floaters"
@@ -129,14 +132,56 @@
           <rect v-bind="cardRect(g.floaterHeight * floater.size)" :fill="floater.color" :stroke="colors.line" class="orbit-scene-card" />
         </g>
       </g>
+    </svg>
 
-      <g ref="outerSpaceLayer">
+    <!-- the name of outer space has a layer of its own, moved without being painted again: in
+         with the cards, it would be painted every frame a little off the pixel grid, and shimmer.
+         A lit name, here and on the orbits, glows from a blurred copy under it: Safari leaves
+         out CSS filters on the insides of an SVG, so the glows are SVG filters -->
+    <div v-if="g" ref="outerSpaceLayer" class="orbit-scene-layer">
+      <svg class="orbit-scene-svg" :viewBox="`0 0 ${g.width} ${g.height}`" aria-hidden="true">
+        <defs>
+          <path id="orbit-scene-outer-space" :d="g.outerSpace.path" />
+          <!-- a tight glow and a wide faint one -->
+          <filter id="orbit-scene-outer-space-glow" x="-10%" y="-100%" width="120%" height="300%">
+            <feGaussianBlur stdDeviation="2" result="near" />
+            <feGaussianBlur stdDeviation="8" />
+            <feComponentTransfer result="far">
+              <feFuncA type="linear" slope="0.67" />
+            </feComponentTransfer>
+            <feMerge>
+              <feMergeNode in="far" />
+              <feMergeNode in="near" />
+            </feMerge>
+          </filter>
+        </defs>
+        <text
+          class="orbit-scene-outer-space orbit-scene-fade"
+          :class="{ 'orbit-scene-fade--on': isLit(outerSpace) }"
+          :font-size="g.outerSpace.size"
+          :fill="colors.warm"
+          fill-opacity="0.9"
+          filter="url(#orbit-scene-outer-space-glow)"
+        >
+          <textPath href="#orbit-scene-outer-space" :startOffset="g.outerSpace.offset">
+            {{ outerSpaceLabel.toUpperCase() }}
+          </textPath>
+        </text>
         <text class="orbit-scene-outer-space" :font-size="g.outerSpace.size" :style="outerSpaceStyle">
           <textPath href="#orbit-scene-outer-space" :startOffset="g.outerSpace.offset">
             {{ outerSpaceLabel.toUpperCase() }}
           </textPath>
         </text>
-      </g>
+      </svg>
+    </div>
+
+    <svg v-if="g" class="orbit-scene-svg" :viewBox="`0 0 ${g.width} ${g.height}`" aria-hidden="true">
+      <defs>
+        <path v-for="(orbit, k) in g.orbits" :id="`orbit-scene-orbit-${k}`" :key="k" :d="orbit.path" />
+        <filter id="orbit-scene-label-glow" x="-10%" y="-100%" width="120%" height="300%">
+          <feGaussianBlur stdDeviation="2" />
+        </filter>
+      </defs>
 
       <!-- each orbit's parts under the cards and over them, moved together by the parallax -->
       <g
@@ -169,6 +214,17 @@
         :key="k"
         :ref="(el) => (overEls[k] = el as SVGGElement | undefined)"
       >
+        <text
+          class="orbit-scene-label orbit-scene-fade"
+          :class="{ 'orbit-scene-fade--on': isLit(k) }"
+          :font-size="orbit.labelSize"
+          :dy="-orbit.labelSize * 0.45"
+          :fill="colors.warm"
+          fill-opacity="0.9"
+          filter="url(#orbit-scene-label-glow)"
+        >
+          <textPath :href="`#orbit-scene-orbit-${k}`" :startOffset="orbit.labelOffset">{{ orbit.name }}</textPath>
+        </text>
         <text
           class="orbit-scene-label"
           :font-size="orbit.labelSize"
@@ -208,7 +264,6 @@ import {
   DEFAULT_OPTIONS,
   DEFAULT_PALETTE,
   type Geometry,
-  glowShadow,
   orbitDepth,
   type OrbitSceneOptions,
   type OrbitScenePalette,
@@ -255,14 +310,18 @@ const scene = ref<HTMLElement>()
 const stars = ref<ComponentPublicInstance>()
 const planetLayer = ref<HTMLElement>()
 const floaterLayer = ref<SVGGElement>()
-const outerSpaceLayer = ref<SVGGElement>()
+const outerSpaceLayer = ref<HTMLElement>()
 const underEls: (SVGGElement | undefined)[] = []
 const glowEls: (SVGGElement | undefined)[] = []
 const overEls: (SVGGElement | undefined)[] = []
 
 const width = ref(0)
 const height = ref(0)
-const g = computed<Geometry | undefined>(() => buildGeometry(width.value, height.value, props.stages, opts.value))
+// the planet is kept from the geometry before whenever it comes out the same
+const g = computed<Geometry | undefined>((previous) =>
+  buildGeometry(width.value, height.value, props.stages, opts.value, previous),
+)
+const planet = computed(() => g.value?.planet)
 
 const sceneStyle = computed(() => ({
   background: `linear-gradient(to bottom, ${colors.value.sky} 0%, ${colors.value.sky} 50%, ${colors.value.horizon} 100%)`,
@@ -299,7 +358,6 @@ function labelStyle(k: number, fade: number) {
   return {
     fill: on ? colors.value.warmPale : colors.value.line,
     fillOpacity: on ? 1 : fade * 0.85,
-    filter: on ? glowShadow(colors.value.warm, 4, 0.9) : 'none',
   }
 }
 
@@ -308,9 +366,6 @@ const outerSpaceStyle = computed(() => {
   return {
     fill: on ? colors.value.warmLight : colors.value.outerSpace,
     fillOpacity: on ? 0.85 : 0.2,
-    filter: on
-      ? `${glowShadow(colors.value.warm, 4, 0.9)} ${glowShadow(colors.value.warm, 16, 0.6)}`
-      : 'none',
   }
 })
 
@@ -436,7 +491,7 @@ function drawLayers() {
   move(stars.value?.$el as HTMLElement | undefined, parallax * depth.stars)
   move(planetLayer.value, parallax)
   floaterLayer.value?.setAttribute('transform', shift(parallax * depth.floaters))
-  outerSpaceLayer.value?.setAttribute('transform', shift(parallax * depth.outerSpace))
+  move(outerSpaceLayer.value, parallax * depth.outerSpace)
   orbitShifts.value.forEach((by, k) => {
     underEls[k]?.setAttribute('transform', shift(by))
     glowEls[k]?.setAttribute('transform', shift(by))
@@ -472,6 +527,13 @@ function drawFloater(geometry: Geometry, f: Floater, now: number) {
 
 let frame = 0
 let last = 0
+const drawn = { x: NaN, y: NaN }
+
+// eases towards the target and lands on it once less than a hundredth of a pixel is left
+function settle(from: number, to: number, ease: number): number {
+  const next = from + (to - from) * ease
+  return Math.abs(to - next) * opts.value.parallax < 0.01 ? to : next
+}
 
 function tick(now: number) {
   frame = requestAnimationFrame(tick)
@@ -481,9 +543,14 @@ function tick(now: number) {
   const dt = Math.min(0.1, (now - (last || now)) / 1000)
   last = now
   const ease = 1 - Math.exp(-dt * 3)
-  view.x += (pointer.value.x - view.x) * ease
-  view.y += (pointer.value.y - view.y) * ease
-  drawLayers()
+  view.x = settle(view.x, pointer.value.x, ease)
+  view.y = settle(view.y, pointer.value.y, ease)
+  // a view at rest leaves the layers be: nothing of them is painted again
+  if (view.x !== drawn.x || view.y !== drawn.y) {
+    drawLayers()
+    drawn.x = view.x
+    drawn.y = view.y
+  }
   for (const o of orbiters) {
     o.angle = (o.angle - geometry.orbits[o.orbit].speed * dt) % (2 * Math.PI)
     o.turn = (o.turn + o.spin * dt) % 360
@@ -505,6 +572,7 @@ watch(
   g,
   (geometry) => {
     if (!geometry) return
+    drawn.x = NaN
     orbiters.forEach((o) => drawOrbiter(geometry, o))
     floaters.forEach((f) => drawFloater(geometry, f, 0))
   },
@@ -562,23 +630,27 @@ onUnmounted(() => {
   will-change: transform;
 }
 
-.orbit-scene-planet-face,
 .orbit-scene-glows,
-.orbit-scene-svg {
+.orbit-scene-svg,
+.orbit-scene-layer {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
-}
-
-.orbit-scene-glows,
-.orbit-scene-svg {
   z-index: 1;
   pointer-events: none;
 }
 
-.orbit-scene-glows {
+.orbit-scene-planet-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+.orbit-scene-glows,
+.orbit-scene-layer {
   will-change: transform;
 }
 
@@ -597,13 +669,18 @@ onUnmounted(() => {
   pointer-events: stroke;
 }
 
+/* hidden once faded out, so the glows of every card aren't painted at nothing each frame */
 .orbit-scene-fade {
   opacity: 0;
-  transition: opacity 0.4s ease;
+  visibility: hidden;
+  transition:
+    opacity 0.4s ease,
+    visibility 0.4s;
 }
 
 .orbit-scene-fade--on {
   opacity: 1;
+  visibility: visible;
 }
 
 /* the planet's light comes as slowly as its call grows */
@@ -638,15 +715,15 @@ onUnmounted(() => {
   stroke-dasharray: 3 6;
 }
 
+/* the glows under the names fade as the other glows do */
 .orbit-scene-orbit,
-.orbit-scene-label,
-.orbit-scene-outer-space {
+.orbit-scene-label:not(.orbit-scene-fade),
+.orbit-scene-outer-space:not(.orbit-scene-fade) {
   transition:
     stroke 0.4s ease,
     stroke-opacity 0.4s ease,
     fill 0.4s ease,
-    fill-opacity 0.4s ease,
-    filter 0.4s ease;
+    fill-opacity 0.4s ease;
 }
 
 .orbit-scene-label {

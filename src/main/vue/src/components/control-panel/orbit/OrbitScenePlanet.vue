@@ -1,7 +1,13 @@
 <template>
-  <svg class="orbit-scene-planet" :viewBox="`0 0 ${g.width} ${g.height}`" aria-hidden="true">
+  <svg
+    class="orbit-scene-planet"
+    :width="planet.width"
+    :height="planet.height"
+    :viewBox="`0 0 ${planet.width} ${planet.height}`"
+    aria-hidden="true"
+  >
     <defs>
-      <radialGradient id="orbit-scene-planet-glow" gradientUnits="userSpaceOnUse" :cx="g.cx" :cy="g.cy" :r="g.R * options.glow">
+      <radialGradient id="orbit-scene-planet-glow" gradientUnits="userSpaceOnUse" :cx="planet.cx" :cy="planet.cy" :r="planet.R * options.glow">
         <stop :offset="1 / options.glow" :stop-color="palette.planetGlow" stop-opacity="0.32" />
         <stop
           :offset="(1 + (options.glow - 1) * 0.35) / options.glow"
@@ -10,11 +16,11 @@
         />
         <stop offset="1" :stop-color="palette.planetGlow" stop-opacity="0" />
       </radialGradient>
-      <radialGradient id="orbit-scene-planet-face" gradientUnits="userSpaceOnUse" :cx="g.cx" :cy="g.cy" :r="g.R">
+      <radialGradient id="orbit-scene-planet-face" gradientUnits="userSpaceOnUse" :cx="planet.cx" :cy="planet.cy" :r="planet.R">
         <stop offset="0.55" :stop-color="palette.planetFace" />
         <stop offset="1" :stop-color="palette.planetRim" />
       </radialGradient>
-      <radialGradient id="orbit-scene-planet-limb" gradientUnits="userSpaceOnUse" :cx="g.cx" :cy="g.cy" :r="g.R">
+      <radialGradient id="orbit-scene-planet-limb" gradientUnits="userSpaceOnUse" :cx="planet.cx" :cy="planet.cy" :r="planet.R">
         <stop offset="0.9" :stop-color="palette.planetShadow" stop-opacity="0" />
         <stop offset="1" :stop-color="palette.planetShadow" stop-opacity="0.25" />
       </radialGradient>
@@ -35,13 +41,13 @@
         <stop offset="1" :stop-color="palette.planetShine" stop-opacity="0.25" />
       </linearGradient>
       <clipPath id="orbit-scene-planet-clip">
-        <circle :cx="g.cx" :cy="g.cy" :r="g.R" />
+        <circle :cx="planet.cx" :cy="planet.cy" :r="planet.R" />
       </clipPath>
       <!-- seas of dust flattened along the latitudes as the planet curves away -->
       <filter id="orbit-scene-planet-seas" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
         <feTurbulence
           type="fractalNoise"
-          :baseFrequency="`${options.dustSeas / g.R} ${(options.dustSeas * 2.2) / g.R}`"
+          :baseFrequency="`${options.dustSeas / planet.R} ${(options.dustSeas * 2.2) / planet.R}`"
           numOctaves="4"
           :seed="options.dustSeed"
         />
@@ -54,35 +60,35 @@
         <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.25" />
       </filter>
     </defs>
-    <circle :cx="g.cx" :cy="g.cy" :r="g.R * options.glow" fill="url(#orbit-scene-planet-glow)" />
-    <circle :cx="g.cx" :cy="g.cy" :r="g.R" fill="url(#orbit-scene-planet-face)" />
+    <circle :cx="planet.cx" :cy="planet.cy" :r="planet.R * options.glow" fill="url(#orbit-scene-planet-glow)" />
+    <circle :cx="planet.cx" :cy="planet.cy" :r="planet.R" fill="url(#orbit-scene-planet-face)" />
     <g clip-path="url(#orbit-scene-planet-clip)">
-      <rect v-bind="g.dustBox" :opacity="options.dustOpacity" filter="url(#orbit-scene-planet-seas)" />
-      <rect v-bind="g.dustBox" :opacity="options.grainOpacity" filter="url(#orbit-scene-planet-grain)" />
+      <rect v-bind="planet.dustBox" :opacity="options.dustOpacity" filter="url(#orbit-scene-planet-seas)" />
+      <rect v-bind="planet.dustBox" :opacity="options.grainOpacity" filter="url(#orbit-scene-planet-grain)" />
     </g>
     <ellipse
-      v-for="(crater, i) in g.craters"
+      v-for="(crater, i) in planet.craters"
       :key="i"
       :rx="crater.rx"
       :ry="crater.ry"
       :transform="`translate(${crater.x} ${crater.y}) rotate(${crater.turn})`"
       :fill="`url(#orbit-scene-crater-${crater.light})`"
     />
-    <circle :cx="g.cx" :cy="g.cy" :r="g.R" fill="url(#orbit-scene-planet-limb)" />
+    <circle :cx="planet.cx" :cy="planet.cy" :r="planet.R" fill="url(#orbit-scene-planet-limb)" />
   </svg>
 </template>
 
 <script setup lang="ts">
 import {
   CRATER_LIGHTS,
-  type Geometry,
   type OrbitSceneOptions,
   type OrbitScenePalette,
+  type Planet,
 } from '@/components/control-panel/orbit/orbit-scene.ts'
 
-/** The planet's surface: drawn once per size, its filters never painted again */
+/** The planet's surface: drawn once per size of the planet, its filters never painted again */
 defineProps<{
-  g: Geometry
+  planet: Planet
   palette: OrbitScenePalette
   options: OrbitSceneOptions
 }>()
@@ -91,9 +97,8 @@ defineProps<{
 <style scoped>
 .orbit-scene-planet {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 0;
+  left: 0;
   overflow: visible;
   will-change: transform;
 }
