@@ -126,6 +126,10 @@ fun VerificationIntentRequest.normalize() = VerificationIntentRequest(
     type = type?.normalize(),
 )
 
+fun EmailChangeRequest.normalize() = EmailChangeRequest(
+    email = email?.normalize()?.lowercase(),
+)
+
 fun VerificationCodeRequest.normalize() = VerificationCodeRequest(
     code = code?.normalize(),
 )

@@ -1,5 +1,5 @@
 <template>
-  <div class="code-hud">
+  <div class="code-hud select-none touch-callout-none">
     <div class="glass-glare" />
     <div class="top-left-edge-highlight" />
     <div class="bottom-right-edge-highlight" />
@@ -30,7 +30,7 @@
         </div>
 
         <div class="code-field">
-          <div class="code-progress-bar" :style="{ width: input.length * 25 + '%' }" />
+          <div class="code-progress-bar" :style="{ transform: `scaleX(${input.length / 4})` }" />
           <div class="code-digits-overlay">
             <span class="code-digit">{{ input[0] || '*' }}</span>
             <span class="code-digit">{{ input[1] || '*' }}</span>
@@ -42,7 +42,7 @@
       </div>
     </div>
 
-    <div class="hud-keypad-grid">
+    <div class="hud-keypad-grid" @contextmenu.prevent>
       <button
         v-for="n in 9"
         :key="n"
@@ -365,7 +365,6 @@ defineExpose({
   border-color: rgba(255, 68, 68, 0.8);
   animation: shake 0.4s ease-in-out;
   pointer-events: none;
-  filter: blur(1px);
 }
 
 .hud-display--off {
@@ -424,8 +423,10 @@ defineExpose({
   left: 0;
   top: 0;
   bottom: 0;
+  width: 100%;
   background: rgba(0, 242, 255, 0.18);
-  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .code-digits-overlay {

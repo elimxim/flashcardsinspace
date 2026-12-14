@@ -31,6 +31,7 @@ class IndexPageController(
         "/password-reset",
         "/email-confirmation",
         "/code-verification",
+        "/email-change",
         "/review",
     )
     fun page(request: HttpServletRequest): ResponseEntity<String> {

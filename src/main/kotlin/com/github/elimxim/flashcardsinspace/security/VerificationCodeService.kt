@@ -10,10 +10,12 @@ import com.github.elimxim.flashcardsinspace.service.mail.MailProperties
 import com.github.elimxim.flashcardsinspace.service.mail.client.Recipient
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.util.*
+import com.github.elimxim.flashcardsinspace.web.dto.EmailChangeRequest
 import com.github.elimxim.flashcardsinspace.web.dto.VerificationCodeRequest
 import com.github.elimxim.flashcardsinspace.web.dto.VerificationIntentRequest
 import com.github.elimxim.flashcardsinspace.web.dto.VerificationIntentResponse
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInternalServerErrorException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpUnauthorizedException
 import com.github.elimxim.flashcardsinspace.web.exception.TooManyRequestsException
@@ -53,6 +55,7 @@ class VerificationCodeService(
     private val securityProperties: SecurityProperties,
     private val userService: UserService,
     private val mailProperties: MailProperties,
+    private val jwtService: JwtService,
 ) {
     @Transactional
     fun send(
@@ -145,6 +148,42 @@ class VerificationCodeService(
 
             VerificationIntentResponse(VerificationResult.SENT.name, type.name)
         }
+
+    @Transactional
+    fun changeEmail(
+        user: User?,
+        request: EmailChangeRequest,
+        response: HttpServletResponse
+    ): VerificationIntentResponse {
+        log.info("Changing email before verification, user: ${user?.id}, email: ${maskSecret(request.email?.escapeJava())}")
+        if (user == null) {
+            throw HttpUnauthorizedException(ApiErrorCode.AUF401, "User is not authenticated")
+        }
+
+        val (email) = requestValidator.validate(request)
+
+        val type = VerificationType.REGISTRATION_REQUEST
+        return withLoggingContext(user) {
+            if (user.emailVerified) {
+                throw HttpConflictException(ApiErrorCode.EAV409, "Email is already verified")
+            }
+
+            if (email == user.email) {
+                return send(user, email, type, response)
+            }
+
+            val window = ZonedDateTime.now().minus(INTENT_LIMIT_WINDOW)
+            if (verificationIntentRepository.countByUserAndTypeAndCreatedAtAfter(user, type, window) >= MAX_INTENTS_PER_WINDOW) {
+                throw TooManyRequestsException(ApiErrorCode.MIW429, "Intents per window exceeded")
+            }
+
+            invalidateExistingIntents(user.email, type)
+            val updatedUser = userService.changeEmail(user, email)
+            val intentResponse = send(updatedUser, email, type, response)
+            jwtService.setCookies(updatedUser, response)
+            intentResponse
+        }
+    }
 
     @Transactional
     fun verify(

@@ -1,70 +1,102 @@
 <template>
-  <div :class="['page', 'flex-column', 'padding-auto', 'scroll-none', 'touch-none']">
-    <div v-if="cannotProceedPasswordReset" class="dead-end-section">
-      <p class="instructions">Your session has expired. Please try again.</p>
-      <div class="start-over-button-wrapper">
+  <div :class="['page', 'flex-column', 'scroll-none', 'touch-none']">
+    <ControlBar
+      v-if="pendingEmail"
+      :title="pendingEmail"
+      center-title
+      :center-title-padding="40"
+      shadow
+    >
+      <template #left>
         <AwesomeButton
-          icon="fa-solid fa-door-closed"
-          class="start-over-button"
-          :on-click="startOverPasswordReset"
-          fill-space
-          square
+          icon="fa-solid fa-pen-to-square"
+          class="control-bar-button"
+          tooltip="Change email"
+          tooltip-position="bottom-right"
+          :on-click="changeEmail"
         />
+      </template>
+      <template #right>
+        <AwesomeButton
+          icon="fa-solid fa-right-from-bracket"
+          class="control-bar-button"
+          tooltip="Log out"
+          tooltip-position="bottom-left"
+          :on-click="logout"
+        />
+      </template>
+    </ControlBar>
+    <div class="verification-body padding-auto">
+      <div v-if="cannotProceedPasswordReset" class="dead-end-section">
+        <p class="instructions">Your session has expired. Please try again.</p>
+        <div class="start-over-button-wrapper">
+          <AwesomeButton
+            icon="fa-solid fa-door-closed"
+            class="start-over-button"
+            :on-click="startOverPasswordReset"
+            fill-space
+            square
+          />
+        </div>
       </div>
-    </div>
-    <div v-else class="verification-section">
-      <p v-if="isRegistrationRequest" class="instructions instructions--title">
-        Complete your registration.
-      </p>
-      <p v-else-if="isPasswordResetRequest" class="instructions instructions--title">
-        Complete your password reset.
-      </p>
+      <div v-else class="verification-section">
+        <p v-if="isRegistrationRequest" class="instructions instructions--title">
+          Complete your registration.
+        </p>
+        <p v-else-if="isPasswordResetRequest" class="instructions instructions--title">
+          Complete your password reset.
+        </p>
 
-      <p v-if="verificationResult === VerificationResult.SUCCESS" class="instructions">
-        Your email has been verified.
-      </p>
-      <p v-else-if="verificationResult === VerificationResult.FOUND" class="instructions">
-        Enter the verification code sent to your email. Haven't received it? Press
-        <strong>↻</strong> to resend.
-      </p>
-      <p v-else-if="verificationResult === VerificationResult.NOT_FOUND" class="instructions">
-        No valid verification code found. Press <strong>↻</strong> to request a new one.
-      </p>
-      <p v-else-if="verificationResult === VerificationResult.SESSION_EXPIRED" class="instructions">
-        Your session has expired. Press <strong>↻</strong> to request a new verification code.
-      </p>
-      <p v-else-if="verificationResult === VerificationResult.EXPIRED" class="instructions">
-        The verification code has expired. Press <strong>↻</strong> to request a new one.
-      </p>
-      <p v-else-if="verificationResult === VerificationResult.INVALID" class="instructions">
-        Invalid verification code. Please try again.
-      </p>
-      <p v-else-if="verificationResult === VerificationResult.USED" class="instructions">
-        The verification code has been used. Press <strong>↻</strong> to request a new one.
-      </p>
-      <p v-else-if="verificationResult === VerificationResult.LOCKED" class="instructions">
-        You have reached the maximum number of attempts. Press <strong>↻</strong> to request a new
-        one.
-      </p>
-      <p v-else-if="verificationResult === VerificationResult.LIMITED" class="instructions">
-        You have reached the maximum number of verification codes per hour. Please try again later.
-      </p>
-      <p v-else-if="codeResent" class="instructions">
-        A new verification code has been sent to your email. Please check your inbox and enter the
-        code below.
-      </p>
-      <p v-else class="instructions">
-        Enter the verification code sent to your email. Haven't received it? Press
-        <strong>↻</strong> to resend.
-      </p>
+        <p v-if="verificationResult === VerificationResult.SUCCESS" class="instructions">
+          Your email has been verified.
+        </p>
+        <p v-else-if="verificationResult === VerificationResult.FOUND" class="instructions">
+          Enter the verification code sent to your email. Haven't received it? Press
+          <strong>↻</strong> to resend.
+        </p>
+        <p v-else-if="verificationResult === VerificationResult.NOT_FOUND" class="instructions">
+          No valid verification code found. Press <strong>↻</strong> to request a new one.
+        </p>
+        <p
+          v-else-if="verificationResult === VerificationResult.SESSION_EXPIRED"
+          class="instructions"
+        >
+          Your session has expired. Press <strong>↻</strong> to request a new verification code.
+        </p>
+        <p v-else-if="verificationResult === VerificationResult.EXPIRED" class="instructions">
+          The verification code has expired. Press <strong>↻</strong> to request a new one.
+        </p>
+        <p v-else-if="verificationResult === VerificationResult.INVALID" class="instructions">
+          Invalid verification code. Please try again.
+        </p>
+        <p v-else-if="verificationResult === VerificationResult.USED" class="instructions">
+          The verification code has been used. Press <strong>↻</strong> to request a new one.
+        </p>
+        <p v-else-if="verificationResult === VerificationResult.LOCKED" class="instructions">
+          You have reached the maximum number of attempts. Press <strong>↻</strong> to request a new
+          one.
+        </p>
+        <p v-else-if="verificationResult === VerificationResult.LIMITED" class="instructions">
+          You have reached the maximum number of verification codes per hour. Please try again
+          later.
+        </p>
+        <p v-else-if="codeResent" class="instructions">
+          A new verification code has been sent to your email. Please check your inbox and enter the
+          code below.
+        </p>
+        <p v-else class="instructions">
+          Enter the verification code sent to your email. Haven't received it? Press
+          <strong>↻</strong> to resend.
+        </p>
 
-      <div class="control-device">
-        <CodeVerificationDevice
-          ref="ccd"
-          :attempts="attempts"
-          :verify-code="verifyCode"
-          :resend-code="resendCode"
-        />
+        <div class="control-device">
+          <CodeVerificationDevice
+            ref="ccd"
+            :attempts="attempts"
+            :verify-code="verifyCode"
+            :resend-code="resendCode"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -74,6 +106,7 @@
 <script setup lang="ts">
 import SpaceToast from '@/components/common/SpaceToast.vue'
 import CodeVerificationDevice from '@/components/CodeVerificationDevice.vue'
+import ControlBar from '@/components/ControlBar.vue'
 import { computed, onMounted, ref } from 'vue'
 import {
   sendVerificationRequest,
@@ -92,6 +125,7 @@ import {
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { VerificationIntentResponse } from '@/api/communication.ts'
+import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { routeNames } from '@/router'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
@@ -108,6 +142,7 @@ const props = withDefaults(
 const router = useRouter()
 const toaster = useSpaceToaster()
 const authStore = useAuthStore()
+const { user, isEmailVerified } = storeToRefs(authStore)
 
 const verificationType = ref(props.type)
 const attempts = ref(0)
@@ -123,6 +158,11 @@ const isPasswordResetRequest = computed(
   () => verificationType.value === VerificationType.PASSWORD_RESET_REQUEST,
 )
 
+const pendingEmail = computed(() => {
+  if (isPasswordResetRequest.value || isEmailVerified.value) return undefined
+  return user.value?.email
+})
+
 const cannotProceedPasswordReset = computed(() => {
   const isSessionExpired = verificationResult.value === VerificationResult.SESSION_EXPIRED
   return isPasswordResetRequest.value && isSessionExpired
@@ -130,6 +170,14 @@ const cannotProceedPasswordReset = computed(() => {
 
 function startOverPasswordReset() {
   router.push({ name: routeNames.emailConfirmation })
+}
+
+async function changeEmail() {
+  await router.push({ name: routeNames.emailChange })
+}
+
+async function logout() {
+  await router.push({ name: routeNames.logout })
 }
 
 async function verifyCode(code: string): Promise<void> {
@@ -248,6 +296,13 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.verification-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .verification-section {
   display: flex;
   flex-direction: column;

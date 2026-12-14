@@ -10,6 +10,7 @@ import com.github.elimxim.flashcardsinspace.web.dto.UserUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidUserUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toDto
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -82,6 +83,18 @@ class UserService(
         user.lastUpdatedAt = ZonedDateTime.now()
         userRepository.save(user)
         log.info("User verified")
+    }
+
+    @Transactional
+    fun changeEmail(user: User, email: String): User {
+        if (userRepository.findByEmail(email).isPresent) {
+            throw HttpConflictException(ApiErrorCode.EAT409, "Email ${maskSecret(email)} is already taken")
+        }
+
+        log.info("Changing email ${maskSecret(user.email)} -> ${maskSecret(email)}")
+        user.email = email
+        user.lastUpdatedAt = ZonedDateTime.now()
+        return userRepository.save(user)
     }
 }
 

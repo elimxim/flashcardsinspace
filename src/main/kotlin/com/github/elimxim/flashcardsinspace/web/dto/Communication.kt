@@ -510,6 +510,21 @@ data class ValidVerificationIntentRequest(
     val type: VerificationType,
 )
 
+class EmailChangeRequest(
+    @field:NotNull
+    @field:NotBlank
+    @field:Email
+    var email: String? = null,
+) : ValidatableRequest<ValidEmailChangeRequest> {
+    override fun toValidRequest() = ValidEmailChangeRequest(
+        email = email!!,
+    )
+}
+
+data class ValidEmailChangeRequest(
+    val email: String,
+)
+
 class VerificationCodeRequest(
     @field:NotNull
     @field:NotBlank

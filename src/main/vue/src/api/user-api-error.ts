@@ -29,6 +29,10 @@ export const userApiErrors = {
     title: 'Could not test the verification code',
     message: 'Please try again later.',
   } as UserApiError,
+  VERIFICATION__EMAIL_CHANGE_FAILED: {
+    title: 'Could not change the email',
+    message: 'Please try again later.',
+  } as UserApiError,
   VERIFICATION__UNKNOWN_TYPE: {
     title: "Couldn't complete the action",
     message: 'Please try again.',

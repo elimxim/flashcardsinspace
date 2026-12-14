@@ -80,6 +80,13 @@ export async function sendVerificationRequest() {
   return await authClient.post<VerificationIntentResponse>('/verification/request')
 }
 
+export async function sendEmailChangeRequest(email: string) {
+  Log.log(LogTag.POST, '/verification/email')
+  return await authClient.post<VerificationIntentResponse>('/verification/email', {
+    email: email,
+  })
+}
+
 export async function sendVerificationCodeRequest(code: string) {
   Log.log(LogTag.POST, '/verification/code')
   return await authClient.post<VerificationIntentResponse>('/verification/code', {

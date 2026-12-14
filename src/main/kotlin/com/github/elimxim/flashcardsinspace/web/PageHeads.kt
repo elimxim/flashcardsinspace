@@ -64,4 +64,5 @@ val pageHeads: Map<String, PageHead> = mapOf(
     "/password-reset" to PageHead(title = "Reset Password | Flashcards in Space", noindex = true),
     "/email-confirmation" to PageHead(title = "Confirm Email | Flashcards in Space", noindex = true),
     "/code-verification" to PageHead(title = "Verify Code | Flashcards in Space", noindex = true),
+    "/email-change" to PageHead(title = "Change Email | Flashcards in Space", noindex = true),
 )

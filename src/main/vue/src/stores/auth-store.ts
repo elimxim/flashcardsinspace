@@ -34,6 +34,11 @@ export const useAuthStore = defineStore('auth', {
     hasAccess(role: UserRole): boolean {
       return this.user?.roles.includes(role.toString()) ?? false
     },
+    setEmail(email: string) {
+      if (this.user !== undefined) {
+        this.user.email = email
+      }
+    },
     setEmailVerified() {
       if (this.user !== undefined) {
         this.user.emailVerified = true

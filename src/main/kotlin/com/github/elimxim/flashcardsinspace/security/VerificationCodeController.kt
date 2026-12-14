@@ -3,6 +3,7 @@ package com.github.elimxim.flashcardsinspace.security
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.util.VERIFICATION_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.util.withLoggingContext
+import com.github.elimxim.flashcardsinspace.web.dto.EmailChangeRequest
 import com.github.elimxim.flashcardsinspace.web.dto.VerificationCodeRequest
 import com.github.elimxim.flashcardsinspace.web.dto.VerificationIntentRequest
 import com.github.elimxim.flashcardsinspace.web.dto.VerificationIntentResponse
@@ -35,6 +36,16 @@ class VerificationCodeController(
     ): ResponseEntity<VerificationIntentResponse> = withLoggingContext {
         val response = verificationCodeService.verify(verificationToken, request.normalize(), response)
         return ResponseEntity.ok(response)
+    }
+
+    @PostMapping("/email")
+    fun changeEmail(
+        @AuthenticationPrincipal user: User?,
+        @RequestBody request: EmailChangeRequest,
+        response: HttpServletResponse,
+    ): ResponseEntity<VerificationIntentResponse> = withLoggingContext(user) {
+        val intentResponse = verificationCodeService.changeEmail(user, request.normalize(), response)
+        return ResponseEntity.ok(intentResponse)
     }
 
     @GetMapping("/context")

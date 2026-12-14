@@ -35,6 +35,7 @@ enum class ApiErrorCode {
     FPI404,
     RES404,
     EAT409,
+    EAV409,
     FSF409,
     FPI413,
     FPI422,

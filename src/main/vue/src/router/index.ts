@@ -20,6 +20,7 @@ import PasswordResetPage from '@/pages/auth/PasswordResetPage.vue'
 import EmailConfirmationPage from '@/pages/auth/EmailConfirmationPage.vue'
 import ReviewRoutingPage from '@/pages/review/ReviewRoutingPage.vue'
 import CodeVerificationPage from '@/pages/CodeVerificationPage.vue'
+import EmailChangePage from '@/pages/auth/EmailChangePage.vue'
 import { toLearningStages } from '@/core-logic/stage-logic.ts'
 import { loadUserSignedUpFromCookies } from '@/utils/cookies.ts'
 import { parseNumber, parseNumberList } from '@/utils/utils.ts'
@@ -41,6 +42,7 @@ export const routeNames = {
   emotionalSupport: 'emotionalSupport',
   websiteGuide: 'websiteGuide',
   codeVerification: 'codeVerification',
+  emailChange: 'emailChange',
 }
 
 const routes: RouteRecordRaw[] = [
@@ -169,6 +171,12 @@ const routes: RouteRecordRaw[] = [
     }),
     meta: { title: 'Verify Code' },
   },
+  {
+    path: '/email-change',
+    name: routeNames.emailChange,
+    component: EmailChangePage,
+    meta: { title: 'Change Email', requiresAuth: true },
+  },
 ]
 
 const router = createRouter({
@@ -188,6 +196,10 @@ router.beforeEach((to) => {
     }
     if (to.meta.requiresEmailVerified && !isEmailVerified.value) {
       return { name: routeNames.codeVerification }
+    }
+    // only an email that is not verified yet can be changed
+    if (to.name === routeNames.emailChange && isEmailVerified.value) {
+      return { name: routeNames.user }
     }
     return
   }
