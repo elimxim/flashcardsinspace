@@ -142,10 +142,16 @@ data class UserTaskDto(
     val status: String,
     val schedule: UserTaskScheduleDto,
     val maxAttempts: Int,
-    val nextRunAt: ZonedDateTime?,
+    val maxPerDay: Int,
     val createdAt: ZonedDateTime,
     val lastUpdatedAt: ZonedDateTime?,
     val settings: UserTaskSettingsDto,
+)
+
+data class UserTaskStateDto(
+    val nextRunAt: ZonedDateTime?,
+    val failedAttempts: Int,
+    val lastSucceededAt: ZonedDateTime?,
 )
 
 data class UserTaskScheduleDto(

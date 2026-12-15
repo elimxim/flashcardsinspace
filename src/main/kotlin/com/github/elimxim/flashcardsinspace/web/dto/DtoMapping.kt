@@ -122,10 +122,16 @@ fun UserTask.toDto() = UserTaskDto(
     status = status.name,
     schedule = schedule.toDto(),
     maxAttempts = maxAttempts,
-    nextRunAt = nextRunAt,
+    maxPerDay = maxPerDay,
     createdAt = createdAt,
     lastUpdatedAt = lastUpdatedAt,
     settings = settingsDto(),
+)
+
+fun UserTaskState.toDto() = UserTaskStateDto(
+    nextRunAt = nextRunAt,
+    failedAttempts = failedAttempts,
+    lastSucceededAt = lastSucceededAt,
 )
 
 private fun UserTask.settingsDto(): UserTaskSettingsDto = when (this) {
