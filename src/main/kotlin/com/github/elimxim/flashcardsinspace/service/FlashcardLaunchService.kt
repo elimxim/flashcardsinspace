@@ -6,7 +6,7 @@ import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.isNotStarted
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
-import com.github.elimxim.flashcardsinspace.util.withLock
+import com.github.elimxim.flashcardsinspace.util.withFlashcardSetLock
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchResponse
 import com.github.elimxim.flashcardsinspace.web.dto.toDto
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
@@ -35,7 +35,7 @@ class FlashcardLaunchService(
      * the set started and two launches can't both start it.
      */
     fun launch(user: User, flashcardSet: FlashcardSet, ids: List<Long>): FlashcardLaunchResponse {
-        return withLock(flashcardSet) {
+        return withFlashcardSetLock(flashcardSet.id) {
             checkNotNull(transactionTemplate.execute { launchInTransaction(user, flashcardSet.id, ids) })
         }
     }

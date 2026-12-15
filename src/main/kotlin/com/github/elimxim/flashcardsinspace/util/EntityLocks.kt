@@ -1,33 +1,26 @@
 package com.github.elimxim.flashcardsinspace.util
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.User
 
-private val userLock = BucketReentrantLock.lock(256)
-private val flashcardSetLock = BucketReentrantLock.lock(1024)
+/*
+ * In-process locks: the app runs as a single process. Take a lock outside the transaction
+ * it guards, never inside a @Transactional method: the lock must be released after the commit,
+ * or the next holder reads what the previous one hasn't committed yet.
+ */
 
-fun <T> withLock(user: User?, action: () -> T): T {
+private val userLock = BucketReentrantLock.lock("user", 256)
+private val flashcardSetLock = BucketReentrantLock.lock("flashcard set", 1024)
+private val userTaskLock = BucketReentrantLock.lock("user task", 1024)
+
+fun <T> withUserLock(user: User?, action: () -> T): T {
     if (user == null) {
         return action()
     }
-
-    val lock = userLock.get(user.id)
-
-    lock.lock()
-    try {
-        return action()
-    } finally {
-        lock.unlock()
-    }
+    return userLock.withLock(user.id, action)
 }
 
-fun <T> withLock(set: FlashcardSet, action: () -> T): T {
-    val lock = flashcardSetLock.get(set.id)
+fun <T> withFlashcardSetLock(setId: Long, action: () -> T): T =
+    flashcardSetLock.withLock(setId, action)
 
-    lock.lock()
-    try {
-        return action()
-    } finally {
-        lock.unlock()
-    }
-}
+fun <T> withUserTaskLock(taskId: Long, action: () -> T): T =
+    userTaskLock.withLock(taskId, action)

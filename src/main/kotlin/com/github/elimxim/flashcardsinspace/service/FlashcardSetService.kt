@@ -29,6 +29,7 @@ class FlashcardSetService(
     private val reviewSessionRepository: ReviewSessionRepository,
     private val userTaskRepository: UserTaskRepository,
     private val userTaskRunRepository: UserTaskRunRepository,
+    private val userTaskStateRepository: UserTaskStateRepository,
 ) {
     @Transactional(readOnly = true)
     fun getAll(user: User): List<FlashcardSetDto> {
@@ -148,6 +149,7 @@ class FlashcardSetService(
             flashcardPictureRepository.deleteByFlashcardSetId(id)
             reviewSessionRepository.deleteByFlashcardSet(flashcardSet)
             userTaskRunRepository.deleteByFlashcardSet(flashcardSet)
+            userTaskStateRepository.deleteByFlashcardSet(flashcardSet)
             userTaskRepository.deleteByFlashcardSet(flashcardSet)
             flashcardSetRepository.delete(flashcardSet)
         }
