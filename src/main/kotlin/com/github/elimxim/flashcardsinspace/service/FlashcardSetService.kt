@@ -68,7 +68,7 @@ class FlashcardSetService(
     fun create(user: User, request: FlashcardSetCreationRequest): FlashcardSetDto {
         log.info("Creating a new flashcard set")
         user.checkVerified()
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, FlashcardSetCreationRequest::toValid)
         val language = languageService.getEntity(validRequest.languageId)
 
         val now = ZonedDateTime.now()
@@ -97,7 +97,7 @@ class FlashcardSetService(
         user.checkVerified()
         val flashcardSet = getEntity(id)
         flashcardSet.verifyUserHasAccess(user)
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, FlashcardSetUpdateRequest::toValid)
         val changed = mergeFlashcardSet(flashcardSet, validRequest)
 
         return if (changed) {

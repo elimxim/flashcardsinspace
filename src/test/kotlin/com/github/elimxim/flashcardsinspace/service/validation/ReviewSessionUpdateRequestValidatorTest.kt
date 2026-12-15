@@ -1,6 +1,7 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -17,7 +18,7 @@ class ReviewSessionUpdateRequestValidatorTest {
     fun `should pass validation if request is valid`() {
         val request = validRequest()
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, ReviewSessionUpdateRequest::toValid)
 
         assertThat(validRequest.elapsedTime).isEqualTo(1000L)
         assertThat(validRequest.flashcardIds).containsExactly(1L, 2L)
@@ -33,7 +34,7 @@ class ReviewSessionUpdateRequestValidatorTest {
         )
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, ReviewSessionUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("id")

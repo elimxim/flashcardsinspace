@@ -14,6 +14,7 @@ import com.github.elimxim.flashcardsinspace.web.exception.HttpInternalServerErro
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 
 private val log = LoggerFactory.getLogger(FlashcardSetSuspendService::class.java)
 
@@ -30,7 +31,7 @@ class FlashcardSetSuspendService(
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(id)
         flashcardSet.verifyUserHasAccess(user)
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, FlashcardSetUpdateRequest::toValid)
 
         if (flashcardSet.isSuspended()) {
             throw HttpBadRequestException(ApiErrorCode.FAS400, "Flashcard set $id is already suspended")

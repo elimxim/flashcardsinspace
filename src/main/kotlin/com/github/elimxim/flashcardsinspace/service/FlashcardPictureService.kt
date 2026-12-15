@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import java.time.ZonedDateTime
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 
 private val log = LoggerFactory.getLogger(FlashcardPictureService::class.java)
 
@@ -65,7 +66,7 @@ class FlashcardPictureService(
         val flashcardSide = side.parseSideOrThrow {
             throw HttpBadRequestException(ApiErrorCode.WFS400, "Invalid side $side for fetching thumbnails")
         }
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, FlashcardPictureThumbnailsRequest::toValid)
 
         return flashcardPictureThumbnailRepository.findAllInSet(setId, validRequest.ids, flashcardSide)
             .associate { it.flashcard.id to it.thumbnailData }

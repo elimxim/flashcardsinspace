@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkCreationRequest
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardCreationRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -18,7 +19,7 @@ class FlashcardBulkCreationRequestValidatorTest {
     fun `should pass validation if request is valid`() {
         val request = validRequest()
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardBulkCreationRequest::toValid)
 
         assertThat(validRequest.requests).hasSize(2)
         assertThat(validRequest.requests[0].frontSide).isEqualTo("Front 1")
@@ -32,7 +33,7 @@ class FlashcardBulkCreationRequestValidatorTest {
         val request = FlashcardBulkCreationRequest(requests = null)
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("requests")
@@ -43,7 +44,7 @@ class FlashcardBulkCreationRequestValidatorTest {
         val request = FlashcardBulkCreationRequest(requests = emptyList())
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("requests")
@@ -63,7 +64,7 @@ class FlashcardBulkCreationRequestValidatorTest {
             )
         )
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardBulkCreationRequest::toValid)
 
         assertThat(validRequest.requests).hasSize(1)
         assertThat(validRequest.requests[0].frontSide).isNull()
@@ -83,7 +84,7 @@ class FlashcardBulkCreationRequestValidatorTest {
             )
         )
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardBulkCreationRequest::toValid)
 
         assertThat(validRequest.requests).hasSize(1)
         assertThat(validRequest.requests[0].backSide).isEqualTo("   ")
@@ -103,7 +104,7 @@ class FlashcardBulkCreationRequestValidatorTest {
         )
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("frontSide")
@@ -123,7 +124,7 @@ class FlashcardBulkCreationRequestValidatorTest {
         )
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("backSide")

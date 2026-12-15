@@ -34,7 +34,7 @@ class ReviewSessionService(
         val flashcardSet = flashcardSetService.getEntity(setId)
         flashcardSet.verifyUserHasAccess(user)
 
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, ReviewSessionCreateRequest::toValid)
         val session = createNewReviewSession(flashcardSet, validRequest)
         when (session.type) {
             ReviewSessionType.QUIZ -> addQuizMetadata(session, validRequest)
@@ -52,7 +52,7 @@ class ReviewSessionService(
         val session = getEntity(id)
         session.flashcardSet.verifyUserHasAccess(user)
 
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, ReviewSessionUpdateRequest::toValid)
         val changed = mergeReviewSession(session, validRequest)
         if (changed) {
             session.lastUpdatedAt = ZonedDateTime.now()
@@ -103,7 +103,7 @@ class ReviewSessionService(
         val parentSession = getEntity(parentId)
         parentSession.flashcardSet.verifyUserHasAccess(user)
 
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, ReviewSessionCreateRequest::toValid)
         if (validRequest.type != parentSession.type) {
             throw HttpBadRequestException(
                 ApiErrorCode.STM400,

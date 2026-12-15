@@ -43,7 +43,7 @@ class FlashcardService(
     fun add(user: User, setId: Long, request: FlashcardCreationRequest): FlashcardCreationResponse {
         log.info("Adding a new flashcard to set $setId")
         val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, FlashcardCreationRequest::toValid)
         val flashcard = flashcardRepository.save(newFlashcard(flashcardSet, validRequest).inWaitingRoom())
         return FlashcardCreationResponse(flashcard.toDto())
     }
@@ -52,7 +52,7 @@ class FlashcardService(
     fun addBulk(user: User, setId: Long, request: FlashcardBulkCreationRequest): FlashcardBulkCreationResponse {
         log.info("Adding flashcards in bulk to set $setId")
         val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, FlashcardBulkCreationRequest::toValid)
         val flashcards = flashcardRepository.saveAll(validRequest.requests.map {
             newFlashcard(flashcardSet, it).inWaitingRoom()
         })
@@ -62,7 +62,7 @@ class FlashcardService(
     fun launch(user: User, setId: Long, request: FlashcardLaunchRequest): FlashcardLaunchResponse {
         log.info("Launching ${request.ids?.size} flashcards to S1 in set $setId")
         val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, FlashcardLaunchRequest::toValid)
         return flashcardLaunchService.launch(user, flashcardSet, validRequest.ids)
     }
 
@@ -79,7 +79,7 @@ class FlashcardService(
         val flashcard = getEntity(id)
         flashcard.flashcardSet.verifyUserHasAccess(user)
         flashcard.verifyRelation(setId)
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, FlashcardUpdateRequest::toValid)
         if (isReviewOperation(flashcard, validRequest)) {
             flashcard.flashcardSet.verifyNotSuspended()
         }
@@ -102,7 +102,7 @@ class FlashcardService(
     ): FlashcardBulkUpdateResponse {
         log.info("Updating ${request.requests?.size} flashcards in bulk in set $setId")
         val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, FlashcardBulkUpdateRequest::toValid)
         val flashcardMap = getEntities(setId, validRequest.requests.map { it.id }).associateBy { it.id }
         val updates = validRequest.requests.map { flashcardMap.getValue(it.id) to it.flashcard }
         if (updates.any { (flashcard, update) -> isReviewOperation(flashcard, update) }) {
@@ -187,7 +187,7 @@ class FlashcardService(
     fun removeBulk(user: User, setId: Long, request: FlashcardBulkRemovalRequest) {
         log.info("Removing ${request.ids?.size} flashcards in bulk from set $setId")
         verificationService.verifyFlashcardSet(user, setId)
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, FlashcardBulkRemovalRequest::toValid)
         removeAll(getEntities(setId, validRequest.ids))
     }
 

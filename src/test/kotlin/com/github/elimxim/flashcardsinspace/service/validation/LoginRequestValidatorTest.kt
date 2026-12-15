@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.security.Password
 import com.github.elimxim.flashcardsinspace.web.dto.LoginRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.assertThrows
@@ -22,7 +23,7 @@ class LoginRequestValidatorTest {
             timezone = "America/New_York"
         }
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, LoginRequest::toValid)
 
         assertThat(validRequest.email).isEqualTo("test@example.com")
         assertThat(validRequest.secret.unmasked()).isEqualTo("password")
@@ -38,7 +39,7 @@ class LoginRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, LoginRequest::toValid)
         }
 
         assertThat(exception.fields).hasSize(1)
@@ -54,7 +55,7 @@ class LoginRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, LoginRequest::toValid)
         }
 
         assertThat(exception.fields).hasSize(1)
@@ -70,7 +71,7 @@ class LoginRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, LoginRequest::toValid)
         }
 
         assertThat(exception.fields).hasSize(1)
@@ -86,7 +87,7 @@ class LoginRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, LoginRequest::toValid)
         }
 
         assertThat(exception.fields).hasSize(1)
@@ -102,7 +103,7 @@ class LoginRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, LoginRequest::toValid)
         }
 
         assertThat(exception.fields).hasSize(1)
@@ -118,7 +119,7 @@ class LoginRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, LoginRequest::toValid)
         }
 
         assertThat(exception.fields).hasSize(1)
@@ -134,7 +135,7 @@ class LoginRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, LoginRequest::toValid)
         }
 
         assertThat(exception.fields).hasSize(1)
@@ -150,7 +151,7 @@ class LoginRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, LoginRequest::toValid)
         }
 
         assertThat(exception.fields).hasSize(1)
@@ -166,7 +167,7 @@ class LoginRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, LoginRequest::toValid)
         }
 
         assertThat(exception.fields).hasSize(1)
@@ -182,7 +183,7 @@ class LoginRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, LoginRequest::toValid)
         }
 
         assertThat(exception.fields).hasSize(1)
@@ -198,7 +199,7 @@ class LoginRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, LoginRequest::toValid)
         }
 
         assertThat(exception.fields).hasSize(1)
@@ -214,7 +215,7 @@ class LoginRequestValidatorTest {
                 timezone = tz
             }
 
-            val validRequest = validator.validate(request)
+            val validRequest = validator.validate(request, LoginRequest::toValid)
 
             assertThat(validRequest.timezone).isEqualTo(tz)
         }
@@ -229,7 +230,7 @@ class LoginRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, LoginRequest::toValid)
         }
 
         assertThat(exception.fields).hasSize(3)

@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.ZonedDateTime
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 
 private val log = LoggerFactory.getLogger(UserService::class.java)
 
@@ -45,7 +46,7 @@ class UserService(
     @Transactional
     fun update(user: User, request: UserUpdateRequest): UserDto {
         log.info("Updating user info")
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, UserUpdateRequest::toValid)
         val updatedUser = if (mergeUser(user, validRequest)) {
             userRepository.save(user)
         } else user
@@ -54,7 +55,7 @@ class UserService(
 
     @Transactional
     fun updateTimezone(user: User, request: UserTimezoneUpdateRequest): UserDto {
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, UserTimezoneUpdateRequest::toValid)
         val updatedUser = if (user.changeTimezone(validRequest.timezone)) {
             // the principal is detached: reschedule once the new timezone is merged into the session
             userRepository.save(user).also { userTaskService.rescheduleAll(it) }

@@ -163,7 +163,7 @@ class ChronoService(
         val flashcardSet = flashcardSetService.getEntity(setId)
         flashcardSet.verifyUserHasAccess(user)
         flashcardSet.verifyNotSuspended()
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, ChronoBulkUpdateRequest::toValid)
 
         val chronodaysToUpdate = flashcardSet.chronodays
             .filter { it.id in validRequest.ids }

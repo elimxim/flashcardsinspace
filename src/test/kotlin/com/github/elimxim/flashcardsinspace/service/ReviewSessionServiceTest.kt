@@ -10,6 +10,7 @@ import com.github.elimxim.flashcardsinspace.entity.repository.ReviewSessionRepos
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionCreateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionCreateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
 import io.mockk.every
@@ -95,7 +96,7 @@ class ReviewSessionServiceTest {
     }
 
     private fun givenRequest(metadata: Map<String, Any>) {
-        every { requestValidator.validate(any<ReviewSessionCreateRequest>()) } returns
+        every { requestValidator.validate(any<ReviewSessionCreateRequest>(), ReviewSessionCreateRequest::toValid) } returns
             ValidReviewSessionCreateRequest(
                 type = ReviewSessionType.SELECTED,
                 chronodayId = CHRONODAY_ID,

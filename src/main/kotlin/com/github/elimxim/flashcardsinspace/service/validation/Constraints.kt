@@ -6,6 +6,7 @@ import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator
 import jakarta.validation.ConstraintValidatorContext
 import jakarta.validation.Payload
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -248,6 +249,8 @@ class VerificationTypeValidator : ConstraintValidator<ValidVerificationType, Str
     }
 }
 
+// FIXME: does more than a format check: a session request inside an item and duplicate ids
+//  don't stop the request from converting to a valid one, so they belong in the service layer
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.RUNTIME)
 @Constraint(validatedBy = [FlashcardBulkUpdateValidator::class])
@@ -284,4 +287,103 @@ private fun ConstraintValidatorContext.addViolation(template: String, field: Str
     buildConstraintViolationWithTemplate(template)
         .addPropertyNode(field)
         .addConstraintViolation()
+}
+
+@Target(
+    AnnotationTarget.TYPE,
+    AnnotationTarget.FIELD,
+    AnnotationTarget.PROPERTY_GETTER,
+    AnnotationTarget.VALUE_PARAMETER
+)
+@Retention(AnnotationRetention.RUNTIME)
+@Constraint(validatedBy = [ScheduleTimeValidator::class])
+annotation class ValidScheduleTime(
+    val message: String = "{jakarta.validation.constraints.scheduleTime.invalid.message}",
+    val groups: Array<KClass<*>> = [],
+    val payload: Array<KClass<out Payload>> = [],
+)
+
+/** A local "HH:mm" time */
+class ScheduleTimeValidator : ConstraintValidator<ValidScheduleTime, String> {
+    private val timePattern = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
+
+    override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
+        return value == null || timePattern.matches(value)
+    }
+}
+
+@Target(
+    AnnotationTarget.FIELD,
+    AnnotationTarget.PROPERTY_GETTER,
+    AnnotationTarget.VALUE_PARAMETER
+)
+@Retention(AnnotationRetention.RUNTIME)
+@Constraint(validatedBy = [DayOfWeekValidator::class])
+    annotation class ValidDayOfWeek(
+    val message: String = "{jakarta.validation.constraints.dayOfWeek.invalid.message}",
+    val groups: Array<KClass<*>> = [],
+    val payload: Array<KClass<out Payload>> = [],
+)
+
+class DayOfWeekValidator : ConstraintValidator<ValidDayOfWeek, String> {
+    override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
+        return value == null || DayOfWeek.entries.any { it.name == value }
+    }
+}
+
+@Target(
+    AnnotationTarget.FIELD,
+    AnnotationTarget.PROPERTY_GETTER,
+    AnnotationTarget.VALUE_PARAMETER
+)
+@Retention(AnnotationRetention.RUNTIME)
+@Constraint(validatedBy = [FlashcardsLaunchOrderFieldValidator::class])
+annotation class ValidFlashcardsLaunchOrderField(
+    val message: String = "{jakarta.validation.constraints.flashcardsLaunch.orderField.invalid.message}",
+    val groups: Array<KClass<*>> = [],
+    val payload: Array<KClass<out Payload>> = [],
+)
+
+class FlashcardsLaunchOrderFieldValidator : ConstraintValidator<ValidFlashcardsLaunchOrderField, String> {
+    override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
+        return value == null || FlashcardsLaunchOrderField.entries.any { it.name == value }
+    }
+}
+
+@Target(
+    AnnotationTarget.FIELD,
+    AnnotationTarget.PROPERTY_GETTER,
+    AnnotationTarget.VALUE_PARAMETER
+)
+@Retention(AnnotationRetention.RUNTIME)
+@Constraint(validatedBy = [SortDirectionValidator::class])
+annotation class ValidSortDirection(
+    val message: String = "{jakarta.validation.constraints.sortDirection.invalid.message}",
+    val groups: Array<KClass<*>> = [],
+    val payload: Array<KClass<out Payload>> = [],
+)
+
+class SortDirectionValidator : ConstraintValidator<ValidSortDirection, String> {
+    override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
+        return value == null || SortDirection.entries.any { it.name == value }
+    }
+}
+
+@Target(
+    AnnotationTarget.FIELD,
+    AnnotationTarget.PROPERTY_GETTER,
+    AnnotationTarget.VALUE_PARAMETER
+)
+@Retention(AnnotationRetention.RUNTIME)
+@Constraint(validatedBy = [UserTaskTypeValidator::class])
+annotation class ValidUserTaskType(
+    val message: String = "{jakarta.validation.constraints.userTask.type.invalid.message}",
+    val groups: Array<KClass<*>> = [],
+    val payload: Array<KClass<out Payload>> = [],
+)
+
+class UserTaskTypeValidator : ConstraintValidator<ValidUserTaskType, String> {
+    override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
+        return value == null || UserTaskType.entries.any { it.name == value }
+    }
 }

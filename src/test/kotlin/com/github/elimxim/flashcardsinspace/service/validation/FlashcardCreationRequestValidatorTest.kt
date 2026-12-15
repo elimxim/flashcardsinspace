@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardCreationRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -19,7 +20,7 @@ class FlashcardCreationRequestValidatorTest {
     fun `should pass validation if request is valid`() {
         val request = validRequest()
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardCreationRequest::toValid)
 
         assertThat(validRequest.frontSide).isEqualTo("What is the largest black hole?")
         assertThat(validRequest.backSide).isEqualTo("TON\n618")
@@ -34,7 +35,7 @@ class FlashcardCreationRequestValidatorTest {
             frontSide = null
         }
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardCreationRequest::toValid)
 
         assertThat(validRequest.frontSide).isNull()
     }
@@ -46,7 +47,7 @@ class FlashcardCreationRequestValidatorTest {
             frontSide = ""
         }
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardCreationRequest::toValid)
 
         assertThat(validRequest.frontSide).isEmpty()
     }
@@ -58,7 +59,7 @@ class FlashcardCreationRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("frontSide")
@@ -71,7 +72,7 @@ class FlashcardCreationRequestValidatorTest {
             backSide = null
         }
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardCreationRequest::toValid)
 
         assertThat(validRequest.backSide).isNull()
     }
@@ -83,7 +84,7 @@ class FlashcardCreationRequestValidatorTest {
             backSide = ""
         }
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardCreationRequest::toValid)
 
         assertThat(validRequest.backSide).isEmpty()
     }
@@ -95,7 +96,7 @@ class FlashcardCreationRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("backSide")
@@ -108,7 +109,7 @@ class FlashcardCreationRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("stage")
@@ -121,7 +122,7 @@ class FlashcardCreationRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("stage")
@@ -134,7 +135,7 @@ class FlashcardCreationRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("stage")
@@ -147,7 +148,7 @@ class FlashcardCreationRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("stage")
@@ -160,7 +161,7 @@ class FlashcardCreationRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("creationDate")
@@ -173,7 +174,7 @@ class FlashcardCreationRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("creationDate")
@@ -186,7 +187,7 @@ class FlashcardCreationRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("creationDate")
@@ -199,7 +200,7 @@ class FlashcardCreationRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("creationDate")
@@ -215,7 +216,7 @@ class FlashcardCreationRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardCreationRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactlyInAnyOrder("frontSide", "backSide", "stage", "creationDate")

@@ -24,6 +24,7 @@ import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardBulkUpdateRequ
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardCreationRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardLaunchRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
@@ -84,7 +85,7 @@ class FlashcardServiceTest {
 
         @Test
         fun `should create the flashcard in the Waiting Room whatever stage is asked`() {
-            every { requestValidator.validate(any<FlashcardCreationRequest>()) } returns creation("front")
+            every { requestValidator.validate(any<FlashcardCreationRequest>(), FlashcardCreationRequest::toValid) } returns creation("front")
 
             val response = service.add(user, SET_ID, FlashcardCreationRequest())
 
@@ -94,7 +95,7 @@ class FlashcardServiceTest {
 
         @Test
         fun `should create every flashcard of a bulk in the Waiting Room whatever stage is asked`() {
-            every { requestValidator.validate(any<FlashcardBulkCreationRequest>()) } returns
+            every { requestValidator.validate(any<FlashcardBulkCreationRequest>(), FlashcardBulkCreationRequest::toValid) } returns
                     ValidFlashcardBulkCreationRequest(listOf(creation("one"), creation("two")))
 
             val response = service.addBulk(user, SET_ID, FlashcardBulkCreationRequest())
@@ -126,7 +127,7 @@ class FlashcardServiceTest {
         }
 
         private fun givenLaunch(vararg ids: Long) {
-            every { requestValidator.validate(any<FlashcardLaunchRequest>()) } returns
+            every { requestValidator.validate(any<FlashcardLaunchRequest>(), FlashcardLaunchRequest::toValid) } returns
                     ValidFlashcardLaunchRequest(ids.toList())
         }
     }
@@ -230,7 +231,7 @@ class FlashcardServiceTest {
         }
 
         private fun givenUpdates(vararg updates: Pair<Long, ValidFlashcardUpdateRequest>) {
-            every { requestValidator.validate(any<FlashcardBulkUpdateRequest>()) } returns
+            every { requestValidator.validate(any<FlashcardBulkUpdateRequest>(), FlashcardBulkUpdateRequest::toValid) } returns
                     ValidFlashcardBulkUpdateRequest(
                         updates.map { (id, update) -> ValidFlashcardBulkUpdateRequest.Item(id, update) }
                     )
@@ -279,7 +280,7 @@ class FlashcardServiceTest {
         }
 
         private fun givenRemovals(vararg ids: Long) {
-            every { requestValidator.validate(any<FlashcardBulkRemovalRequest>()) } returns
+            every { requestValidator.validate(any<FlashcardBulkRemovalRequest>(), FlashcardBulkRemovalRequest::toValid) } returns
                     ValidFlashcardBulkRemovalRequest(ids.toList())
         }
 
