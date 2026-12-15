@@ -26,6 +26,7 @@ import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.ZonedDateTime
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 
 private val log = LoggerFactory.getLogger(AuthService::class.java)
 
@@ -43,7 +44,7 @@ class AuthService(
     @Transactional
     fun signUp(request: SignUpRequest, response: HttpServletResponse): User {
         log.info("Sign up attempt ${maskSecret(request.email?.escapeJava())}")
-        val (email, name, secret, languageId, timezone) = requestValidator.validate(request)
+        val (email, name, secret, languageId, timezone) = requestValidator.validate(request, SignUpRequest::toValid)
         if (userRepository.findByEmail(email).isPresent) {
             log.info("Email ${maskSecret(email)} is already taken")
             throw HttpConflictException(
@@ -77,7 +78,7 @@ class AuthService(
     @Transactional
     fun login(request: LoginRequest, response: HttpServletResponse): User {
         log.info("Login attempt ${maskSecret(request.email?.escapeJava())}")
-        val (email, secret, timezone) = requestValidator.validate(request)
+        val (email, secret, timezone) = requestValidator.validate(request, LoginRequest::toValid)
         try {
             val token = UsernamePasswordAuthenticationToken(email, secret.unmasked())
             authenticationManager.authenticate(token)
@@ -131,7 +132,7 @@ class AuthService(
     @Transactional
     fun resetPassword(resetToken: String?, request: PasswordResetRequest, response: HttpServletResponse) {
         log.info("Reset password attempt")
-        val validRequest = requestValidator.validate(request)
+        val validRequest = requestValidator.validate(request, PasswordResetRequest::toValid)
 
         if (resetToken == null) {
             log.error("Reset token is null, can't reset password")
