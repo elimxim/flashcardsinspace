@@ -22,10 +22,14 @@ import com.github.elimxim.flashcardsinspace.web.exception.TooManyRequestsExcepti
 import jakarta.servlet.http.HttpServletResponse
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import org.hibernate.Hibernate
+import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 
 private val log = LoggerFactory.getLogger(VerificationCodeService::class.java)
 
@@ -56,8 +60,10 @@ class VerificationCodeService(
     private val userService: UserService,
     private val mailProperties: MailProperties,
     private val jwtService: JwtService,
+    transactionManager: PlatformTransactionManager,
 ) {
-    @Transactional
+    private val transactionTemplate = TransactionTemplate(transactionManager)
+
     fun send(
         user: User?,
         verificationToken: String?,
@@ -74,24 +80,26 @@ class VerificationCodeService(
             """.trimOneLine()
         )
 
-        return if (request != null) {
-            val (email, type) = requestValidator.validate(request)
-            val user = user ?: userService.getEntity(email)
-            send(user, email, type, response)
-        } else if (verificationToken == null) {
-            if (user != null && !user.emailVerified) {
-                send(user, user.email, VerificationType.REGISTRATION_REQUEST, response)
+        val target = checkNotNull(transactionTemplate.execute {
+            if (request != null) {
+                val (email, type) = requestValidator.validate(request, VerificationIntentRequest::toValid)
+                VerificationTarget(user ?: userService.getEntity(email), email, type)
+            } else if (verificationToken == null) {
+                if (user != null && !user.emailVerified) {
+                    VerificationTarget(user, user.email, VerificationType.REGISTRATION_REQUEST)
+                } else {
+                    throw HttpUnauthorizedException(ApiErrorCode.AUF401, "Verification token is expired")
+                }
             } else {
-                throw HttpUnauthorizedException(ApiErrorCode.AUF401, "Verification token is expired")
+                val tokenHash = TokenHelper.hashToken(verificationToken)
+                val intent = findIntent(tokenHash)
+                // the user is lazy, and the rest of the work happens in another transaction
+                VerificationTarget(Hibernate.unproxy(intent.user) as User, intent.email, intent.type)
             }
-        } else {
-            val tokenHash = TokenHelper.hashToken(verificationToken)
-            val intent = getEntity(tokenHash)
-            send(intent.user, intent.email, intent.type, response)
-        }
+        })
+        return send(target.user, target.email, target.type, response)
     }
 
-    @Transactional
     fun send(
         user: User,
         email: String,
@@ -99,55 +107,64 @@ class VerificationCodeService(
         response: HttpServletResponse
     ): VerificationIntentResponse =
         withLoggingContext(user) {
-            if (!mailProperties.enabled) {
-                log.info("Mail sending is disabled, completing verification without a code, type: $type")
-                completeVerification(user, email, type, response)
-                return VerificationIntentResponse(VerificationResult.SKIPPED.name, type.name)
+            withUserLock(user) {
+                checkNotNull(transactionTemplate.execute { sendInTransaction(user, email, type, response) })
             }
-
-            withLock(user) {
-                if (intentsPerWindowExceeded(email, type)) {
-                    throw TooManyRequestsException(ApiErrorCode.MIW429, "Intents per window exceeded")
-                }
-
-                invalidateExistingIntents(email, type)
-
-                val tokenProperties = securityProperties.getSecurityTokenProperties(type)
-                val code = generateSecureCode(tokenProperties.length)
-                val token = TokenHelper.generateRawToken()
-                val tokenHash = TokenHelper.hashToken(token)
-                val now = ZonedDateTime.now()
-                val expiresAt = now.plus(tokenProperties.maxAge.toLong(), ChronoUnit.SECONDS)
-
-                val verificationIntent = VerificationIntent(
-                    email = email,
-                    tokenHash = tokenHash,
-                    code = code,
-                    type = type,
-                    createdAt = now,
-                    expiresAt = expiresAt,
-                    user = user,
-                )
-
-                verificationIntentRepository.save(verificationIntent)
-                log.info("Verification intent created, email: ${maskSecret(email)}, type: $type")
-                addVerificationTokenCookie(response, token, tokenProperties.maxAge, securityProperties.secureCookies)
-
-                try {
-                    emailService.sendVerificationIntentEmail(
-                        recipient = Recipient(email, user.name),
-                        code = code,
-                        type = type,
-                        maxAgeSeconds = tokenProperties.maxAge,
-                    )
-                } catch (e: Exception) {
-                    log.error("Failed to email verification code to ${maskSecret(email)}", e)
-                    throw HttpInternalServerErrorException(ApiErrorCode.ESF500, "Failed to email verification code")
-                }
-            }
-
-            VerificationIntentResponse(VerificationResult.SENT.name, type.name)
         }
+
+    private fun sendInTransaction(
+        user: User,
+        email: String,
+        type: VerificationType,
+        response: HttpServletResponse
+    ): VerificationIntentResponse {
+        if (!mailProperties.enabled) {
+            log.info("Mail sending is disabled, completing verification without a code, type: $type")
+            completeVerification(user, email, type, response)
+            return VerificationIntentResponse(VerificationResult.SKIPPED.name, type.name)
+        }
+
+        if (intentsPerWindowExceeded(email, type)) {
+            throw TooManyRequestsException(ApiErrorCode.MIW429, "Intents per window exceeded")
+        }
+
+        invalidateExistingIntents(email, type)
+
+        val tokenProperties = securityProperties.getSecurityTokenProperties(type)
+        val code = generateSecureCode(tokenProperties.length)
+        val token = TokenHelper.generateRawToken()
+        val tokenHash = TokenHelper.hashToken(token)
+        val now = ZonedDateTime.now()
+        val expiresAt = now.plus(tokenProperties.maxAge.toLong(), ChronoUnit.SECONDS)
+
+        val verificationIntent = VerificationIntent(
+            email = email,
+            tokenHash = tokenHash,
+            code = code,
+            type = type,
+            createdAt = now,
+            expiresAt = expiresAt,
+            user = user,
+        )
+
+        verificationIntentRepository.save(verificationIntent)
+        log.info("Verification intent created, email: ${maskSecret(email)}, type: $type")
+        addVerificationTokenCookie(response, token, tokenProperties.maxAge, securityProperties.secureCookies)
+
+        try {
+            emailService.sendVerificationIntentEmail(
+                recipient = Recipient(email, user.name),
+                code = code,
+                type = type,
+                maxAgeSeconds = tokenProperties.maxAge,
+            )
+        } catch (e: Exception) {
+            log.error("Failed to email verification code to ${maskSecret(email)}", e)
+            throw HttpInternalServerErrorException(ApiErrorCode.ESF500, "Failed to email verification code")
+        }
+
+        return VerificationIntentResponse(VerificationResult.SENT.name, type.name)
+    }
 
     @Transactional
     fun changeEmail(
@@ -160,7 +177,7 @@ class VerificationCodeService(
             throw HttpUnauthorizedException(ApiErrorCode.AUF401, "User is not authenticated")
         }
 
-        val (email) = requestValidator.validate(request)
+        val (email) = requestValidator.validate(request, EmailChangeRequest::toValid)
 
         val type = VerificationType.REGISTRATION_REQUEST
         return withLoggingContext(user) {
@@ -173,7 +190,12 @@ class VerificationCodeService(
             }
 
             val window = ZonedDateTime.now().minus(INTENT_LIMIT_WINDOW)
-            if (verificationIntentRepository.countByUserAndTypeAndCreatedAtAfter(user, type, window) >= MAX_INTENTS_PER_WINDOW) {
+            if (verificationIntentRepository.countByUserAndTypeAndCreatedAtAfter(
+                    user,
+                    type,
+                    window
+                ) >= MAX_INTENTS_PER_WINDOW
+            ) {
                 throw TooManyRequestsException(ApiErrorCode.MIW429, "Intents per window exceeded")
             }
 
@@ -193,7 +215,7 @@ class VerificationCodeService(
     ): VerificationIntentResponse {
         log.info("Verifying code, token: ${maskSecret(verificationToken?.escapeJava())}")
 
-        val (code) = requestValidator.validate(request)
+        val (code) = requestValidator.validate(request, VerificationCodeRequest::toValid)
 
         val intent = when (val result = lookupIntent(verificationToken)) {
             is LookupResult.Success -> result.verificationIntent
@@ -258,7 +280,9 @@ class VerificationCodeService(
     }
 
     @Transactional(readOnly = true)
-    fun getEntity(tokenHash: String): VerificationIntent =
+    fun getEntity(tokenHash: String): VerificationIntent = findIntent(tokenHash)
+
+    private fun findIntent(tokenHash: String): VerificationIntent =
         verificationIntentRepository.findByTokenHash(tokenHash)
             ?: throw HttpUnauthorizedException(ApiErrorCode.VIN401, "Verification intent not found")
 
@@ -369,5 +393,5 @@ class VerificationCodeService(
         }
     }
 
+    private data class VerificationTarget(val user: User, val email: String, val type: VerificationType)
 }
-
