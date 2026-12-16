@@ -31,7 +31,7 @@ class FlashcardLaunchServiceTest {
     private val flashcardRepository = mockk<FlashcardRepository>()
     private val transactionManager = mockk<PlatformTransactionManager>(relaxed = true)
     // real checks on the flashcards; the set lookup is stubbed below
-    private val verificationService = spyk(VerificationService(mockk(), flashcardRepository))
+    private val verificationService = spyk(VerificationService(mockk(), flashcardRepository, mockk()))
 
     private val service = FlashcardLaunchService(
         flashcardSetInitService = flashcardSetInitService,

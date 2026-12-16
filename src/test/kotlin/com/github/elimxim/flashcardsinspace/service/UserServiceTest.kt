@@ -3,7 +3,6 @@ package com.github.elimxim.flashcardsinspace.service
 import com.github.elimxim.flashcardsinspace.entity.Language
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
-import com.github.elimxim.flashcardsinspace.service.task.UserTaskService
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.UserTimezoneUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidUserTimezoneUpdateRequest
@@ -19,8 +18,7 @@ import java.time.ZonedDateTime
 class UserServiceTest {
     private val userRepository = mockk<UserRepository>(relaxed = true)
     private val requestValidator = mockk<RequestValidator>()
-    private val userTaskService = mockk<UserTaskService>(relaxed = true)
-    private val service = UserService(userRepository, requestValidator, mockk(), userTaskService)
+    private val service = UserService(userRepository, requestValidator, mockk())
 
     @Nested
     inner class UpdateTimezone {
@@ -36,7 +34,6 @@ class UserServiceTest {
             assertThat(dto.timezone).isEqualTo("Asia/Tokyo")
             assertThat(user.lastUpdatedAt).isNotNull()
             verify { userRepository.save(user) }
-            verify { userTaskService.rescheduleAll(user) }
         }
 
         @Test
@@ -49,7 +46,6 @@ class UserServiceTest {
             assertThat(dto.timezone).isEqualTo("Asia/Tokyo")
             assertThat(user.lastUpdatedAt).isNull()
             verify(exactly = 0) { userRepository.save(any()) }
-            verify(exactly = 0) { userTaskService.rescheduleAll(any()) }
         }
 
         private fun givenTimezone(timezone: String) {

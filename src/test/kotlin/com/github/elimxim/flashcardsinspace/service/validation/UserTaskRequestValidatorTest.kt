@@ -109,6 +109,12 @@ class UserTaskRequestValidatorTest {
     }
 
     @Test
+    fun `should fail validation if a time isn't on a 10-minute mark`() {
+        assertInvalid(request(schedule = schedule(day("MONDAY", "09:15"))), "times")
+        assertInvalid(request(schedule = schedule(day("MONDAY", "09:28"))), "times")
+    }
+
+    @Test
     fun `should fail validation if settings are missing`() {
         assertInvalid(request(settings = null), "settings")
     }
