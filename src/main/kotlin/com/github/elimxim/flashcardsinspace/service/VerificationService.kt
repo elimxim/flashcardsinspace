@@ -3,20 +3,24 @@ package com.github.elimxim.flashcardsinspace.service
 import com.github.elimxim.flashcardsinspace.entity.Flashcard
 import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.User
+import com.github.elimxim.flashcardsinspace.entity.UserTask
 import com.github.elimxim.flashcardsinspace.entity.checkVerified
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSetRepository
+import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRepository
 import com.github.elimxim.flashcardsinspace.util.verifyRelation
 import com.github.elimxim.flashcardsinspace.util.verifyUserHasAccess
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import kotlin.jvm.optionals.getOrNull
 
 @Service
 class VerificationService(
     private val flashcardSetRepository: FlashcardSetRepository,
     private val flashcardRepository: FlashcardRepository,
+    private val userTaskRepository: UserTaskRepository,
 ) {
     @Transactional(readOnly = true)
     fun getVerifiedFlashcardSet(user: User, id: Long): FlashcardSet {
@@ -60,4 +64,13 @@ class VerificationService(
         flashcards.forEach { it.verifyRelation(setId) }
     }
 
+    @Transactional(readOnly = true)
+    fun getVerifiedUserTask(user: User, setId: Long, id: Long): UserTask {
+        val flashcardSet = getVerifiedFlashcardSet(user, setId)
+        val task = userTaskRepository.findById(id).getOrNull()
+        if (task == null || task.flashcardSet.id != flashcardSet.id) {
+            throw HttpNotFoundException(ApiErrorCode.UTN404, "Task $id not found in set $setId")
+        }
+        return task
+    }
 }

@@ -11,14 +11,16 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Role
 import org.springframework.context.support.ReloadableResourceBundleMessageSource
+import org.springframework.scheduling.annotation.EnableScheduling
 import org.springframework.core.env.Environment
 import org.springframework.validation.Validator
 
 @Configuration
 @EnableConfigurationProperties(
     MailProperties::class,
-    DevProperties::class
+    DevProperties::class,
 )
+@EnableScheduling
 class AppConfig {
     @Bean
     fun messageSource(): MessageSource {
