@@ -29,3 +29,16 @@ open class UserTaskState(
     @Column(nullable = false)
     open var timezone: String,
 )
+
+fun UserTaskState.copy() = UserTaskState(
+    id = id,
+    userTask = userTask,
+    nextRunAt = nextRunAt,
+    failedAttempts = failedAttempts,
+    lastScheduledAt = lastScheduledAt,
+    taskVersion = taskVersion,
+    timezone = timezone,
+)
+
+fun UserTaskState.isInSync(task: UserTask): Boolean =
+    this.taskVersion == task.version && this.timezone == task.userTimezone()

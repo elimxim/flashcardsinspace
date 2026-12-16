@@ -151,7 +151,6 @@ data class UserTaskDto(
 data class UserTaskStateDto(
     val nextRunAt: ZonedDateTime?,
     val failedAttempts: Int,
-    val lastSucceededAt: ZonedDateTime?,
 )
 
 data class UserTaskScheduleDto(
@@ -193,6 +192,5 @@ sealed interface UserTaskRunResultDto
 
 data class FlashcardsLaunchRunResultDto(
     val flashcardIds: List<Long>,
-    val s1Count: Int,
     val initialized: Boolean,
 ) : UserTaskRunResultDto

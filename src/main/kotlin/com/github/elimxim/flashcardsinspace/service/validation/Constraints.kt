@@ -303,12 +303,14 @@ annotation class ValidScheduleTime(
     val payload: Array<KClass<out Payload>> = [],
 )
 
-/** A local "HH:mm" time */
+/** A local "HH:mm" time on a [SCHEDULE_STEP_MINUTES] mark */
 class ScheduleTimeValidator : ConstraintValidator<ValidScheduleTime, String> {
-    private val timePattern = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
+    private val timePattern = Regex("^([01]\\d|2[0-3]):([0-5]\\d)$")
 
     override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
-        return value == null || timePattern.matches(value)
+        if (value == null) return true
+        val minute = timePattern.matchEntire(value)?.groupValues?.get(2)?.toInt() ?: return false
+        return minute % SCHEDULE_STEP_MINUTES == 0
     }
 }
 

@@ -131,7 +131,6 @@ fun UserTask.toDto() = UserTaskDto(
 fun UserTaskState.toDto() = UserTaskStateDto(
     nextRunAt = nextRunAt,
     failedAttempts = failedAttempts,
-    lastSucceededAt = lastSucceededAt,
 )
 
 private fun UserTask.settingsDto(): UserTaskSettingsDto = when (this) {
@@ -168,7 +167,6 @@ fun UserTaskRun.toDto() = UserTaskRunDto(
 fun UserTaskRunResult.toDto(): UserTaskRunResultDto = when (this) {
     is FlashcardsLaunchRunResult -> FlashcardsLaunchRunResultDto(
         flashcardIds = flashcardIds,
-        s1Count = s1Count,
         initialized = initialized,
     )
 }

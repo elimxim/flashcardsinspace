@@ -13,6 +13,8 @@ import java.time.format.DateTimeFormatter
 const val DEFAULT_MAX_ATTEMPTS = 3
 const val DEFAULT_MAX_PER_DAY = 1
 const val SCHEDULE_TIME_PATTERN = "HH:mm"
+const val SCHEDULE_STEP_MINUTES = 10
+const val MIN_SCHEDULE_GAP_MINUTES = 60
 
 val SCHEDULE_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern(SCHEDULE_TIME_PATTERN)
 
@@ -75,4 +77,8 @@ data class UserTaskSchedule(
     val days: Map<DayOfWeek, List<LocalTime>> = emptyMap(),
 )
 
+fun UserTask.isActive() = status == UserTaskStatus.ACTIVE
+fun UserTask.isNotActive() = status != UserTaskStatus.ACTIVE
+fun UserTask.userTimezone(): String = flashcardSet.user.timezone
+fun UserTask.changedAt(): ZonedDateTime = lastUpdatedAt ?: createdAt
 fun UserTaskSchedule.timesOn(day: DayOfWeek): List<LocalTime> = days[day].orEmpty().sorted()

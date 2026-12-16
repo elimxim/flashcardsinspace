@@ -12,6 +12,8 @@ import java.time.ZonedDateTime
 open class FlashcardsLaunchUserTask(
     name: String,
     schedule: UserTaskSchedule,
+    maxAttempts: Int,
+    maxPerDay: Int,
     createdAt: ZonedDateTime,
     flashcardSet: FlashcardSet,
 
@@ -22,6 +24,8 @@ open class FlashcardsLaunchUserTask(
     type = UserTaskType.FLASHCARDS_LAUNCH,
     name = name,
     schedule = schedule,
+    maxAttempts = maxAttempts,
+    maxPerDay = maxPerDay,
     createdAt = createdAt,
     flashcardSet = flashcardSet,
 )
@@ -51,6 +55,5 @@ enum class SortDirection {
 
 data class FlashcardsLaunchRunResult(
     val flashcardIds: List<Long> = emptyList(),
-    val s1Count: Int,
     val initialized: Boolean = false,
 ) : UserTaskRunResult()
