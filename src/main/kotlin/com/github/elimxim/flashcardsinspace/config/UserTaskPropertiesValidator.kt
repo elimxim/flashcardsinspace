@@ -47,7 +47,6 @@ class UserTaskPropertiesValidator : Validator {
 
     private fun validateRetryDelays(properties: UserTaskProperties, errors: Errors) {
         val delays = properties.retryDelayMinutes
-        val step = properties.scheduleStepMinutes
 
         if (properties.maxAttempts <= 1) return
 
@@ -58,15 +57,6 @@ class UserTaskPropertiesValidator : Validator {
 
         if (delays.any { it < 1 }) {
             errors.rejectValue("retryDelayMinutes", "tasks.notPositive", "must all be at least 1")
-            return
-        }
-
-        if (step >= 1 && delays.any { it % step != 0 }) {
-            errors.rejectValue(
-                "retryDelayMinutes",
-                "tasks.retryDelayOffMark",
-                "must all be multiples of schedule-step-minutes ($step)",
-            )
             return
         }
 

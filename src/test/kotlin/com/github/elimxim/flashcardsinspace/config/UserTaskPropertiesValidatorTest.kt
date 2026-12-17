@@ -58,8 +58,9 @@ class UserTaskPropertiesValidatorTest {
     }
 
     @Test
-    fun `should refuse a delay off the marks`() {
-        assertThat(rejectedFields(UserTaskProperties(retryDelayMinutes = listOf(10, 25)))).containsExactly("retryDelayMinutes")
+    fun `should accept a delay off the marks`() {
+        // the retry is rounded to the nearest mark
+        assertThat(rejectedFields(UserTaskProperties(retryDelayMinutes = listOf(10, 25)))).isEmpty()
     }
 
     @Test
