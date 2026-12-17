@@ -47,6 +47,7 @@
         icon="fa-solid fa-filter-circle-xmark"
         text="Clear filters"
         :on-click="clearFilters"
+        center-text-only
       />
     </div>
   </Sidebar>
