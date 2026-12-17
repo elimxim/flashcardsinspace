@@ -166,7 +166,6 @@ fun UserTaskRequest.normalize() = UserTaskRequest(
 
         null -> null
     },
-    maxAttempts = maxAttempts?.normalize(),
 )
 
 fun UserTaskStatusRequest.normalize() = UserTaskStatusRequest(

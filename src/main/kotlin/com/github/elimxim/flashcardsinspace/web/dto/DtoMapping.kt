@@ -121,7 +121,6 @@ fun UserTask.toDto() = UserTaskDto(
     name = name,
     status = status.name,
     schedule = schedule.toDto(),
-    maxAttempts = maxAttempts,
     createdAt = createdAt,
     lastUpdatedAt = lastUpdatedAt,
     settings = settingsDto(),

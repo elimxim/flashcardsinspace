@@ -1,6 +1,5 @@
 package com.github.elimxim.flashcardsinspace.service.task
 
-import com.github.elimxim.flashcardsinspace.entity.SCHEDULE_STEP_MINUTES
 import com.github.elimxim.flashcardsinspace.entity.UserTask
 import com.github.elimxim.flashcardsinspace.entity.UserTaskRun
 import com.github.elimxim.flashcardsinspace.entity.UserTaskRunStatus
@@ -32,16 +31,13 @@ import kotlin.time.TimeSource
 
 private val log = LoggerFactory.getLogger(UserTaskEngine::class.java)
 
-private const val MAX_PARALLEL_RUNS = 10
-
-private val FIRST_RETRY_DELAY: Duration = Duration.ofMinutes(SCHEDULE_STEP_MINUTES.toLong())
-
 @Component
 @ConditionalOnProperty(prefix = "app.tasks", name = ["enabled"], havingValue = "true", matchIfMissing = true)
 class UserTaskEngine(
     private val userTaskRepository: UserTaskRepository,
     private val userTaskStateRepository: UserTaskStateRepository,
     private val userTaskRunRepository: UserTaskRunRepository,
+    private val userTaskProperties: UserTaskProperties,
     userTaskExecutors: List<UserTaskExecutor<*>>,
     transactionManager: PlatformTransactionManager,
 ) {
@@ -55,9 +51,10 @@ class UserTaskEngine(
         val missing = UserTaskType.entries - executors.keys
         check(missing.isEmpty()) { "No executor for task types $missing" }
     }
+
     private val polling = AtomicBoolean(false)
 
-    @Scheduled(cron = "5 */$SCHEDULE_STEP_MINUTES * * * *", zone = "UTC")
+    @Scheduled(cron = $$"5 */${app.tasks.schedule-step-minutes:10} * * * *", zone = "UTC")
     fun poll() {
         if (!polling.compareAndSet(false, true)) {
             log.warn("Skipping a poll: the previous one is still running")
@@ -88,7 +85,7 @@ class UserTaskEngine(
 
     private fun newRunPool(taskCount: Int): ExecutorService =
         Executors.newFixedThreadPool(
-            min(taskCount, MAX_PARALLEL_RUNS),
+            min(taskCount, userTaskProperties.maxParallelRuns),
             Thread.ofVirtual().name("user-task-", 1).factory()
         )
 
@@ -187,7 +184,7 @@ class UserTaskEngine(
 
             val failed = outcome.status == UserTaskRunStatus.FAILED
 
-            planNextRunAfterRun(state, task, claim.attempt, failed, finishedAt)
+            planNextRunAfterRun(state, task, claim.attempt, failed, finishedAt, userTaskProperties)
         }
     }
 }
@@ -218,12 +215,16 @@ internal fun planNextRunAfterRun(
     task: UserTask,
     attempt: Int,
     failed: Boolean,
-    finishedAt: ZonedDateTime
+    finishedAt: ZonedDateTime,
+    properties: UserTaskProperties,
 ) {
     val scheduledAt = taskRunTime(task, finishedAt, state.lastScheduledAt)
     // on a mark, so the engine polls at it; even a slow run waits about the whole delay
-    val retryAt = nearestPollMark(finishedAt.plus(retryDelay(attempt)))
-    if (failed && attempt < task.maxAttempts && (scheduledAt == null || retryAt.isBefore(scheduledAt))) {
+    val retryAt = nearestPollMark(
+        finishedAt.plus(properties.retryDelay(attempt)),
+        properties.scheduleStepMinutes
+    )
+    if (failed && attempt < properties.maxAttempts && (scheduledAt == null || retryAt.isBefore(scheduledAt))) {
         state.failedAttempts = attempt
         state.nextRunAt = retryAt
     } else {
@@ -232,14 +233,11 @@ internal fun planNextRunAfterRun(
     }
 }
 
-internal fun retryDelay(failedAttempt: Int): Duration =
-    FIRST_RETRY_DELAY.multipliedBy(Math.powExact(2L, failedAttempt - 1)) // 10, 20, 40... minutes
-
-/** The 10-minute mark (UTC) closest to [time]: 09:24:59 gives 09:20, 09:25 gives 09:30 */
-internal fun nearestPollMark(time: ZonedDateTime): ZonedDateTime {
+/** The mark (UTC) closest to [time]: with 10-minute steps, 09:24:59 gives 09:20, 09:25 gives 09:30 */
+internal fun nearestPollMark(time: ZonedDateTime, stepMinutes: Int): ZonedDateTime {
     val utc = time.withZoneSameInstant(ZoneOffset.UTC)
-        .plusSeconds(SCHEDULE_STEP_MINUTES * 60L / 2)
+        .plusSeconds(stepMinutes * 60L / 2)
         .truncatedTo(ChronoUnit.MINUTES)
 
-    return utc.minusMinutes((utc.minute % SCHEDULE_STEP_MINUTES).toLong())
+    return utc.minusMinutes((utc.minute % stepMinutes).toLong())
 }

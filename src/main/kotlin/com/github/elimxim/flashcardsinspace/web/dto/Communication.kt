@@ -464,8 +464,6 @@ class UserTaskRequest(
     @field:NotNull
     @field:Valid
     var settings: Settings? = null,
-    @field:Pattern(regexp = "^[1-5]$")
-    var maxAttempts: String? = null,
 ) {
     class Schedule(
         @field:NotNull
@@ -510,7 +508,6 @@ data class ValidUserTaskRequest(
     val name: String?,
     val schedule: UserTaskScheduleDto,
     val settings: UserTaskSettingsDto,
-    val maxAttempts: Int?,
 )
 
 class UserTaskStatusRequest(

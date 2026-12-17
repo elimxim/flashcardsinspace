@@ -35,11 +35,14 @@ class UserTaskEngineTest {
         every { taskType } returns UserTaskType.FLASHCARDS_LAUNCH
     }
 
+    private val properties = UserTaskProperties()
+
     private val engine = UserTaskEngine(
         userTaskRepository = userTaskRepository,
         userTaskStateRepository = userTaskStateRepository,
         userTaskRunRepository = userTaskRunRepository,
         userTaskExecutors = listOf(executor),
+        userTaskProperties = properties,
         transactionManager = mockk<PlatformTransactionManager>(relaxed = true),
     )
 
@@ -48,7 +51,6 @@ class UserTaskEngineTest {
         name = "Autopilot",
         // every day at a time an hour ahead, so the next run tells whether today was skipped
         schedule = UserTaskSchedule(DayOfWeek.entries.associateWith { listOf(timeAnHourAhead()) }),
-        maxAttempts = DEFAULT_MAX_ATTEMPTS,
         createdAt = dueAt.minusDays(1),
         flashcardSet = mockk<FlashcardSet> {
             every { user.id } returns 1L
@@ -120,12 +122,12 @@ class UserTaskEngineTest {
 
     @Test
     fun `should give up after the last attempt and wait for the next scheduled time`() {
-        state.failedAttempts = task.maxAttempts - 1
+        state.failedAttempts = properties.maxAttempts - 1
         every { executor.execute(task) } throws IllegalStateException("boom")
 
         engine.poll()
 
-        assertThat(savedRun.captured.attempt).isEqualTo(task.maxAttempts)
+        assertThat(savedRun.captured.attempt).isEqualTo(properties.maxAttempts)
         assertThat(state.failedAttempts).isEqualTo(0)
         assertThat(state.nextRunAt).isAfter(ZonedDateTime.now().plusMinutes(10))
     }
@@ -195,7 +197,7 @@ class UserTaskEngineTest {
         val task = launchTask(mapOf(MONDAY to listOf(LocalTime.parse("18:00"))))
         val state = UserTaskState(userTask = task, lastScheduledAt = utc(14, 9), taskVersion = 0, timezone = "UTC")
 
-        planNextRunAfterRun(state, task, attempt = 1, failed = true, finishedAt = utc(14, 9).plusSeconds(7))
+        planNextRunAfterRun(state, task, attempt = 1, failed = true, finishedAt = utc(14, 9).plusSeconds(7), properties)
 
         assertThat(state.nextRunAt).isEqualTo(utc(14, 9, 10))
         assertThat(state.failedAttempts).isEqualTo(1)
@@ -206,20 +208,19 @@ class UserTaskEngineTest {
         val task = launchTask(mapOf(MONDAY to listOf(LocalTime.parse("18:00"))))
         val state = UserTaskState(userTask = task, lastScheduledAt = utc(14, 9), taskVersion = 0, timezone = "UTC")
 
-        planNextRunAfterRun(state, task, attempt = 1, failed = true, finishedAt = utc(14, 9, 7))
+        planNextRunAfterRun(state, task, attempt = 1, failed = true, finishedAt = utc(14, 9, 7), properties)
 
         assertThat(state.nextRunAt).isEqualTo(utc(14, 9, 20))
     }
 
     @Test
     fun `should let the next scheduled time take over a retry that would come after it`() {
-        val task = launchTask(mapOf(MONDAY to listOf(LocalTime.parse("09:00"), LocalTime.parse("10:00")))).apply {
-            maxAttempts = 5
-        }
+        val task = launchTask(mapOf(MONDAY to listOf(LocalTime.parse("09:00"), LocalTime.parse("10:00"))))
         val state = UserTaskState(userTask = task, lastScheduledAt = utc(14, 9), taskVersion = 0, timezone = "UTC")
+        val properties = UserTaskProperties(maxAttempts = 5, retryDelayMinutes = listOf(10, 20, 40, 80))
 
         // the 4th attempt would be retried 80 minutes later, at 10:20
-        planNextRunAfterRun(state, task, attempt = 4, failed = true, finishedAt = utc(14, 9).plusSeconds(7))
+        planNextRunAfterRun(state, task, attempt = 4, failed = true, finishedAt = utc(14, 9).plusSeconds(7), properties)
 
         assertThat(state.nextRunAt).isEqualTo(utc(14, 10))
         assertThat(state.failedAttempts).isEqualTo(0)
@@ -242,7 +243,7 @@ class UserTaskEngineTest {
         val task = launchTask(mapOf(MONDAY to listOf(LocalTime.parse("09:00"), LocalTime.parse("18:00"))))
         val state = UserTaskState(userTask = task, lastScheduledAt = utc(14, 9), failedAttempts = 2, taskVersion = 0, timezone = "UTC")
 
-        planNextRunAfterRun(state, task, attempt = 3, failed = false, finishedAt = utc(14, 9).plusSeconds(7))
+        planNextRunAfterRun(state, task, attempt = 3, failed = false, finishedAt = utc(14, 9).plusSeconds(7), properties)
 
         assertThat(state.nextRunAt).isEqualTo(utc(14, 18))
         assertThat(state.failedAttempts).isEqualTo(0)
@@ -253,7 +254,7 @@ class UserTaskEngineTest {
         val task = launchTask(mapOf(MONDAY to listOf(LocalTime.parse("09:00"), LocalTime.parse("18:00"))))
         val state = UserTaskState(userTask = task, lastScheduledAt = utc(14, 9), failedAttempts = 2, taskVersion = 0, timezone = "UTC")
 
-        planNextRunAfterRun(state, task, attempt = DEFAULT_MAX_ATTEMPTS, failed = true, finishedAt = utc(14, 9, 40))
+        planNextRunAfterRun(state, task, attempt = properties.maxAttempts, failed = true, finishedAt = utc(14, 9, 40), properties)
 
         assertThat(state.nextRunAt).isEqualTo(utc(14, 18))
         assertThat(state.failedAttempts).isEqualTo(0)
@@ -264,7 +265,7 @@ class UserTaskEngineTest {
         val task = launchTask(emptyMap())
         val state = UserTaskState(userTask = task, lastScheduledAt = utc(14, 9), taskVersion = 0, timezone = "UTC")
 
-        planNextRunAfterRun(state, task, attempt = 1, failed = true, finishedAt = utc(14, 9).plusSeconds(7))
+        planNextRunAfterRun(state, task, attempt = 1, failed = true, finishedAt = utc(14, 9).plusSeconds(7), properties)
 
         assertThat(state.nextRunAt).isEqualTo(utc(14, 9, 10))
         assertThat(state.failedAttempts).isEqualTo(1)
@@ -272,10 +273,16 @@ class UserTaskEngineTest {
 
     @Test
     fun `should round to the nearest poll mark`() {
-        assertThat(nearestPollMark(utc(14, 9, 20))).isEqualTo(utc(14, 9, 20))
-        assertThat(nearestPollMark(utc(14, 9, 24).plusSeconds(59))).isEqualTo(utc(14, 9, 20))
-        assertThat(nearestPollMark(utc(14, 9, 25))).isEqualTo(utc(14, 9, 30))
-        assertThat(nearestPollMark(utc(14, 23, 55))).isEqualTo(utc(15, 0))
+        assertThat(nearestPollMark(utc(14, 9, 20), 10)).isEqualTo(utc(14, 9, 20))
+        assertThat(nearestPollMark(utc(14, 9, 24).plusSeconds(59), 10)).isEqualTo(utc(14, 9, 20))
+        assertThat(nearestPollMark(utc(14, 9, 25), 10)).isEqualTo(utc(14, 9, 30))
+        assertThat(nearestPollMark(utc(14, 23, 55), 10)).isEqualTo(utc(15, 0))
+    }
+
+    @Test
+    fun `should round to the marks of the configured step`() {
+        assertThat(nearestPollMark(utc(14, 9, 7), 15)).isEqualTo(utc(14, 9, 0))
+        assertThat(nearestPollMark(utc(14, 9, 8), 15)).isEqualTo(utc(14, 9, 15))
     }
 
     @Test
@@ -283,7 +290,7 @@ class UserTaskEngineTest {
         // 14:57 in Kathmandu (UTC+5:45) is 09:12 UTC
         val kathmandu = ZonedDateTime.of(2026, 12, 14, 14, 57, 0, 0, ZoneId.of("Asia/Kathmandu"))
 
-        assertThat(nearestPollMark(kathmandu)).isEqualTo(utc(14, 9, 10))
+        assertThat(nearestPollMark(kathmandu, 10)).isEqualTo(utc(14, 9, 10))
     }
 
     @Test
@@ -293,6 +300,7 @@ class UserTaskEngineTest {
             userTaskStateRepository = userTaskStateRepository,
             userTaskRunRepository = userTaskRunRepository,
             userTaskExecutors = executors,
+            userTaskProperties = properties,
             transactionManager = mockk<PlatformTransactionManager>(relaxed = true),
         )
 
@@ -301,10 +309,27 @@ class UserTaskEngineTest {
     }
 
     @Test
-    fun `should grow the retry delay with each failed attempt`() {
-        assertThat(retryDelay(1)).isEqualTo(Duration.ofMinutes(10))
-        assertThat(retryDelay(2)).isEqualTo(Duration.ofMinutes(20))
-        assertThat(retryDelay(3)).isEqualTo(Duration.ofMinutes(40))
+    fun `should take each retry's delay from the list and repeat the last one`() {
+        val properties = UserTaskProperties(retryDelayMinutes = listOf(10, 20))
+
+        assertThat(properties.retryDelay(1)).isEqualTo(Duration.ofMinutes(10))
+        assertThat(properties.retryDelay(2)).isEqualTo(Duration.ofMinutes(20))
+        assertThat(properties.retryDelay(3)).isEqualTo(Duration.ofMinutes(20))
+    }
+
+    @Test
+    fun `should wait the same before every retry with a single delay`() {
+        val properties = UserTaskProperties(retryDelayMinutes = listOf(30))
+
+        assertThat(properties.retryDelay(1)).isEqualTo(Duration.ofMinutes(30))
+        assertThat(properties.retryDelay(4)).isEqualTo(Duration.ofMinutes(30))
+    }
+
+    @Test
+    fun `should add up the delays of all the retries`() {
+        assertThat(UserTaskProperties(maxAttempts = 4, retryDelayMinutes = listOf(10, 20)).retriesDuration())
+            .isEqualTo(Duration.ofMinutes(50))
+        assertThat(UserTaskProperties(maxAttempts = 1).retriesDuration()).isEqualTo(Duration.ZERO)
     }
 
     private fun timeAnHourAhead(): LocalTime =

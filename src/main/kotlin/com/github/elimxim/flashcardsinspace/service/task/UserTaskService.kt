@@ -50,7 +50,11 @@ class UserTaskService(
     }
 
     fun getLimits(): Map<String, UserTaskLimitsDto> = UserTaskType.entries.associate { type ->
-        type.name to UserTaskLimitsDto(maxPerDay = userTaskProperties.limitsOf(type).maxPerDay)
+        type.name to UserTaskLimitsDto(
+            maxPerDay = userTaskProperties.limitsOf(type).maxPerDay,
+            scheduleStepMinutes = userTaskProperties.scheduleStepMinutes,
+            minScheduleGapMinutes = userTaskProperties.minScheduleGapMinutes,
+        )
     }
 
     @Transactional(readOnly = true)
@@ -76,14 +80,13 @@ class UserTaskService(
             is FlashcardsLaunchSettingsDto -> FlashcardsLaunchUserTask(
                 name = validRequest.name ?: randomTaskName(),
                 schedule = validRequest.schedule.toEntity(),
-                maxAttempts = validRequest.maxAttempts ?: DEFAULT_MAX_ATTEMPTS,
                 createdAt = ZonedDateTime.now(),
                 flashcardSet = flashcardSet,
                 settings = settings.toEntity(),
             )
         }
 
-        checkIfScheduleIsCorrect(validRequest.schedule, task.type, userTaskProperties.limitsOf(task.type))
+        checkIfScheduleIsCorrect(validRequest.schedule, task.type, userTaskProperties)
 
         val savedTask = userTaskRepository.save(task)
 
@@ -108,7 +111,7 @@ class UserTaskService(
             )
         }
 
-        checkIfScheduleIsCorrect(validRequest.schedule, task.type, userTaskProperties.limitsOf(task.type))
+        checkIfScheduleIsCorrect(validRequest.schedule, task.type, userTaskProperties)
 
         val changed = mergeUserTask(task, validRequest)
         if (changed) {
@@ -128,11 +131,6 @@ class UserTaskService(
         val schedule = req.schedule.toEntity()
         if (task.schedule != schedule) {
             task.schedule = schedule
-            changed = true
-        }
-
-        if (req.maxAttempts != null && task.maxAttempts != req.maxAttempts) {
-            task.maxAttempts = req.maxAttempts
             changed = true
         }
 
@@ -207,11 +205,18 @@ class UserTaskService(
     }
 }
 
-internal fun checkIfScheduleIsCorrect(schedule: UserTaskScheduleDto, type: UserTaskType, limits: UserTaskLimits) {
+internal fun checkIfScheduleIsCorrect(schedule: UserTaskScheduleDto, type: UserTaskType, properties: UserTaskProperties) {
+    val limits = properties.limitsOf(type)
     val days = schedule.days
 
     if (days.map { it.day }.toSet().size != days.size)
         throw HttpInvalidRequestFieldsException(listOf("day"), "A weekday appears in the schedule more than once")
+
+    if (days.any { day -> day.times.any { it.minute % properties.scheduleStepMinutes != 0 } })
+        throw HttpInvalidRequestFieldsException(
+            listOf("times"),
+            "Scheduled times must sit on ${properties.scheduleStepMinutes}-minute marks",
+        )
 
     if (days.any { it.times.toSet().size != it.times.size })
         throw HttpInvalidRequestFieldsException(listOf("times"), "A weekday has the same time more than once")
@@ -222,16 +227,16 @@ internal fun checkIfScheduleIsCorrect(schedule: UserTaskScheduleDto, type: UserT
             "A $type task runs at most ${limits.maxPerDay} times a day",
         )
 
-    if (hasTimesTooClose(days))
+    if (hasTimesTooClose(days, properties.minScheduleGapMinutes))
         throw HttpInvalidRequestFieldsException(
             listOf("times"),
-            "Scheduled times must be at least $MIN_SCHEDULE_GAP_MINUTES minutes apart",
+            "Scheduled times must be at least ${properties.minScheduleGapMinutes} minutes apart",
         )
 }
 
 private val SOME_MONDAY: LocalDate = LocalDate.of(2024, 1, 1)
 
-internal fun hasTimesTooClose(days: List<UserTaskScheduleDayDto>): Boolean {
+internal fun hasTimesTooClose(days: List<UserTaskScheduleDayDto>, minGapMinutes: Int): Boolean {
     val times = days
         .flatMap { day -> day.times.map { time -> SOME_MONDAY.with(day.day).atTime(time) } }
         .sorted()
@@ -239,7 +244,7 @@ internal fun hasTimesTooClose(days: List<UserTaskScheduleDayDto>): Boolean {
     if (times.size < 2) return false
 
     val pairs = times.zipWithNext() + (times.last() to times.first().plusWeeks(1))
-    return pairs.any { (time, next) -> Duration.between(time, next).toMinutes() < MIN_SCHEDULE_GAP_MINUTES }
+    return pairs.any { (time, next) -> Duration.between(time, next).toMinutes() < minGapMinutes }
 }
 
 

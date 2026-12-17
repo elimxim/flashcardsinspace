@@ -30,7 +30,6 @@ class UserTaskRequestValidatorTest {
         val request = request(
             name = "Morning Launch",
             settings = settings(s1Limit = "20", order = order("FRONT_SIDE", "DESC")),
-            maxAttempts = "2",
         )
 
         val validRequest = validator.validate(request, UserTaskRequest::toValid)
@@ -46,7 +45,6 @@ class UserTaskRequestValidatorTest {
                 order = FlashcardsLaunchOrderDto(FlashcardsLaunchOrderField.FRONT_SIDE, SortDirection.DESC),
             )
         )
-        assertThat(validRequest.maxAttempts).isEqualTo(2)
     }
 
     @Test
@@ -61,7 +59,6 @@ class UserTaskRequestValidatorTest {
                 order = FlashcardsLaunchOrderDto(FlashcardsLaunchOrderField.CREATED, null),
             )
         )
-        assertThat(validRequest.maxAttempts).isNull()
     }
 
     @Test
@@ -109,9 +106,11 @@ class UserTaskRequestValidatorTest {
     }
 
     @Test
-    fun `should fail validation if a time isn't on a 10-minute mark`() {
-        assertInvalid(request(schedule = schedule(day("MONDAY", "09:15"))), "times")
-        assertInvalid(request(schedule = schedule(day("MONDAY", "09:28"))), "times")
+    fun `should leave the marks a time sits on to the service`() {
+        // the schedule step is config, checked by UserTaskService
+        val validRequest = validator.validate(request(schedule = schedule(day("MONDAY", "09:15"))), UserTaskRequest::toValid)
+
+        assertThat(validRequest.schedule.days.single().times).containsExactly(LocalTime.of(9, 15))
     }
 
     @Test
@@ -142,12 +141,6 @@ class UserTaskRequestValidatorTest {
     }
 
     @Test
-    fun `should fail validation if maxAttempts is out of range`() {
-        assertInvalid(request(maxAttempts = "0"), "maxAttempts")
-        assertInvalid(request(maxAttempts = "6"), "maxAttempts")
-    }
-
-    @Test
     fun `should accept only active and frozen statuses`() {
         assertThat(validator.validate(UserTaskStatusRequest("FROZEN"), UserTaskStatusRequest::toValid).status).isEqualTo(UserTaskStatus.FROZEN)
         assertThat(validator.validate(UserTaskStatusRequest("ACTIVE"), UserTaskStatusRequest::toValid).status).isEqualTo(UserTaskStatus.ACTIVE)
@@ -172,13 +165,11 @@ class UserTaskRequestValidatorTest {
         name: String? = null,
         schedule: UserTaskRequest.Schedule? = schedule(day("MONDAY", "09:00")),
         settings: UserTaskRequest.FlashcardsLaunchSettings? = settings(),
-        maxAttempts: String? = null,
     ) = UserTaskRequest(
         type = type,
         name = name,
         schedule = schedule,
         settings = settings,
-        maxAttempts = maxAttempts,
     )
 
     private fun schedule(vararg days: UserTaskRequest.Day) = UserTaskRequest.Schedule(days = days.toList())

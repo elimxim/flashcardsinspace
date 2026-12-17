@@ -27,7 +27,6 @@ class UserTaskDiscriminatorTest {
         val task = FlashcardsLaunchUserTask(
             name = "Autopilot",
             schedule = UserTaskSchedule(),
-            maxAttempts = DEFAULT_MAX_ATTEMPTS,
             createdAt = ZonedDateTime.now(),
             flashcardSet = mockk(),
             settings = FlashcardsLaunchSettings(

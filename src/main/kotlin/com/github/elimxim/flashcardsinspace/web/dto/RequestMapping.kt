@@ -132,7 +132,6 @@ fun UserTaskRequest.toValid() = ValidUserTaskRequest(
     settings = when (val settings = settings!!) {
         is UserTaskRequest.FlashcardsLaunchSettings -> settings.toDto()
     },
-    maxAttempts = maxAttempts?.toInt(),
 )
 
 fun UserTaskRequest.Schedule.toDto() = UserTaskScheduleDto(

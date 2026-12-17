@@ -10,10 +10,7 @@ import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
-const val DEFAULT_MAX_ATTEMPTS = 3
 const val SCHEDULE_TIME_PATTERN = "HH:mm"
-const val SCHEDULE_STEP_MINUTES = 10
-const val MIN_SCHEDULE_GAP_MINUTES = 60
 
 val SCHEDULE_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern(SCHEDULE_TIME_PATTERN)
 
@@ -41,9 +38,6 @@ abstract class UserTask(
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "JSONB", nullable = false)
     open var schedule: UserTaskSchedule,
-
-    @Column(nullable = false)
-    open var maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,
 
     @Version
     @Column(nullable = false)

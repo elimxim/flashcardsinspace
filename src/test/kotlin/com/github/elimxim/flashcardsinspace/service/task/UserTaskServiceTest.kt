@@ -49,13 +49,15 @@ class UserTaskServiceTest {
     // real task lookup through userTaskRepository; the set lookup is stubbed below
     private val verificationService = spyk(VerificationService(mockk(), mockk(), userTaskRepository))
 
+    private val properties = UserTaskProperties()
+
     private val service = UserTaskService(
         requestValidator = requestValidator,
         userTaskRepository = userTaskRepository,
         userTaskStateRepository = userTaskStateRepository,
         userTaskRunRepository = userTaskRunRepository,
         verificationService = verificationService,
-        userTaskProperties = UserTaskProperties(),
+        userTaskProperties = properties,
         transactionManager = mockk(relaxed = true),
     )
 
@@ -109,13 +111,12 @@ class UserTaskServiceTest {
     }
 
     @Test
-    fun `should name a task and set its attempts when the request leaves them out`() {
-        givenRequest(count = 5, name = null, maxAttempts = null)
+    fun `should name a task when the request leaves the name out`() {
+        givenRequest(count = 5, name = null)
 
         val dto = service.create(user, SET_ID, request)
 
         assertThat(dto.name).isNotBlank()
-        assertThat(dto.maxAttempts).isEqualTo(DEFAULT_MAX_ATTEMPTS)
     }
 
     @Test
@@ -176,14 +177,13 @@ class UserTaskServiceTest {
     }
 
     @Test
-    fun `should keep the name and attempts when the update leaves them out`() {
-        val task = givenTask(task().apply { maxAttempts = 5 })
-        givenRequest(count = 5, name = null, maxAttempts = null)
+    fun `should keep the name when the update leaves it out`() {
+        val task = givenTask(task())
+        givenRequest(count = 5, name = null)
 
         service.update(user, SET_ID, TASK_ID, request)
 
         assertThat(task.name).isEqualTo("Autopilot")
-        assertThat(task.maxAttempts).isEqualTo(5)
         assertThat(task.lastUpdatedAt).isNull()
     }
 
@@ -288,7 +288,7 @@ class UserTaskServiceTest {
             UserTaskScheduleDayDto(DayOfWeek.TUESDAY, listOf(LocalTime.parse("00:30"))),
         )
 
-        assertThat(hasTimesTooClose(days)).isFalse()
+        assertThat(hasTimesTooClose(days, 60)).isFalse()
     }
 
     @Test
@@ -298,7 +298,15 @@ class UserTaskServiceTest {
             UserTaskScheduleDayDto(MONDAY, listOf(LocalTime.parse("23:30"))),
         )
 
-        assertThat(hasTimesTooClose(days)).isTrue()
+        assertThat(hasTimesTooClose(days, 60)).isTrue()
+    }
+
+    @Test
+    fun `should measure times against the configured gap`() {
+        val days = listOf(UserTaskScheduleDayDto(MONDAY, listOf(LocalTime.parse("09:00"), LocalTime.parse("10:30"))))
+
+        assertThat(hasTimesTooClose(days, 90)).isFalse()
+        assertThat(hasTimesTooClose(days, 100)).isTrue()
     }
 
     @Test
@@ -306,8 +314,8 @@ class UserTaskServiceTest {
         val once = listOf(UserTaskScheduleDayDto(MONDAY, listOf(LocalTime.parse("09:00"))))
         val daily = DayOfWeek.entries.map { UserTaskScheduleDayDto(it, listOf(LocalTime.parse("09:00"))) }
 
-        assertThat(hasTimesTooClose(once)).isFalse()
-        assertThat(hasTimesTooClose(daily)).isFalse()
+        assertThat(hasTimesTooClose(once, 60)).isFalse()
+        assertThat(hasTimesTooClose(daily, 60)).isFalse()
     }
 
     @Test
@@ -319,7 +327,19 @@ class UserTaskServiceTest {
             ),
         )
 
-        checkIfScheduleIsCorrect(schedule, UserTaskType.FLASHCARDS_LAUNCH, UserTaskLimits())
+        checkIfScheduleIsCorrect(schedule, UserTaskType.FLASHCARDS_LAUNCH, UserTaskProperties())
+    }
+
+    @Test
+    fun `should refuse a time off the configured marks`() {
+        val schedule = UserTaskScheduleDto(days = listOf(UserTaskScheduleDayDto(MONDAY, listOf(LocalTime.parse("09:15")))))
+
+        val exception = assertThrows<HttpInvalidRequestFieldsException> {
+            checkIfScheduleIsCorrect(schedule, UserTaskType.FLASHCARDS_LAUNCH, UserTaskProperties(scheduleStepMinutes = 10))
+        }
+
+        assertThat(exception.fields).containsExactly("times")
+        checkIfScheduleIsCorrect(schedule, UserTaskType.FLASHCARDS_LAUNCH, UserTaskProperties(scheduleStepMinutes = 15))
     }
 
     @Test
@@ -328,7 +348,7 @@ class UserTaskServiceTest {
             days = listOf(UserTaskScheduleDayDto(MONDAY, listOf(LocalTime.parse("09:00"), LocalTime.parse("18:00")))),
         )
 
-        checkIfScheduleIsCorrect(schedule, UserTaskType.FLASHCARDS_LAUNCH, UserTaskLimits(maxPerDay = 2))
+        checkIfScheduleIsCorrect(schedule, UserTaskType.FLASHCARDS_LAUNCH, UserTaskProperties(flashcardsLaunch = UserTaskLimits(maxPerDay = 2)))
     }
 
     @Test
@@ -343,7 +363,7 @@ class UserTaskServiceTest {
         )
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            checkIfScheduleIsCorrect(schedule, UserTaskType.FLASHCARDS_LAUNCH, UserTaskLimits(maxPerDay = 2))
+            checkIfScheduleIsCorrect(schedule, UserTaskType.FLASHCARDS_LAUNCH, UserTaskProperties(flashcardsLaunch = UserTaskLimits(maxPerDay = 2)))
         }
 
         assertThat(exception.fields).containsExactly("schedule")
@@ -357,16 +377,17 @@ class UserTaskServiceTest {
             userTaskStateRepository = userTaskStateRepository,
             userTaskRunRepository = userTaskRunRepository,
             verificationService = verificationService,
-            userTaskProperties = UserTaskProperties(flashcardsLaunch = UserTaskLimits(maxPerDay = 3)),
+            userTaskProperties = UserTaskProperties(
+                scheduleStepMinutes = 15,
+                minScheduleGapMinutes = 90,
+                flashcardsLaunch = UserTaskLimits(maxPerDay = 3),
+            ),
             transactionManager = mockk(relaxed = true),
         )
 
-        assertThat(configured.getLimits()).containsExactly(entry("FLASHCARDS_LAUNCH", UserTaskLimitsDto(maxPerDay = 3)))
-    }
-
-    @Test
-    fun `should refuse a limit of no runs a day`() {
-        assertThrows<IllegalArgumentException> { UserTaskLimits(maxPerDay = 0) }
+        assertThat(configured.getLimits()).containsExactly(
+            entry("FLASHCARDS_LAUNCH", UserTaskLimitsDto(maxPerDay = 3, scheduleStepMinutes = 15, minScheduleGapMinutes = 90)),
+        )
     }
 
     @Test
@@ -433,7 +454,6 @@ class UserTaskServiceTest {
         count: Int,
         schedule: List<Pair<DayOfWeek, List<String>>> = listOf(DayOfWeek.MONDAY to listOf("09:00")),
         name: String? = "Autopilot",
-        maxAttempts: Int? = DEFAULT_MAX_ATTEMPTS,
         order: FlashcardsLaunchOrderDto = FlashcardsLaunchOrderDto(FlashcardsLaunchOrderField.CREATED, null),
     ) {
         every { requestValidator.validate(request, UserTaskRequest::toValid) } returns ValidUserTaskRequest(
@@ -445,14 +465,12 @@ class UserTaskServiceTest {
                 },
             ),
             settings = FlashcardsLaunchSettingsDto(count = count, s1Limit = null, order = order),
-            maxAttempts = maxAttempts,
         )
     }
 
     private fun task(flashcardSet: FlashcardSet = this.flashcardSet) = FlashcardsLaunchUserTask(
         name = "Autopilot",
         schedule = UserTaskSchedule(mapOf(DayOfWeek.MONDAY to listOf(LocalTime.parse("09:00")))),
-        maxAttempts = DEFAULT_MAX_ATTEMPTS,
         createdAt = ZonedDateTime.now().minusDays(1),
         flashcardSet = flashcardSet,
         settings = FlashcardsLaunchSettings(
