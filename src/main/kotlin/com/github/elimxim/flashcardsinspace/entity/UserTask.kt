@@ -11,7 +11,6 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 const val DEFAULT_MAX_ATTEMPTS = 3
-const val DEFAULT_MAX_PER_DAY = 1
 const val SCHEDULE_TIME_PATTERN = "HH:mm"
 const val SCHEDULE_STEP_MINUTES = 10
 const val MIN_SCHEDULE_GAP_MINUTES = 60
@@ -45,9 +44,6 @@ abstract class UserTask(
 
     @Column(nullable = false)
     open var maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,
-
-    @Column(nullable = false)
-    open var maxPerDay: Int = DEFAULT_MAX_PER_DAY,
 
     @Version
     @Column(nullable = false)

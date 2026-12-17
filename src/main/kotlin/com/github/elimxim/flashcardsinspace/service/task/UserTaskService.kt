@@ -36,6 +36,7 @@ class UserTaskService(
     private val userTaskStateRepository: UserTaskStateRepository,
     private val userTaskRunRepository: UserTaskRunRepository,
     private val verificationService: VerificationService,
+    private val userTaskProperties: UserTaskProperties,
     transactionManager: PlatformTransactionManager,
 ) {
     private val transactionTemplate = TransactionTemplate(transactionManager)
@@ -46,6 +47,10 @@ class UserTaskService(
         return userTaskRepository.findAllByFlashcardSetAndStatusNot(flashcardSet, UserTaskStatus.ARCHIVED)
             .sortedBy { it.id }
             .map { it.toDto() }
+    }
+
+    fun getLimits(): Map<String, UserTaskLimitsDto> = UserTaskType.entries.associate { type ->
+        type.name to UserTaskLimitsDto(maxPerDay = userTaskProperties.limitsOf(type).maxPerDay)
     }
 
     @Transactional(readOnly = true)
@@ -72,14 +77,13 @@ class UserTaskService(
                 name = validRequest.name ?: randomTaskName(),
                 schedule = validRequest.schedule.toEntity(),
                 maxAttempts = validRequest.maxAttempts ?: DEFAULT_MAX_ATTEMPTS,
-                maxPerDay = DEFAULT_MAX_PER_DAY,
                 createdAt = ZonedDateTime.now(),
                 flashcardSet = flashcardSet,
                 settings = settings.toEntity(),
             )
         }
 
-        checkIfScheduleIsCorrect(validRequest.schedule, task)
+        checkIfScheduleIsCorrect(validRequest.schedule, task.type, userTaskProperties.limitsOf(task.type))
 
         val savedTask = userTaskRepository.save(task)
 
@@ -104,7 +108,7 @@ class UserTaskService(
             )
         }
 
-        checkIfScheduleIsCorrect(validRequest.schedule, task)
+        checkIfScheduleIsCorrect(validRequest.schedule, task.type, userTaskProperties.limitsOf(task.type))
 
         val changed = mergeUserTask(task, validRequest)
         if (changed) {
@@ -203,7 +207,7 @@ class UserTaskService(
     }
 }
 
-internal fun checkIfScheduleIsCorrect(schedule: UserTaskScheduleDto, task: UserTask) {
+internal fun checkIfScheduleIsCorrect(schedule: UserTaskScheduleDto, type: UserTaskType, limits: UserTaskLimits) {
     val days = schedule.days
 
     if (days.map { it.day }.toSet().size != days.size)
@@ -212,10 +216,10 @@ internal fun checkIfScheduleIsCorrect(schedule: UserTaskScheduleDto, task: UserT
     if (days.any { it.times.toSet().size != it.times.size })
         throw HttpInvalidRequestFieldsException(listOf("times"), "A weekday has the same time more than once")
 
-    if (days.any { it.times.size > task.maxPerDay })
+    if (days.any { it.times.size > limits.maxPerDay })
         throw HttpInvalidRequestFieldsException(
             listOf("schedule"),
-            "A ${task.type} task runs at most ${task.maxPerDay} times a day",
+            "A $type task runs at most ${limits.maxPerDay} times a day",
         )
 
     if (hasTimesTooClose(days))

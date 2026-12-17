@@ -8,6 +8,7 @@ import com.github.elimxim.flashcardsinspace.service.VerificationService
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardsLaunchOrderDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardsLaunchSettingsDto
+import com.github.elimxim.flashcardsinspace.web.dto.UserTaskLimitsDto
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskRequest
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskScheduleDayDto
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskScheduleDto
@@ -26,6 +27,7 @@ import io.mockk.slot
 import io.mockk.spyk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.entry
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -53,6 +55,7 @@ class UserTaskServiceTest {
         userTaskStateRepository = userTaskStateRepository,
         userTaskRunRepository = userTaskRunRepository,
         verificationService = verificationService,
+        userTaskProperties = UserTaskProperties(),
         transactionManager = mockk(relaxed = true),
     )
 
@@ -316,7 +319,54 @@ class UserTaskServiceTest {
             ),
         )
 
-        checkIfScheduleIsCorrect(schedule, launchTask(emptyMap()))
+        checkIfScheduleIsCorrect(schedule, UserTaskType.FLASHCARDS_LAUNCH, UserTaskLimits())
+    }
+
+    @Test
+    fun `should accept as many times a day as the config allows`() {
+        val schedule = UserTaskScheduleDto(
+            days = listOf(UserTaskScheduleDayDto(MONDAY, listOf(LocalTime.parse("09:00"), LocalTime.parse("18:00")))),
+        )
+
+        checkIfScheduleIsCorrect(schedule, UserTaskType.FLASHCARDS_LAUNCH, UserTaskLimits(maxPerDay = 2))
+    }
+
+    @Test
+    fun `should refuse more times a day than the config allows`() {
+        val schedule = UserTaskScheduleDto(
+            days = listOf(
+                UserTaskScheduleDayDto(
+                    MONDAY,
+                    listOf(LocalTime.parse("09:00"), LocalTime.parse("13:00"), LocalTime.parse("18:00")),
+                ),
+            ),
+        )
+
+        val exception = assertThrows<HttpInvalidRequestFieldsException> {
+            checkIfScheduleIsCorrect(schedule, UserTaskType.FLASHCARDS_LAUNCH, UserTaskLimits(maxPerDay = 2))
+        }
+
+        assertThat(exception.fields).containsExactly("schedule")
+    }
+
+    @Test
+    fun `should give the limits of every task type from the config`() {
+        val configured = UserTaskService(
+            requestValidator = requestValidator,
+            userTaskRepository = userTaskRepository,
+            userTaskStateRepository = userTaskStateRepository,
+            userTaskRunRepository = userTaskRunRepository,
+            verificationService = verificationService,
+            userTaskProperties = UserTaskProperties(flashcardsLaunch = UserTaskLimits(maxPerDay = 3)),
+            transactionManager = mockk(relaxed = true),
+        )
+
+        assertThat(configured.getLimits()).containsExactly(entry("FLASHCARDS_LAUNCH", UserTaskLimitsDto(maxPerDay = 3)))
+    }
+
+    @Test
+    fun `should refuse a limit of no runs a day`() {
+        assertThrows<IllegalArgumentException> { UserTaskLimits(maxPerDay = 0) }
     }
 
     @Test
@@ -403,7 +453,6 @@ class UserTaskServiceTest {
         name = "Autopilot",
         schedule = UserTaskSchedule(mapOf(DayOfWeek.MONDAY to listOf(LocalTime.parse("09:00")))),
         maxAttempts = DEFAULT_MAX_ATTEMPTS,
-        maxPerDay = DEFAULT_MAX_PER_DAY,
         createdAt = ZonedDateTime.now().minusDays(1),
         flashcardSet = flashcardSet,
         settings = FlashcardsLaunchSettings(

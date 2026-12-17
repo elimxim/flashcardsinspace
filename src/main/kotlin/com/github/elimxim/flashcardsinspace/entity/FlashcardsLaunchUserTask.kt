@@ -13,7 +13,6 @@ open class FlashcardsLaunchUserTask(
     name: String,
     schedule: UserTaskSchedule,
     maxAttempts: Int,
-    maxPerDay: Int,
     createdAt: ZonedDateTime,
     flashcardSet: FlashcardSet,
 
@@ -25,7 +24,6 @@ open class FlashcardsLaunchUserTask(
     name = name,
     schedule = schedule,
     maxAttempts = maxAttempts,
-    maxPerDay = maxPerDay,
     createdAt = createdAt,
     flashcardSet = flashcardSet,
 )

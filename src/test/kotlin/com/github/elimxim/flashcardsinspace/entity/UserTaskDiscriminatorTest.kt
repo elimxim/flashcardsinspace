@@ -28,7 +28,6 @@ class UserTaskDiscriminatorTest {
             name = "Autopilot",
             schedule = UserTaskSchedule(),
             maxAttempts = DEFAULT_MAX_ATTEMPTS,
-            maxPerDay = DEFAULT_MAX_PER_DAY,
             createdAt = ZonedDateTime.now(),
             flashcardSet = mockk(),
             settings = FlashcardsLaunchSettings(

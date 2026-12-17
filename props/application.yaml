@@ -7,6 +7,9 @@ spring:
     password: ${APP_DATASOURCE_PASSWORD}
 
 app:
+  tasks:
+    flashcards-launch:
+      max-per-day: 1
   security:
     jwt:
       secret: ${APP_SECURITY_JWT_SECRET}

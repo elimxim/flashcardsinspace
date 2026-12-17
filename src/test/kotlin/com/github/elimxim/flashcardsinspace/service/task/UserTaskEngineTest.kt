@@ -49,7 +49,6 @@ class UserTaskEngineTest {
         // every day at a time an hour ahead, so the next run tells whether today was skipped
         schedule = UserTaskSchedule(DayOfWeek.entries.associateWith { listOf(timeAnHourAhead()) }),
         maxAttempts = DEFAULT_MAX_ATTEMPTS,
-        maxPerDay = DEFAULT_MAX_PER_DAY,
         createdAt = dueAt.minusDays(1),
         flashcardSet = mockk<FlashcardSet> {
             every { user.id } returns 1L

@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace
 
 import com.github.elimxim.flashcardsinspace.config.CompositeValidator
 import com.github.elimxim.flashcardsinspace.service.mail.MailProperties
+import com.github.elimxim.flashcardsinspace.service.task.UserTaskProperties
 import com.github.elimxim.flashcardsinspace.config.SecurityPropertiesValidator
 import com.github.elimxim.flashcardsinspace.config.MailPropertiesValidator
 import org.springframework.beans.factory.config.BeanDefinition
@@ -19,6 +20,7 @@ import org.springframework.validation.Validator
 @EnableConfigurationProperties(
     MailProperties::class,
     DevProperties::class,
+    UserTaskProperties::class,
 )
 @EnableScheduling
 class AppConfig {

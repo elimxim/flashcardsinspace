@@ -1,7 +1,6 @@
 package com.github.elimxim.flashcardsinspace.service.task
 
 import com.github.elimxim.flashcardsinspace.entity.DEFAULT_MAX_ATTEMPTS
-import com.github.elimxim.flashcardsinspace.entity.DEFAULT_MAX_PER_DAY
 import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchOrder
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchOrderField
@@ -26,7 +25,6 @@ internal fun launchTask(days: Map<DayOfWeek, List<LocalTime>>, timezone: String 
         name = "Autopilot",
         schedule = UserTaskSchedule(days),
         maxAttempts = DEFAULT_MAX_ATTEMPTS,
-        maxPerDay = DEFAULT_MAX_PER_DAY,
         createdAt = utc(1, 0),
         flashcardSet = mockk<FlashcardSet> {
             every { user.timezone } returns timezone

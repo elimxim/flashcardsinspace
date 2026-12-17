@@ -157,7 +157,6 @@ class FlashcardsLaunchTaskExecutorTest {
         name = "Autopilot",
         schedule = UserTaskSchedule(mapOf(DayOfWeek.MONDAY to listOf(LocalTime.parse("09:00")))),
         maxAttempts = DEFAULT_MAX_ATTEMPTS,
-        maxPerDay = DEFAULT_MAX_PER_DAY,
         createdAt = ZonedDateTime.now(),
         flashcardSet = flashcardSet,
         settings = FlashcardsLaunchSettings(count = count, s1Limit = s1Limit, order = order),
