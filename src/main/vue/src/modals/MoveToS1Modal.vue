@@ -42,7 +42,7 @@ import SlideToConfirm from '@/components/common/SlideToConfirm.vue'
 import FlashcardField from '@/components/common/animations/FlashcardField.vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 const props = defineProps<{
   count: number
