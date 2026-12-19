@@ -23,7 +23,7 @@
       />
       <span class="toggle-switcher" aria-hidden="true" />
     </label>
-    <div v-if="$slots.default" class="toggle-label-container">
+    <div v-if="$slots.default" class="toggle-label-container select-text">
       <slot />
     </div>
   </div>

@@ -11,7 +11,7 @@
     <slot v-if="sections.length === 0" name="empty" />
     <section v-for="section in sections" v-else :key="section.key" class="grid-section">
       <template v-if="section.title">
-        <div class="grid-section-header">
+        <div class="grid-section-header select-text">
           <span class="grid-section-title">{{ section.title }}</span>
           <span class="cp-count-box">{{ section.flashcards.length }}</span>
         </div>

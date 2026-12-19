@@ -6,7 +6,7 @@
     :enter-button="startButton"
   >
     <div class="modal-main-area">
-      <p class="note-paragraph">
+      <p class="note-paragraph select-text">
         Practice flashcards from selected stages. Missed cards repeat each round until you know them
         all. Doing this will help those tough cards stick better into your long-term memory.
       </p>
@@ -72,13 +72,7 @@
         </div>
       </div>
       <div class="modal-control-buttons">
-        <ThemedButton
-          ref="cancelButton"
-          variant="off"
-          text="Cancel"
-          :on-click="exit"
-          auto-blur
-        />
+        <ThemedButton ref="cancelButton" variant="off" text="Cancel" :on-click="exit" auto-blur />
         <CounterButton
           ref="startButton"
           variant="calm"
