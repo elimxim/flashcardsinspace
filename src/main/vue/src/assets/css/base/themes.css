@@ -230,6 +230,12 @@
   --logout-progressbar--to: var(--palette--primary--dark);
   --logout-progressbar--bg-color: rgba(0, 0, 0, 0.1);
 
+  /* notes */
+
+  --note-paragraph--color: var(--palette--neutral--dark);
+  --note-paragraph--bg-color: color-mix(in oklab, var(--palette--primary), white 92%);
+  --note-paragraph--border-color: var(--palette--primary);
+
   /* charts */
 
   --chart--correct--color: var(--palette--success);

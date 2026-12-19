@@ -6,10 +6,10 @@
     :enter-button="startButton"
   >
     <div class="modal-main-area">
-      <p class="note-paragraph select-text">
+      <NoteParagraph>
         Practice flashcards from selected stages. Missed cards repeat each round until you know them
         all. Doing this will help those tough cards stick better into your long-term memory.
-      </p>
+      </NoteParagraph>
       <div v-if="latestUncompletedSession && showBanner" class="quiz-banner">
         <div class="quiz-banner-text">You have an uncompleted quiz session</div>
         <div class="quiz-banner-exit">
@@ -89,6 +89,7 @@
 
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
+import NoteParagraph from '@/components/common/NoteParagraph.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import CounterButton from '@/components/common/CounterButton.vue'
