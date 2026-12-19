@@ -4,6 +4,7 @@ import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -20,7 +21,7 @@ class FlashcardBulkUpdateRequestValidatorTest {
     fun `should pass validation if request is valid`() {
         val request = validRequest()
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardBulkUpdateRequest::toValid)
 
         assertThat(validRequest.requests.map { it.id }).containsExactly(1L, 2L)
         assertThat(validRequest.requests.map { it.flashcard.stage })
@@ -32,7 +33,7 @@ class FlashcardBulkUpdateRequestValidatorTest {
         val request = FlashcardBulkUpdateRequest(requests = null)
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("requests")
@@ -43,7 +44,7 @@ class FlashcardBulkUpdateRequestValidatorTest {
         val request = FlashcardBulkUpdateRequest(requests = emptyList())
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("requests")
@@ -54,7 +55,7 @@ class FlashcardBulkUpdateRequestValidatorTest {
         val request = FlashcardBulkUpdateRequest(requests = listOf(item("abc", "S1")))
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("id")
@@ -67,7 +68,7 @@ class FlashcardBulkUpdateRequestValidatorTest {
         )
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("flashcard")
@@ -78,7 +79,7 @@ class FlashcardBulkUpdateRequestValidatorTest {
         val request = FlashcardBulkUpdateRequest(requests = listOf(item("1", "S9")))
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("stage")
@@ -89,7 +90,7 @@ class FlashcardBulkUpdateRequestValidatorTest {
         val request = FlashcardBulkUpdateRequest(requests = listOf(item("1", "S1"), item("1", "S2")))
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("id")
@@ -110,7 +111,7 @@ class FlashcardBulkUpdateRequestValidatorTest {
         )
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("sessionRequest")
@@ -123,7 +124,7 @@ class FlashcardBulkUpdateRequestValidatorTest {
             sessionRequest = ReviewSessionUpdateRequest(elapsedTime = "42"),
         )
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardBulkUpdateRequest::toValid)
 
         assertThat(validRequest.requests.map { it.id }).containsExactly(1L)
     }

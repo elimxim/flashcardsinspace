@@ -1,6 +1,7 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -17,7 +18,7 @@ class FlashcardLaunchRequestValidatorTest {
     fun `should pass validation if request is valid`() {
         val request = request("1", "2", "3")
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardLaunchRequest::toValid)
 
         assertThat(validRequest.ids).containsExactly(1L, 2L, 3L)
     }
@@ -26,7 +27,7 @@ class FlashcardLaunchRequestValidatorTest {
     fun `should drop repeated ids`() {
         val request = request("1", "2", "1")
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardLaunchRequest::toValid)
 
         assertThat(validRequest.ids).containsExactly(1L, 2L)
     }
@@ -36,7 +37,7 @@ class FlashcardLaunchRequestValidatorTest {
         val request = FlashcardLaunchRequest(ids = null)
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardLaunchRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("ids")
@@ -47,7 +48,7 @@ class FlashcardLaunchRequestValidatorTest {
         val request = FlashcardLaunchRequest(ids = emptyList())
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardLaunchRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("ids")
@@ -58,7 +59,7 @@ class FlashcardLaunchRequestValidatorTest {
         val request = request("1", "abc")
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardLaunchRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("id")

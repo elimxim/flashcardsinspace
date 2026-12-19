@@ -61,6 +61,15 @@ class TestConfigurationContext {
     fun verificationIntentRepository() = mockk<VerificationIntentRepository>()
 
     @Bean
+    fun userTaskRepository() = mockk<UserTaskRepository>()
+
+    @Bean
+    fun userTaskRunRepository() = mockk<UserTaskRunRepository>()
+
+    @Bean
+    fun userTaskStateRepository() = mockk<UserTaskStateRepository>()
+
+    @Bean
     fun entityManager() = mockk<EntityManager>()
 
     @Bean

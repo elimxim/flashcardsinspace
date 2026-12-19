@@ -15,17 +15,28 @@
         <SidebarPartition />
       </template>
       <div class="waiting-room-launch">
-        <SidebarButton
-          text="Move to S1"
-          :count="count"
-          :disabled="isSuspended"
-          :on-click="onMoveToS1"
-          primary
-        />
+        <div class="waiting-room-launch-row">
+          <SidebarButton
+            text="Move to S1"
+            :count="count"
+            :disabled="isSuspended"
+            :on-click="onMoveToS1"
+            primary
+          />
+          <SidebarAwesomeButton
+            icon="fa-solid fa-calendar-week"
+            :active="launchScheduleMenuOpenCookie"
+            :on-click="toggleLaunchScheduleMenu"
+            tooltip="Schedule"
+            tooltip-position="bottom-left"
+            primary
+          />
+        </div>
         <span v-if="isSuspended" class="waiting-room-launch-note">
           The flashcard set is suspended
         </span>
       </div>
+      <LaunchScheduleMenu v-if="launchScheduleMenuOpenCookie" />
       <SidebarButton text="Practice" :count="count" :on-click="onStartReview" />
       <SidebarPartition />
       <template v-if="hasSelection">
@@ -40,6 +51,7 @@
         icon="fa-solid fa-filter-circle-xmark"
         text="Clear filters"
         :on-click="clearFilters"
+        center-text-only
       />
     </div>
   </Sidebar>
@@ -54,7 +66,10 @@ import SelectedFilter from '@/components/gallery/sidebar/SelectedFilter.vue'
 import SearchFilter from '@/components/gallery/sidebar/SearchFilter.vue'
 import MediaFilter from '@/components/gallery/sidebar/MediaFilter.vue'
 import SidebarButton from '@/components/gallery/sidebar/SidebarButton.vue'
+import SidebarAwesomeButton from '@/components/gallery/sidebar/SidebarAwesomeButton.vue'
+import LaunchScheduleMenu from '@/components/waiting-room/LaunchScheduleMenu.vue'
 import { UXConfig } from '@/utils/ux-config.ts'
+import { launchScheduleMenuOpenCookie } from '@/utils/cookies-ref.ts'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
@@ -77,6 +92,10 @@ defineProps<{
 }>()
 
 const { isSuspended } = storeToRefs(useFlashcardStore())
+
+function toggleLaunchScheduleMenu() {
+  launchScheduleMenuOpenCookie.value = !launchScheduleMenuOpenCookie.value
+}
 
 const sidebar = ref<InstanceType<typeof Sidebar>>()
 const isOverlay = computed(() => sidebar.value?.isOverlay ?? false)
@@ -102,10 +121,10 @@ defineExpose({
   gap: 6px;
 }
 
-.waiting-room-launch-note {
-  color: #808daa;
-  font-size: 0.8rem;
-  text-align: center;
+.waiting-room-launch-row {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
 }
 
 .waiting-room-filter {

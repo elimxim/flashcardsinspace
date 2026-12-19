@@ -31,15 +31,16 @@ Flashcards in Space is a spaced repetition flashcard web app with a space theme.
 
 URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth. `IndexPageController` serves `index.html` (via `IndexPageRenderer`, which sets per-page SEO head tags from `PageHeads.kt`) only for the paths it lists explicitly — a new Vue route must be added there too, or it 404s on reload. `IndexPageControllerTest` checks the two lists match.
 
-**Frontend** (`src/main/vue/src/`) — `pages/`, `components/`, `modals/`, `stores/` (Pinia), `model/`, `utils/`, plus two directories worth knowing:
-- `core-logic/` — pure business logic, unit-tested with Vitest: `stage-logic.ts`, `review-logic.ts`, `chrono-logic.ts`, `review-session-attendant.ts`, `flashcard-media-prefetch.ts`, and `flashcard-audio-logic.ts` / `flashcard-picture-logic.ts` (fetch/upload/remove).
-- `api/` — Axios clients: `api-client.ts` (authenticated), `auth-client.ts`, `public-api-client.ts`. `token-refresh.ts` handles automatic JWT refresh.
+**Frontend** (`src/main/vue/src/`) — `pages/`, `components/`, `modals/`, `model/`, `utils/`, plus:
+- `stores/` (Pinia) — shared state and the place components exchange data; a store never calls the API. A store is loaded by a function in `utils/store-loading.ts`, and components send their own create/update/delete requests, then put the result in the store.
+- `core-logic/` — pure domain logic shared across the app, unit-tested with Vitest. Helpers of one feature stay in its components.
+- `api/` — Axios clients: `api-client.ts` (authenticated), `auth-client.ts`, `public-api-client.ts`; `token-refresh.ts` refreshes the JWT.
 
 ## Key Domain Concepts
 
 **Flashcard Stages**: WR → S1 → … → S7 → SP (Outer space). New flashcards are created in WR (the Waiting Room) and stay there until moved to S1; like SP it is stored and never scheduled. The review types keep the long names (WAITING_ROOM, OUTER_SPACE), so never compare a stage name with a review type. AT (Attempted) is not stored: it is an S1 flashcard reviewed on the day (`flashcardStageOn`).
 
-**Chronodays**: Days in a set's timeline; the Lightspeed Schedule picks the stages reviewed on each. Statuses: CREATED, PRELAUNCH, INITIAL, NOT_STARTED, IN_PROGRESS, COMPLETED, OFF (suspended). A set has chronodays from its creation: a CREATED day, then PRELAUNCH days until the first move to S1 makes today INITIAL. The schedule counts from INITIAL: the days up to it have no stages and no sequence number, and only the server sets these three statuses. A set started on the day it was created has CREATED and INITIAL on the same date — the one date with two chronodays — so never order or look up chronodays by date alone: use `sortedChronologically()` / `lastChronoday()` on the backend, and take the last day on a date on the frontend.
+**Chronodays**: Days in a set's timeline, from its creation: a CREATED day, PRELAUNCH days, then INITIAL on the first move to S1. Only the server sets these three, and the Lightspeed Schedule (stages, sequence numbers) starts at INITIAL. Later days are NOT_STARTED, IN_PROGRESS, COMPLETED or OFF (suspended). A set started on its creation day has CREATED and INITIAL on one date, so never order or look up chronodays by date alone: use `sortedChronologically()` / `lastChronoday()` on the backend, and the last day on a date on the frontend.
 
 **Due flashcards**: a stage on today's chronoday isn't enough — S3+ flashcards are due only after resting `minDaysInStage` days since `lastReviewDate` (`review-logic.ts`). Get due flashcards and counts from `createReviewQueue` / `calcStageReviews` (or `isFlashcardDue` for one flashcard on a given day), never by filtering on `currDay.stages` alone.
 
@@ -63,7 +64,10 @@ URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth.
 - **Input security**: OWASP HTML sanitizer for user-supplied content (`UserInputUtils`).
 - **Virtual threads**: enabled.
 - **Nested validation**: put `@Valid` on the type argument (`List<@Valid Item>`), not the list. This only works because of the `-Xemit-jvm-type-annotations` compiler flag; without it, list items silently stop being validated.
+- **Constraints check format only**: a request constraint checks what its `toValid()` mapping (`RequestMapping.kt`) needs to convert the raw request (required fields, patterns, enum names). Rules across values (duplicates, limits that depend on another field) go in the service layer.
 - **`HttpException` must stay unchecked** (extends `RuntimeException`): `@Transactional` rolls back only on unchecked exceptions, so a checked one would commit whatever a service wrote before throwing it.
+- **User tasks** (`service/task/`, e.g. the Waiting Room launch schedule): `UserTaskEngine` polls at each schedule mark (UTC) and runs the tasks whose `next_run_at` is due. Claiming a task moves `next_run_at` on before it runs, so a run cut short by a restart is lost, never repeated. Users write only `user_task` (`@Version` bumps on every change); only the engine writes `user_task_state`, under the task's lock (except a new task's state, saved already in sync), and each poll heals states whose `task_version` or `timezone` fell behind. Every decision about `next_run_at` and `failed_attempts` goes through `UserTaskUtils.kt`; never set `next_run_at` from a user action — show a stale state through `healedStateCopy`. Limits and timing come from `UserTaskProperties` (`app.tasks.*`, validated at startup), not from the task. Tests run with `app.tasks.enabled: false`.
+- **Locks are in-process** (`EntityLocks`, single app instance, no DB row locks). Take a lock outside the transaction it guards — `withLock { transactionTemplate.execute { … } }`, never inside a `@Transactional` method — or it's released before the commit. A lock not acquired within 10 s throws `LockTimeoutException` (a 500).
 - **Jackson 3 only**: import from `tools.jackson.*` (annotations stay in `com.fasterxml.jackson.annotation`). Jackson 2 is on the runtime classpath only because jjwt needs it — Spring ignores Jackson 2 serializers, so a `com.fasterxml.jackson.databind` import silently does nothing.
 
 ## Testing

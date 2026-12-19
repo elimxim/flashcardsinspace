@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 030-drop-user-task-max-attempts
+      author: elimxim
+      comment: The attempts and retry delays moved to the app config (app.tasks.max-attempts, app.tasks.retry-delay-minutes)
+      changes:
+        - dropColumn:
+            tableName: user_task
+            columnName: max_attempts

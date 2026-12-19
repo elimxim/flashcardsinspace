@@ -6,10 +6,11 @@ import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRe
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
-import com.github.elimxim.flashcardsinspace.util.trimOneLine
+import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
+import com.github.elimxim.flashcardsinspace.util.verifyRelation
+import com.github.elimxim.flashcardsinspace.util.verifyUserHasAccess
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
@@ -22,7 +23,6 @@ private val log = LoggerFactory.getLogger(FlashcardService::class.java)
 
 @Service
 class FlashcardService(
-    private val flashcardSetService: FlashcardSetService,
     private val flashcardRepository: FlashcardRepository,
     private val flashcardAudioRepository: FlashcardAudioRepository,
     private val flashcardPictureRepository: FlashcardPictureRepository,
@@ -30,21 +30,20 @@ class FlashcardService(
     private val requestValidator: RequestValidator,
     private val flashcardLaunchService: FlashcardLaunchService,
     private val reviewSessionService: ReviewSessionService,
+    private val verificationService: VerificationService,
 ) {
     @Transactional(readOnly = true)
     fun getAll(user: User, setId: Long, pageable: Pageable): Page<FlashcardDto> {
         log.info("Retrieving flashcards from set $setId")
-        user.checkVerified()
-        val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSetService.verifyUserHasAccess(user, flashcardSet)
+        verificationService.verifyFlashcardSet(user, setId)
         return flashcardRepository.findAllByFlashcardSetId(setId, pageable).map { it.toDto() }
     }
 
     @Transactional
     fun add(user: User, setId: Long, request: FlashcardCreationRequest): FlashcardCreationResponse {
         log.info("Adding a new flashcard to set $setId")
-        val flashcardSet = getAccessibleSet(user, setId)
-        val validRequest = requestValidator.validate(request)
+        val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
+        val validRequest = requestValidator.validate(request, FlashcardCreationRequest::toValid)
         val flashcard = flashcardRepository.save(newFlashcard(flashcardSet, validRequest).inWaitingRoom())
         return FlashcardCreationResponse(flashcard.toDto())
     }
@@ -52,8 +51,8 @@ class FlashcardService(
     @Transactional
     fun addBulk(user: User, setId: Long, request: FlashcardBulkCreationRequest): FlashcardBulkCreationResponse {
         log.info("Adding flashcards in bulk to set $setId")
-        val flashcardSet = getAccessibleSet(user, setId)
-        val validRequest = requestValidator.validate(request)
+        val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
+        val validRequest = requestValidator.validate(request, FlashcardBulkCreationRequest::toValid)
         val flashcards = flashcardRepository.saveAll(validRequest.requests.map {
             newFlashcard(flashcardSet, it).inWaitingRoom()
         })
@@ -62,16 +61,9 @@ class FlashcardService(
 
     fun launch(user: User, setId: Long, request: FlashcardLaunchRequest): FlashcardLaunchResponse {
         log.info("Launching ${request.ids?.size} flashcards to S1 in set $setId")
-        val flashcardSet = getAccessibleSet(user, setId)
-        val validRequest = requestValidator.validate(request)
+        val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
+        val validRequest = requestValidator.validate(request, FlashcardLaunchRequest::toValid)
         return flashcardLaunchService.launch(user, flashcardSet, validRequest.ids)
-    }
-
-    private fun getAccessibleSet(user: User, setId: Long): FlashcardSet {
-        user.checkVerified()
-        val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSetService.verifyUserHasAccess(user, flashcardSet)
-        return flashcardSet
     }
 
     @Transactional
@@ -85,11 +77,11 @@ class FlashcardService(
         log.info("Updating flashcard $id in set $setId")
         user.checkVerified()
         val flashcard = getEntity(id)
-        flashcardSetService.verifyUserHasAccess(user, flashcard.flashcardSet)
-        verifyUserOperation(user, setId, flashcard)
-        val validRequest = requestValidator.validate(request)
+        flashcard.flashcardSet.verifyUserHasAccess(user)
+        flashcard.verifyRelation(setId)
+        val validRequest = requestValidator.validate(request, FlashcardUpdateRequest::toValid)
         if (isReviewOperation(flashcard, validRequest)) {
-            flashcardSetService.verifyNotSuspended(flashcard.flashcardSet)
+            flashcard.flashcardSet.verifyNotSuspended()
         }
         val updatedFlashcard = saveMerged(flashcard, validRequest)
 
@@ -109,14 +101,12 @@ class FlashcardService(
         sessionId: Long? = null,
     ): FlashcardBulkUpdateResponse {
         log.info("Updating ${request.requests?.size} flashcards in bulk in set $setId")
-        user.checkVerified()
-        val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSetService.verifyUserHasAccess(user, flashcardSet)
-        val validRequest = requestValidator.validate(request)
-        val flashcardMap = getEntities(user, setId, validRequest.requests.map { it.id }).associateBy { it.id }
+        val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
+        val validRequest = requestValidator.validate(request, FlashcardBulkUpdateRequest::toValid)
+        val flashcardMap = getEntities(setId, validRequest.requests.map { it.id }).associateBy { it.id }
         val updates = validRequest.requests.map { flashcardMap.getValue(it.id) to it.flashcard }
         if (updates.any { (flashcard, update) -> isReviewOperation(flashcard, update) }) {
-            flashcardSetService.verifyNotSuspended(flashcardSet)
+            flashcardSet.verifyNotSuspended()
         }
         val updatedFlashcards = updates.map { (flashcard, update) -> saveMerged(flashcard, update) }
 
@@ -188,19 +178,17 @@ class FlashcardService(
         log.info("Removing flashcard $id from set $setId")
         user.checkVerified()
         val flashcard = getEntity(id)
-        verifyUserOperation(user, setId, flashcard)
-        flashcardSetService.verifyUserHasAccess(user, flashcard.flashcardSet)
+        flashcard.verifyRelation(setId)
+        flashcard.flashcardSet.verifyUserHasAccess(user)
         removeAll(listOf(flashcard))
     }
 
     @Transactional
     fun removeBulk(user: User, setId: Long, request: FlashcardBulkRemovalRequest) {
         log.info("Removing ${request.ids?.size} flashcards in bulk from set $setId")
-        user.checkVerified()
-        val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSetService.verifyUserHasAccess(user, flashcardSet)
-        val validRequest = requestValidator.validate(request)
-        removeAll(getEntities(user, setId, validRequest.ids))
+        verificationService.verifyFlashcardSet(user, setId)
+        val validRequest = requestValidator.validate(request, FlashcardBulkRemovalRequest::toValid)
+        removeAll(getEntities(setId, validRequest.ids))
     }
 
     private fun removeAll(flashcards: List<Flashcard>) {
@@ -218,39 +206,12 @@ class FlashcardService(
         }
 
     @Transactional(readOnly = true)
-    fun getEntities(user: User, setId: Long, ids: List<Long>): List<Flashcard> {
+    fun getEntities(setId: Long, ids: List<Long>): List<Flashcard> {
         val flashcards = flashcardRepository.findAllById(ids)
-        verifyFlashcardsBelongToSet(user, setId, ids, flashcards)
+        verificationService.verifyFlashcards(setId, ids, flashcards)
         return flashcards
     }
-
-    @Transactional(readOnly = true)
-    fun verifyUserOperation(user: User, setId: Long, flashcard: Flashcard) {
-        verifyFlashcardBelongToSet(user, setId, flashcard)
-    }
-
-}
-
-internal fun verifyFlashcardsBelongToSet(user: User, setId: Long, ids: List<Long>, flashcards: List<Flashcard>) {
-    val flashcardIds = flashcards.map { it.id }.toHashSet()
-    val missingIds = ids.filter { it !in flashcardIds }
-    if (missingIds.isNotEmpty()) {
-        throw HttpNotFoundException(ApiErrorCode.FLA404, "Flashcards with ids $missingIds not found")
-    }
-
-    flashcards.forEach { verifyFlashcardBelongToSet(user, setId, it) }
-}
-
-private fun verifyFlashcardBelongToSet(user: User, setId: Long, flashcard: Flashcard) {
-    if (flashcard.flashcardSet.id != setId) {
-        throw HttpConflictException(
-            ApiErrorCode.FSF409,
-            """
-            User ${user.id} requested flashcard ${flashcard.id}
-            doesn't belong to the requested set $setId
-            """.trimOneLine()
-        )
-    }
+    
 }
 
 private fun isFrontSideChanged(flashcard: Flashcard, request: ValidFlashcardUpdateRequest): Boolean {

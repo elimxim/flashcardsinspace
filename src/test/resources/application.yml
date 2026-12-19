@@ -21,6 +21,8 @@ app:
     sender-name: "test-name"
     sender-domain: "test-domain-com"
     reply-to-email: "no-reply-dot-com"
+  tasks:
+    enabled: false
 
 spring:
   profiles:

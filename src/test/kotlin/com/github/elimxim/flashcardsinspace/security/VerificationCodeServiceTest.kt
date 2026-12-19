@@ -10,6 +10,7 @@ import com.github.elimxim.flashcardsinspace.service.mail.MailProperties
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.EmailChangeRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidEmailChangeRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpUnauthorizedException
@@ -44,6 +45,7 @@ class VerificationCodeServiceTest {
             replyToEmail = "",
         ),
         jwtService = jwtService,
+        transactionManager = mockk(relaxed = true),
     )
 
     @Nested
@@ -113,7 +115,7 @@ class VerificationCodeServiceTest {
         }
 
         private fun givenEmail(email: String) {
-            every { requestValidator.validate(any<EmailChangeRequest>()) } returns ValidEmailChangeRequest(email)
+            every { requestValidator.validate(any<EmailChangeRequest>(), EmailChangeRequest::toValid) } returns ValidEmailChangeRequest(email)
         }
     }
 

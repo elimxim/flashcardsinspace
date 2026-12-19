@@ -1,0 +1,40 @@
+package com.github.elimxim.flashcardsinspace.util
+
+import com.github.elimxim.flashcardsinspace.entity.Flashcard
+import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
+import com.github.elimxim.flashcardsinspace.entity.User
+import com.github.elimxim.flashcardsinspace.entity.isSuspended
+import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
+import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
+import com.github.elimxim.flashcardsinspace.web.exception.HttpForbiddenException
+
+fun FlashcardSet.verifyUserHasAccess(user: User) {
+    if (this.user.id != user.id) {
+        throw HttpForbiddenException(
+            ApiErrorCode.FSU403,
+            "User ${user.id} does not have access to flashcard set ${this.id}"
+        )
+    }
+}
+
+fun FlashcardSet.verifyNotSuspended() {
+    if (this.isSuspended()) {
+        throw HttpBadRequestException(
+            ApiErrorCode.FSS400,
+            "Flashcard set $${this.id} is suspended"
+        )
+    }
+}
+
+fun Flashcard.verifyRelation(setId: Long) {
+    if (this.flashcardSet.id != setId) {
+        throw HttpConflictException(
+            ApiErrorCode.FSF409,
+            """
+            Requested flashcard ${this.id}
+            doesn't belong to the requested set $setId
+            """.trimOneLine()
+        )
+    }
+}

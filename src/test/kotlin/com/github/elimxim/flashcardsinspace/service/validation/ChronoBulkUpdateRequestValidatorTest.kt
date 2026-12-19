@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus
 import com.github.elimxim.flashcardsinspace.web.dto.ChronoBulkUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -18,7 +19,7 @@ class ChronoBulkUpdateRequestValidatorTest {
     fun `should pass validation if request is valid`() {
         val request = validRequest()
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, ChronoBulkUpdateRequest::toValid)
 
         assertThat(validRequest.ids).containsExactly(1L, 2L, 3L)
         assertThat(validRequest.status).isEqualTo(ChronodayStatus.IN_PROGRESS)
@@ -31,7 +32,7 @@ class ChronoBulkUpdateRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, ChronoBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("ids")
@@ -48,7 +49,7 @@ class ChronoBulkUpdateRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, ChronoBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("id")
@@ -61,7 +62,7 @@ class ChronoBulkUpdateRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, ChronoBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("status")
@@ -74,7 +75,7 @@ class ChronoBulkUpdateRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, ChronoBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("status")
@@ -87,7 +88,7 @@ class ChronoBulkUpdateRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, ChronoBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("status")
@@ -103,7 +104,7 @@ class ChronoBulkUpdateRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, ChronoBulkUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactlyInAnyOrder("id", "status")

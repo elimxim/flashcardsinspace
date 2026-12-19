@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.entity.FlashcardSetStatus
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -19,7 +20,7 @@ class FlashcardSetUpdateRequestValidatorTest {
     fun `should pass validation if request is valid`() {
         val request = validRequest()
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardSetUpdateRequest::toValid)
 
         assertThat(validRequest.name).isEqualTo("Updated Set Name")
         assertThat(validRequest.status).isEqualTo(FlashcardSetStatus.ACTIVE)
@@ -33,7 +34,7 @@ class FlashcardSetUpdateRequestValidatorTest {
             startedAt = null
         }
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardSetUpdateRequest::toValid)
 
         assertThat(validRequest.startedAt).isNull()
     }
@@ -45,7 +46,7 @@ class FlashcardSetUpdateRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request) }
+            validator.validate(request, FlashcardSetUpdateRequest::toValid) }
 
         assertThat(exception.fields).containsExactly("name")
     }
@@ -57,7 +58,7 @@ class FlashcardSetUpdateRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request) }
+            validator.validate(request, FlashcardSetUpdateRequest::toValid) }
 
         assertThat(exception.fields).containsExactly("name")
     }
@@ -69,7 +70,7 @@ class FlashcardSetUpdateRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request) }
+            validator.validate(request, FlashcardSetUpdateRequest::toValid) }
 
         assertThat(exception.fields).containsExactly("status")
     }
@@ -81,7 +82,7 @@ class FlashcardSetUpdateRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request) }
+            validator.validate(request, FlashcardSetUpdateRequest::toValid) }
 
         assertThat(exception.fields).containsExactly("languageId")
     }
@@ -93,7 +94,7 @@ class FlashcardSetUpdateRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request) }
+            validator.validate(request, FlashcardSetUpdateRequest::toValid) }
 
         assertThat(exception.fields).containsExactly("startedAt")
     }
@@ -108,7 +109,7 @@ class FlashcardSetUpdateRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request) }
+            validator.validate(request, FlashcardSetUpdateRequest::toValid) }
 
         assertThat(exception.fields).containsExactlyInAnyOrder(
             "languageId",

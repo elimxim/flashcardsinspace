@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.security.Password
 import com.github.elimxim.flashcardsinspace.web.dto.SignUpRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -18,7 +19,7 @@ class SignUpRequestValidatorTest {
     fun `should pass validation if request is valid`() {
         val request = validRequest()
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, SignUpRequest::toValid)
 
         assertThat(validRequest.email).isEqualTo("test@example.com")
         assertThat(validRequest.name).isEqualTo("Te_st Us-er")
@@ -34,7 +35,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("email")
@@ -47,7 +48,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("email")
@@ -60,7 +61,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("email")
@@ -73,7 +74,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("email")
@@ -86,7 +87,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("name")
@@ -99,7 +100,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("name")
@@ -112,7 +113,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("name")
@@ -125,7 +126,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("name")
@@ -138,7 +139,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("name")
@@ -151,7 +152,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("secret")
@@ -164,7 +165,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("secret")
@@ -177,7 +178,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("secret")
@@ -190,7 +191,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("secret")
@@ -203,7 +204,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("secret")
@@ -216,7 +217,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("secret")
@@ -229,7 +230,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("languageId")
@@ -242,7 +243,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("languageId")
@@ -255,7 +256,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("languageId")
@@ -268,7 +269,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("languageId")
@@ -281,7 +282,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("timezone")
@@ -294,7 +295,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("timezone")
@@ -307,7 +308,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("timezone")
@@ -320,7 +321,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("timezone")
@@ -333,7 +334,7 @@ class SignUpRequestValidatorTest {
                 timezone = tz
             }
 
-            val validRequest = validator.validate(request)
+            val validRequest = validator.validate(request, SignUpRequest::toValid)
 
             assertThat(validRequest.timezone).isEqualTo(tz)
         }
@@ -350,7 +351,7 @@ class SignUpRequestValidatorTest {
         }
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, SignUpRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("email", "languageId", "name", "secret", "timezone")

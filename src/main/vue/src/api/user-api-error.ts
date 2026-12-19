@@ -99,6 +99,18 @@ export const userApiErrors = {
     title: 'Could not move the flashcards',
     message: 'None of them were moved. Please try again.',
   } as UserApiError,
+  LAUNCH_SCHEDULE__LOADING_FAILED: {
+    title: 'Could not load the launch schedule',
+    message: 'Please reload the page and try again.',
+  } as UserApiError,
+  LAUNCH_SCHEDULE__SAVING_FAILED: {
+    title: 'Could not save the launch schedule',
+    message: 'Please refresh the page and repeat the action.',
+  } as UserApiError,
+  LAUNCH_SCHEDULE__REMOVING_FAILED: {
+    title: 'Could not remove the launch schedule',
+    message: 'Please refresh the page and repeat the action.',
+  } as UserApiError,
   FLASHCARD__REMOVING_FAILED: {
     title: 'Could not remove the flashcard',
     message: 'Please refresh the page and repeat the action.',

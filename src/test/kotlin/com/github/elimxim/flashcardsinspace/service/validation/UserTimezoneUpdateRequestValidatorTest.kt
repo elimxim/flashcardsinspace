@@ -1,6 +1,7 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.web.dto.UserTimezoneUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.assertThrows
@@ -20,7 +21,7 @@ class UserTimezoneUpdateRequestValidatorTest {
     fun `should pass validation if timezone is valid`() {
         val request = UserTimezoneUpdateRequest(timezone = "Asia/Tokyo")
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, UserTimezoneUpdateRequest::toValid)
 
         assertThat(validRequest.timezone).isEqualTo("Asia/Tokyo")
     }
@@ -32,7 +33,7 @@ class UserTimezoneUpdateRequestValidatorTest {
         val request = UserTimezoneUpdateRequest(timezone = timezone)
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, UserTimezoneUpdateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("timezone")
@@ -43,7 +44,7 @@ class UserTimezoneUpdateRequestValidatorTest {
         val request = UserTimezoneUpdateRequest(timezone = "Fake/Zone\nINFO forged log line")
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, UserTimezoneUpdateRequest::toValid)
         }
 
         assertThat(exception.message).contains("Fake/Zone\\nINFO forged log line")

@@ -13,11 +13,13 @@ import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureTh
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureThumbnailsRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardPictureThumbnailsRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import javax.imageio.ImageIO
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -27,7 +29,6 @@ import org.springframework.mock.web.MockMultipartFile
 import java.io.ByteArrayInputStream
 import java.time.LocalDate
 import java.time.ZonedDateTime
-import javax.imageio.ImageIO
 
 private const val SET_ID = 1L
 private const val FLASHCARD_ID = 10L
@@ -35,17 +36,15 @@ private const val FLASHCARD_ID = 10L
 class FlashcardPictureServiceTest {
     private val flashcardPictureRepository = mockk<FlashcardPictureRepository>(relaxed = true)
     private val flashcardPictureThumbnailRepository = mockk<FlashcardPictureThumbnailRepository>(relaxed = true)
-    private val flashcardService = mockk<FlashcardService>(relaxed = true)
-    private val flashcardSetService = mockk<FlashcardSetService>(relaxed = true)
     private val requestValidator = mockk<RequestValidator>()
+    private val verificationService: VerificationService = mockk(relaxed = true)
 
     private val service = FlashcardPictureService(
         flashcardPictureRepository = flashcardPictureRepository,
         flashcardPictureThumbnailRepository = flashcardPictureThumbnailRepository,
-        flashcardService = flashcardService,
-        flashcardSetService = flashcardSetService,
         imageValidator = ImageValidator(),
         requestValidator = requestValidator,
+        verificationService = verificationService,
     )
 
     private val user = mockk<User>(relaxed = true) {
@@ -66,7 +65,7 @@ class FlashcardPictureServiceTest {
 
     @BeforeEach
     fun setUp() {
-        every { flashcardService.getEntity(FLASHCARD_ID) } returns flashcard
+        every { verificationService.getVerifiedFlashcard(user, SET_ID, FLASHCARD_ID) } returns flashcard
         every { flashcardPictureRepository.save(any()) } answers { firstArg() }
         every { flashcardPictureThumbnailRepository.save(any()) } answers { firstArg() }
     }
@@ -132,8 +131,8 @@ class FlashcardPictureServiceTest {
 
         @Test
         fun `should return the thumbnails by flashcard id`() {
-            every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
-            every { requestValidator.validate(any<FlashcardPictureThumbnailsRequest>()) } returns
+            every { verificationService.getVerifiedFlashcardSet(user, SET_ID) } returns flashcardSet
+            every { requestValidator.validate(any<FlashcardPictureThumbnailsRequest>(), FlashcardPictureThumbnailsRequest::toValid) } returns
                 ValidFlashcardPictureThumbnailsRequest(ids = listOf(FLASHCARD_ID, 11L))
             val data = byteArrayOf(1, 2, 3)
             every {
@@ -150,7 +149,7 @@ class FlashcardPictureServiceTest {
 
         @Test
         fun `should reject an unknown side`() {
-            every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
+            every { verificationService.getVerifiedFlashcardSet(user, SET_ID) } returns flashcardSet
 
             assertThrows<HttpBadRequestException> {
                 service.getThumbnails(user, SET_ID, "MIDDLE", FlashcardPictureThumbnailsRequest())

@@ -1,0 +1,81 @@
+package com.github.elimxim.flashcardsinspace.web.dto
+
+import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchOrderField
+import com.github.elimxim.flashcardsinspace.entity.SortDirection
+import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import tools.jackson.databind.json.JsonMapper
+import java.time.DayOfWeek
+import java.time.LocalTime
+
+@SpringBootTest
+class UserTaskRequestJsonTest {
+    @Autowired
+    lateinit var jsonMapper: JsonMapper
+
+    @Autowired
+    lateinit var requestValidator: RequestValidator
+
+    @Test
+    fun `should read the settings class the type names`() {
+        val request = read(
+            """
+            {
+              "type": "FLASHCARDS_LAUNCH",
+              "schedule": { "days": [{ "day": "MONDAY", "times": ["09:00"] }] },
+              "settings": { "count": "10", "s1Limit": "30", "order": { "field": "CREATED", "direction": "DESC" } }
+            }
+            """
+        )
+
+        assertThat(request.type).isEqualTo("FLASHCARDS_LAUNCH")
+        val settings = request.settings as UserTaskRequest.FlashcardsLaunchSettings
+        assertThat(settings.count).isEqualTo("10")
+        assertThat(settings.s1Limit).isEqualTo("30")
+        assertThat(settings.order?.field).isEqualTo("CREATED")
+        assertThat(settings.order?.direction).isEqualTo("DESC")
+    }
+
+    @Test
+    fun `should read the settings whether they come before or after the type`() {
+        val request = read("""{ "settings": { "count": "5" }, "type": "FLASHCARDS_LAUNCH" }""")
+
+        assertThat(request.type).isEqualTo("FLASHCARDS_LAUNCH")
+        assertThat((request.settings as UserTaskRequest.FlashcardsLaunchSettings).count).isEqualTo("5")
+    }
+
+    @Test
+    fun `should read no settings for an unknown or missing type`() {
+        // a missing type reads as Jackson's fallback id "Void", which fails validation like any unknown type
+        listOf(
+            """{ "type": "LAUNDRY", "settings": { "count": "5" } }""",
+            """{ "settings": { "count": "5" } }""",
+        ).forEach { json ->
+            val request = read(json)
+
+            assertThat(request.settings).isNull()
+            val exception = assertThrows<HttpInvalidRequestFieldsException> { requestValidator.validate(request, UserTaskRequest::toValid) }
+            assertThat(exception.fields).contains("type", "settings")
+        }
+    }
+
+    @Test
+    fun `should write the schedule and order in the shape requests use`() {
+        val schedule = UserTaskScheduleDto(
+            days = listOf(UserTaskScheduleDayDto(DayOfWeek.MONDAY, listOf(LocalTime.of(9, 0), LocalTime.of(18, 30)))),
+        )
+        val order = FlashcardsLaunchOrderDto(FlashcardsLaunchOrderField.CREATED, SortDirection.DESC)
+
+        assertThat(jsonMapper.writeValueAsString(schedule))
+            .isEqualTo("""{"days":[{"day":"MONDAY","times":["09:00","18:30"]}]}""")
+        assertThat(jsonMapper.writeValueAsString(order))
+            .isEqualTo("""{"field":"CREATED","direction":"DESC"}""")
+    }
+
+    private fun read(json: String) = jsonMapper.readValue(json, UserTaskRequest::class.java)
+}
