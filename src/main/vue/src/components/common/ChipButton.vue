@@ -53,6 +53,7 @@ const iconOnly = computed(() => !!props.icon && !props.text && !slots.default)
   --chp-btn--padding-y: var(--chip-button--padding-y, 7px);
   --chp-btn--padding-x: var(--chip-button--padding-x, 14px);
   --chp-btn--border-color: var(--chip-button--border-color, #c5c9d8);
+  --chp-btn--border-width: var(--chip-button--border-width, 1px);
   --chp-btn--border-radius: var(--chip-button--border-radius, 8px);
   --chp-btn--color: var(--chip-button--color, #6b6f7b);
   --chp-btn--color--hover: var(--chip-button--color--hover, #1f2230);
@@ -74,7 +75,7 @@ const iconOnly = computed(() => !!props.icon && !props.text && !slots.default)
   justify-content: center;
   gap: 8px;
   padding: var(--chp-btn--padding-y) var(--chp-btn--padding-x);
-  border: 1px solid var(--chp-btn--border-color);
+  border: var(--chp-btn--border-width) solid var(--chp-btn--border-color);
   border-radius: var(--chp-btn--border-radius);
   font-size: var(--chp-btn--font-size);
   line-height: normal;
@@ -85,7 +86,7 @@ const iconOnly = computed(() => !!props.icon && !props.text && !slots.default)
 }
 
 .chip-button--icon-only {
-  padding: var(--chp-btn--padding-y);
+  padding: calc(var(--chp-btn--padding-y) + 1px - var(--chp-btn--border-width));
 }
 
 .chip-button--icon-only .chip-button-icon {
