@@ -7,6 +7,7 @@
       class="split-button-part"
       :class="{ 'split-button-part--selected': part.value === selected }"
       :aria-pressed="part.value === selected"
+      :disabled="part.disabled"
       @click="pick(part.value)"
     >
       {{ part.label }}
@@ -18,6 +19,7 @@
 export interface SplitButtonPart<V extends string> {
   value: V
   label: string
+  disabled?: boolean
 }
 </script>
 
@@ -119,12 +121,17 @@ defineExpose({ press })
   background: var(--splt-btn--bg--selected);
 }
 
+.split-button-part:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .split-button-part:focus-visible {
   box-shadow: inset 0 0 0 2px #8a9cff;
 }
 
 @media (hover: hover) {
-  .split-button-part:not(.split-button-part--selected):hover {
+  .split-button-part:not(.split-button-part--selected):not(:disabled):hover {
     color: var(--splt-btn--color--hover);
     background: var(--splt-btn--bg--hover);
   }
