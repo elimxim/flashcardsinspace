@@ -56,6 +56,23 @@ describe('createGalleryComparator', () => {
     expect(ids(desc)).toEqual([3, 1, 2])
   })
 
+  it('should put the flashcards the server sends without a review date last', () => {
+    const cards = [
+      neverReviewedFromServer(flashcard(1)),
+      flashcard(2, { lastReviewDate: '2026-03-05' }),
+      neverReviewedFromServer(flashcard(3)),
+      flashcard(4, { lastReviewDate: '2026-03-01' }),
+    ]
+
+    const asc = [...cards].sort(createGalleryComparator({ key: 'lastReviewed', direction: 'asc' }))
+    const desc = [...cards].sort(
+      createGalleryComparator({ key: 'lastReviewed', direction: 'desc' }),
+    )
+
+    expect(ids(asc)).toEqual([4, 2, 1, 3])
+    expect(ids(desc)).toEqual([2, 4, 1, 3])
+  })
+
   it('should keep the creation order of the flashcards that tie in either direction', () => {
     const cards = [
       flashcard(3, { timesReviewed: 2 }),
@@ -169,19 +186,24 @@ describe('gallerySortBadge', () => {
     expect(badge).toEqual({ text: 'Ł' })
   })
 
-  it('should show no badge for a flashcard that was never reviewed', () => {
-    const badge = gallerySortBadge(
-      flashcard(1),
-      { key: 'lastReviewed', direction: 'asc' },
-      '2026-03-20',
-    )
+  it('should show Never for a flashcard that was never reviewed', () => {
+    const sort = { key: 'lastReviewed', direction: 'asc' } as const
 
-    expect(badge).toBeUndefined()
+    const fromServer = gallerySortBadge(neverReviewedFromServer(flashcard(1)), sort, '2026-03-20')
+    const local = gallerySortBadge(flashcard(2), sort, '2026-03-20')
+
+    expect(fromServer?.text).toBe('Never')
+    expect(local?.text).toBe('Never')
   })
 })
 
 function ids(flashcards: Flashcard[]): number[] {
   return flashcards.map((f) => f.id)
+}
+
+/** As the server sends it: null, though the model says undefined */
+function neverReviewedFromServer(card: Flashcard): Flashcard {
+  return { ...card, lastReviewDate: null } as unknown as Flashcard
 }
 
 function flashcard(

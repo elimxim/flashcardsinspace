@@ -105,7 +105,7 @@ function sortValue(flashcard: Flashcard, key: GallerySortKey): string | number |
     case 'created':
       return flashcard.id
     case 'lastReviewed':
-      return flashcard.lastReviewDate
+      return flashcard.lastReviewDate || undefined
   }
 }
 
@@ -213,8 +213,9 @@ export function gallerySortBadge(
     case 'created':
       return { icon, text: formatDateAge(flashcard.creationDate, today) }
     case 'lastReviewed':
-      return flashcard.lastReviewDate
-        ? { icon, text: formatDateAge(flashcard.lastReviewDate, today) }
-        : undefined
+      return {
+        icon,
+        text: flashcard.lastReviewDate ? formatDateAge(flashcard.lastReviewDate, today) : 'Never',
+      }
   }
 }

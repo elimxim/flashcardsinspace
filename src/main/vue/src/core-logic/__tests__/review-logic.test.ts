@@ -459,6 +459,16 @@ describe('isFlashcardDue', () => {
     expect(isFlashcardDue(card, day(['S2', 'S1'], chronodayStatuses.OFF))).toBe(false)
   })
 
+  it('should count a flashcard the server sends without a review date', () => {
+    // as the server sends it: null, though the model says undefined
+    const card = {
+      ...flashcard(32, learningStages.S3),
+      lastReviewDate: null,
+    } as unknown as Flashcard
+
+    expect(isFlashcardDue(card, day(['S3']))).toBe(true)
+  })
+
   it('should not count a flashcard whose stage the day skips', () => {
     const card = flashcard(31, learningStages.S3)
 
