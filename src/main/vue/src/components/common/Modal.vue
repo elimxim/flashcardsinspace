@@ -29,7 +29,7 @@
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
 import ModalSheet from '@/components/common/ModalSheet.vue'
-import ModalWindow from '@/components/common/ModalWindow.vue'
+import ModalWindow, { type ModalSize } from '@/components/common/ModalWindow.vue'
 import { computed, onUnmounted, onMounted, ref, watchEffect } from 'vue'
 import { UXConfig } from '@/utils/ux-config.ts'
 
@@ -44,6 +44,7 @@ const props = withDefaults(
     deleteButton?: Pick<InstanceType<typeof SmartButton>, 'hold' | 'release'>
     onExit?: () => void
     fromOrigin?: boolean
+    size?: ModalSize
   }>(),
   {
     title: '',
@@ -54,6 +55,7 @@ const props = withDefaults(
     deleteButton: undefined,
     onExit: () => {},
     fromOrigin: true,
+    size: 'M',
   },
 )
 
@@ -65,7 +67,9 @@ watchEffect(() => {
 })
 const frame = computed(() => isSheet.value ? ModalSheet : ModalWindow)
 const frameProps = computed(() =>
-  isSheet.value ? { onDismiss: pressExit } : { fromOrigin: props.fromOrigin },
+  isSheet.value
+    ? { onDismiss: pressExit }
+    : { fromOrigin: props.fromOrigin, size: props.size },
 )
 
 function pressExit() {
@@ -168,5 +172,10 @@ function handleKeyUp(event: KeyboardEvent) {
   min-height: 0;
   min-width: 0;
   padding: 2px;
+  scrollbar-width: none;
+}
+
+.modal-body::-webkit-scrollbar {
+  display: none;
 }
 </style>

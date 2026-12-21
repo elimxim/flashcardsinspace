@@ -1,7 +1,7 @@
 <template>
   <Modal
-    class="launch-schedule-modal"
     title="Launch Schedule"
+    size="L"
     :visible="launchScheduleOpen"
     :exit-button="cancelButton"
     :enter-button="saveButton"
@@ -548,13 +548,6 @@ watch(launchScheduleOpen, (open) => {
 </script>
 
 <style scoped>
-/* grows with the sliders and the picker instead of scrolling them out of sight; global, since
-   Modal teleports its frame out of this component's scope */
-:global(.launch-schedule-modal) {
-  --modal-window--height: auto;
-  --modal-window--max-height: 90vh;
-}
-
 .modal-main-area {
   --split-button--font-size: 14px;
   --split-button--part-padding-y: 10px;
@@ -662,7 +655,6 @@ watch(launchScheduleOpen, (open) => {
   font-size: 0.9rem;
 }
 
-/* shows the Frozen toggle's state: not a button */
 .launch-schedule-frozen-mark {
   display: inline-flex;
   padding: 1px;
@@ -675,7 +667,6 @@ watch(launchScheduleOpen, (open) => {
   color: #1368aa;
 }
 
-/* last in the main area, pushed down to just above the buttons when there's room */
 .launch-schedule-frozen {
   margin-top: auto;
 }
