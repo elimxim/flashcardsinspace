@@ -39,7 +39,7 @@ const props = withDefaults(
     position?: 'horizontal' | 'vertical'
     size?: 'S' | 'M' | 'L'
     overhang?: boolean
-    trackLength?: 'S' | 'M' | 'L'
+    trackLength?: 'XS' | 'S' | 'M' | 'L'
     speed?: number
     reverse?: boolean
     disabled?: boolean
@@ -57,6 +57,8 @@ const props = withDefaults(
 
 const trackLengthFactor = computed(() => {
   switch (props.trackLength) {
+    case 'XS':
+      return 0.8
     case 'S':
       return 1
     case 'M':
