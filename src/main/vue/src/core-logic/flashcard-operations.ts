@@ -7,7 +7,7 @@ import {
   sendFlashcardUpdateRequest,
 } from '@/api/api-client.ts'
 import { copyFlashcard, flashcardSides, updateFlashcard } from '@/core-logic/flashcard-logic.ts'
-import { learningStages } from '@/core-logic/stage-logic.ts'
+import { learningStages, specialStages } from '@/core-logic/stage-logic.ts'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useFlashcardSetStore } from '@/stores/flashcard-set-store.ts'
 import { useAudioStore } from '@/stores/audio-store.ts'
@@ -68,7 +68,7 @@ export async function moveFlashcardsBack(
 }
 
 function movedBack(flashcard: Flashcard, chronodate: string): Flashcard {
-  return updateFlashcard(copyFlashcard(flashcard), learningStages.S1, chronodate)
+  return updateFlashcard(copyFlashcard(flashcard), specialStages.WAITING_ROOM, chronodate)
 }
 
 export async function moveFlashcardsToS1(
