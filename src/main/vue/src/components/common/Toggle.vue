@@ -100,12 +100,24 @@ const thickness = computed(() => {
   --tgl--color-on: var(--toggle--color-on, #007bff);
   --tgl--color-off: var(--toggle--color-off, #b8c4d6);
   --tgl--switcher-color: var(--toggle--switcher-color, #ededed);
-  --tgl--color-on--hover: color-mix(in srgb, var(--tgl--color-on) 85%, #fff);
-  --tgl--color-off--hover: color-mix(in srgb, var(--tgl--color-off) 85%, #fff);
+  --tgl--color-on--hover: var(
+    --toggle--color-on--hover,
+    color-mix(in srgb, var(--tgl--color-on) 85%, #fff)
+  );
+  --tgl--color-off--hover: var(
+    --toggle--color-off--hover,
+    color-mix(in srgb, var(--tgl--color-off) 85%, #fff)
+  );
   --tgl--border-color-on: var(--toggle--color-border-on, #007bff);
   --tgl--border-color-off: var(--toggle--color-border-off, #b8c4d6);
-  --tgl--border-color-on--hover: color-mix(in srgb, var(--tgl--border-color-on) 85%, #fff);
-  --tgl--border-color-off--hover: color-mix(in srgb, var(--tgl--border-color-off) 85%, #fff);
+  --tgl--border-color-on--hover: var(
+    --toggle--color-border-on--hover,
+    color-mix(in srgb, var(--tgl--border-color-on) 85%, #fff)
+  );
+  --tgl--border-color-off--hover: var(
+    --toggle--color-border-off--hover,
+    color-mix(in srgb, var(--tgl--border-color-off) 85%, #fff)
+  );
   --tgl--border-width: var(--toggle--border-width, 3px);
   /* calculated variables */
   --tgl--track-length: calc(var(--tgl--track-size) * var(--tgl--track-length-factor));
