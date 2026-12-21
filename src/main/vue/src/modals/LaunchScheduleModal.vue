@@ -29,8 +29,8 @@
             :selected="days"
             class="launch-schedule-days"
             aria-label="Days"
-            @change="(values: Weekday[]) => (days = values)"
             fill-width
+            @change="(values: Weekday[]) => (days = values)"
           />
           <ChipButton
             :text="daysText"
@@ -48,8 +48,8 @@
             class="launch-schedule-time"
             :class="{ 'launch-schedule-time--invalid': !timeValidAt(index) }"
             :aria-label="`Remove ${timeText(time)}`"
-            @click="removeTime(index)"
             selected
+            @click="removeTime(index)"
           />
           <ChipButton
             v-if="picking && canAddTime"
@@ -59,8 +59,8 @@
             class="launch-schedule-time launch-schedule-time--draft"
             :aria-label="`Discard ${timeText(draft)}`"
             aria-expanded="true"
-            @click="togglePicker"
             selected
+            @click="togglePicker"
           />
           <ChipButton
             v-else-if="canAddTime"
@@ -128,8 +128,8 @@
           :key="option.name"
           :text="option.name"
           :selected="sameLaunchOrder(order, option.order)"
-          @click="order = option.order"
           toggle
+          @click="order = option.order"
         />
       </section>
 

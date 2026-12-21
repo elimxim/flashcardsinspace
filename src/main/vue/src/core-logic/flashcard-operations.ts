@@ -7,7 +7,7 @@ import {
   sendFlashcardUpdateRequest,
 } from '@/api/api-client.ts'
 import { copyFlashcard, flashcardSides, updateFlashcard } from '@/core-logic/flashcard-logic.ts'
-import { learningStages, specialStages } from '@/core-logic/stage-logic.ts'
+import { specialStages } from '@/core-logic/stage-logic.ts'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useFlashcardSetStore } from '@/stores/flashcard-set-store.ts'
 import { useAudioStore } from '@/stores/audio-store.ts'
