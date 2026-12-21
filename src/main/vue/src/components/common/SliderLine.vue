@@ -19,6 +19,13 @@
       <div class="slider-line-track">
         <div class="slider-line-fill" :style="{ width: position }" />
       </div>
+      <span
+        v-for="tick in tickPositions"
+        :key="tick"
+        class="slider-line-tick"
+        :style="{ left: tick }"
+        aria-hidden="true"
+      />
       <div class="slider-line-thumb" :style="{ left: position }" />
     </div>
   </div>
@@ -36,6 +43,8 @@ const props = withDefaults(
     step?: number
     label?: string
     disabled?: boolean
+    snap?: boolean
+    ticks?: number
   }>(),
   {
     min: 0,
@@ -43,6 +52,8 @@ const props = withDefaults(
     step: 0.05,
     label: undefined,
     disabled: false,
+    snap: false,
+    ticks: undefined,
   },
 )
 
@@ -57,11 +68,25 @@ const position = computed(() => {
   return `${ratio * 100}%`
 })
 
+const tickPositions = computed(() => {
+  const range = props.max - props.min
+  if (!props.ticks || props.ticks <= 0 || range <= 0) return []
+  const positions: string[] = []
+  for (let tick = props.min; tick <= props.max + 1e-9; tick += props.ticks) {
+    positions.push(`${((tick - props.min) / range) * 100}%`)
+  }
+  return positions
+})
+
 function moveTo(clientX: number) {
   const rect = rail.value?.getBoundingClientRect()
   if (!rect || rect.width <= 0) return
   const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width))
-  value.value = props.min + ratio * (props.max - props.min)
+  const raw = props.min + ratio * (props.max - props.min)
+  const next = props.snap
+    ? clamp(props.min + Math.round((raw - props.min) / props.step) * props.step)
+    : raw
+  if (next !== value.value) value.value = next
 }
 
 function onPointerDown(event: PointerEvent) {
@@ -114,6 +139,8 @@ function onKeydown(event: KeyboardEvent) {
   --sl--color-fill: var(--slider-line--color-fill, #007bff);
   --sl--color-thumb: var(--slider-line--color-thumb, #ededed);
   --sl--color-thumb--hover: color-mix(in srgb, var(--sl--color-thumb) 85%, #fff);
+  --sl--tick-color: var(--slider-line--tick-color, #b8c4d6);
+  --sl--tick-height: var(--slider-line--tick-height, 10px);
 }
 
 .slider-line {
@@ -149,6 +176,17 @@ function onKeydown(event: KeyboardEvent) {
 .slider-line-fill {
   height: 100%;
   background-color: var(--sl--color-fill);
+}
+
+.slider-line-tick {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: var(--sl--tick-height);
+  border-radius: 1px;
+  background-color: var(--sl--tick-color);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .slider-line-thumb {
