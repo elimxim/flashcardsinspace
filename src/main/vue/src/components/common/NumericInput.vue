@@ -33,11 +33,10 @@
         :class="{ 'numeric-input-step--pressed': pressed === 'up' }"
         :disabled="disabled || model >= max"
         aria-label="Increase"
-        @pointerdown.prevent="press('up')"
-        @pointerup="release"
-        @pointercancel="release"
+        @pointerdown.prevent="hold('up', $event)"
         @pointerleave="release"
-        @click="stepBy(step)"
+        @click="onStepClick($event, step)"
+        @contextmenu.prevent
       >
         <font-awesome-icon icon="fa-solid fa-chevron-up" />
       </button>
@@ -48,11 +47,10 @@
         :class="{ 'numeric-input-step--pressed': pressed === 'down' }"
         :disabled="disabled || model <= min"
         aria-label="Decrease"
-        @pointerdown.prevent="press('down')"
-        @pointerup="release"
-        @pointercancel="release"
+        @pointerdown.prevent="hold('down', $event)"
         @pointerleave="release"
-        @click="stepBy(-step)"
+        @click="onStepClick($event, -step)"
+        @contextmenu.prevent
       >
         <font-awesome-icon icon="fa-solid fa-chevron-down" />
       </button>
@@ -133,14 +131,58 @@ function press(direction: 'up' | 'down') {
   pressedAt = performance.now()
 }
 
+const HOLD_DELAY_MS = 400
+const REPEAT_MS = 90
+const FAST_REPEAT_MS = 40
+const FAST_AFTER_REPEATS = 10
+let repeatTimer: ReturnType<typeof setTimeout> | undefined
+
+const canStep = (delta: number) =>
+  !props.disabled && (delta > 0 ? model.value < props.max : model.value > props.min)
+
+function hold(direction: 'up' | 'down', event: PointerEvent) {
+  if (event.button !== 0) return
+
+  const delta = direction === 'up' ? props.step : -props.step
+
+  if (!canStep(delta)) return
+
+  press(direction)
+  stepBy(delta)
+
+  window.addEventListener('pointerup', release)
+  window.addEventListener('pointercancel', release)
+
+  let repeats = 0
+  const repeat = () => {
+    if (!canStep(delta)) return release()
+    stepBy(delta)
+    repeats++
+
+    repeatTimer = setTimeout(repeat, repeats < FAST_AFTER_REPEATS ? REPEAT_MS : FAST_REPEAT_MS)
+  }
+
+  repeatTimer = setTimeout(repeat, HOLD_DELAY_MS)
+}
+
+function onStepClick(event: MouseEvent, delta: number) {
+  if (event.detail === 0) stepBy(delta)
+}
+
 function release() {
+  clearTimeout(repeatTimer)
+  window.removeEventListener('pointerup', release)
+  window.removeEventListener('pointercancel', release)
   if (pressed.value === null) return
   clearTimeout(releaseTimer)
   const left = PRESS_MS - (performance.now() - pressedAt)
   releaseTimer = setTimeout(() => (pressed.value = null), Math.max(0, left))
 }
 
-onUnmounted(() => clearTimeout(releaseTimer))
+onUnmounted(() => {
+  release()
+  clearTimeout(releaseTimer)
+})
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
@@ -230,6 +272,9 @@ defineExpose({
   font-size: 0.7rem;
   cursor: pointer;
   touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color 0.12s ease,
