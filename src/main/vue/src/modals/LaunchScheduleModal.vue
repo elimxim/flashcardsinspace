@@ -23,17 +23,21 @@
       </NoteParagraph>
 
       <section class="launch-schedule-section">
-        <div class="launch-schedule-section launch-schedule-section--row launch-schedule-when">
+        <div class="launch-schedule-row launch-schedule-when">
           <SwipeSplitButton
-            v-if="!everyDay"
             :parts="dayParts"
             :selected="days"
             class="launch-schedule-days"
             aria-label="Days"
-            fill-width
             @change="(values: Weekday[]) => (days = values)"
+            fill-width
           />
-          <ChipButton text="Every day" :selected="everyDay" toggle @click="toggleEveryDay" />
+          <ChipButton
+            :text="daysText"
+            class="launch-schedule-days-preset"
+            :aria-label="`${daysText}: switch to ${nextPreset.name}`"
+            @click="days = [...nextPreset.days]"
+          />
           <span class="launch-schedule-text">at</span>
           <ChipButton
             v-for="(time, index) in times"
@@ -41,22 +45,22 @@
             :text="timeText(time)"
             icon="fa-solid fa-xmark"
             icon-position="right"
-            selected
             class="launch-schedule-time"
             :class="{ 'launch-schedule-time--invalid': !timeValidAt(index) }"
             :aria-label="`Remove ${timeText(time)}`"
             @click="removeTime(index)"
+            selected
           />
           <ChipButton
             v-if="picking && canAddTime"
             :text="timeText(draft)"
             icon="fa-solid fa-xmark"
             icon-position="right"
-            selected
             class="launch-schedule-time launch-schedule-time--draft"
             :aria-label="`Discard ${timeText(draft)}`"
             aria-expanded="true"
             @click="togglePicker"
+            selected
           />
           <ChipButton
             v-else-if="canAddTime"
@@ -88,15 +92,21 @@
       </section>
 
       <section class="launch-schedule-section">
-        <div class="launch-schedule-section launch-schedule-section--row">
+        <div class="launch-schedule-row">
           <label class="launch-schedule-text" for="launch-schedule-count">Move</label>
           <NumericInput
             id="launch-schedule-count"
-            class="launch-schedule-numeric-input"
             v-model="count"
+            class="launch-schedule-numeric-input"
             :min="MIN_COUNT"
             :max="MAX_COUNT"
             stepper
+          />
+          <ChipButton
+            :text="currentOrder.phrase"
+            class="launch-schedule-order-preset"
+            :aria-label="`Order ${currentOrder.name}: switch to ${nextOrder.name}`"
+            @click="order = nextOrder.order"
           />
           <label class="launch-schedule-text" for="launch-schedule-count">flashcards</label>
         </div>
@@ -107,28 +117,24 @@
           :max="SLIDER_MAX_COUNT"
           :step="1"
           :ticks="1"
-          snap
           label="Flashcards to move"
+          snap
         />
       </section>
 
-      <span v-if="times.length > maxPerDay" class="launch-schedule-error">
-        At most {{ maxPerDay }} {{ maxPerDay === 1 ? 'time' : 'times' }} a day: remove a time
-      </span>
-
-      <section class="launch-schedule-section launch-schedule-section--row" aria-label="Order">
+      <section class="launch-schedule-row" aria-label="Order">
         <ChipButton
           v-for="option in launchOrderOptions"
           :key="option.name"
           :text="option.name"
           :selected="sameLaunchOrder(order, option.order)"
-          toggle
           @click="order = option.order"
+          toggle
         />
       </section>
 
       <section class="launch-schedule-section">
-        <div class="launch-schedule-section launch-schedule-section--row">
+        <div class="launch-schedule-row">
           <Toggle v-model="s1LimitEnabled" size="L" track-length="XS">
             <span class="launch-schedule-text">Skip when S1 has more than</span>
           </Toggle>
@@ -246,16 +252,29 @@ const dayParts: SplitButtonPart<Weekday>[] = weekdays.map((day) => ({
 
 interface LaunchOrderOption {
   name: string
+  // the option inside the sentence "Move 5 [random] flashcards"
+  phrase: string
   order: FlashcardsLaunchOrder
 }
 
 const launchOrderOptions: LaunchOrderOption[] = [
-  { name: 'Random', order: { field: 'RANDOM' } },
-  { name: 'Oldest first', order: { field: 'CREATED', direction: 'ASC' } },
-  { name: 'Newest first', order: { field: 'CREATED', direction: 'DESC' } },
-  { name: 'A → Z', order: { field: 'FRONT_SIDE', direction: 'ASC' } },
-  { name: 'Z → A', order: { field: 'FRONT_SIDE', direction: 'DESC' } },
+  { name: 'Random', phrase: 'random', order: { field: 'RANDOM' } },
+  { name: 'Oldest first', phrase: 'oldest', order: { field: 'CREATED', direction: 'ASC' } },
+  { name: 'Newest first', phrase: 'newest', order: { field: 'CREATED', direction: 'DESC' } },
+  { name: 'A → Z', phrase: 'A → Z', order: { field: 'FRONT_SIDE', direction: 'ASC' } },
+  { name: 'Z → A', phrase: 'Z → A', order: { field: 'FRONT_SIDE', direction: 'DESC' } },
 ]
+
+const orderIndex = computed(() =>
+  Math.max(
+    0,
+    launchOrderOptions.findIndex((option) => sameLaunchOrder(option.order, order.value)),
+  ),
+)
+const currentOrder = computed(() => launchOrderOptions[orderIndex.value]!)
+const nextOrder = computed(
+  () => launchOrderOptions[(orderIndex.value + 1) % launchOrderOptions.length]!,
+)
 
 function sameLaunchOrder(a: FlashcardsLaunchOrder, b: FlashcardsLaunchOrder): boolean {
   if (a.field !== b.field) return false
@@ -278,7 +297,6 @@ const removeButton = ref<InstanceType<typeof ThemedButton>>()
 const saveButton = ref<InstanceType<typeof ThemedButton>>()
 
 interface FormState {
-  everyDay: boolean
   days: Weekday[]
   times: string[]
   count: number
@@ -288,12 +306,11 @@ interface FormState {
   frozen: boolean
 }
 
-const everyDay = ref(true)
 const days = ref<Weekday[]>([...weekdays])
 const times = ref<string[]>([DEFAULT_TIME])
-const count = ref<number>(DEFAULT_COUNT)
+const count = ref(DEFAULT_COUNT)
 const s1LimitEnabled = ref(false)
-const s1Limit = ref<number>(DEFAULT_S1_LIMIT)
+const s1Limit = ref(DEFAULT_S1_LIMIT)
 const order = ref<FlashcardsLaunchOrder>(DEFAULT_ORDER)
 const frozen = ref(false)
 const picking = ref(false)
@@ -301,7 +318,54 @@ const draft = ref(DEFAULT_TIME)
 
 const initial = ref<FormState>(stateOf(undefined))
 
-const scheduledDays = computed(() => daysOf(everyDay.value, days.value))
+const scheduledDays = computed(() => daysInOrder(days.value))
+
+const weekdayNames: Record<Weekday, string> = {
+  MONDAY: 'Monday',
+  TUESDAY: 'Tuesday',
+  WEDNESDAY: 'Wednesday',
+  THURSDAY: 'Thursday',
+  FRIDAY: 'Friday',
+  SATURDAY: 'Saturday',
+  SUNDAY: 'Sunday',
+}
+
+interface DaysPreset {
+  name: string
+  days: Weekday[]
+}
+
+const daysPresets: DaysPreset[] = [
+  { name: 'Every day', days: [...weekdays] },
+  { name: 'Every other day', days: ['MONDAY', 'WEDNESDAY', 'FRIDAY', 'SUNDAY'] },
+  { name: 'Every weekday', days: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'] },
+  { name: 'Every weekend', days: ['SATURDAY', 'SUNDAY'] },
+  { name: 'When pigs fly', days: [] },
+]
+
+const presetIndex = computed(() =>
+  daysPresets.findIndex(
+    (preset) =>
+      preset.days.length === scheduledDays.value.length &&
+      preset.days.every((day) => scheduledDays.value.includes(day)),
+  ),
+)
+
+const nextPreset = computed(() => daysPresets[(presetIndex.value + 1) % daysPresets.length]!)
+
+const daysText = computed(() => {
+  const picked = scheduledDays.value
+  const preset = daysPresets[presetIndex.value]
+  if (preset) return preset.name
+  if (picked.length === 1) return `Every ${weekdayNames[picked[0]!]}`
+  if (picked.length === 2)
+    return `On ${weekdayShortNames[picked[0]!]} and ${weekdayShortNames[picked[1]!]}`
+  if (picked.length === weekdays.length - 1) {
+    const missing = weekdays.find((day) => !picked.includes(day))!
+    return `Every day but ${weekdayNames[missing]}`
+  }
+  return `${picked.length} days a week`
+})
 
 const tooCloseIndexes = computed(
   () =>
@@ -329,17 +393,17 @@ const timesValid = computed(
   () =>
     times.value.length > 0 &&
     times.value.every(isTimeFormatValid) &&
-    tooCloseIndexes.value.size === 0 &&
-    times.value.length <= maxPerDay.value,
+    times.value.length <= maxPerDay.value &&
+    tooCloseIndexes.value.size === 0,
 )
-// the count and the S1 limit are NumericInputs, which only ever hold a number in range
+
 const valid = computed(() => scheduledDays.value.length > 0 && timesValid.value)
 
 const settingsChanged = computed(() => {
   const init = initial.value
   return (
-    scheduledDays.value.join() !== daysOf(init.everyDay, init.days).join() ||
-    [...times.value].sort().join() !== [...init.times].sort().join() ||
+    scheduledDays.value.join() !== daysInOrder(init.days).join() ||
+    times.value.join() !== init.times.join() ||
     count.value !== init.count ||
     s1LimitEnabled.value !== init.s1LimitEnabled ||
     (s1LimitEnabled.value && s1Limit.value !== init.s1Limit) ||
@@ -428,7 +492,6 @@ function removeTime(index: number) {
 function stateOf(task: FlashcardsLaunchTask | undefined): FormState {
   if (!task) {
     return {
-      everyDay: true,
       days: [...weekdays],
       times: [DEFAULT_TIME],
       count: DEFAULT_COUNT,
@@ -442,7 +505,6 @@ function stateOf(task: FlashcardsLaunchTask | undefined): FormState {
   const pickedDays = weekdays.filter((day) => scheduled.some((it) => it.day === day))
   const scheduledTimes = scheduled[0]?.times ?? []
   return {
-    everyDay: pickedDays.length === weekdays.length,
     days: pickedDays,
     times: scheduledTimes.length > 0 ? [...scheduledTimes].sort() : [DEFAULT_TIME],
     count: task.settings.count,
@@ -456,7 +518,6 @@ function stateOf(task: FlashcardsLaunchTask | undefined): FormState {
 function resetState() {
   const state = stateOf(task.value)
   initial.value = state
-  everyDay.value = state.everyDay
   days.value = [...state.days]
   times.value = [...state.times]
   count.value = state.count
@@ -467,20 +528,15 @@ function resetState() {
   picking.value = false
 }
 
-function daysOf(everyDay: boolean, picked: Weekday[]): Weekday[] {
-  return everyDay ? [...weekdays] : weekdays.filter((day) => picked.includes(day))
-}
-
-function toggleEveryDay() {
-  everyDay.value = !everyDay.value
-  days.value = [...weekdays]
+function daysInOrder(picked: Weekday[]): Weekday[] {
+  return weekdays.filter((day) => picked.includes(day))
 }
 
 function request(): FlashcardsLaunchTaskRequest {
   return {
     type: 'FLASHCARDS_LAUNCH',
     schedule: {
-      days: scheduledDays.value.map((day) => ({ day, times: [...times.value].sort() })),
+      days: scheduledDays.value.map((day) => ({ day, times: [...times.value] })),
     },
     settings: {
       count: count.value,
@@ -593,8 +649,8 @@ watch(launchScheduleOpen, (open) => {
   gap: 6px;
 }
 
-.launch-schedule-section--row {
-  flex-direction: row;
+.launch-schedule-row {
+  display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
@@ -607,6 +663,11 @@ watch(launchScheduleOpen, (open) => {
 .launch-schedule-text {
   color: #2f3340;
   font-size: 0.9rem;
+}
+
+.launch-schedule-days-preset,
+.launch-schedule-order-preset {
+  --chip-button--bg: transparent;
 }
 
 .launch-schedule-days {
@@ -648,11 +709,6 @@ watch(launchScheduleOpen, (open) => {
 
 .launch-schedule-numeric-input {
   --numeric-input--width: 48px;
-}
-
-.launch-schedule-error {
-  color: #c80f0f;
-  font-size: 0.9rem;
 }
 
 .launch-schedule-frozen-mark {
