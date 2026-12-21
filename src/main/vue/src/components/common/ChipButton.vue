@@ -52,7 +52,9 @@ const iconOnly = computed(() => !!props.icon && !props.text && !slots.default)
   --chp-btn--font-size: var(--chip-button--font-size, 13px);
   --chp-btn--padding-y: var(--chip-button--padding-y, 7px);
   --chp-btn--padding-x: var(--chip-button--padding-x, 14px);
+  --chp-btn--gap: var(--chip-button--gap, 8px);
   --chp-btn--width: var(--chip-button--width, auto);
+  --chp-btn--icon-opacity: var(--chip-button--icon-opacity, 1);
   --chp-btn--border-color: var(--chip-button--border-color, #c5c9d8);
   --chp-btn--border-width: var(--chip-button--border-width, 1px);
   --chp-btn--border-radius: var(--chip-button--border-radius, 8px);
@@ -75,7 +77,7 @@ const iconOnly = computed(() => !!props.icon && !props.text && !slots.default)
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--chp-btn--gap);
   padding: var(--chp-btn--padding-y) var(--chp-btn--padding-x);
   border: var(--chp-btn--border-width) solid var(--chp-btn--border-color);
   border-radius: var(--chp-btn--border-radius);
@@ -100,6 +102,7 @@ const iconOnly = computed(() => !!props.icon && !props.text && !slots.default)
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  opacity: var(--chp-btn--icon-opacity);
 }
 
 .chip-button-icon svg {
