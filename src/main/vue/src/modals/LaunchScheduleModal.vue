@@ -1,20 +1,20 @@
 <template>
   <Modal
+    class="launch-schedule-modal"
     title="Launch Schedule"
     :visible="launchScheduleOpen"
     :exit-button="cancelButton"
     :enter-button="saveButton"
     :delete-button="task ? removeButton : undefined"
   >
-    <template v-if="task" #controls-left>
-      <AwesomeButton
-        icon="fa-solid fa-snowflake"
-        class="launch-schedule-freeze-button"
-        :class="{ 'launch-schedule-freeze-button--on': frozen }"
-        :tooltip="frozen ? 'Frozen: click to unfreeze' : 'Freeze'"
-        tooltip-position="bottom-right"
-        :on-click="toggleFrozen"
-      />
+    <template #controls-left>
+      <span
+        class="launch-schedule-frozen-mark"
+        :class="{ 'launch-schedule-frozen-mark--on': frozen }"
+        aria-hidden="true"
+      >
+        <font-awesome-icon icon="fa-solid fa-snowflake" />
+      </span>
     </template>
     <div class="modal-main-area">
       <NoteParagraph>
@@ -23,9 +23,18 @@
       </NoteParagraph>
 
       <section class="launch-schedule-section">
-        <div class="launch-schedule-section launch-schedule-section--row">
+        <div class="launch-schedule-section launch-schedule-section--row launch-schedule-when">
+          <SwipeSplitButton
+            v-if="!everyDay"
+            :parts="dayParts"
+            :selected="days"
+            class="launch-schedule-days"
+            aria-label="Days"
+            fill-width
+            @change="(values: Weekday[]) => (days = values)"
+          />
           <ChipButton text="Every day" :selected="everyDay" toggle @click="toggleEveryDay" />
-          <span class="launch-schedule-hint">at</span>
+          <span class="launch-schedule-text">at</span>
           <ChipButton
             v-for="(time, index) in times"
             :key="time"
@@ -33,6 +42,7 @@
             icon="fa-solid fa-xmark"
             icon-position="right"
             selected
+            class="launch-schedule-time"
             :class="{ 'launch-schedule-time--invalid': !timeValidAt(index) }"
             :aria-label="`Remove ${timeText(time)}`"
             @click="removeTime(index)"
@@ -43,7 +53,7 @@
             icon="fa-solid fa-xmark"
             icon-position="right"
             selected
-            class="launch-schedule-draft"
+            class="launch-schedule-time launch-schedule-time--draft"
             :aria-label="`Discard ${timeText(draft)}`"
             aria-expanded="true"
             @click="togglePicker"
@@ -56,19 +66,9 @@
             @click="togglePicker"
           />
         </div>
-        <SwipeSplitButton
-          v-if="!everyDay"
-          :parts="dayParts"
-          :selected="days"
-          class="launch-schedule-days"
-          aria-label="Days"
-          fill-width
-          @change="(values: Weekday[]) => (days = values)"
-        />
-
         <div
           v-if="picking && canAddTime"
-          class="launch-schedule-time"
+          class="launch-schedule-time-picker"
           @keydown.enter.stop.prevent="addDraft"
         >
           <TimePicker
@@ -87,56 +87,78 @@
         </div>
       </section>
 
-      <section class="launch-schedule-section launch-schedule-section--row">
-        <label class="launch-schedule-label" for="launch-schedule-count">Move</label>
-        <input
-          id="launch-schedule-count"
-          v-model.number="count"
-          class="launch-schedule-input launch-schedule-input--number"
-          :class="{ 'launch-schedule-input--invalid': !countValid }"
-          type="number"
-          min="1"
-          :max="MAX_COUNT"
-          inputmode="numeric"
+      <section class="launch-schedule-section">
+        <div class="launch-schedule-section launch-schedule-section--row">
+          <label class="launch-schedule-text" for="launch-schedule-count">Move</label>
+          <NumericInput
+            id="launch-schedule-count"
+            class="launch-schedule-numeric-input"
+            v-model="count"
+            :min="MIN_COUNT"
+            :max="MAX_COUNT"
+            stepper
+          />
+          <label class="launch-schedule-text" for="launch-schedule-count">flashcards</label>
+        </div>
+        <SliderLine
+          v-model="count"
+          class="launch-schedule-slider"
+          :min="MIN_COUNT"
+          :max="SLIDER_MAX_COUNT"
+          :step="1"
+          :ticks="1"
+          snap
+          label="Flashcards to move"
         />
-        <label class="launch-schedule-hint" for="launch-schedule-count">flashcards</label>
       </section>
 
       <span v-if="times.length > maxPerDay" class="launch-schedule-error">
         At most {{ maxPerDay }} {{ maxPerDay === 1 ? 'time' : 'times' }} a day: remove a time
       </span>
 
-      <section class="launch-schedule-section">
-        <span class="launch-schedule-label">Order</span>
-        <div class="launch-schedule-chips">
-          <button
-            v-for="option in launchOrderOptions"
-            :key="option.name"
-            type="button"
-            class="launch-schedule-chip launch-schedule-chip--wide"
-            :class="{ 'launch-schedule-chip--on': sameLaunchOrder(order, option.order) }"
-            @click="order = option.order"
-          >
-            {{ option.name }}
-          </button>
-        </div>
+      <section class="launch-schedule-section launch-schedule-section--row" aria-label="Order">
+        <ChipButton
+          v-for="option in launchOrderOptions"
+          :key="option.name"
+          :text="option.name"
+          :selected="sameLaunchOrder(order, option.order)"
+          toggle
+          @click="order = option.order"
+        />
       </section>
 
-      <section class="launch-schedule-section launch-schedule-section--row">
-        <Toggle v-model="s1LimitEnabled" size="M" reverse>
-          <span class="launch-schedule-toggle-label">Skip when S1 has more than</span>
-        </Toggle>
-        <input
-          v-model.number="s1Limit"
-          class="launch-schedule-input launch-schedule-input--number"
-          :class="{ 'launch-schedule-input--invalid': !s1LimitValid }"
-          type="number"
-          min="0"
-          :max="MAX_S1_LIMIT"
-          inputmode="numeric"
-          :disabled="!s1LimitEnabled"
-          aria-label="S1 limit"
+      <section class="launch-schedule-section">
+        <div class="launch-schedule-section launch-schedule-section--row">
+          <Toggle v-model="s1LimitEnabled" size="L" track-length="XS">
+            <span class="launch-schedule-text">Skip when S1 has more than</span>
+          </Toggle>
+          <NumericInput
+            v-model="s1Limit"
+            class="launch-schedule-numeric-input"
+            :min="0"
+            :max="MAX_S1_LIMIT"
+            :disabled="!s1LimitEnabled"
+            aria-label="S1 limit"
+            stepper
+          />
+        </div>
+        <SliderLine
+          v-if="s1LimitEnabled"
+          v-model="s1Limit"
+          class="launch-schedule-slider"
+          :min="0"
+          :max="SLIDER_MAX_S1_LIMIT"
+          :step="1"
+          :ticks="1"
+          label="S1 limit"
+          snap
         />
+      </section>
+
+      <section class="launch-schedule-section launch-schedule-frozen">
+        <Toggle v-model="frozen" size="L">
+          <span class="launch-schedule-text">Frozen</span>
+        </Toggle>
       </section>
     </div>
     <div class="modal-control-buttons">
@@ -165,13 +187,14 @@
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
 import NoteParagraph from '@/components/common/NoteParagraph.vue'
+import NumericInput from '@/components/common/NumericInput.vue'
+import SliderLine from '@/components/common/SliderLine.vue'
 import ChipButton from '@/components/common/ChipButton.vue'
 import { type SplitButtonPart } from '@/components/common/SplitButton.vue'
 import SwipeSplitButton from '@/components/common/SwipeSplitButton.vue'
 import TimePicker from '@/components/common/TimePicker.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import Toggle from '@/components/common/Toggle.vue'
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { useLaunchScheduleStore } from '@/stores/launch-schedule-store.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
@@ -195,13 +218,16 @@ import {
 import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 
+const MIN_COUNT = 1
 const MAX_COUNT = 999
-const MAX_S1_LIMIT = 9999
-const DEFAULT_TIME = '09:00'
+const SLIDER_MAX_COUNT = 20
+const MAX_S1_LIMIT = 999
+const SLIDER_MAX_S1_LIMIT = 20
+const DEFAULT_TIME = '08:00'
 const DAY_MINUTES = 24 * 60
-const DEFAULT_COUNT = 10
-const DEFAULT_S1_LIMIT = 30
-const DEFAULT_ORDER: FlashcardsLaunchOrder = { field: 'CREATED', direction: 'ASC' }
+const DEFAULT_COUNT = 5
+const DEFAULT_S1_LIMIT = 5
+const DEFAULT_ORDER: FlashcardsLaunchOrder = { field: 'RANDOM' }
 
 const weekdayShortNames: Record<Weekday, string> = {
   MONDAY: 'Mon',
@@ -224,14 +250,13 @@ interface LaunchOrderOption {
 }
 
 const launchOrderOptions: LaunchOrderOption[] = [
+  { name: 'Random', order: { field: 'RANDOM' } },
   { name: 'Oldest first', order: { field: 'CREATED', direction: 'ASC' } },
   { name: 'Newest first', order: { field: 'CREATED', direction: 'DESC' } },
   { name: 'A → Z', order: { field: 'FRONT_SIDE', direction: 'ASC' } },
   { name: 'Z → A', order: { field: 'FRONT_SIDE', direction: 'DESC' } },
-  { name: 'Random', order: { field: 'RANDOM' } },
 ]
 
-/** Whether two orders sort the same way: no direction is ascending, and RANDOM has none */
 function sameLaunchOrder(a: FlashcardsLaunchOrder, b: FlashcardsLaunchOrder): boolean {
   if (a.field !== b.field) return false
   if (a.field === 'RANDOM') return true
@@ -244,7 +269,6 @@ const launchScheduleStore = useLaunchScheduleStore()
 const { launchScheduleOpen } = storeToRefs(toggleStore)
 const { task, limits } = storeToRefs(launchScheduleStore)
 
-// the server takes times on its marks only, at least the gap apart, and so many a day
 const maxPerDay = computed(() => limits.value.maxPerDay)
 const stepMinutes = computed(() => limits.value.scheduleStepMinutes)
 const minGapMinutes = computed(() => limits.value.minScheduleGapMinutes)
@@ -255,13 +279,11 @@ const saveButton = ref<InstanceType<typeof ThemedButton>>()
 
 interface FormState {
   everyDay: boolean
-  // the days picked in the day bar; all of them whenever "Every day" is switched
   days: Weekday[]
-  // "HH:mm", the same on every chosen day
   times: string[]
-  count: number | string
+  count: number
   s1LimitEnabled: boolean
-  s1Limit: number | string
+  s1Limit: number
   order: FlashcardsLaunchOrder
   frozen: boolean
 }
@@ -269,25 +291,18 @@ interface FormState {
 const everyDay = ref(true)
 const days = ref<Weekday[]>([...weekdays])
 const times = ref<string[]>([DEFAULT_TIME])
-// an emptied number input gives an empty string
-const count = ref<number | string>(DEFAULT_COUNT)
+const count = ref<number>(DEFAULT_COUNT)
 const s1LimitEnabled = ref(false)
-const s1Limit = ref<number | string>(DEFAULT_S1_LIMIT)
+const s1Limit = ref<number>(DEFAULT_S1_LIMIT)
 const order = ref<FlashcardsLaunchOrder>(DEFAULT_ORDER)
 const frozen = ref(false)
-// the "+ Time" row, and the time it would add
 const picking = ref(false)
 const draft = ref(DEFAULT_TIME)
 
 const initial = ref<FormState>(stateOf(undefined))
 
-/** The days the schedule runs on */
 const scheduledDays = computed(() => daysOf(everyDay.value, days.value))
 
-/**
- * The pickers offer only times at least the gap from the others, so this catches
- * a schedule saved under other limits
- */
 const tooCloseIndexes = computed(
   () =>
     new Set(
@@ -295,7 +310,6 @@ const tooCloseIndexes = computed(
     ),
 )
 
-/** The first mark after the last time, around the clock, that fits a new time */
 const freeTime = computed(() => {
   const last = minutesOfDay(times.value[times.value.length - 1] ?? DEFAULT_TIME)
   const start = nextMark(last + minGapMinutes.value)
@@ -318,14 +332,8 @@ const timesValid = computed(
     tooCloseIndexes.value.size === 0 &&
     times.value.length <= maxPerDay.value,
 )
-const countValid = computed(() => isIntegerIn(count.value, 1, MAX_COUNT))
-const s1LimitValid = computed(
-  () => !s1LimitEnabled.value || isIntegerIn(s1Limit.value, 0, MAX_S1_LIMIT),
-)
-const valid = computed(
-  () =>
-    scheduledDays.value.length > 0 && timesValid.value && countValid.value && s1LimitValid.value,
-)
+// the count and the S1 limit are NumericInputs, which only ever hold a number in range
+const valid = computed(() => scheduledDays.value.length > 0 && timesValid.value)
 
 const settingsChanged = computed(() => {
   const init = initial.value
@@ -340,10 +348,7 @@ const settingsChanged = computed(() => {
 })
 
 const frozenChanged = computed(() => frozen.value !== initial.value.frozen)
-
 const changed = computed(() => settingsChanged.value || frozenChanged.value)
-
-// a new schedule can be saved as it opens, with its defaults; an existing one once changed
 const savable = computed(() => valid.value && (!task.value || changed.value))
 
 function hoursOf(value: string): number {
@@ -370,18 +375,11 @@ function isTimeFormatValid(value: string): boolean {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(value) && minutesOf(value) % stepMinutes.value === 0
 }
 
-/** Minutes between two times of day, the short way round the clock */
 function clockGap(a: number, b: number): number {
   const diff = Math.abs(a - b) % DAY_MINUTES
   return Math.min(diff, DAY_MINUTES - diff)
 }
 
-/**
- * Whether the time at [index] may be [candidate]: at least the gap from every other time.
- * Times are the same on every chosen day, so the gap is kept across midnight too, whatever
- * the days: a day added later can't make the times too close. The server allows a bit more
- * when the next day isn't chosen; the current time always fits, so a picker never loses it.
- */
 function fitsAt(index: number, candidate: number): boolean {
   const current = times.value[index]
   if (current !== undefined && minutesOfDay(current) === candidate) return true
@@ -394,7 +392,6 @@ function timeValidAt(index: number): boolean {
   return isTimeFormatValid(times.value[index] ?? '') && !tooCloseIndexes.value.has(index)
 }
 
-// the form keeps "HH:mm"; the pickers show it on a 12-hour clock
 function isPm(value: string): boolean {
   return hoursOf(value) >= 12
 }
@@ -403,12 +400,10 @@ function hour12Of(value: string): number {
   return hoursOf(value) % 12 || 12
 }
 
-/** "9:00 AM" */
 function timeText(time: string): string {
   return `${hour12Of(time)}:${pad(minutesOf(time))} ${isPm(time) ? 'PM' : 'AM'}`
 }
 
-/** Opens on the first free time after the last one, so the time to add always fits */
 function togglePicker() {
   picking.value = !picking.value
   if (!picking.value) return
@@ -422,17 +417,12 @@ function addDraft() {
   picking.value = false
 }
 
-/** The first mark at or after [minutes] */
 function nextMark(minutes: number): number {
   return Math.ceil(minutes / stepMinutes.value) * stepMinutes.value
 }
 
 function removeTime(index: number) {
   times.value = times.value.filter((_, i) => i !== index)
-}
-
-function isIntegerIn(value: number | string, min: number, max: number): boolean {
-  return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
 }
 
 function stateOf(task: FlashcardsLaunchTask | undefined): FormState {
@@ -477,16 +467,10 @@ function resetState() {
   picking.value = false
 }
 
-/** In week order, so two picks of the same days compare equal */
 function daysOf(everyDay: boolean, picked: Weekday[]): Weekday[] {
   return everyDay ? [...weekdays] : weekdays.filter((day) => picked.includes(day))
 }
 
-function toggleFrozen() {
-  frozen.value = !frozen.value
-}
-
-/** The day bar shows up with every day picked, whatever was picked before */
 function toggleEveryDay() {
   everyDay.value = !everyDay.value
   days.value = [...weekdays]
@@ -499,8 +483,8 @@ function request(): FlashcardsLaunchTaskRequest {
       days: scheduledDays.value.map((day) => ({ day, times: [...times.value].sort() })),
     },
     settings: {
-      count: Number(count.value),
-      s1Limit: s1LimitEnabled.value ? Number(s1Limit.value) : undefined,
+      count: count.value,
+      s1Limit: s1LimitEnabled.value ? s1Limit.value : undefined,
       order: order.value,
     },
   }
@@ -539,7 +523,6 @@ async function save() {
   close()
 }
 
-/** With the state, which already reflects the change */
 async function changeTask(setId: number, changed: FlashcardsLaunchTask) {
   const state = await sendUserTaskStateGetRequest(setId, changed.id)
   launchScheduleStore.changeTask(changed, state.data)
@@ -565,8 +548,14 @@ watch(launchScheduleOpen, (open) => {
 </script>
 
 <style scoped>
+/* grows with the sliders and the picker instead of scrolling them out of sight; global, since
+   Modal teleports its frame out of this component's scope */
+:global(.launch-schedule-modal) {
+  --modal-window--height: auto;
+  --modal-window--max-height: 90vh;
+}
+
 .modal-main-area {
-  /* the gallery sort menu's split buttons, for every button and picker in the form */
   --split-button--font-size: 14px;
   --split-button--part-padding-y: 10px;
   --split-button--border-radius: 10px;
@@ -582,6 +571,22 @@ watch(launchScheduleOpen, (open) => {
   --time-picker--border-radius: 10px;
   --time-picker--border-color--focus: #494a6c;
   --time-picker--control-size: 39px;
+  --numeric-input--font-size: 14px;
+  --numeric-input--height: 39px;
+  --numeric-input--border-radius: 10px;
+  --numeric-input--border-color--focus: #494a6c;
+  --numeric-input--stepper-color: #494a6c;
+  --slider-line--color-fill: #494a6c;
+  --slider-line--color-thumb: white;
+  --toggle--color-off: #c5c9d8;
+  --toggle--color-off--hover: #aeb3c6;
+  --toggle--color-border-off: #c5c9d8;
+  --toggle--color-border-off--hover: #aeb3c6;
+  --toggle--color-on: #494a6c;
+  --toggle--color-on--hover: #32334a;
+  --toggle--color-border-on: #494a6c;
+  --toggle--color-border-on--hover: #32334a;
+  --toggle--switcher-color: white;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -602,99 +607,34 @@ watch(launchScheduleOpen, (open) => {
   gap: 10px;
 }
 
-.launch-schedule-label {
+.launch-schedule-when {
+  align-items: baseline;
+}
+
+.launch-schedule-text {
   color: #2f3340;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.launch-schedule-hint {
-  color: #6b6f7b;
   font-size: 0.9rem;
-}
-
-.launch-schedule-toggle-label {
-  color: #2f3340;
-  font-size: 1rem;
-}
-
-.launch-schedule-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.launch-schedule-chip {
-  min-width: 48px;
-  height: 34px;
-  padding: 0 10px;
-  border: 2px solid #dde2ef;
-  border-radius: 999px;
-  background: transparent;
-  color: #6b6f7b;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease-in-out,
-    border-color 0.15s ease-in-out,
-    color 0.15s ease-in-out;
-}
-
-.launch-schedule-chip--wide {
-  padding: 0 14px;
-}
-
-.launch-schedule-chip:hover {
-  border-color: #9dcee2;
-  color: #1368aa;
-}
-
-.launch-schedule-chip:disabled,
-.launch-schedule-chip:disabled:hover {
-  border-color: #dde2ef;
-  color: #6b6f7b;
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.launch-schedule-chip--on,
-.launch-schedule-chip--on:hover {
-  border-color: #1368aa;
-  background: #1368aa;
-  color: #ffffff;
 }
 
 .launch-schedule-days {
   --split-button--part-padding-y: 11px;
 }
 
-/* a time saved under other limits, too close to another */
+.launch-schedule-time {
+  --chip-button--padding-x: 8px;
+  --chip-button--gap: 4px;
+  --chip-button--icon-opacity: 0.6;
+}
+
+.launch-schedule-time--draft {
+  opacity: 0.6;
+}
+
 .launch-schedule-time--invalid {
   --chip-button--border-color--selected: #c80f0f;
 }
 
-/* a time not added yet */
-.launch-schedule-draft {
-  opacity: 0.6;
-}
-
-.launch-schedule-input {
-  height: 38px;
-  padding: 0 10px;
-  border: 2px solid #b8c4d6;
-  border-radius: 4px;
-  background: #f9f9f9;
-  color: #45454a;
-  font-size: 1rem;
-}
-
-.launch-schedule-input:hover,
-.launch-schedule-input:focus {
-  outline: none;
-  border-color: #007bff;
-}
-
-.launch-schedule-time {
+.launch-schedule-time-picker {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -709,17 +649,12 @@ watch(launchScheduleOpen, (open) => {
   --chip-button--bg--hover: rgb(from var(--calm-button--bg-color) r g b / 0.1);
 }
 
-.launch-schedule-input--number {
-  width: 84px;
+.launch-schedule-slider {
+  margin-top: 4px;
 }
 
-.launch-schedule-input--invalid {
-  border-color: #c80f0f;
-}
-
-.launch-schedule-input:disabled {
-  opacity: 0.5;
-  border-color: #b8c4d6;
+.launch-schedule-numeric-input {
+  --numeric-input--width: 48px;
 }
 
 .launch-schedule-error {
@@ -727,13 +662,22 @@ watch(launchScheduleOpen, (open) => {
   font-size: 0.9rem;
 }
 
-.launch-schedule-freeze-button {
-  --awesome-button--icon--color: #b8c4d6;
-  --awesome-button--icon--color--hover: #1368aa;
+/* shows the Frozen toggle's state: not a button */
+.launch-schedule-frozen-mark {
+  display: inline-flex;
+  padding: 1px;
+  font-size: 1.2rem;
+  color: #b8c4d6;
+  transition: color 0.2s ease;
 }
 
-.launch-schedule-freeze-button--on {
-  --awesome-button--icon--color: #1368aa;
+.launch-schedule-frozen-mark--on {
+  color: #1368aa;
+}
+
+/* last in the main area, pushed down to just above the buttons when there's room */
+.launch-schedule-frozen {
+  margin-top: auto;
 }
 
 .modal-control-buttons {
