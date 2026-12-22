@@ -519,6 +519,8 @@ class UserTaskRequest(
     @field:Size(max = 64)
     @field:Pattern(regexp = "^(?=.*[A-Za-z0-9_-])[A-Za-z0-9 _-]+$")
     var name: String? = null,
+    @field:Pattern(regexp = "^(ACTIVE|FROZEN)$")
+    var status: String? = null,
     @field:NotNull
     @field:Valid
     var schedule: Schedule? = null,
@@ -574,18 +576,9 @@ class UserTaskRequest(
 data class ValidUserTaskRequest(
     val type: UserTaskType,
     val name: String?,
+    val status: UserTaskStatus?,
     val schedule: UserTaskScheduleDto,
     val settings: UserTaskSettingsDto,
-)
-
-class UserTaskStatusRequest(
-    @field:NotNull
-    @field:Pattern(regexp = "^(ACTIVE|FROZEN)$")
-    var status: String? = null,
-)
-
-data class ValidUserTaskStatusRequest(
-    val status: UserTaskStatus,
 )
 
 class UserTaskLatestRunRequest(

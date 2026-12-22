@@ -9,7 +9,6 @@ import com.github.elimxim.flashcardsinspace.web.dto.FlashcardsLaunchOrderDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardsLaunchSettingsDto
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskRequest
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskScheduleDayDto
-import com.github.elimxim.flashcardsinspace.web.dto.UserTaskStatusRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
@@ -85,6 +84,18 @@ class UserTaskRequestValidatorTest {
     }
 
     @Test
+    fun `should accept only a status a user can set`() {
+        val frozen = request().apply { status = " FROZEN " }.normalize()
+
+        assertThat(validator.validate(frozen, UserTaskRequest::toValid).status).isEqualTo(UserTaskStatus.FROZEN)
+        assertThat(validator.validate(request().apply { status = "ACTIVE" }, UserTaskRequest::toValid).status)
+            .isEqualTo(UserTaskStatus.ACTIVE)
+        assertThat(validator.validate(request(), UserTaskRequest::toValid).status).isNull()
+        assertInvalid(request().apply { status = "ARCHIVED" }, "status")
+        assertInvalid(request().apply { status = "" }, "status")
+    }
+
+    @Test
     fun `should fail validation if schedule is missing or has no days`() {
         assertInvalid(request(schedule = null), "schedule")
         assertInvalid(request(schedule = UserTaskRequest.Schedule(days = null)), "days")
@@ -140,22 +151,10 @@ class UserTaskRequestValidatorTest {
         assertInvalid(request(settings = settings(order = order("CREATED", "UP"))), "direction")
     }
 
-    @Test
-    fun `should accept only active and frozen statuses`() {
-        assertThat(validator.validate(UserTaskStatusRequest("FROZEN"), UserTaskStatusRequest::toValid).status).isEqualTo(UserTaskStatus.FROZEN)
-        assertThat(validator.validate(UserTaskStatusRequest("ACTIVE"), UserTaskStatusRequest::toValid).status).isEqualTo(UserTaskStatus.ACTIVE)
-        assertInvalid(UserTaskStatusRequest("ARCHIVED"), "status")
-        assertInvalid(UserTaskStatusRequest(null), "status")
-    }
-
-    private fun assertInvalid(request: UserTaskRequest, field: String) =
-        assertInvalid(field) { validator.validate(request, UserTaskRequest::toValid) }
-
-    private fun assertInvalid(request: UserTaskStatusRequest, field: String) =
-        assertInvalid(field) { validator.validate(request, UserTaskStatusRequest::toValid) }
-
-    private fun assertInvalid(field: String, validate: () -> Any) {
-        val exception = assertThrows<HttpInvalidRequestFieldsException> { validate() }
+    private fun assertInvalid(request: UserTaskRequest, field: String) {
+        val exception = assertThrows<HttpInvalidRequestFieldsException> {
+            validator.validate(request, UserTaskRequest::toValid)
+        }
 
         assertThat(exception.fields).containsExactly(field)
     }

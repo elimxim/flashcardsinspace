@@ -107,6 +107,10 @@ export const userApiErrors = {
     title: 'Could not save the launch schedule',
     message: 'Please refresh the page and repeat the action.',
   } as UserApiError,
+  LAUNCH_SCHEDULE__NEXT_RUN_FAILED: {
+    title: 'Could not load the next launch',
+    message: 'The launch schedule is saved. Please reload the page to see when it runs next.',
+  } as UserApiError,
   LAUNCH_SCHEDULE__REMOVING_FAILED: {
     title: 'Could not remove the launch schedule',
     message: 'Please refresh the page and repeat the action.',

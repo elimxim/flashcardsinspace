@@ -70,7 +70,7 @@ class UserTaskService(
     }
 
     private fun createInternal(user: User, setId: Long, request: UserTaskRequest): UserTaskDto {
-        log.info("Creating a ${request.type} task for set $setId")
+        log.info("Creating a ${request.type?.escapeJava()} task for set $setId")
 
         val validRequest = requestValidator.validate(request, UserTaskRequest::toValid)
         val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
@@ -86,6 +86,8 @@ class UserTaskService(
                 settings = settings.toEntity(),
             )
         }
+
+        validRequest.status?.let { task.status = it }
 
         checkIfScheduleIsCorrect(validRequest.schedule, task.type, userTaskProperties)
 
@@ -129,6 +131,11 @@ class UserTaskService(
             changed = true
         }
 
+        if (req.status != null && task.status != req.status) {
+            task.status = req.status
+            changed = true
+        }
+
         val schedule = req.schedule.toEntity()
         if (task.schedule != schedule) {
             task.schedule = schedule
@@ -146,23 +153,6 @@ class UserTaskService(
         }
 
         return changed
-    }
-
-    @Transactional
-    fun changeStatus(user: User, setId: Long, id: Long, request: UserTaskStatusRequest): UserTaskDto {
-        log.info("Changing status of task $id for set $setId to ${request.status?.escapeJava()}")
-
-        val validRequest = requestValidator.validate(request, UserTaskStatusRequest::toValid)
-        val task = verificationService.getVerifiedUserTask(user, setId, id)
-
-        verifyNotArchived(task)
-
-        if (task.status != validRequest.status) {
-            task.status = validRequest.status
-            task.lastUpdatedAt = ZonedDateTime.now()
-        }
-
-        return task.toDto()
     }
 
     fun remove(user: User, setId: Long, id: Long) = withUserTaskLock(id) {

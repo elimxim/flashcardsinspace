@@ -32,7 +32,7 @@ export const useLaunchScheduleStore = defineStore('launch-schedule', () => {
     loaded.value = true
   }
 
-  function changeTask(newTask: FlashcardsLaunchTask, newState: UserTaskState) {
+  function changeTask(newTask: FlashcardsLaunchTask, newState: UserTaskState | undefined) {
     task.value = newTask
     state.value = newState
   }

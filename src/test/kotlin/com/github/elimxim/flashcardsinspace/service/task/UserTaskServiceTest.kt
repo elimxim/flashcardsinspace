@@ -13,10 +13,8 @@ import com.github.elimxim.flashcardsinspace.web.dto.UserTaskRequest
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskLatestRunRequest
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskScheduleDayDto
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskScheduleDto
-import com.github.elimxim.flashcardsinspace.web.dto.UserTaskStatusRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidUserTaskRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidUserTaskLatestRunRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidUserTaskStatusRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
@@ -72,7 +70,6 @@ class UserTaskServiceTest {
         every { user.timezone } returns "UTC"
     }
     private val request = UserTaskRequest()
-    private val statusRequest = UserTaskStatusRequest()
 
     @BeforeEach
     fun setUp() {
@@ -210,6 +207,57 @@ class UserTaskServiceTest {
         assertThat(task.schedule.days.keys).containsExactly(DayOfWeek.FRIDAY)
         assertThat(task.lastUpdatedAt).isNotNull()
         verify(exactly = 0) { userTaskStateRepository.save(any()) }
+    }
+
+    @Test
+    fun `should create a frozen task without a next run`() {
+        val state = slot<UserTaskState>()
+        every { userTaskStateRepository.save(capture(state)) } answers { firstArg() }
+        givenRequest(count = 5, status = UserTaskStatus.FROZEN)
+
+        val dto = service.create(user, SET_ID, request)
+
+        assertThat(dto.status).isEqualTo(UserTaskStatus.FROZEN.name)
+        assertThat(state.captured.nextRunAt).isNull()
+    }
+
+    @Test
+    fun `should update the settings and the status together`() {
+        val task = givenTask(task())
+        givenRequest(count = 10, status = UserTaskStatus.FROZEN)
+
+        service.update(user, SET_ID, TASK_ID, request)
+
+        assertThat(task.settings.count).isEqualTo(10)
+        assertThat(task.status).isEqualTo(UserTaskStatus.FROZEN)
+        assertThat(task.lastUpdatedAt).isNotNull()
+    }
+
+    @Test
+    fun `should freeze and unfreeze a task`() {
+        val task = givenTask(task())
+
+        givenRequest(count = 5, status = UserTaskStatus.FROZEN)
+        service.update(user, SET_ID, TASK_ID, request)
+
+        assertThat(task.status).isEqualTo(UserTaskStatus.FROZEN)
+        assertThat(task.lastUpdatedAt).isNotNull()
+
+        givenRequest(count = 5, status = UserTaskStatus.ACTIVE)
+        service.update(user, SET_ID, TASK_ID, request)
+
+        assertThat(task.status).isEqualTo(UserTaskStatus.ACTIVE)
+        verify(exactly = 0) { userTaskStateRepository.save(any()) }
+    }
+
+    @Test
+    fun `should keep the status when the update leaves it out`() {
+        val task = givenTask(task().apply { status = UserTaskStatus.FROZEN })
+        givenRequest(count = 10)
+
+        service.update(user, SET_ID, TASK_ID, request)
+
+        assertThat(task.status).isEqualTo(UserTaskStatus.FROZEN)
     }
 
     @Test
@@ -437,31 +485,13 @@ class UserTaskServiceTest {
 
     @Test
     fun `should not find a task of another set`() {
-        givenStatus(UserTaskStatus.FROZEN)
         givenTask(task(flashcardSet = mockk { every { id } returns 99L }))
 
         val exception = assertThrows<HttpNotFoundException> {
-            service.changeStatus(user, SET_ID, TASK_ID, statusRequest)
+            service.update(user, SET_ID, TASK_ID, request)
         }
 
         assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.UTN404)
-    }
-
-    @Test
-    fun `should freeze and unfreeze a task`() {
-        val task = givenTask(task())
-
-        givenStatus(UserTaskStatus.FROZEN)
-        service.changeStatus(user, SET_ID, TASK_ID, statusRequest)
-
-        assertThat(task.status).isEqualTo(UserTaskStatus.FROZEN)
-        assertThat(task.lastUpdatedAt).isNotNull()
-
-        givenStatus(UserTaskStatus.ACTIVE)
-        service.changeStatus(user, SET_ID, TASK_ID, statusRequest)
-
-        assertThat(task.status).isEqualTo(UserTaskStatus.ACTIVE)
-        verify(exactly = 0) { userTaskStateRepository.save(any()) }
     }
 
     @Test
@@ -491,19 +521,17 @@ class UserTaskServiceTest {
         return task
     }
 
-    private fun givenStatus(status: UserTaskStatus) {
-        every { requestValidator.validate(statusRequest, UserTaskStatusRequest::toValid) } returns ValidUserTaskStatusRequest(status)
-    }
-
     private fun givenRequest(
         count: Int,
         schedule: List<Pair<DayOfWeek, List<String>>> = listOf(DayOfWeek.MONDAY to listOf("09:00")),
         name: String? = "Autopilot",
         order: FlashcardsLaunchOrderDto = FlashcardsLaunchOrderDto(FlashcardsLaunchOrderField.CREATED, null),
+        status: UserTaskStatus? = null,
     ) {
         every { requestValidator.validate(request, UserTaskRequest::toValid) } returns ValidUserTaskRequest(
             type = UserTaskType.FLASHCARDS_LAUNCH,
             name = name,
+            status = status,
             schedule = UserTaskScheduleDto(
                 days = schedule.map { (day, times) ->
                     UserTaskScheduleDayDto(day, times.map { LocalTime.parse(it) })

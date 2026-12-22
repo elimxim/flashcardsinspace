@@ -101,6 +101,7 @@ export interface UserTaskRun {
 
 export interface FlashcardsLaunchTaskRequest {
   type: UserTaskType.FLASHCARDS_LAUNCH
+  status: UserTaskSettableStatus
   schedule: UserTaskSchedule
   settings: FlashcardsLaunchSettings
 }

@@ -163,7 +163,7 @@ export function createReviewSessionAttendant(
       if (existingSession && canBeOnboarded(existingSession)) {
         onboarding(existingSession)
         init(existingSession)
-      } else if (canBeRecreated(existingSession)) {
+      } else if (canBeRecreated()) {
         await create({ elapsedTime, flashcardIdsToTrack, metadata })
       }
     } else {
@@ -176,8 +176,8 @@ export function createReviewSessionAttendant(
     return !session.finishedAt
   }
 
-  function canBeRecreated(session: ReviewSession | undefined): boolean {
-    return session?.type !== ReviewSessionType.QUIZ
+  function canBeRecreated(): boolean {
+    return sessionType !== ReviewSessionType.QUIZ
   }
 
   async function flush(options: FlushOptions = {}): Promise<void> {

@@ -211,13 +211,13 @@ import {
   sendUserTaskCreateRequest,
   sendUserTaskRemovalRequest,
   sendUserTaskStateGetRequest,
-  sendUserTaskStatusUpdateRequest,
   sendUserTaskUpdateRequest,
 } from '@/api/api-client.ts'
 import {
   type FlashcardsLaunchOrder,
   type FlashcardsLaunchTask,
   type FlashcardsLaunchTaskRequest,
+  type UserTaskState,
   UserTaskStatus,
   UserTaskType,
   type Weekday,
@@ -401,7 +401,7 @@ const timesValid = computed(
 
 const valid = computed(() => scheduledDays.value.length > 0 && timesValid.value)
 
-const settingsChanged = computed(() => {
+const changed = computed(() => {
   const init = initial.value
   return (
     scheduledDays.value.join() !== daysInOrder(init.days).join() ||
@@ -409,12 +409,11 @@ const settingsChanged = computed(() => {
     count.value !== init.count ||
     s1LimitEnabled.value !== init.s1LimitEnabled ||
     (s1LimitEnabled.value && s1Limit.value !== init.s1Limit) ||
-    !sameLaunchOrder(order.value, init.order)
+    !sameLaunchOrder(order.value, init.order) ||
+    frozen.value !== init.frozen
   )
 })
 
-const frozenChanged = computed(() => frozen.value !== initial.value.frozen)
-const changed = computed(() => settingsChanged.value || frozenChanged.value)
 const savable = computed(() => valid.value && (!task.value || changed.value))
 
 function hoursOf(value: string): number {
@@ -537,6 +536,7 @@ function daysInOrder(picked: Weekday[]): Weekday[] {
 function request(): FlashcardsLaunchTaskRequest {
   return {
     type: UserTaskType.FLASHCARDS_LAUNCH,
+    status: frozen.value ? UserTaskStatus.FROZEN : UserTaskStatus.ACTIVE,
     schedule: {
       days: scheduledDays.value.map((day) => ({ day, times: [...times.value] })),
     },
@@ -558,46 +558,47 @@ function cancel() {
 }
 
 async function save() {
-  if (!savable.value) return
+  const setId = launchScheduleStore.setId
+  if (setId === undefined || !savable.value) return
   try {
-    const setId = launchScheduleStore.setId
-    if (setId === undefined) return
-    if (!task.value || settingsChanged.value) {
-      const response = task.value
-        ? await sendUserTaskUpdateRequest(setId, task.value.id, request())
-        : await sendUserTaskCreateRequest(setId, request())
-      await changeTask(setId, response.data)
-    }
-    if (task.value && frozenChanged.value) {
-      const status = frozen.value ? UserTaskStatus.FROZEN : UserTaskStatus.ACTIVE
-      const response = await sendUserTaskStatusUpdateRequest(setId, task.value.id, status)
-      await changeTask(setId, response.data)
-    }
+    const saved = await sendChanges(setId)
+    const state = await loadTaskState(setId, saved.id)
+    if (launchScheduleStore.setId === setId) launchScheduleStore.changeTask(saved, state)
+    close()
   } catch (error) {
     Log.error(LogTag.LOGIC, 'Failed to save the launch schedule', error)
     toaster.bakeError(userApiErrors.LAUNCH_SCHEDULE__SAVING_FAILED, errorResponseData(error))
-    return
   }
-  close()
 }
 
-async function changeTask(setId: number, changed: FlashcardsLaunchTask) {
-  const state = await sendUserTaskStateGetRequest(setId, changed.id)
-  launchScheduleStore.changeTask(changed, state.data)
+async function sendChanges(setId: number): Promise<FlashcardsLaunchTask> {
+  const response = task.value
+    ? await sendUserTaskUpdateRequest(setId, task.value.id, request())
+    : await sendUserTaskCreateRequest(setId, request())
+  return response.data
+}
+
+async function loadTaskState(setId: number, id: number): Promise<UserTaskState | undefined> {
+  try {
+    return (await sendUserTaskStateGetRequest(setId, id)).data
+  } catch (error) {
+    Log.error(LogTag.LOGIC, 'Failed to load the launch schedule state', error)
+    toaster.bakeError(userApiErrors.LAUNCH_SCHEDULE__NEXT_RUN_FAILED, errorResponseData(error))
+    return undefined
+  }
 }
 
 async function remove() {
+  const setId = launchScheduleStore.setId
+  if (setId === undefined || !task.value) return
   try {
-    const setId = launchScheduleStore.setId
-    if (setId === undefined || !task.value) return
     await sendUserTaskRemovalRequest(setId, task.value.id)
-    launchScheduleStore.removeTask()
+    if (launchScheduleStore.setId === setId) launchScheduleStore.removeTask()
+    close()
   } catch (error) {
     Log.error(LogTag.LOGIC, 'Failed to remove the launch schedule', error)
     toaster.bakeError(userApiErrors.LAUNCH_SCHEDULE__REMOVING_FAILED, errorResponseData(error))
-    return
   }
-  close()
 }
 
 watch(launchScheduleOpen, (open) => {

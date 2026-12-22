@@ -161,6 +161,7 @@ fun PasswordResetRequest.normalize() = PasswordResetRequest(
 fun UserTaskRequest.normalize() = UserTaskRequest(
     type = type?.normalize(),
     name = name?.normalize(),
+    status = status?.normalize(),
     schedule = schedule?.let { schedule ->
         UserTaskRequest.Schedule(
             days = schedule.days?.map {
@@ -185,8 +186,4 @@ fun UserTaskRequest.normalize() = UserTaskRequest(
 
         null -> null
     },
-)
-
-fun UserTaskStatusRequest.normalize() = UserTaskStatusRequest(
-    status = status?.normalize(),
 )

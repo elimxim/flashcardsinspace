@@ -44,7 +44,6 @@ import {
   type UserTaskRequest,
   type UserTaskRun,
   type UserTaskRunStatus,
-  type UserTaskSettableStatus,
   type UserTaskState,
   type UserTaskType,
 } from '@/model/user-task.ts'
@@ -474,15 +473,6 @@ export async function sendUserTaskUpdateRequest(
 ) {
   Log.log(LogTag.PUT, `/flashcard-sets/${setId}/tasks/${id}`)
   return apiClient.put<UserTask>(`/flashcard-sets/${setId}/tasks/${id}`, request)
-}
-
-export async function sendUserTaskStatusUpdateRequest(
-  setId: number,
-  id: number,
-  status: UserTaskSettableStatus,
-) {
-  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/tasks/${id}/status`)
-  return apiClient.put<UserTask>(`/flashcard-sets/${setId}/tasks/${id}/status`, { status })
 }
 
 export async function sendUserTaskRemovalRequest(setId: number, id: number) {

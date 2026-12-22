@@ -249,7 +249,7 @@ describe('review-session-attendant', () => {
       expect(attendant.elapsedTime.value).toBe(900)
     })
 
-    it('should start a new session when the stored one cannot be fetched', async () => {
+    it('should not start a new quiz when the stored one cannot be fetched', async () => {
       getRequest.mockRejectedValue(new Error('gone'))
 
       await attendant.loadOrCreate({ sessionId: SESSION_ID })
@@ -258,8 +258,8 @@ describe('review-session-attendant', () => {
         userApiErrors.REVIEW_SESSION__FETCHING_FAILED,
         undefined,
       )
-      expect(createRequest).toHaveBeenCalledOnce()
-      expect(attendant.sessionId.value).toBe(SESSION_ID)
+      expect(createRequest).not.toHaveBeenCalled()
+      expect(attendant.sessionId.value).toBeUndefined()
     })
 
     it('should start a new session when no session id is given', async () => {
@@ -364,6 +364,15 @@ describe('review-session-attendant', () => {
       await specialAttendant.loadOrCreate({ sessionId: SESSION_ID })
 
       expect(createRequest).not.toHaveBeenCalled()
+      expect(specialAttendant.sessionId.value).toBe(SESSION_ID)
+    })
+
+    it('should start over when the stored session cannot be fetched', async () => {
+      getRequest.mockRejectedValue(new Error('gone'))
+
+      await specialAttendant.loadOrCreate({ sessionId: SESSION_ID })
+
+      expect(createRequest).toHaveBeenCalledOnce()
       expect(specialAttendant.sessionId.value).toBe(SESSION_ID)
     })
 

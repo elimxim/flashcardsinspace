@@ -45,16 +45,6 @@ class UserTaskController(
         return ResponseEntity.ok(userTaskService.update(user, setId, id, request.normalize()))
     }
 
-    @PutMapping("/{id:\\d+}/status")
-    fun changeTaskStatus(
-        @AuthenticationPrincipal user: User,
-        @PathVariable setId: Long,
-        @PathVariable id: Long,
-        @RequestBody request: UserTaskStatusRequest,
-    ): ResponseEntity<UserTaskDto> = withLoggingContext(user) {
-        return ResponseEntity.ok(userTaskService.changeStatus(user, setId, id, request.normalize()))
-    }
-
     @DeleteMapping("/{id:\\d+}")
     fun removeTask(
         @AuthenticationPrincipal user: User,

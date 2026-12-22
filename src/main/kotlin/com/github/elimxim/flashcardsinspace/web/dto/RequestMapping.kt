@@ -160,6 +160,7 @@ fun PasswordResetRequest.toValid() = ValidPasswordResetRequest(
 fun UserTaskRequest.toValid() = ValidUserTaskRequest(
     type = UserTaskType.valueOf(type!!),
     name = name,
+    status = status?.let { UserTaskStatus.valueOf(it) },
     schedule = schedule!!.toDto(),
     settings = when (val settings = settings!!) {
         is UserTaskRequest.FlashcardsLaunchSettings -> settings.toDto()
@@ -184,10 +185,6 @@ fun UserTaskRequest.FlashcardsLaunchSettings.toDto() = FlashcardsLaunchSettingsD
 fun UserTaskRequest.FlashcardsLaunchOrder.toDto() = FlashcardsLaunchOrderDto(
     field = FlashcardsLaunchOrderField.valueOf(field!!),
     direction = direction?.let { SortDirection.valueOf(it) },
-)
-
-fun UserTaskStatusRequest.toValid() = ValidUserTaskStatusRequest(
-    status = UserTaskStatus.valueOf(status!!),
 )
 
 fun UserTaskLatestRunRequest.toValid() = ValidUserTaskLatestRunRequest(

@@ -97,6 +97,7 @@ const hasSlot = computed(() => !!slots.default)
 let holdTimeout: ReturnType<typeof setTimeout> | null = null
 let animationFrame: number | null = null
 let pressStartTime: number | null = null
+let running = false
 
 const button = ref<HTMLButtonElement>()
 const animatingOnTap = ref(false)
@@ -104,19 +105,26 @@ const progress = ref(0)
 const progressPercentage = computed(() => `${progress.value * 100}%`)
 
 async function handleClick() {
-  if (props.disabled || resolvedLoading.value) return
+  if (props.disabled || running) return
   if (props.autoBlur) button.value?.blur()
   if (props.holdTime <= 0) {
+    running = true
     if (UXConfig.showAnimationOnTap && props.animateTap) {
       startTapAnimation()
     } else {
-      try {
-        startLoading()
-        await props.onClick()
-      } finally {
-        await stopLoading()
-      }
+      await run()
     }
+  }
+}
+
+async function run() {
+  running = true
+  try {
+    startLoading()
+    await props.onClick()
+  } finally {
+    await stopLoading()
+    running = false
   }
 }
 
@@ -124,12 +132,7 @@ function startTapAnimation() {
   animatingOnTap.value = true
   setTimeout(async () => {
     animatingOnTap.value = false
-    try {
-      startLoading()
-      await props.onClick()
-    } finally {
-      await stopLoading()
-    }
+    await run()
   }, props.tapDuration)
 }
 
@@ -154,7 +157,7 @@ function onTouchEnd() {
 }
 
 function startHold(event: Event) {
-  if (props.disabled || resolvedLoading.value || props.holdTime <= 0 || holdTimeout !== null) return
+  if (props.disabled || running || props.holdTime <= 0 || holdTimeout !== null) return
   if (event.cancelable) {
     event.preventDefault()
   }
@@ -163,14 +166,7 @@ function startHold(event: Event) {
   animationFrame = requestAnimationFrame(updateProgress)
 
   holdTimeout = setTimeout(async () => {
-    if (pressStartTime) {
-      try {
-        startLoading()
-        await props.onClick()
-      } finally {
-        await stopLoading()
-      }
-    }
+    if (pressStartTime) await run()
     cancelHold()
   }, props.holdTime * 1000)
 }
