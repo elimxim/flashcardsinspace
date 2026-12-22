@@ -245,7 +245,7 @@ defineExpose({
   --a-btn--bg--held: var(--awesome-button--bg--held, none);
   --a-btn--bg--held--hover: var(--awesome-button--bg--held--hover, none);
   --a-btn--border: var(--awesome-button--border, none);
-  --a-btn--border--hover: var(--awesome-button--border--hover, none);
+  --a-btn--border--hover: var(--awesome-button--border--hover, var(--a-btn--border));
   --a-btn--border-radius: var(--awesome-button--border-radius, none);
   --a-btn--padding: var(--awesome-button--padding, 1px);
   --a-btn--scale-factor--on-hover: var(--awesome-button--scale-factor--on-hover, 1.1);
@@ -299,12 +299,14 @@ defineExpose({
   .awesome-button:not(.awesome-button--disabled):not(.awesome-button--active):hover {
     color: var(--a-btn--icon--color--hover);
     background: var(--a-btn--bg--hover);
+    border: var(--a-btn--border--hover);
   }
 }
 
 .awesome-button--tapped:not(.awesome-button--disabled):not(.awesome-button--active) {
   color: var(--a-btn--icon--color--hover);
   background: var(--a-btn--bg--hover);
+  border: var(--a-btn--border--hover);
 }
 
 .awesome-button--disabled {

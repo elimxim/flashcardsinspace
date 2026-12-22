@@ -66,26 +66,15 @@ enum class ReviewSessionType {
 sealed class ReviewSessionMetadata
 
 data class QuizMetadata(
-    @field:MetadataField("stages")
     var stages: MutableSet<String> = mutableSetOf(),
-    @field:MetadataField("round")
     var round: Int,
-    @field:MetadataField("nextRoundFlashcardIds")
     var nextRoundFlashcardIds: MutableSet<Long> = mutableSetOf(),
-    @field:MetadataField("currRoundFlashcardIds")
     var currRoundFlashcardIds: MutableSet<Long> = mutableSetOf(),
-    @field:MetadataField("overallCorrectCount")
     var overallCorrectCount: Int,
-    @field:MetadataField("overallIncorrectCount")
     var overallIncorrectCount: Int,
-    @field:MetadataField("elapsedTotalTime")
     var elapsedTotalTime: Long,
 ) : ReviewSessionMetadata()
 
 data class SelectedMetadata(
-    @field:MetadataField("selectedFlashcardIds")
     var selectedFlashcardIds: MutableSet<Long> = mutableSetOf(),
 ) : ReviewSessionMetadata()
-
-@Retention(AnnotationRetention.RUNTIME)
-annotation class MetadataField(val name: String)

@@ -1,5 +1,5 @@
 <template>
-  <span ref="root" class="split-button split-button--theme" role="group">
+  <span class="split-button split-button--theme" role="group">
     <button
       v-for="part in parts"
       :key="part.value"
@@ -7,7 +7,8 @@
       class="split-button-part"
       :class="{ 'split-button-part--selected': part.value === selected }"
       :aria-pressed="part.value === selected"
-      @click="pick(part.value)"
+      :disabled="part.disabled"
+      @click="emit('pick', part.value)"
     >
       {{ part.label }}
     </button>
@@ -18,13 +19,12 @@
 export interface SplitButtonPart<V extends string> {
   value: V
   label: string
+  disabled?: boolean
 }
 </script>
 
 <script setup lang="ts" generic="T extends string">
-import { ref } from 'vue'
-
-const props = defineProps<{
+defineProps<{
   parts: SplitButtonPart<T>[]
   selected: T
 }>()
@@ -32,35 +32,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   pick: [value: T]
 }>()
-
-const PRESS_MS = 120
-
-const root = ref<HTMLElement>()
-
-function pick(value: T) {
-  press(value)
-  emit('pick', value)
-}
-
-function press(value: T) {
-  const part = root.value?.children[props.parts.findIndex((p) => p.value === value)]
-  if (!(part instanceof HTMLElement)) return
-
-  const style = getComputedStyle(part)
-  const cssVar = (name: string) => style.getPropertyValue(name).trim()
-  const wasSelected = value === props.selected
-  const pressed = {
-    color: cssVar(wasSelected ? '--splt-btn--color--selected' : '--splt-btn--color--hover'),
-    backgroundColor: cssVar(
-      wasSelected ? '--splt-btn--bg--selected--hover' : '--splt-btn--bg--hover',
-    ),
-  }
-
-  part.getAnimations().forEach((animation) => animation.cancel())
-  part.animate([pressed, pressed], PRESS_MS)
-}
-
-defineExpose({ press })
 </script>
 
 <style scoped>
@@ -119,12 +90,17 @@ defineExpose({ press })
   background: var(--splt-btn--bg--selected);
 }
 
+.split-button-part:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .split-button-part:focus-visible {
   box-shadow: inset 0 0 0 2px #8a9cff;
 }
 
 @media (hover: hover) {
-  .split-button-part:not(.split-button-part--selected):hover {
+  .split-button-part:not(.split-button-part--selected):not(:disabled):hover {
     color: var(--splt-btn--color--hover);
     background: var(--splt-btn--bg--hover);
   }
@@ -132,5 +108,14 @@ defineExpose({ press })
   .split-button-part--selected:hover {
     background: var(--splt-btn--bg--selected--hover);
   }
+}
+
+.split-button-part:not(.split-button-part--selected):not(:disabled):active {
+  color: var(--splt-btn--color--hover);
+  background: var(--splt-btn--bg--hover);
+}
+
+.split-button-part--selected:not(:disabled):active {
+  background: var(--splt-btn--bg--selected--hover);
 }
 </style>

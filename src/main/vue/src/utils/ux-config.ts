@@ -107,6 +107,10 @@ export const UXConfig = {
   get interactiveStacy() {
     return anyHover.value
   },
+  // Whether times are picked by rolling rather than from grids
+  get showTimeRollers() {
+    return touchOnly.value
+  },
   // Whether the calendar alarm should react on hover
   get toggleCalendarAlarmPopupOnHover() {
     return hover.value

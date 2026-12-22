@@ -26,6 +26,7 @@
           The flashcard set is suspended
         </span>
       </div>
+      <LaunchScheduleMenu />
       <SidebarButton text="Practice" :count="count" :on-click="onStartReview" />
       <SidebarPartition />
       <template v-if="hasSelection">
@@ -40,6 +41,7 @@
         icon="fa-solid fa-filter-circle-xmark"
         text="Clear filters"
         :on-click="clearFilters"
+        center-text-only
       />
     </div>
   </Sidebar>
@@ -54,6 +56,7 @@ import SelectedFilter from '@/components/gallery/sidebar/SelectedFilter.vue'
 import SearchFilter from '@/components/gallery/sidebar/SearchFilter.vue'
 import MediaFilter from '@/components/gallery/sidebar/MediaFilter.vue'
 import SidebarButton from '@/components/gallery/sidebar/SidebarButton.vue'
+import LaunchScheduleMenu from '@/components/waiting-room/LaunchScheduleMenu.vue'
 import { UXConfig } from '@/utils/ux-config.ts'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
@@ -100,12 +103,6 @@ defineExpose({
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.waiting-room-launch-note {
-  color: #808daa;
-  font-size: 0.8rem;
-  text-align: center;
 }
 
 .waiting-room-filter {

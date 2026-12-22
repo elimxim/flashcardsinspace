@@ -5,12 +5,14 @@ import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
+import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.spyk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -25,15 +27,16 @@ private const val SET_ID = 1L
 private const val OTHER_SET_ID = 2L
 
 class FlashcardLaunchServiceTest {
-    private val flashcardSetService = mockk<FlashcardSetService>(relaxed = true)
     private val flashcardSetInitService = mockk<FlashcardSetInitService>(relaxed = true)
     private val flashcardRepository = mockk<FlashcardRepository>()
     private val transactionManager = mockk<PlatformTransactionManager>(relaxed = true)
+    // real checks on the flashcards; the set lookup is stubbed below
+    private val verificationService = spyk(VerificationService(mockk(), flashcardRepository, mockk()))
 
     private val service = FlashcardLaunchService(
-        flashcardSetService = flashcardSetService,
         flashcardSetInitService = flashcardSetInitService,
         flashcardRepository = flashcardRepository,
+        verificationService = verificationService,
         transactionManager = transactionManager,
     )
 
@@ -45,7 +48,7 @@ class FlashcardLaunchServiceTest {
 
     @BeforeEach
     fun setUp() {
-        every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
+        every { verificationService.getVerifiedFlashcardSet(user, SET_ID) } returns flashcardSet
         every { flashcardRepository.saveAll(any<Iterable<Flashcard>>()) } answers {
             firstArg<Iterable<Flashcard>>().toList()
         }
@@ -58,6 +61,7 @@ class FlashcardLaunchServiceTest {
         val response = service.launch(user, flashcardSet, listOf(10L, 11L))
 
         assertThat(response.flashcards.map { it.id }).containsExactlyInAnyOrder(10L, 11L)
+        assertThat(response.launchedIds).containsExactlyInAnyOrder(10L, 11L)
         assertThat(response.flashcards.map { it.stage }).containsOnly(FlashcardStage.S1.name)
         assertThat(response.flashcards.map { it.lastUpdatedAt }).doesNotContainNull()
         verify(exactly = 1) { transactionManager.commit(any()) }
@@ -98,22 +102,33 @@ class FlashcardLaunchServiceTest {
     }
 
     @Test
-    fun `should launch nothing when a flashcard is not in the Waiting Room`() {
-        every { flashcardSet.startedAt } returns null
+    fun `should skip flashcards that already left the Waiting Room and return them as they are`() {
         val waiting = flashcard(10L)
         val reviewed = flashcard(11L, FlashcardStage.S3)
         givenFlashcards(waiting, reviewed)
 
-        val exception = assertThrows<HttpBadRequestException> {
-            service.launch(user, flashcardSet, listOf(10L, 11L))
-        }
+        val response = service.launch(user, flashcardSet, listOf(10L, 11L))
 
-        assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.FNW400)
-        assertThat(waiting.stage).isEqualTo(FlashcardStage.WR)
-        assertThat(reviewed.stage).isEqualTo(FlashcardStage.S3)
+        assertThat(response.launchedIds).containsExactly(10L)
+        assertThat(response.flashcards.associate { it.id to it.stage })
+            .containsEntry(10L, FlashcardStage.S1.name)
+            .containsEntry(11L, FlashcardStage.S3.name)
+        assertThat(reviewed.lastUpdatedAt).isNull()
+        verify { flashcardRepository.saveAll(listOf(waiting)) }
+    }
+
+    @Test
+    fun `should neither start the set nor save when no flashcard is waiting`() {
+        every { flashcardSet.startedAt } returns null
+        givenFlashcards(flashcard(10L, FlashcardStage.S1), flashcard(11L, FlashcardStage.S2))
+
+        val response = service.launch(user, flashcardSet, listOf(10L, 11L))
+
+        assertThat(response.launchedIds).isEmpty()
+        assertThat(response.initialized).isFalse()
+        assertThat(response.flashcards.map { it.id }).containsExactlyInAnyOrder(10L, 11L)
         verify(exactly = 0) { flashcardSetInitService.init(any()) }
         verify(exactly = 0) { flashcardRepository.saveAll(any<Iterable<Flashcard>>()) }
-        verifyRolledBack()
     }
 
     @Test
@@ -149,7 +164,7 @@ class FlashcardLaunchServiceTest {
 
     @Test
     fun `should launch nothing in a suspended set`() {
-        every { flashcardSetService.verifyNotSuspended(flashcardSet) } throws
+        every { flashcardSet.verifyNotSuspended() } throws
                 HttpBadRequestException(ApiErrorCode.FSS400, "suspended")
         givenFlashcards(flashcard(10L))
 

@@ -1,6 +1,6 @@
 <template>
   <CenteredOverlay :visible="visible" :focus-on="focusOn ?? panel" :from-origin="fromOrigin">
-    <div ref="panel" class="modal-window touch-none" tabindex="-1">
+    <div ref="panel" class="modal-window touch-none" :class="`modal-window--${size}`" tabindex="-1">
       <div class="modal-window-content">
         <slot name="header" />
         <slot />
@@ -8,6 +8,10 @@
     </div>
   </CenteredOverlay>
 </template>
+
+<script lang="ts">
+export type ModalSize = 'S' | 'M' | 'L'
+</script>
 
 <script setup lang="ts">
 import CenteredOverlay from '@/components/common/CenteredOverlay.vue'
@@ -18,10 +22,12 @@ withDefaults(
     visible: boolean
     focusOn?: Pick<HTMLElement, 'focus'>
     fromOrigin?: boolean
+    size?: ModalSize
   }>(),
   {
     focusOn: undefined,
     fromOrigin: true,
+    size: 'M',
   },
 )
 
@@ -36,12 +42,27 @@ const panel = ref<HTMLDivElement>()
   border-radius: 8px;
   width: clamp(240px, 92vw, 560px);
   min-width: 240px;
-  height: clamp(360px, 90vh, 490px);
-  min-height: 360px;
+  height: clamp(var(--mdl-wndw--min-height), 90vh, var(--mdl-wndw--max-height));
+  min-height: var(--mdl-wndw--min-height);
   padding: 8px;
   user-select: none;
   resize: none;
   outline: none;
+}
+
+.modal-window--S {
+  --mdl-wndw--min-height: 250px;
+  --mdl-wndw--max-height: 400px;
+}
+
+.modal-window--M {
+  --mdl-wndw--min-height: 350px;
+  --mdl-wndw--max-height: 500px;
+}
+
+.modal-window--L {
+  --mdl-wndw--min-height: 450px;
+  --mdl-wndw--max-height: 600px;
 }
 
 .modal-window-content {

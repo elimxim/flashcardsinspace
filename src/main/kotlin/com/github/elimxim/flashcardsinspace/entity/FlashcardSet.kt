@@ -1,9 +1,11 @@
 package com.github.elimxim.flashcardsinspace.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.DynamicUpdate
 import java.time.ZonedDateTime
 
 @Entity
+@DynamicUpdate
 @Table(name = "flashcard_set")
 open class FlashcardSet(
     @Id

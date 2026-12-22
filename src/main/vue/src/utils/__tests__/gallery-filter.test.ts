@@ -157,6 +157,7 @@ function flashcard(id: number, stage: Stage): Flashcard {
     backSide: undefined,
     stage: stage.name,
     timesReviewed: 0,
+    timesAttempted: 0,
     reviewHistory: { history: [] },
     creationDate: '2026-03-01',
   }

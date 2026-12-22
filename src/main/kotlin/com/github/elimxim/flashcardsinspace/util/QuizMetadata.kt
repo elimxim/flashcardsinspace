@@ -3,7 +3,9 @@ package com.github.elimxim.flashcardsinspace.util
 import com.github.elimxim.flashcardsinspace.entity.QuizMetadata
 import com.github.elimxim.flashcardsinspace.entity.ReviewSession
 import com.github.elimxim.flashcardsinspace.entity.ReviewSessionType
+import com.github.elimxim.flashcardsinspace.web.dto.ValidQuizMetadata
 import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionCreateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionMetadata
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
 
@@ -31,18 +33,12 @@ fun addQuizMetadata(
             elapsedTotalTime = parentMetadata.elapsedTotalTime,
         )
     } else {
-        val stages = getMetadataFieldName(QuizMetadata::stages)?.let { fieldName ->
-            request.metadata[fieldName]?.let { parseStringArray(it) }?.toMutableSet()
-        } ?: mutableSetOf()
-
-        val currRoundFlashcardIds = getMetadataFieldName(QuizMetadata::currRoundFlashcardIds)?.let { fieldName ->
-            request.metadata[fieldName]?.let { parseNumericArray(it) }?.toMutableSet()
-        } ?: mutableSetOf()
+        val quiz = request.metadata?.let { requireMetadata<ValidQuizMetadata>(it, ReviewSessionType.QUIZ) }
 
         QuizMetadata(
-            stages = stages,
+            stages = quiz?.stages.orEmpty().toMutableSet(),
             round = 1,
-            currRoundFlashcardIds = currRoundFlashcardIds,
+            currRoundFlashcardIds = quiz?.currRoundFlashcardIds.orEmpty().toMutableSet(),
             nextRoundFlashcardIds = mutableSetOf(),
             overallCorrectCount = 0, // a new session doesn't have any correct flashcards
             overallIncorrectCount = 0, // a new session doesn't have any incorrect flashcards
@@ -53,7 +49,7 @@ fun addQuizMetadata(
     session.metadata = metadata
 }
 
-fun updateQuizMetadata(session: ReviewSession, metadata: Map<String, Any>): Boolean {
+fun updateQuizMetadata(session: ReviewSession, metadata: ValidReviewSessionMetadata?): Boolean {
     val sessionMetadata = session.metadata
         ?: throw HttpBadRequestException(
             ApiErrorCode.SNM400,
@@ -67,54 +63,27 @@ fun updateQuizMetadata(session: ReviewSession, metadata: Map<String, Any>): Bool
         )
     }
 
-    var changed = false
-    getMetadataFieldName(QuizMetadata::nextRoundFlashcardIds)?.let { fieldName ->
-        val nextRoundFlashcardIds = metadata[fieldName]
-        if (nextRoundFlashcardIds != null) {
-            val ids = parseNumericArray(nextRoundFlashcardIds)
-            sessionMetadata.nextRoundFlashcardIds.addAll(ids)
-            changed = ids.isNotEmpty()
-        }
+    if (metadata == null) return false
+
+    val quiz = requireMetadata<ValidQuizMetadata>(metadata, ReviewSessionType.QUIZ)
+
+    var changed = sessionMetadata.nextRoundFlashcardIds.addAll(quiz.nextRoundFlashcardIds)
+
+    // a zero never resets a count: an update sends the totals so far
+    quiz.overallCorrectCount?.takeIf { it > 0 }?.let {
+        sessionMetadata.overallCorrectCount = it
+        changed = true
     }
 
-    getMetadataFieldName(QuizMetadata::overallCorrectCount)?.let { fieldName ->
-        val overallCorrectCount = metadata[fieldName]
-        if (overallCorrectCount != null && overallCorrectCount is Int && overallCorrectCount > 0) {
-            sessionMetadata.overallCorrectCount = overallCorrectCount
-            changed = true
-        }
+    quiz.overallIncorrectCount?.takeIf { it > 0 }?.let {
+        sessionMetadata.overallIncorrectCount = it
+        changed = true
     }
 
-    getMetadataFieldName(QuizMetadata::overallIncorrectCount)?.let { fieldName ->
-        val overallIncorrectCount = metadata[fieldName]
-        if (overallIncorrectCount != null && overallIncorrectCount is Int && overallIncorrectCount > 0) {
-            sessionMetadata.overallIncorrectCount = overallIncorrectCount
-            changed = true
-        }
-    }
-
-    getMetadataFieldName(QuizMetadata::elapsedTotalTime)?.let { fieldName ->
-        val elapsedTotalTime = metadata[fieldName]
-        if (elapsedTotalTime != null && (elapsedTotalTime is Int || elapsedTotalTime is Long) && elapsedTotalTime > 0) {
-            sessionMetadata.elapsedTotalTime = elapsedTotalTime.toLong()
-            changed = true
-        }
+    quiz.elapsedTotalTime?.takeIf { it > 0 }?.let {
+        sessionMetadata.elapsedTotalTime = it
+        changed = true
     }
 
     return changed
-}
-
-private fun parseStringArray(value: Any): List<String> {
-    return when (value) {
-        is String -> value.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-
-        is List<*> -> value.mapNotNull { item ->
-            when (item) {
-                is String -> if (item.trim().isNotEmpty()) item else null
-                else -> null
-            }
-        }
-
-        else -> emptyList()
-    }
 }

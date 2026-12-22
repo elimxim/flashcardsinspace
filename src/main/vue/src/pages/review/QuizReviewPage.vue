@@ -25,6 +25,7 @@
     </ControlBar>
     <div class="review-layout">
       <KineticRingSpinner v-if="resolvedLoading" :ring-size="240" />
+      <ReviewUnavailable v-else-if="sessionFailed" />
       <template v-else-if="!loadingStarted">
         <div class="review-progressbar">
           <Progressbar :progress="progress" height="16px" glide />
@@ -99,6 +100,7 @@
 import ControlBar from '@/components/ControlBar.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import Progressbar from '@/components/common/Progressbar.vue'
+import ReviewUnavailable from '@/components/review/ReviewUnavailable.vue'
 import SpaceDeck from '@/components/SpaceDeck.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
@@ -122,7 +124,7 @@ import { routeNames } from '@/router'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { loadSelectedSetIdFromCookies } from '@/utils/cookies.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { Flashcard } from '@/model/flashcard.ts'
+import { Flashcard, FlashcardReview } from '@/model/flashcard.ts'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
 import { sendReviewSessionChildCreateRequest } from '@/api/api-client.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
@@ -133,7 +135,8 @@ import { useDeferredLoading } from '@/utils/deferred-loading.ts'
 import { UXConfig } from '@/utils/ux-config.ts'
 import { useRunOnce } from '@/utils/run-once.ts'
 import { createReviewSessionAttendant } from '@/core-logic/review-session-attendant.ts'
-import { ReviewSession } from '@/model/review.ts'
+import { createProgressSync } from '@/core-logic/flashcard-progress-sync.ts'
+import { QuizMetadata, ReviewSession } from '@/model/review.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 import { readQuizSession } from '@/core-logic/quiz.ts'
 
@@ -168,6 +171,16 @@ const sessionAttendant = createReviewSessionAttendant(ReviewSessionType.QUIZ, fl
 
 const { elapsedTime } = sessionAttendant
 
+const progressSync = createProgressSync<FlashcardReview & { metadata: QuizMetadata }>({
+  send: async (batch) => {
+    const metadata = withTotalTime(batch[batch.length - 1].metadata)
+    const saved = await sessionAttendant.update(batch, metadata)
+    saved.forEach(flashcardStore.changeFlashcard)
+  },
+  onFailed: (error) =>
+    toaster.bakeError(userApiErrors.REVIEW_SESSION__UPDATING_FAILED, errorResponseData(error)),
+})
+
 const reviewStore = useReviewStore(ReviewSessionType.QUIZ, flashcardSet)
 
 const {
@@ -184,13 +197,17 @@ const {
 const { runOnce: startReviewOnce, isPending: reviewStarting } = useRunOnce(startReview)
 const { runOnce: finishReviewOnce } = useRunOnce(finishReview)
 
-usePageHidden(pauseReview)
+usePageHidden(() => {
+  pauseReview()
+  void progressSync.flush()
+})
 
 const flashcardSetName = computed(() => flashcardSet.value?.name || '')
 
 const spaceDeck = ref<InstanceType<typeof SpaceDeck>>()
 
 const exitRequested = ref(false)
+const sessionFailed = ref(false)
 const summaryVisible = computed(() => noOneAvailable.value || exitRequested.value)
 
 // the flashcards can also run out outside the page's own steps (the last one removed in the deck)
@@ -204,10 +221,13 @@ const quizOverallIncorrect = ref(0)
 const elapsedPreviousTime = ref(0)
 const incorrectFlashcards = ref<Flashcard[]>([])
 
+let roundFinishing: Promise<void> | undefined
+
 async function startReview() {
   Log.log(LogTag.LOGIC, `Starting review: ${ReviewSessionType.QUIZ}`)
   try {
     startLoading()
+    sessionFailed.value = false
     reviewStore.$reset()
     if (!flashcardStore.loaded) {
       Log.log(LogTag.LOGIC, 'Flashcard set is not loaded, loading...')
@@ -236,6 +256,10 @@ async function startReview() {
         resumed = true
       },
     })
+    if (!sessionAttendant.sessionId.value) {
+      sessionFailed.value = true
+      return
+    }
     await reviewStore.nextFlashcard()
     if (resumed) pauseReview()
 
@@ -254,11 +278,14 @@ function resetState() {
   quizOverallIncorrect.value = 0
   quizOverallCorrect.value = 0
   elapsedPreviousTime.value = 0
+  roundFinishing = undefined
 }
 
 async function finishReview() {
   Log.log(LogTag.LOGIC, `Finishing review: ${ReviewSessionType.QUIZ}`)
   if (reviewStarting.value) await startReviewOnce()
+  if (sessionFailed.value) return
+  await saveAnswers()
   Log.log(LogTag.LOGIC, `Finished review: ${ReviewSessionType.QUIZ}`)
 }
 
@@ -290,33 +317,46 @@ function continueReview() {
 async function quizAnswer(know: boolean) {
   if (!currFlashcard.value) return
 
-  sessionAttendant.track(currFlashcard.value.id)
+  const flashcard = currFlashcard.value
+  sessionAttendant.track(flashcard.id)
   if (know) {
-    quizOverallCorrect.value = quizOverallCorrect.value + 1
-    await sessionAttendant.flush({
-      all: noNextAvailable.value,
-      metadata: {
-        nextRoundFlashcardIds: [],
-        overallCorrectCount: quizOverallCorrect.value,
-        overallIncorrectCount: quizOverallIncorrect.value,
-        elapsedTotalTime: elapsedPreviousTime.value + elapsedTime.value,
-      },
-    })
+    quizOverallCorrect.value++
   } else {
-    quizOverallIncorrect.value = quizOverallIncorrect.value + 1
-    incorrectFlashcards.value.push(currFlashcard.value)
-    await sessionAttendant.flush({
-      all: noNextAvailable.value,
-      metadata: {
-        nextRoundFlashcardIds: [currFlashcard.value.id],
-        overallCorrectCount: quizOverallCorrect.value,
-        overallIncorrectCount: quizOverallIncorrect.value,
-        elapsedTotalTime: elapsedPreviousTime.value + elapsedTime.value,
-      },
-    })
+    quizOverallIncorrect.value++
+    incorrectFlashcards.value.push(flashcard)
+  }
+
+  const metadata: QuizMetadata = {
+    nextRoundFlashcardIds: incorrectFlashcards.value.map((f) => f.id),
+    overallCorrectCount: quizOverallCorrect.value,
+    overallIncorrectCount: quizOverallIncorrect.value,
+  }
+  progressSync.enqueue({
+    flashcardId: flashcard.id,
+    reviewDate: currDay.value.chronodate,
+    fromStage: flashcard.stage,
+    toStage: flashcard.stage,
+    metadata,
+  })
+  if (noNextAvailable.value) {
+    roundFinishing = finishRound(metadata)
   }
 
   await reviewStore.nextFlashcard()
+}
+
+async function finishRound(metadata: QuizMetadata) {
+  await progressSync.flush()
+  await sessionAttendant.flush({ all: true, metadata: withTotalTime(metadata) })
+}
+
+async function saveAnswers() {
+  await progressSync.flush()
+  await roundFinishing
+}
+
+function withTotalTime(metadata: QuizMetadata): QuizMetadata {
+  return { ...metadata, elapsedTotalTime: elapsedPreviousTime.value + elapsedTime.value }
 }
 
 async function startNextQuizRound() {
@@ -329,6 +369,7 @@ async function startNextQuizRound() {
   }
 
   try {
+    await saveAnswers()
     const response = await sendReviewSessionChildCreateRequest(flashcardSet.value.id, sessionId, {
       type: ReviewSessionType.QUIZ,
       chronodayId: currDay.value.id,

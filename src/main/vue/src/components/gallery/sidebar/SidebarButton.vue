@@ -5,6 +5,7 @@
     :text="text"
     :icon="icon"
     :count="count"
+    :center-text-only="centerTextOnly"
     :disabled="disabled || count === 0"
     :on-click="onClick"
     fill-width
@@ -22,6 +23,7 @@ withDefaults(
     count?: number | null
     primary?: boolean
     disabled?: boolean
+    centerTextOnly?: boolean
     onClick: () => void | Promise<void>
   }>(),
   {
@@ -29,6 +31,7 @@ withDefaults(
     count: null,
     primary: false,
     disabled: false,
+    centerTextOnly: false,
   },
 )
 </script>

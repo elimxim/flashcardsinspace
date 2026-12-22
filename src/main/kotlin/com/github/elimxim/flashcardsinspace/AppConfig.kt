@@ -2,8 +2,10 @@ package com.github.elimxim.flashcardsinspace
 
 import com.github.elimxim.flashcardsinspace.config.CompositeValidator
 import com.github.elimxim.flashcardsinspace.service.mail.MailProperties
+import com.github.elimxim.flashcardsinspace.service.task.UserTaskProperties
 import com.github.elimxim.flashcardsinspace.config.SecurityPropertiesValidator
 import com.github.elimxim.flashcardsinspace.config.MailPropertiesValidator
+import com.github.elimxim.flashcardsinspace.config.UserTaskPropertiesValidator
 import org.springframework.beans.factory.config.BeanDefinition
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.MessageSource
@@ -11,14 +13,17 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Role
 import org.springframework.context.support.ReloadableResourceBundleMessageSource
+import org.springframework.scheduling.annotation.EnableScheduling
 import org.springframework.core.env.Environment
 import org.springframework.validation.Validator
 
 @Configuration
 @EnableConfigurationProperties(
     MailProperties::class,
-    DevProperties::class
+    DevProperties::class,
+    UserTaskProperties::class,
 )
+@EnableScheduling
 class AppConfig {
     @Bean
     fun messageSource(): MessageSource {
@@ -36,6 +41,7 @@ class AppConfig {
             CompositeValidator(
                 MailPropertiesValidator(environment),
                 SecurityPropertiesValidator(environment),
+                UserTaskPropertiesValidator(),
             )
     }
 }

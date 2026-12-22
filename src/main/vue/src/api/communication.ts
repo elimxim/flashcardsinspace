@@ -1,6 +1,7 @@
 import type { Chronoday, DayStreak } from '@/model/chrono.ts'
 import { Flashcard, FlashcardSet } from '@/model/flashcard.ts'
-import { QuizMetadata, ReviewSession, SelectedMetadata } from '@/model/review.ts'
+import type { ReviewSession } from '@/model/review.ts'
+import type { ReviewSessionType } from '@/core-logic/review-logic.ts'
 
 export interface Page<T> {
   content: T[]
@@ -50,25 +51,52 @@ export interface FlashcardLaunchRequest {
 
 export interface FlashcardLaunchResponse {
   flashcards: Flashcard[]
+  launchedIds: number[]
   initialized: boolean
 }
 
-export interface FlashcardUpdateRequest extends Flashcard {
-  sessionRequest?: ReviewSessionUpdateRequest | undefined
+export interface FlashcardContentUpdateRequest {
+  frontSide?: string | undefined
+  backSide?: string | undefined
 }
 
-export interface FlashcardUpdateResponse extends Flashcard {
-  session?: ReviewSession | undefined
+export interface FlashcardReviewUpdateRequest {
+  reviewDate: string // LocalDate
+  fromStage: string
+  toStage: string
 }
 
-export interface FlashcardBulkUpdateRequest {
-  requests: { id: number; flashcard: Flashcard }[]
-  sessionRequest?: ReviewSessionUpdateRequest | undefined
+export interface FlashcardSessionUpdateRequest {
+  reviewRequest: FlashcardReviewUpdateRequest
+  sessionRequest: ReviewSessionUpdateRequest
 }
 
-export interface FlashcardBulkUpdateResponse {
+export interface FlashcardSessionUpdateResponse extends Flashcard {
+  session: ReviewSession
+}
+
+export interface FlashcardReviewUpdateItem {
+  id: number
+  reviewRequest: FlashcardReviewUpdateRequest
+}
+
+export interface FlashcardSessionBulkUpdateRequest {
+  items: FlashcardReviewUpdateItem[]
+  sessionRequest: ReviewSessionUpdateRequest
+}
+
+export interface FlashcardSessionBulkUpdateResponse {
   flashcards: Flashcard[]
-  session?: ReviewSession | undefined
+  session: ReviewSession
+}
+
+export interface FlashcardMoveBackRequest {
+  ids: FlashcardId[]
+  reviewDate: string // LocalDate
+}
+
+export interface FlashcardMoveBackResponse {
+  flashcards: Flashcard[]
 }
 
 export interface SessionAttachment {
@@ -82,17 +110,34 @@ export interface FlashcardSetSuspendResponse {
   chronodays: Chronoday[]
 }
 
+export interface QuizMetadataRequest {
+  type: ReviewSessionType.QUIZ
+  stages?: string[]
+  currRoundFlashcardIds?: number[]
+  nextRoundFlashcardIds?: number[]
+  overallCorrectCount?: number
+  overallIncorrectCount?: number
+  elapsedTotalTime?: number
+}
+
+export interface SelectedMetadataRequest {
+  type: ReviewSessionType.SELECTED
+  selectedFlashcardIds?: number[]
+}
+
+export type ReviewSessionMetadataRequest = QuizMetadataRequest | SelectedMetadataRequest
+
 export interface ReviewSessionCreateRequest {
   type: string
   chronodayId: number
-  metadata?: QuizMetadata | SelectedMetadata
+  metadata?: ReviewSessionMetadataRequest | undefined
 }
 
 export interface ReviewSessionUpdateRequest {
   elapsedTime: number
   flashcardIds?: FlashcardId[]
   finished?: boolean
-  metadata?: QuizMetadata | SelectedMetadata
+  metadata?: ReviewSessionMetadataRequest | undefined
 }
 
 export interface FlashcardId {

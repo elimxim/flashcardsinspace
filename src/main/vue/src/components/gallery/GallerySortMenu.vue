@@ -65,7 +65,6 @@
                 <span class="sort-menu-row-label">{{ option.label }}</span>
               </span>
               <SplitButton
-                :ref="(el) => setSplitButton(option.key, el)"
                 :parts="[
                   { value: 'asc', label: option.ascLabel },
                   { value: 'desc', label: option.descLabel },
@@ -99,7 +98,7 @@
 <script setup lang="ts">
 import Toggle from '@/components/common/Toggle.vue'
 import SplitButton from '@/components/common/SplitButton.vue'
-import { type ComponentPublicInstance, computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   type GallerySort,
   type GallerySortDirection,
@@ -149,10 +148,6 @@ const DEFAULT_ROW = 'default'
 
 type RowKey = GallerySortKey | typeof DEFAULT_ROW
 
-interface SplitButtonHandle {
-  press: (direction: GallerySortDirection) => void
-}
-
 const root = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
 const panelWrapper = ref<HTMLElement>()
@@ -187,15 +182,6 @@ watch(
 )
 
 const pressedRow = ref<RowKey>()
-const splitButtons = new Map<GallerySortKey, SplitButtonHandle>()
-
-function setSplitButton(key: GallerySortKey, el: Element | ComponentPublicInstance | null) {
-  if (el) {
-    splitButtons.set(key, el as unknown as SplitButtonHandle)
-  } else {
-    splitButtons.delete(key)
-  }
-}
 
 let closeTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -213,7 +199,6 @@ function choose(key: GallerySortKey, direction: GallerySortDirection) {
 
 function chooseRow(key: GallerySortKey) {
   const direction = optionDirections.value[key]
-  splitButtons.get(key)?.press(direction)
   choose(key, direction)
 }
 

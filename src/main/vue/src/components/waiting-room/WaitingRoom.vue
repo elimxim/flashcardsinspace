@@ -51,6 +51,7 @@
       />
     </div>
     <MoveToS1Modal :count="targetIds.length" :on-confirm="moveToS1" />
+    <LaunchScheduleModal />
   </div>
 </template>
 
@@ -60,6 +61,8 @@ import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import WaitingRoomSidebar from '@/components/waiting-room/WaitingRoomSidebar.vue'
 import FlashcardsViewer from '@/components/gallery/FlashcardsViewer.vue'
 import MoveToS1Modal from '@/modals/MoveToS1Modal.vue'
+import LaunchScheduleModal from '@/modals/LaunchScheduleModal.vue'
+import { loadLaunchScheduleStore } from '@/utils/store-loading.ts'
 import { type SelectionActionKey } from '@/components/gallery/GallerySelectionActions.vue'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
@@ -93,6 +96,14 @@ const toaster = useSpaceToaster()
 const toggleStore = useToggleStore()
 
 const { flashcardSet, flashcards, flashcardMap } = storeToRefs(useFlashcardStore())
+
+watch(
+  () => flashcardSet.value?.id,
+  async (setId) => {
+    if (setId) await loadLaunchScheduleStore(setId)
+  },
+  { immediate: true },
+)
 
 const waitingFlashcards = computed(() =>
   flashcards.value.filter((flashcard) => flashcard.stage === specialStages.WAITING_ROOM.name),
@@ -145,8 +156,9 @@ async function moveToS1() {
 
   if (setId === undefined || moving.length === 0) return
 
+  let launchedCount: number
   try {
-    await moveFlashcardsToS1(setId, moving)
+    launchedCount = (await moveFlashcardsToS1(setId, moving)).length
   } catch (error) {
     toaster.bakeError(userApiErrors.FLASHCARD__MOVING_FAILED, errorResponseData(error))
     return
@@ -154,8 +166,12 @@ async function moveToS1() {
 
   const movedIds = new Set(moving.map((flashcard) => flashcard.id))
   selectedIds.value = selectedIds.value.filter((id) => !movedIds.has(id))
-  const countText = moving.length === 1 ? '1 flashcard' : `${moving.length} flashcards`
-  toaster.bakeSuccess('Success', `${countText} moved to Stage 1`, 200)
+  const countText = launchedCount === 1 ? '1 flashcard' : `${launchedCount} flashcards`
+  toaster.bakeSuccess(
+    'Success',
+    launchedCount > 0 ? `${countText} moved to Stage 1` : 'Already in Stage 1',
+    200,
+  )
 }
 
 async function exit() {

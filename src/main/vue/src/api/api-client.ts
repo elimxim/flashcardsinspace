@@ -4,12 +4,18 @@ import {
   type ChronodayId,
   ChronoSyncResponse,
   ChronoUpdateResponse,
-  FlashcardBulkUpdateRequest,
-  FlashcardBulkUpdateResponse,
   FlashcardBulkCreationResponse,
   FlashcardCreationResponse,
   type FlashcardLaunchRequest,
   FlashcardLaunchResponse,
+  type FlashcardContentUpdateRequest,
+  type FlashcardMoveBackRequest,
+  type FlashcardMoveBackResponse,
+  type FlashcardReviewUpdateRequest,
+  type FlashcardSessionBulkUpdateRequest,
+  type FlashcardSessionBulkUpdateResponse,
+  type FlashcardSessionUpdateRequest,
+  type FlashcardSessionUpdateResponse,
   FlashcardSetSuspendResponse,
   Page,
   ReviewSessionCreateRequest,
@@ -22,6 +28,7 @@ import {
   FlashcardAudioMetadata,
   FlashcardPicture,
   FlashcardPictureMetadata,
+  type FlashcardReview,
   FlashcardSet,
   FlashcardSetExtra,
 } from '@/model/flashcard.ts'
@@ -31,6 +38,15 @@ import { configureTokenRefreshInterceptor } from '@/api/token-refresh.ts'
 import { configureRetry, DEFAULT_TIMEOUT_MS, LONG_TIMEOUT_MS } from '@/api/retry-config.ts'
 import { User } from '@/model/user.ts'
 import { QuizReviewSession, ReviewSession } from '@/model/review.ts'
+import {
+  type UserTask,
+  type UserTaskLimits,
+  type UserTaskRequest,
+  type UserTaskRun,
+  type UserTaskRunStatus,
+  type UserTaskState,
+  type UserTaskType,
+} from '@/model/user-task.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 
 const apiClient = axios.create({
@@ -117,29 +133,73 @@ export async function sendFlashcardBulkCreationRequest(setId: number, flashcards
 export async function sendFlashcardLaunchRequest(setId: number, ids: number[]) {
   Log.log(LogTag.POST, `/flashcard-sets/${setId}/flashcards/launch`)
   const request: FlashcardLaunchRequest = { ids: ids.map((id) => ({ id })) }
-  return apiClient.post<FlashcardLaunchResponse>(`/flashcard-sets/${setId}/flashcards/launch`, request)
-}
-
-export async function sendFlashcardUpdateRequest(setId: number, flashcard: Flashcard) {
-  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/${flashcard.id}`)
-  return apiClient.put<Flashcard>(`/flashcard-sets/${setId}/flashcards/${flashcard.id}`, flashcard)
-}
-
-export async function sendFlashcardBulkUpdateRequest(
-  setId: number,
-  flashcards: Flashcard[],
-  session?: SessionAttachment,
-) {
-  const request: FlashcardBulkUpdateRequest = {
-    requests: flashcards.map((flashcard) => ({ id: flashcard.id, flashcard })),
-    sessionRequest: session?.request,
-  }
-  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/bulk`)
-  return apiClient.put<FlashcardBulkUpdateResponse>(
-    `/flashcard-sets/${setId}/flashcards/bulk`,
+  return apiClient.post<FlashcardLaunchResponse>(
+    `/flashcard-sets/${setId}/flashcards/launch`,
     request,
-    { params: { sessionId: session?.sessionId } },
   )
+}
+
+export async function sendFlashcardMoveBackRequest(
+  setId: number,
+  ids: number[],
+  reviewDate: string,
+) {
+  Log.log(LogTag.POST, `/flashcard-sets/${setId}/flashcards/move-back`)
+  const request: FlashcardMoveBackRequest = { ids: ids.map((id) => ({ id })), reviewDate }
+  return apiClient.post<FlashcardMoveBackResponse>(
+    `/flashcard-sets/${setId}/flashcards/move-back`,
+    request,
+  )
+}
+
+export async function sendFlashcardContentUpdateRequest(
+  setId: number,
+  id: number,
+  request: FlashcardContentUpdateRequest,
+) {
+  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/${id}`)
+  return apiClient.put<Flashcard>(`/flashcard-sets/${setId}/flashcards/${id}`, request)
+}
+
+export async function sendFlashcardSessionUpdateRequest(
+  setId: number,
+  review: FlashcardReview,
+  session: SessionAttachment,
+) {
+  const request: FlashcardSessionUpdateRequest = {
+    reviewRequest: toReviewRequest(review),
+    sessionRequest: session.request,
+  }
+  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/${review.flashcardId}/review`)
+  return apiClient.put<FlashcardSessionUpdateResponse>(
+    `/flashcard-sets/${setId}/flashcards/${review.flashcardId}/review`,
+    request,
+    { params: { sessionId: session.sessionId } },
+  )
+}
+
+export async function sendFlashcardSessionBulkUpdateRequest(
+  setId: number,
+  reviews: FlashcardReview[],
+  session: SessionAttachment,
+) {
+  const request: FlashcardSessionBulkUpdateRequest = {
+    items: reviews.map((review) => ({
+      id: review.flashcardId,
+      reviewRequest: toReviewRequest(review),
+    })),
+    sessionRequest: session.request,
+  }
+  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/bulk/review`)
+  return apiClient.put<FlashcardSessionBulkUpdateResponse>(
+    `/flashcard-sets/${setId}/flashcards/bulk/review`,
+    request,
+    { params: { sessionId: session.sessionId } },
+  )
+}
+
+function toReviewRequest(review: FlashcardReview): FlashcardReviewUpdateRequest {
+  return { reviewDate: review.reviewDate, fromStage: review.fromStage, toStage: review.toStage }
 }
 
 export async function sendFlashcardBulkRemovalRequest(setId: number, ids: number[]) {
@@ -389,4 +449,62 @@ export async function sendReviewSessionUpdateRequest(
 ) {
   Log.log(LogTag.PUT, `/flashcard-sets/${setId}/review-sessions/${id}`)
   return apiClient.put<ReviewSession>(`/flashcard-sets/${setId}/review-sessions/${id}`, request)
+}
+
+export async function sendUserTaskLimitsGetRequest() {
+  Log.log(LogTag.GET, '/properties/tasks/limits')
+  return apiClient.get<Record<UserTaskType, UserTaskLimits>>('/properties/tasks/limits')
+}
+
+export async function sendUserTasksGetRequest(setId: number) {
+  Log.log(LogTag.GET, `/flashcard-sets/${setId}/tasks`)
+  return apiClient.get<UserTask[]>(`/flashcard-sets/${setId}/tasks`)
+}
+
+export async function sendUserTaskCreateRequest(setId: number, request: UserTaskRequest) {
+  Log.log(LogTag.POST, `/flashcard-sets/${setId}/tasks`)
+  return apiClient.post<UserTask>(`/flashcard-sets/${setId}/tasks`, request)
+}
+
+export async function sendUserTaskUpdateRequest(
+  setId: number,
+  id: number,
+  request: UserTaskRequest,
+) {
+  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/tasks/${id}`)
+  return apiClient.put<UserTask>(`/flashcard-sets/${setId}/tasks/${id}`, request)
+}
+
+export async function sendUserTaskRemovalRequest(setId: number, id: number) {
+  Log.log(LogTag.DELETE, `/flashcard-sets/${setId}/tasks/${id}`)
+  return apiClient.delete(`/flashcard-sets/${setId}/tasks/${id}`)
+}
+
+export async function sendUserTaskStateGetRequest(setId: number, id: number) {
+  Log.log(LogTag.GET, `/flashcard-sets/${setId}/tasks/${id}/state`)
+  return apiClient.get<UserTaskState>(`/flashcard-sets/${setId}/tasks/${id}/state`)
+}
+
+export async function sendUserTaskLatestRunGetRequest(
+  setId: number,
+  type: UserTaskType,
+  status: UserTaskRunStatus,
+): Promise<UserTaskRun | undefined> {
+  Log.log(LogTag.GET, `/flashcard-sets/${setId}/tasks/runs/latest?type=${type}&status=${status}`)
+  const response = await apiClient.get<UserTaskRun>(`/flashcard-sets/${setId}/tasks/runs/latest`, {
+    params: { type, status },
+  })
+  return response.status === 204 ? undefined : response.data
+}
+
+export async function sendUserTaskRunsGetRequest(
+  setId: number,
+  id: number,
+  page: number,
+  size: number,
+) {
+  Log.log(LogTag.GET, `/flashcard-sets/${setId}/tasks/${id}/runs?page=${page}&size=${size}`)
+  return apiClient.get<Page<UserTaskRun>>(`/flashcard-sets/${setId}/tasks/${id}/runs`, {
+    params: { page, size },
+  })
 }

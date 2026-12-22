@@ -36,6 +36,37 @@ class FlashcardController(
         return ResponseEntity.ok(dto)
     }
 
+    @PutMapping("/{id:\\d+}")
+    fun updateFlashcardContent(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+        @PathVariable id: Long,
+        @RequestBody request: FlashcardContentUpdateRequest,
+    ): ResponseEntity<FlashcardDto> = withLoggingContext(user) {
+        return ResponseEntity.ok(flashcardService.updateContent(user, setId, id, request.normalize()))
+    }
+
+    @PutMapping("/{id:\\d+}/review")
+    fun updateFlashcardInSession(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+        @PathVariable id: Long,
+        @RequestParam(name = "sessionId") sessionId: Long,
+        @RequestBody request: FlashcardSessionUpdateRequest,
+    ): ResponseEntity<FlashcardSessionUpdateResponse> = withLoggingContext(user) {
+        return ResponseEntity.ok(flashcardService.updateInSession(user, setId, id, sessionId, request.normalize()))
+    }
+
+    @DeleteMapping("/{id:\\d+}")
+    fun removeFlashcard(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+        @PathVariable id: Long,
+    ): ResponseEntity<Unit> = withLoggingContext(user) {
+        flashcardService.remove(user, setId, id)
+        return ResponseEntity.ok().build()
+    }
+
     @PostMapping("/bulk")
     fun addFlashcardsBulk(
         @AuthenticationPrincipal user: User,
@@ -44,6 +75,36 @@ class FlashcardController(
     ): ResponseEntity<FlashcardBulkCreationResponse> = withLoggingContext(user) {
         val result = flashcardService.addBulk(user, setId, request.normalize())
         return ResponseEntity.ok(result)
+    }
+
+    @PutMapping("/bulk")
+    fun updateFlashcardsContentBulk(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+        @RequestBody request: FlashcardContentBulkUpdateRequest,
+    ): ResponseEntity<FlashcardContentBulkUpdateResponse> = withLoggingContext(user) {
+        return ResponseEntity.ok(flashcardService.updateContentBulk(user, setId, request.normalize()))
+    }
+
+    @PutMapping("/bulk/review")
+    fun updateFlashcardsInSessionBulk(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+        @RequestParam(name = "sessionId") sessionId: Long,
+        @RequestBody request: FlashcardSessionBulkUpdateRequest,
+    ): ResponseEntity<FlashcardSessionBulkUpdateResponse> = withLoggingContext(user) {
+        return ResponseEntity.ok(flashcardService.updateInSessionBulk(user, setId, sessionId, request.normalize()))
+    }
+
+    @DeleteMapping("/bulk")
+    fun removeFlashcardsBulk(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+        @RequestParam(name = "ids", required = false) ids: List<String>?,
+    ): ResponseEntity<Unit> = withLoggingContext(user) {
+        val request = FlashcardBulkRemovalRequest(ids = ids?.map { FlashcardId(it) })
+        flashcardService.removeBulk(user, setId, request.normalize())
+        return ResponseEntity.ok().build()
     }
 
     @PostMapping("/launch")
@@ -56,47 +117,12 @@ class FlashcardController(
         return ResponseEntity.ok(result)
     }
 
-    @PutMapping("/bulk")
-    fun updateFlashcardsBulk(
+    @PostMapping("/move-back")
+    fun moveFlashcardsBack(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
-        @RequestParam(name = "sessionId", required = false) sessionId: Long?,
-        @RequestBody request: FlashcardBulkUpdateRequest,
-    ): ResponseEntity<FlashcardBulkUpdateResponse> = withLoggingContext(user) {
-        val response = flashcardService.updateBulk(user, setId, request.normalize(), sessionId)
-        return ResponseEntity.ok(response)
-    }
-
-    @DeleteMapping("/bulk")
-    fun removeFlashcardsBulk(
-        @AuthenticationPrincipal user: User,
-        @PathVariable setId: Long,
-        @RequestParam(name = "ids", required = false) ids: List<String>?,
-    ): ResponseEntity<Unit> = withLoggingContext(user) {
-        val request = FlashcardBulkRemovalRequest(ids = ids?.map { FlashcardBulkRemovalRequest.FlashcardId(it) })
-        flashcardService.removeBulk(user, setId, request.normalize())
-        return ResponseEntity.ok().build()
-    }
-
-    @PutMapping("/{id:\\d+}")
-    fun updateFlashcard(
-        @AuthenticationPrincipal user: User,
-        @PathVariable setId: Long,
-        @PathVariable id: Long,
-        @RequestParam(name = "sessionId", required = false) sessionId: Long?,
-        @RequestBody request: FlashcardUpdateRequest,
-    ): ResponseEntity<FlashcardUpdateResponse> = withLoggingContext(user) {
-        val response = flashcardService.update(user, setId, id, request.normalize(), sessionId)
-        return ResponseEntity.ok(response)
-    }
-
-    @DeleteMapping("/{id:\\d+}")
-    fun removeFlashcard(
-        @AuthenticationPrincipal user: User,
-        @PathVariable setId: Long,
-        @PathVariable id: Long,
-    ): ResponseEntity<Unit> = withLoggingContext(user) {
-        flashcardService.remove(user, setId, id)
-        return ResponseEntity.ok().build()
+        @RequestBody request: FlashcardMoveBackRequest,
+    ): ResponseEntity<FlashcardMoveBackResponse> = withLoggingContext(user) {
+        return ResponseEntity.ok(flashcardService.moveBack(user, setId, request.normalize()))
     }
 }

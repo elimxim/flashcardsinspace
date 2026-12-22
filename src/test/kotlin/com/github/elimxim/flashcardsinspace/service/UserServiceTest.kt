@@ -6,6 +6,7 @@ import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.UserTimezoneUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidUserTimezoneUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -48,7 +49,7 @@ class UserServiceTest {
         }
 
         private fun givenTimezone(timezone: String) {
-            every { requestValidator.validate(any<UserTimezoneUpdateRequest>()) } returns
+            every { requestValidator.validate(any<UserTimezoneUpdateRequest>(), UserTimezoneUpdateRequest::toValid) } returns
                     ValidUserTimezoneUpdateRequest(timezone)
         }
     }

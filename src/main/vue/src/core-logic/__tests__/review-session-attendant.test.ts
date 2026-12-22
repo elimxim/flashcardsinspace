@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { AxiosHeaders, AxiosResponse } from 'axios'
 import { ref, Ref } from 'vue'
-import { FlashcardSet } from '@/model/flashcard.ts'
+import { Flashcard, FlashcardReview, FlashcardSet } from '@/model/flashcard.ts'
 import { Chronoday } from '@/model/chrono.ts'
 import { PlainReviewSession, QuizMetadata, QuizReviewSession } from '@/model/review.ts'
 import { ReviewSessionType } from '@/core-logic/review-logic.ts'
@@ -13,6 +13,7 @@ import {
   ReviewSessionAttendant,
 } from '@/core-logic/review-session-attendant.ts'
 import {
+  sendFlashcardSessionBulkUpdateRequest,
   sendReviewSessionCreateRequest,
   sendReviewSessionGetRequest,
   sendReviewSessionUpdateRequest,
@@ -20,6 +21,7 @@ import {
 import router from '@/router'
 
 vi.mock('@/api/api-client.ts', () => ({
+  sendFlashcardSessionBulkUpdateRequest: vi.fn(),
   sendReviewSessionCreateRequest: vi.fn(),
   sendReviewSessionGetRequest: vi.fn(),
   sendReviewSessionUpdateRequest: vi.fn(),
@@ -42,6 +44,7 @@ const SET_ID = 40
 const CHRONODAY_ID = 42
 const SESSION_ID = 1000
 
+const bulkRequest = vi.mocked(sendFlashcardSessionBulkUpdateRequest)
 const createRequest = vi.mocked(sendReviewSessionCreateRequest)
 const getRequest = vi.mocked(sendReviewSessionGetRequest)
 const updateRequest = vi.mocked(sendReviewSessionUpdateRequest)
@@ -144,12 +147,12 @@ describe('review-session-attendant', () => {
     })
 
     it('should create the session for the current type and chronoday', async () => {
-      await attendant.create({ metadata: { } })
+      await attendant.create({ metadata: { stages: ['S1'] } })
 
       expect(createRequest).toHaveBeenCalledWith(SET_ID, {
         type: ReviewSessionType.QUIZ,
         chronodayId: CHRONODAY_ID,
-        metadata: { },
+        metadata: { type: ReviewSessionType.QUIZ, stages: ['S1'] },
       })
     })
 
@@ -249,7 +252,7 @@ describe('review-session-attendant', () => {
       expect(attendant.elapsedTime.value).toBe(900)
     })
 
-    it('should start a new session when the stored one cannot be fetched', async () => {
+    it('should not start a new quiz when the stored one cannot be fetched', async () => {
       getRequest.mockRejectedValue(new Error('gone'))
 
       await attendant.loadOrCreate({ sessionId: SESSION_ID })
@@ -258,8 +261,8 @@ describe('review-session-attendant', () => {
         userApiErrors.REVIEW_SESSION__FETCHING_FAILED,
         undefined,
       )
-      expect(createRequest).toHaveBeenCalledOnce()
-      expect(attendant.sessionId.value).toBe(SESSION_ID)
+      expect(createRequest).not.toHaveBeenCalled()
+      expect(attendant.sessionId.value).toBeUndefined()
     })
 
     it('should start a new session when no session id is given', async () => {
@@ -367,6 +370,15 @@ describe('review-session-attendant', () => {
       expect(specialAttendant.sessionId.value).toBe(SESSION_ID)
     })
 
+    it('should start over when the stored session cannot be fetched', async () => {
+      getRequest.mockRejectedValue(new Error('gone'))
+
+      await specialAttendant.loadOrCreate({ sessionId: SESSION_ID })
+
+      expect(createRequest).toHaveBeenCalledOnce()
+      expect(specialAttendant.sessionId.value).toBe(SESSION_ID)
+    })
+
     it('should start over when the stored session is already finished', async () => {
       getRequest.mockResolvedValue(
         okResponse(
@@ -415,10 +427,11 @@ describe('review-session-attendant', () => {
       expect(flushedRequest().finished).toBe(true)
     })
 
-    it('should pass metadata through untouched', async () => {
+    it('should send the metadata with the type of the session', async () => {
       await attendant.flush({ metadata: { nextRoundFlashcardIds: [3], overallCorrectCount: 2 } })
 
       expect(flushedRequest().metadata).toEqual({
+        type: ReviewSessionType.QUIZ,
         nextRoundFlashcardIds: [3],
         overallCorrectCount: 2,
       })
@@ -481,12 +494,13 @@ describe('review-session-attendant', () => {
       })
     })
 
-    it('should pass metadata through untouched', () => {
+    it('should send the metadata with the type of the session', () => {
       const request = attendant.touch({
         metadata: { nextRoundFlashcardIds: [3], overallCorrectCount: 2 },
       })
 
       expect(request?.metadata).toEqual({
+        type: ReviewSessionType.QUIZ,
         nextRoundFlashcardIds: [3],
         overallCorrectCount: 2,
       })
@@ -510,6 +524,15 @@ describe('review-session-attendant', () => {
       })
     })
 
+    it('should attach the metadata with the type of the session', async () => {
+      await attendant.create()
+
+      expect(attendant.attach([2], { overallCorrectCount: 1 })?.request.metadata).toEqual({
+        type: ReviewSessionType.QUIZ,
+        overallCorrectCount: 1,
+      })
+    })
+
     it('should track nothing itself', async () => {
       await attendant.create()
       attendant.attach([2])
@@ -528,6 +551,46 @@ describe('review-session-attendant', () => {
 
     it('should attach nothing without a session', () => {
       expect(attendant.attach([2])).toBeUndefined()
+    })
+  })
+
+  describe('update', () => {
+    const reviews: FlashcardReview[] = [
+      { flashcardId: 2, reviewDate: '2026-08-31', fromStage: 'S1', toStage: 'S1' },
+      { flashcardId: 3, reviewDate: '2026-08-31', fromStage: 'S2', toStage: 'S2' },
+    ]
+
+    it('should save the reviews with the session and return the saved flashcards', async () => {
+      const saved = [{ id: 2 }, { id: 3 }] as Flashcard[]
+      bulkRequest.mockResolvedValueOnce(
+        okResponse({ flashcards: saved, session: reviewSession({}) }),
+      )
+      await attendant.create()
+
+      const flashcards = await attendant.update(reviews, { overallCorrectCount: 1 })
+
+      expect(flashcards).toEqual(saved)
+      expect(bulkRequest).toHaveBeenCalledWith(SET_ID, reviews, {
+        sessionId: SESSION_ID,
+        request: {
+          elapsedTime: 0,
+          finished: false,
+          flashcardIds: [{ id: 2 }, { id: 3 }],
+          metadata: { type: ReviewSessionType.QUIZ, overallCorrectCount: 1 },
+        },
+      })
+    })
+
+    it('should reject when the request fails', async () => {
+      await attendant.create()
+      bulkRequest.mockRejectedValueOnce(new Error('offline'))
+
+      await expect(attendant.update(reviews)).rejects.toThrow('offline')
+    })
+
+    it('should reject without a session', async () => {
+      await expect(attendant.update(reviews)).rejects.toThrow()
+      expect(bulkRequest).not.toHaveBeenCalled()
     })
   })
 

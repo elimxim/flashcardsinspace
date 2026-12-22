@@ -1,11 +1,10 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
-import com.github.elimxim.flashcardsinspace.entity.*
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkUpdateRequest
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator
 import jakarta.validation.ConstraintValidatorContext
 import jakarta.validation.Payload
+import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorContext
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -70,75 +69,6 @@ class ZonedDateTimeFormatValidator : ConstraintValidator<IsoZonedDateTime, Strin
     AnnotationTarget.VALUE_PARAMETER
 )
 @Retention(AnnotationRetention.RUNTIME)
-@Constraint(validatedBy = [FlashcardStageValidator::class])
-annotation class ValidFlashcardStage(
-    val message: String = "{jakarta.validation.constraints.flashcard.stage.invalid.message}",
-    val groups: Array<KClass<*>> = [],
-    val payload: Array<KClass<out Payload>> = [],
-)
-
-class FlashcardStageValidator : ConstraintValidator<ValidFlashcardStage, String> {
-    override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
-        return value == null || FlashcardStage.valueOfOrNull(value) != null
-    }
-}
-
-@Target(
-    AnnotationTarget.FIELD,
-    AnnotationTarget.PROPERTY_GETTER,
-    AnnotationTarget.VALUE_PARAMETER
-)
-@Retention(AnnotationRetention.RUNTIME)
-@Constraint(validatedBy = [FlashcardSetStatusValidator::class])
-annotation class ValidFlashcardSetStatus(
-    val message: String = "{jakarta.validation.constraints.flashcardSet.status.invalid.message}",
-    val groups: Array<KClass<*>> = [],
-    val payload: Array<KClass<out Payload>> = [],
-)
-
-class FlashcardSetStatusValidator : ConstraintValidator<ValidFlashcardSetStatus, String> {
-    override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
-        if (value == null) return true
-        try {
-            FlashcardSetStatus.valueOf(value)
-            return true
-        } catch (_: IllegalArgumentException) {
-            return false
-        }
-    }
-}
-
-@Target(
-    AnnotationTarget.FIELD,
-    AnnotationTarget.PROPERTY_GETTER,
-    AnnotationTarget.VALUE_PARAMETER
-)
-@Retention(AnnotationRetention.RUNTIME)
-@Constraint(validatedBy = [ChronodayStatusValidator::class])
-annotation class ValidChronodayStatus(
-    val message: String = "{jakarta.validation.constraints.chronoday.status.invalid.message}",
-    val groups: Array<KClass<*>> = [],
-    val payload: Array<KClass<out Payload>> = [],
-)
-
-class ChronodayStatusValidator : ConstraintValidator<ValidChronodayStatus, String> {
-    override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
-        if (value == null) return true
-        try {
-            ChronodayStatus.valueOf(value)
-            return true
-        } catch (_: IllegalArgumentException) {
-            return false
-        }
-    }
-}
-
-@Target(
-    AnnotationTarget.FIELD,
-    AnnotationTarget.PROPERTY_GETTER,
-    AnnotationTarget.VALUE_PARAMETER
-)
-@Retention(AnnotationRetention.RUNTIME)
 @Constraint(validatedBy = [TimezoneValidator::class])
 annotation class ValidTimezone(
     val message: String = "{jakarta.validation.constraints.timezone.invalid.message}",
@@ -162,126 +92,54 @@ class TimezoneValidator : ConstraintValidator<ValidTimezone, String> {
 }
 
 @Target(
+    AnnotationTarget.TYPE,
     AnnotationTarget.FIELD,
     AnnotationTarget.PROPERTY_GETTER,
     AnnotationTarget.VALUE_PARAMETER
 )
 @Retention(AnnotationRetention.RUNTIME)
-@Constraint(validatedBy = [ReviewSessionTypeValidator::class])
-annotation class ValidReviewSessionType(
-    val message: String = "{jakarta.validation.constraints.reviewSession.type.invalid.message}",
+@Constraint(validatedBy = [ScheduleTimeValidator::class])
+annotation class ValidScheduleTime(
+    val message: String = "{jakarta.validation.constraints.scheduleTime.invalid.message}",
     val groups: Array<KClass<*>> = [],
     val payload: Array<KClass<out Payload>> = [],
 )
 
-class ReviewSessionTypeValidator : ConstraintValidator<ValidReviewSessionType, String> {
+class ScheduleTimeValidator : ConstraintValidator<ValidScheduleTime, String> {
+    private val timePattern = Regex("^([01]\\d|2[0-3]):([0-5]\\d)$")
+
     override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
-        if (value == null) return true
-        try {
-            ReviewSessionType.valueOf(value)
-            return true
-        } catch (_: IllegalArgumentException) {
-            return false
-        }
+        return value == null || timePattern.matches(value)
     }
 }
 
 @Target(
     AnnotationTarget.FIELD,
     AnnotationTarget.PROPERTY_GETTER,
-    AnnotationTarget.VALUE_PARAMETER
+    AnnotationTarget.VALUE_PARAMETER,
+    AnnotationTarget.TYPE,
 )
 @Retention(AnnotationRetention.RUNTIME)
-@Constraint(validatedBy = [MetadataValidator::class])
-annotation class ValidMetadata(
-    val message: String = "{jakarta.validation.constraints.metadata.invalid.message}",
+@Constraint(validatedBy = [EnumValidator::class])
+annotation class ValidEnum(
+    val value: KClass<out Enum<*>>,
+    val message: String = "{jakarta.validation.constraints.enum.invalid.message}",
     val groups: Array<KClass<*>> = [],
     val payload: Array<KClass<out Payload>> = [],
 )
 
-class MetadataValidator : ConstraintValidator<ValidMetadata, Map<String, Any>> {
-    private val keyPattern = Regex("^[A-Za-z0-9]+$")
-    private val stringPattern = Regex("^[A-Za-z0-9 _\\[,\\]-]+$")
+class EnumValidator : ConstraintValidator<ValidEnum, String> {
+    private lateinit var names: Set<String>
 
-    override fun isValid(value: Map<String, Any>?, context: ConstraintValidatorContext?): Boolean {
-        if (value == null) return true
-        return value.all { (key, v) -> keyPattern.matches(key) && isValidValue(v) }
+    override fun initialize(annotation: ValidEnum) {
+        names = annotation.value.java.enumConstants.map { it.name }.toSet()
     }
 
-    private fun isValidValue(value: Any?): Boolean {
-        return when (value) {
-            null -> true
-            is String -> stringPattern.matches(value)
-            is Number -> true
-            is Boolean -> true
-            is List<*> -> value.all { isValidValue(it) }
-            is Map<*, *> -> value.all { (k, v) ->
-                k is String && keyPattern.matches(k) && isValidValue(v)
-            }
-            else -> false
-        }
-    }
-}
-
-@Target(
-    AnnotationTarget.FIELD,
-    AnnotationTarget.PROPERTY_GETTER,
-    AnnotationTarget.VALUE_PARAMETER
-)
-@Retention(AnnotationRetention.RUNTIME)
-@Constraint(validatedBy = [VerificationTypeValidator::class])
-annotation class ValidVerificationType(
-    val message: String = "{jakarta.validation.constraints.verificationType.invalid.message}",
-    val groups: Array<KClass<*>> = [],
-    val payload: Array<KClass<out Payload>> = [],
-)
-
-class VerificationTypeValidator : ConstraintValidator<ValidVerificationType, String> {
     override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
-        if (value == null) return true
-        try {
-            VerificationType.valueOf(value)
-            return true
-        } catch (_: IllegalArgumentException) {
-            return false
-        }
+        if (value == null || value in names) return true
+        context?.unwrap(HibernateConstraintValidatorContext::class.java)
+            ?.addMessageParameter("rejected", value)
+            ?.addMessageParameter("allowed", names.joinToString())
+        return false
     }
-}
-
-@Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.RUNTIME)
-@Constraint(validatedBy = [FlashcardBulkUpdateValidator::class])
-annotation class ValidFlashcardBulkUpdate(
-    val message: String = "{jakarta.validation.constraints.flashcardBulkUpdate.invalid.message}",
-    val groups: Array<KClass<*>> = [],
-    val payload: Array<KClass<out Payload>> = [],
-)
-
-class FlashcardBulkUpdateValidator : ConstraintValidator<ValidFlashcardBulkUpdate, FlashcardBulkUpdateRequest> {
-    override fun isValid(value: FlashcardBulkUpdateRequest?, context: ConstraintValidatorContext): Boolean {
-        val items = value?.requests ?: return true
-        context.disableDefaultConstraintViolation()
-        var valid = true
-
-        if (items.any { it.flashcard?.sessionRequest != null }) {
-            context.addViolation(
-                "{jakarta.validation.constraints.flashcardBulkUpdate.sessionRequest.message}",
-                "sessionRequest",
-            )
-            valid = false
-        }
-
-        if (items.map { it.id }.toSet().size != items.size) {
-            context.addViolation("{jakarta.validation.constraints.flashcardBulkUpdate.duplicateId.message}", "id")
-            valid = false
-        }
-
-        return valid
-    }
-}
-
-private fun ConstraintValidatorContext.addViolation(template: String, field: String) {
-    buildConstraintViolationWithTemplate(template)
-        .addPropertyNode(field)
-        .addConstraintViolation()
 }

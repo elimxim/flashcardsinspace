@@ -2,12 +2,14 @@ package com.github.elimxim.flashcardsinspace.entity
 
 import com.fasterxml.jackson.annotation.JsonFormat
 import jakarta.persistence.*
+import org.hibernate.annotations.DynamicUpdate
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
 @Entity
+@DynamicUpdate
 @Table(name = "flashcard")
 open class Flashcard(
     @Id
@@ -26,6 +28,9 @@ open class Flashcard(
 
     @Column(nullable = false)
     open var timesReviewed: Int,
+
+    @Column(nullable = false)
+    open var timesAttempted: Int = 0,
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = true)
@@ -66,6 +71,7 @@ data class ReviewHistory(
 )
 
 data class ReviewInfo(
+    /** The stage the flashcard was reviewed at, not the one it moved to */
     val stage: FlashcardStage,
     @field:JsonFormat(pattern = "yyyy-MM-dd")
     val reviewDate: LocalDate

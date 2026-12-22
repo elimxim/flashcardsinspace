@@ -1,15 +1,16 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.security.escapeJava
-import com.github.elimxim.flashcardsinspace.web.dto.ValidatableRequest
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import jakarta.validation.ConstraintViolation
+import jakarta.validation.ElementKind
 import jakarta.validation.Validator
 import org.springframework.stereotype.Service
 
 @Service
 class RequestValidator(private val validator: Validator) {
-    fun <V : Any> validate(request: ValidatableRequest<V>): V {
+    /** Checks the request's constraints, then converts it with [toValid], which may rely on them */
+    fun <R : Any, V : Any> validate(request: R, toValid: (R) -> V): V {
         val violations = validator.validate(request)
             .map { it.toViolation() }
             .toSet()
@@ -22,7 +23,7 @@ class RequestValidator(private val validator: Validator) {
             )
         }
 
-        return request.toValidRequest()
+        return toValid(request)
     }
 }
 
@@ -34,7 +35,8 @@ private data class Violation(
 
 private fun <T> ConstraintViolation<T>.toViolation(): Violation {
     return Violation(
-        field = propertyPath.last().name,
+        // a constraint on a list element, like List<@ValidScheduleTime String>, names the list
+        field = propertyPath.lastOrNull { it.kind != ElementKind.CONTAINER_ELEMENT }?.name,
         message = message,
         invalidValue = invalidValue?.toString()?.escapeJava(),
     )

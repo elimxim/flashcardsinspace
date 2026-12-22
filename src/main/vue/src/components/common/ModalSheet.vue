@@ -198,6 +198,7 @@ function dismiss() {
 
 .modal-sheet-leave-active .modal-sheet {
   transition: transform 600ms cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
 }
 
 .modal-sheet-enter-from .modal-sheet,

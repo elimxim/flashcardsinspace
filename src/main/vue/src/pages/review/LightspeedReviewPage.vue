@@ -25,6 +25,7 @@
     </ControlBar>
     <div class="review-layout">
       <KineticRingSpinner v-if="resolvedLoading" :ring-size="240" />
+      <ReviewUnavailable v-else-if="sessionFailed" />
       <template v-else-if="!loadingStarted">
         <div class="review-progressbar">
           <Progressbar :progress="progress" height="16px" glide />
@@ -95,6 +96,7 @@
 import ControlBar from '@/components/ControlBar.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import Progressbar from '@/components/common/Progressbar.vue'
+import ReviewUnavailable from '@/components/review/ReviewUnavailable.vue'
 import SpaceDeck from '@/components/SpaceDeck.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
@@ -104,7 +106,6 @@ import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { usePageHidden } from '@/utils/page-hidden.ts'
 import { storeToRefs } from 'pinia'
-import { copyFlashcard, updateFlashcard } from '@/core-logic/flashcard-logic.ts'
 import { nextStage, prevStage, Stage } from '@/core-logic/stage-logic.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
 import { createReviewQueue, reviewIcons, ReviewSessionType } from '@/core-logic/review-logic.ts'
@@ -112,7 +113,7 @@ import { routeNames } from '@/router'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { loadSelectedSetIdFromCookies } from '@/utils/cookies.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { Flashcard, FlashcardSet } from '@/model/flashcard.ts'
+import { Flashcard, FlashcardReview, FlashcardSet } from '@/model/flashcard.ts'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
 import { sendChronoBulkUpdateRequest } from '@/api/api-client.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
@@ -129,7 +130,7 @@ import { UXConfig } from '@/utils/ux-config.ts'
 import { useRunOnce } from '@/utils/run-once.ts'
 import { Chronoday } from '@/model/chrono.ts'
 import { createReviewSessionAttendant } from '@/core-logic/review-session-attendant.ts'
-import { createFlashcardProgressSync } from '@/core-logic/flashcard-progress-sync.ts'
+import { createProgressSync } from '@/core-logic/flashcard-progress-sync.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 import LightspeedSummary from '@/components/review/summary/LightspeedSummary.vue'
 
@@ -163,9 +164,8 @@ const sessionAttendant = createReviewSessionAttendant(
 )
 const { elapsedTime } = sessionAttendant
 
-const progressSync = createFlashcardProgressSync(flashcardSet, {
-  attachSession: (flashcards) => sessionAttendant.attach(flashcards.map((it) => it.id)),
-  onSaved: handleProgressSaved,
+const progressSync = createProgressSync<FlashcardReview>({
+  send: saveReviews,
   onFailed: (error) =>
     toaster.bakeError(userApiErrors.FLASHCARD__PROGRESSION_FAILED, errorResponseData(error)),
 })
@@ -187,7 +187,6 @@ const { runOnce: finishReviewOnce } = useRunOnce(finishReview)
 
 usePageHidden(() => {
   pauseReview()
-  // timers freeze in a hidden tab, and a phone may kill it before the user returns
   void progressSync.flush()
 })
 
@@ -196,6 +195,7 @@ const flashcardSetName = computed(() => flashcardSet.value?.name || '')
 const spaceDeck = ref<InstanceType<typeof SpaceDeck>>()
 
 const exitRequested = ref(false)
+const sessionFailed = ref(false)
 const summaryVisible = computed(() => noOneAvailable.value || exitRequested.value)
 
 // the flashcards can also run out outside the page's own steps (the last one removed in the deck)
@@ -213,6 +213,7 @@ async function startReview() {
   try {
     sessionAttendant.clear()
     startLoading()
+    sessionFailed.value = false
     reviewStore.$reset()
     correctCount.value = 0
     incorrectCount.value = 0
@@ -231,6 +232,10 @@ async function startReview() {
       Log.log(LogTag.LOGIC, "Can't start review - no flashcards remaining")
     } else {
       await sessionAttendant.create()
+      if (!sessionAttendant.sessionId.value) {
+        sessionFailed.value = true
+        return
+      }
       await reviewStore.nextFlashcard()
       Log.log(LogTag.LOGIC, `Flashcards TOTAL: ${flashcardsTotal.value}`)
     }
@@ -243,6 +248,7 @@ async function startReview() {
 async function finishReview() {
   Log.log(LogTag.LOGIC, `Finishing review: ${ReviewSessionType.LIGHTSPEED}`)
   if (reviewStarting.value) await startReviewOnce()
+  if (sessionFailed.value) return
   const progressSaved = await progressSync.flush()
   await sessionAttendant.flush({ all: true })
   await dayInProgressMarking
@@ -279,20 +285,25 @@ function continueReview() {
 
 async function stageDown() {
   if (!currFlashcard.value) return
-  const flashcard = copyFlashcard(currFlashcard.value)
-  updateFlashcard(flashcard, prevStage(flashcard.stage), currDay.value.chronodate)
-  progressSync.enqueue(flashcard)
+  enqueueAnswer(currFlashcard.value, prevStage(currFlashcard.value.stage))
   incorrectCount.value++
   await getNextOrRequestFinish()
 }
 
 async function stageUp() {
   if (!currFlashcard.value) return
-  const flashcard = copyFlashcard(currFlashcard.value)
-  updateFlashcard(flashcard, nextStage(flashcard.stage), currDay.value.chronodate)
-  progressSync.enqueue(flashcard)
+  enqueueAnswer(currFlashcard.value, nextStage(currFlashcard.value.stage))
   correctCount.value++
   await getNextOrRequestFinish()
+}
+
+function enqueueAnswer(flashcard: Flashcard, toStage: Stage) {
+  progressSync.enqueue({
+    flashcardId: flashcard.id,
+    reviewDate: currDay.value.chronodate,
+    fromStage: flashcard.stage,
+    toStage: toStage.name,
+  })
 }
 
 async function getNextOrRequestFinish() {
@@ -301,7 +312,8 @@ async function getNextOrRequestFinish() {
   }
 }
 
-function handleProgressSaved(saved: Flashcard[]) {
+async function saveReviews(reviews: FlashcardReview[]) {
+  const saved = await sessionAttendant.update(reviews)
   saved.forEach((flashcard) => {
     flashcardStore.changeFlashcard(flashcard)
     sessionAttendant.track(flashcard.id)

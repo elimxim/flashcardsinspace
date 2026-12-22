@@ -358,12 +358,12 @@ export function isFlashcardDue(flashcard: Flashcard, day: Chronoday): boolean {
 
 function hasRestedEnough(flashcard: Flashcard, day: Chronoday): boolean {
   const minDays = minDaysInStage.get(flashcard.stage)
-  if (minDays === undefined || flashcard.lastReviewDate === undefined) return true
+  if (minDays === undefined || !flashcard.lastReviewDate) return true
   return toUtcDay(day.chronodate) - toUtcDay(flashcard.lastReviewDate) >= minDays
 }
 
 function isReviewedFlashcard(flashcard: Flashcard, day: Chronoday): boolean {
-  return flashcard.lastReviewDate !== undefined && flashcard.lastReviewDate === day.chronodate
+  return flashcard.lastReviewDate === day.chronodate
 }
 
 export function isAttemptedFlashcard(flashcard: Flashcard, day: Chronoday) {

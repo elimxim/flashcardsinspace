@@ -1,8 +1,8 @@
 package com.github.elimxim.flashcardsinspace.web.dto
 
 import com.github.elimxim.flashcardsinspace.entity.*
-import com.github.elimxim.flashcardsinspace.util.getMetadataFieldName
 import org.springframework.data.domain.Page
+import java.time.Duration
 
 fun User.toDto() = UserDto(
     id = id,
@@ -37,6 +37,7 @@ fun Flashcard.toDto() = FlashcardDto(
     backSide = backSide,
     stage = stage.name,
     timesReviewed = timesReviewed,
+    timesAttempted = timesAttempted,
     reviewHistory = reviewHistory.toDto(),
     creationDate = creationDate,
     lastReviewDate = lastReviewDate,
@@ -89,27 +90,77 @@ fun ReviewSession.toDto() = ReviewSessionDto(
     metadata = metadata?.toDto(),
 )
 
-fun ReviewSessionMetadata.toDto(): Map<String, Any>? = when (this) {
-    is QuizMetadata -> {
-        buildMap {
-            getMetadataFieldName(QuizMetadata::stages)?.let { put(it, stages) }
-            getMetadataFieldName(QuizMetadata::round)?.let { put(it, round) }
-            getMetadataFieldName(QuizMetadata::nextRoundFlashcardIds)?.let { put(it, nextRoundFlashcardIds) }
-            getMetadataFieldName(QuizMetadata::currRoundFlashcardIds)?.let { put(it, currRoundFlashcardIds) }
-            getMetadataFieldName(QuizMetadata::overallCorrectCount)?.let { put(it, overallCorrectCount) }
-            getMetadataFieldName(QuizMetadata::overallIncorrectCount)?.let { put(it, overallIncorrectCount) }
-            getMetadataFieldName(QuizMetadata::elapsedTotalTime)?.let { put(it, elapsedTotalTime) }
-        }
-    }
+fun ReviewSessionMetadata.toDto(): ReviewSessionMetadataDto = when (this) {
+    is QuizMetadata -> QuizMetadataDto(
+        stages = stages,
+        round = round,
+        nextRoundFlashcardIds = nextRoundFlashcardIds,
+        currRoundFlashcardIds = currRoundFlashcardIds,
+        overallCorrectCount = overallCorrectCount,
+        overallIncorrectCount = overallIncorrectCount,
+        elapsedTotalTime = elapsedTotalTime,
+    )
 
-    is SelectedMetadata -> {
-        buildMap {
-            getMetadataFieldName(SelectedMetadata::selectedFlashcardIds)?.let { put(it, selectedFlashcardIds) }
-        }
-    }
+    is SelectedMetadata -> SelectedMetadataDto(
+        selectedFlashcardIds = selectedFlashcardIds,
+    )
 }
 
 fun DayStreak.toDto() = DayStreakDto(
     streak = streak,
     lastDate = lastDay.chronodate,
 )
+
+fun UserTask.toDto() = UserTaskDto(
+    id = id,
+    type = type.name,
+    name = name,
+    status = status.name,
+    schedule = schedule.toDto(),
+    createdAt = createdAt,
+    lastUpdatedAt = lastUpdatedAt,
+    settings = settingsDto(),
+)
+
+fun UserTaskState.toDto() = UserTaskStateDto(
+    nextRunAt = nextRunAt,
+    failedAttempts = failedAttempts,
+)
+
+private fun UserTask.settingsDto(): UserTaskSettingsDto = when (this) {
+    is FlashcardsLaunchUserTask -> FlashcardsLaunchSettingsDto(
+        count = settings.count,
+        s1Limit = settings.s1Limit,
+        order = FlashcardsLaunchOrderDto(
+            field = settings.order.field,
+            direction = settings.order.direction,
+        ),
+    )
+
+    else -> error("Unknown user task type: $type")
+}
+
+fun UserTaskSchedule.toDto() = UserTaskScheduleDto(
+    days = days.keys
+        .sorted()
+        .map { day -> UserTaskScheduleDayDto(day = day, times = timesOn(day)) },
+)
+
+fun UserTaskRun.toDto() = UserTaskRunDto(
+    id = id,
+    status = status.name,
+    reason = reason?.name,
+    attempt = attempt,
+    scheduledAt = scheduledAt,
+    startedAt = startedAt,
+    finishedAt = finishedAt,
+    durationMs = Duration.between(startedAt, finishedAt).toMillis(),
+    result = result?.toDto(),
+)
+
+fun UserTaskRunResult.toDto(): UserTaskRunResultDto = when (this) {
+    is FlashcardsLaunchRunResult -> FlashcardsLaunchRunResultDto(
+        flashcardIds = flashcardIds,
+        initialized = initialized,
+    )
+}

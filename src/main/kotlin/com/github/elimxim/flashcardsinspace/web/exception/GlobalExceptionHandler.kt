@@ -6,6 +6,7 @@ import com.github.elimxim.flashcardsinspace.util.getHttpStatus
 import com.github.elimxim.flashcardsinspace.util.printApplicationStackTrace
 import com.github.elimxim.flashcardsinspace.util.withLoggingContext
 import org.slf4j.LoggerFactory
+import org.springframework.dao.OptimisticLockingFailureException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.ControllerAdvice
@@ -22,7 +23,7 @@ class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException::class)
     fun handleNoResourceFoundException(e: NoResourceFoundException, request: WebRequest): ResponseEntity<Any> =
         withLoggingContext {
-            log.warn("Resource not found for request {}: {}", request.getDescription(false), e.message)
+            log.debug("Resource not found for request {}: {}", request.getDescription(false), e.message)
             ResponseEntity.notFound().build()
         }
 
@@ -47,6 +48,18 @@ class GlobalExceptionHandler {
             val body = buildErrorBody(
                 status = HttpStatus.CONTENT_TOO_LARGE,
                 exception = HttpPayloadTooLargeException(ApiErrorCode.FPI413, "Upload exceeds the maximum allowed size"),
+            )
+
+            ResponseEntity(body, body.httpStatus)
+        }
+
+    @ExceptionHandler(OptimisticLockingFailureException::class)
+    fun handleConcurrentModification(e: OptimisticLockingFailureException, request: WebRequest): ResponseEntity<ErrorResponseBody> =
+        withLoggingContext {
+            log.info("Concurrent modification: ${e.message}")
+            val body = buildErrorBody(
+                status = HttpStatus.CONFLICT,
+                exception = HttpConflictException(ApiErrorCode.CMD409, "The data was changed by another request"),
             )
 
             ResponseEntity(body, body.httpStatus)

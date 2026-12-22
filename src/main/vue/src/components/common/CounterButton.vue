@@ -1,8 +1,9 @@
 <template>
   <ThemedButton ref="button" class="counter-button" :variant="variant" v-bind="$attrs">
     <span class="counter-button-layout">
-      <font-awesome-icon v-if="icon" :icon="icon" class="counter-button-icon" />
+      <font-awesome-icon v-if="icon && centerTextOnly" :icon="icon" class="counter-button-icon" />
       <span class="counter-button-text">
+        <font-awesome-icon v-if="icon && !centerTextOnly" :icon="icon" />
         <slot>{{ text }}</slot>
       </span>
       <span v-if="count !== null" class="counter-button-number">{{ count }}</span>
@@ -22,12 +23,14 @@ withDefaults(
     icon?: string
     count?: number | null
     variant?: ButtonVariant
+    centerTextOnly?: boolean
   }>(),
   {
     text: '',
     icon: undefined,
     count: null,
     variant: undefined,
+    centerTextOnly: false,
   },
 )
 

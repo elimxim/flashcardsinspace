@@ -1,60 +1,36 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AxiosError, AxiosHeaders, AxiosResponse } from 'axios'
-import { ref, Ref } from 'vue'
-import { Flashcard, FlashcardSet } from '@/model/flashcard.ts'
-import { FlashcardBulkUpdateResponse } from '@/api/communication.ts'
-import { flashcardSetStatuses } from '@/core-logic/flashcard-logic.ts'
-import { sendFlashcardBulkUpdateRequest } from '@/api/api-client.ts'
+import { AxiosError, AxiosHeaders } from 'axios'
+import { Flashcard, FlashcardReview } from '@/model/flashcard.ts'
 import {
-  createFlashcardProgressSync,
-  FlashcardProgressSync,
-  FlashcardProgressSyncOptions,
+  createProgressSync,
+  ProgressSync,
+  ProgressSyncOptions,
 } from '@/core-logic/flashcard-progress-sync.ts'
 
-vi.mock('@/api/api-client.ts', () => ({
-  sendFlashcardBulkUpdateRequest: vi.fn(),
-}))
-
-const SET_ID = 40
+const REVIEW_DATE = '2026-11-02'
 const INTERVAL_MS = 1_000
 const MAX_BATCH_SIZE = 3
 
-const bulkUpdate = vi.mocked(sendFlashcardBulkUpdateRequest)
-
-type BulkUpdateResponse = AxiosResponse<FlashcardBulkUpdateResponse>
-
-function flashcardSet(): FlashcardSet {
-  return {
-    id: SET_ID,
-    name: 'Set',
-    status: flashcardSetStatuses.ACTIVE,
-    languageId: 1,
-    createdAt: new Date(),
-  }
-}
+const bulkUpdate = vi.fn<(reviews: FlashcardReview[]) => Promise<Flashcard[]>>()
 
 function flashcard(id: number, stage: string = 'S1'): Flashcard {
   return {
     id: id,
     stage: stage,
     timesReviewed: 1,
+    timesAttempted: 0,
     reviewHistory: { history: [] },
     creationDate: '2026-11-01',
   }
 }
 
-function answer(id: number, version: number): Flashcard {
-  return { ...flashcard(id), timesReviewed: version }
+function update(id: number, toStage: string = 'S1'): FlashcardReview {
+  return { flashcardId: id, reviewDate: REVIEW_DATE, fromStage: 'S1', toStage: toStage }
 }
 
-function savedResponse(flashcards: Flashcard[]): BulkUpdateResponse {
-  return {
-    data: { flashcards: flashcards },
-    status: 200,
-    statusText: 'OK',
-    headers: {},
-    config: { headers: new AxiosHeaders() },
-  }
+/** The flashcards as the server returns them after applying the updates */
+function applied(updates: FlashcardReview[]): Flashcard[] {
+  return updates.map((it) => flashcard(it.flashcardId, it.toStage))
 }
 
 function httpError(status?: number): AxiosError {
@@ -66,16 +42,16 @@ function httpError(status?: number): AxiosError {
 }
 
 function echoBulkUpdate() {
-  bulkUpdate.mockImplementation(async (_setId, flashcards) => savedResponse(flashcards))
+  bulkUpdate.mockImplementation(async (items) => applied(items))
 }
 
 /** The next request hangs until the returned function is called. */
 function holdNextBulkUpdate(): () => void {
   let release: () => void = () => {}
   bulkUpdate.mockImplementationOnce(
-    (_setId, flashcards) =>
+    (items) =>
       new Promise((resolve) => {
-        release = () => resolve(savedResponse(flashcards))
+        release = () => resolve(applied(items))
       }),
   )
   return () => release()
@@ -85,8 +61,8 @@ interface ServerStats {
   requests: number
   inFlight: number
   maxInFlight: number
-  /** The flashcards as the server holds them, applied in the order requests arrive. */
-  state: Map<number, Flashcard>
+  /** The latest update of each flashcard, in the order requests arrive. */
+  state: Map<number, FlashcardReview>
 }
 
 /** A server answering after `latencyMs`, failing the requests `fails` picks (counted from 0). */
@@ -95,18 +71,18 @@ function serverWithLatency(
   fails: (requestNo: number) => boolean = () => false,
 ): ServerStats {
   const stats: ServerStats = { requests: 0, inFlight: 0, maxInFlight: 0, state: new Map() }
-  bulkUpdate.mockImplementation((_setId, flashcards) => {
+  bulkUpdate.mockImplementation((items) => {
     const requestNo = stats.requests++
     stats.inFlight++
     stats.maxInFlight = Math.max(stats.maxInFlight, stats.inFlight)
-    return new Promise<BulkUpdateResponse>((resolve, reject) => {
+    return new Promise<Flashcard[]>((resolve, reject) => {
       setTimeout(() => {
         stats.inFlight--
         if (fails(requestNo)) {
           reject(httpError())
         } else {
-          flashcards.forEach((it) => stats.state.set(it.id, it))
-          resolve(savedResponse(flashcards))
+          items.forEach((it) => stats.state.set(it.flashcardId, it))
+          resolve(applied(items))
         }
       }, latencyMs)
     })
@@ -127,15 +103,15 @@ async function settle<T>(promise: Promise<T>, stepMs: number = 50): Promise<T> {
 }
 
 function sentIds(nth: number = 0): number[] {
-  return bulkUpdate.mock.calls[nth][1].map((it) => it.id)
+  return bulkUpdate.mock.calls[nth][0].map((it) => it.flashcardId)
 }
 
 function allSentIds(): number[] {
-  return bulkUpdate.mock.calls.flatMap((call) => call[1].map((it) => it.id))
+  return bulkUpdate.mock.calls.flatMap((call) => call[0].map((it) => it.flashcardId))
 }
 
 function batchSizes(): number[] {
-  return bulkUpdate.mock.calls.map((call) => call[1].length)
+  return bulkUpdate.mock.calls.map((call) => call[0].length)
 }
 
 function range(from: number, to: number): number[] {
@@ -144,15 +120,14 @@ function range(from: number, to: number): number[] {
 
 describe('flashcard-progress-sync', () => {
   const onSaved = vi.fn<(flashcards: Flashcard[]) => void>()
-  const onFailed = vi.fn<(error: unknown, flashcards: Flashcard[]) => void>()
-  let set: Ref<FlashcardSet | undefined>
-  let sync: FlashcardProgressSync
+  const onFailed = vi.fn<(error: unknown, reviews: FlashcardReview[]) => void>()
+  let sync: ProgressSync<FlashcardReview>
 
-  function createSync(options: FlashcardProgressSyncOptions = {}) {
-    sync = createFlashcardProgressSync(set, {
+  function createSync(options: Partial<ProgressSyncOptions<FlashcardReview>> = {}) {
+    sync = createProgressSync({
       intervalMs: INTERVAL_MS,
       maxBatchSize: MAX_BATCH_SIZE,
-      onSaved: onSaved,
+      send: async (batch) => onSaved(await bulkUpdate(batch)),
       onFailed: onFailed,
       ...options,
     })
@@ -163,13 +138,13 @@ describe('flashcard-progress-sync', () => {
   }
 
   function failedIds(): number[] {
-    return onFailed.mock.calls.flatMap((call) => call[1].map((it) => it.id))
+    return onFailed.mock.calls.flatMap((call) => call[1].map((it) => it.flashcardId))
   }
 
   /** The user holds the right arrow: one answer every `everyMs`, each for a new flashcard. */
   async function holdRightArrow(count: number, everyMs: number, firstId: number = 1) {
     for (let id = firstId; id < firstId + count; id++) {
-      sync.enqueue(flashcard(id, 'S2'))
+      sync.enqueue(update(id, 'S2'))
       await vi.advanceTimersByTimeAsync(everyMs)
     }
   }
@@ -178,7 +153,6 @@ describe('flashcard-progress-sync', () => {
     vi.useFakeTimers()
     vi.clearAllMocks()
     echoBulkUpdate()
-    set = ref(flashcardSet())
     createSync()
   })
 
@@ -189,7 +163,7 @@ describe('flashcard-progress-sync', () => {
 
   describe('enqueue', () => {
     it('should send nothing before the interval passes', async () => {
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
 
       await vi.advanceTimersByTimeAsync(INTERVAL_MS - 1)
 
@@ -198,22 +172,22 @@ describe('flashcard-progress-sync', () => {
     })
 
     it('should send the waiting updates together once the interval passes', async () => {
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS / 2)
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(2))
 
       await vi.advanceTimersByTimeAsync(INTERVAL_MS / 2)
 
       expect(bulkUpdate).toHaveBeenCalledOnce()
-      expect(bulkUpdate).toHaveBeenCalledWith(SET_ID, [flashcard(1), flashcard(2)], undefined)
+      expect(bulkUpdate).toHaveBeenCalledWith([update(1), update(2)])
       expect(onSaved).toHaveBeenCalledWith([flashcard(1), flashcard(2)])
       expect(sync.pendingCount.value).toBe(0)
     })
 
     it('should count the interval from the first waiting update, later ones not pushing it back', async () => {
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS - 1)
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(2))
 
       await vi.advanceTimersByTimeAsync(1)
 
@@ -221,10 +195,10 @@ describe('flashcard-progress-sync', () => {
     })
 
     it('should start a new interval for updates coming after a send', async () => {
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
 
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(2))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS - 1)
       expect(bulkUpdate).toHaveBeenCalledOnce()
 
@@ -233,9 +207,9 @@ describe('flashcard-progress-sync', () => {
     })
 
     it('should send right away when a batch is full', async () => {
-      sync.enqueue(flashcard(1))
-      sync.enqueue(flashcard(2))
-      sync.enqueue(flashcard(3))
+      sync.enqueue(update(1))
+      sync.enqueue(update(2))
+      sync.enqueue(update(3))
 
       await vi.advanceTimersByTimeAsync(0)
 
@@ -243,9 +217,9 @@ describe('flashcard-progress-sync', () => {
     })
 
     it('should not fire the interval after a full batch already went out', async () => {
-      sync.enqueue(flashcard(1))
-      sync.enqueue(flashcard(2))
-      sync.enqueue(flashcard(3))
+      sync.enqueue(update(1))
+      sync.enqueue(update(2))
+      sync.enqueue(update(3))
 
       await vi.advanceTimersByTimeAsync(INTERVAL_MS * 5)
 
@@ -253,34 +227,34 @@ describe('flashcard-progress-sync', () => {
     })
 
     it('should keep only the latest update of a flashcard, in its original place', async () => {
-      sync.enqueue(flashcard(1, 'S1'))
-      sync.enqueue(flashcard(2))
-      sync.enqueue(flashcard(1, 'S2'))
+      sync.enqueue(update(1, 'S1'))
+      sync.enqueue(update(2))
+      sync.enqueue(update(1, 'S2'))
 
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
 
-      expect(bulkUpdate).toHaveBeenCalledWith(SET_ID, [flashcard(1, 'S2'), flashcard(2)], undefined)
+      expect(bulkUpdate).toHaveBeenCalledWith([update(1, 'S2'), update(2)])
     })
 
     it('should not fill a batch by updating the same flashcard again', async () => {
-      sync.enqueue(flashcard(1, 'S1'))
-      sync.enqueue(flashcard(1, 'S2'))
-      sync.enqueue(flashcard(1, 'S3'))
+      sync.enqueue(update(1, 'S1'))
+      sync.enqueue(update(1, 'S2'))
+      sync.enqueue(update(1, 'S3'))
 
       await vi.advanceTimersByTimeAsync(0)
       expect(bulkUpdate).not.toHaveBeenCalled()
       expect(sync.pendingCount.value).toBe(1)
 
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
-      expect(bulkUpdate).toHaveBeenCalledWith(SET_ID, [flashcard(1, 'S3')], undefined)
+      expect(bulkUpdate).toHaveBeenCalledWith([update(1, 'S3')])
     })
 
     it('should send one request at a time', async () => {
       const release = holdNextBulkUpdate()
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
 
-      sync.enqueue(flashcard(1, 'S2'))
+      sync.enqueue(update(1, 'S2'))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS * 5)
       expect(bulkUpdate).toHaveBeenCalledOnce()
       expect(sync.pendingCount.value).toBe(1)
@@ -288,14 +262,14 @@ describe('flashcard-progress-sync', () => {
       release()
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
       expect(bulkUpdate).toHaveBeenCalledTimes(2)
-      expect(bulkUpdate).toHaveBeenLastCalledWith(SET_ID, [flashcard(1, 'S2')], undefined)
+      expect(bulkUpdate).toHaveBeenLastCalledWith([update(1, 'S2')])
     })
 
     it('should give updates queued during a request a full interval after its response', async () => {
       const release = holdNextBulkUpdate()
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(2))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS * 3)
 
       release()
@@ -308,9 +282,9 @@ describe('flashcard-progress-sync', () => {
 
     it('should send the next full batch right after the request in flight', async () => {
       const release = holdNextBulkUpdate()
-      ;[1, 2, 3].forEach((id) => sync.enqueue(flashcard(id)))
+      ;[1, 2, 3].forEach((id) => sync.enqueue(update(id)))
       await vi.advanceTimersByTimeAsync(0)
-      ;[4, 5, 6, 7].forEach((id) => sync.enqueue(flashcard(id)))
+      ;[4, 5, 6, 7].forEach((id) => sync.enqueue(update(id)))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS * 3)
       expect(bulkUpdate).toHaveBeenCalledOnce()
 
@@ -327,9 +301,9 @@ describe('flashcard-progress-sync', () => {
     it('should send every update on its own with a batch of one', async () => {
       createSync({ maxBatchSize: 1 })
       const release = holdNextBulkUpdate()
-      sync.enqueue(flashcard(1))
-      sync.enqueue(flashcard(2))
-      sync.enqueue(flashcard(3))
+      sync.enqueue(update(1))
+      sync.enqueue(update(2))
+      sync.enqueue(update(3))
       await vi.advanceTimersByTimeAsync(0)
       expect(bulkUpdate).toHaveBeenCalledOnce()
 
@@ -344,8 +318,8 @@ describe('flashcard-progress-sync', () => {
   describe('pendingCount', () => {
     it('should count an update until the server confirms it', async () => {
       const release = holdNextBulkUpdate()
-      sync.enqueue(flashcard(1))
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(1))
+      sync.enqueue(update(2))
       expect(sync.pendingCount.value).toBe(2)
 
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
@@ -358,11 +332,11 @@ describe('flashcard-progress-sync', () => {
 
     it('should count a flashcard once while it is both in flight and queued again', async () => {
       const release = holdNextBulkUpdate()
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
 
-      sync.enqueue(flashcard(1, 'S2'))
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(1, 'S2'))
+      sync.enqueue(update(2))
 
       expect(sync.pendingCount.value).toBe(2)
       release()
@@ -370,7 +344,7 @@ describe('flashcard-progress-sync', () => {
 
     it('should stop counting a failed update', async () => {
       bulkUpdate.mockRejectedValueOnce(httpError())
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
 
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
 
@@ -381,13 +355,13 @@ describe('flashcard-progress-sync', () => {
   describe('failures', () => {
     it('should report a failed batch and drop it', async () => {
       bulkUpdate.mockRejectedValueOnce(httpError(500))
-      sync.enqueue(flashcard(1))
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(1))
+      sync.enqueue(update(2))
 
       await vi.advanceTimersByTimeAsync(INTERVAL_MS * 10)
 
       expect(bulkUpdate).toHaveBeenCalledOnce()
-      expect(onFailed).toHaveBeenCalledWith(expect.any(AxiosError), [flashcard(1), flashcard(2)])
+      expect(onFailed).toHaveBeenCalledWith(expect.any(AxiosError), [update(1), update(2)])
       expect(onSaved).not.toHaveBeenCalled()
       expect(sync.pendingCount.value).toBe(0)
       expect(sync.failedCount.value).toBe(2)
@@ -395,10 +369,10 @@ describe('flashcard-progress-sync', () => {
 
     it('should keep sending later updates after a failure', async () => {
       bulkUpdate.mockRejectedValueOnce(httpError())
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
 
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(2))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
 
       expect(sentIds(1)).toEqual([2])
@@ -407,120 +381,49 @@ describe('flashcard-progress-sync', () => {
 
     it('should add up failed updates across batches', async () => {
       bulkUpdate.mockRejectedValueOnce(httpError()).mockRejectedValueOnce(httpError(400))
-      sync.enqueue(flashcard(1))
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(1))
+      sync.enqueue(update(2))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
 
-      sync.enqueue(flashcard(3))
+      sync.enqueue(update(3))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
 
       expect(sync.failedCount.value).toBe(3)
       expect(failedIds()).toEqual([1, 2, 3])
     })
 
-    it('should fail the batch without a request while the flashcard set is unknown', async () => {
-      set.value = undefined
-      sync.enqueue(flashcard(1))
-
-      await vi.advanceTimersByTimeAsync(INTERVAL_MS)
-
-      expect(bulkUpdate).not.toHaveBeenCalled()
-      expect(onFailed).toHaveBeenCalledWith(expect.any(Error), [flashcard(1)])
-    })
-
-    it('should read the flashcard set at send time', async () => {
-      set.value = undefined
-      sync.enqueue(flashcard(1))
-      set.value = { ...flashcardSet(), id: 77 }
-
-      await vi.advanceTimersByTimeAsync(INTERVAL_MS)
-
-      expect(bulkUpdate).toHaveBeenCalledWith(77, [flashcard(1)], undefined)
-    })
-
-    it('should fail the batch when its session update can not be built', async () => {
+    it('should fail the batch when send throws before its request', async () => {
       createSync({
-        attachSession: () => {
+        send: () => {
           throw new Error('broken session')
         },
       })
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
 
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
 
       expect(bulkUpdate).not.toHaveBeenCalled()
-      expect(onFailed).toHaveBeenCalledWith(expect.any(Error), [flashcard(1)])
+      expect(onFailed).toHaveBeenCalledWith(expect.any(Error), [update(1)])
     })
   })
 
   describe('callbacks', () => {
-    it('should keep going when onSaved throws', async () => {
-      onSaved.mockImplementationOnce(() => {
-        throw new Error('store not loaded')
-      })
-      ;[1, 2, 3, 4].forEach((id) => sync.enqueue(flashcard(id)))
-
-      expect(await sync.flush()).toBe(true)
-      expect(sentIds(1)).toEqual([4])
-      expect(sync.pendingCount.value).toBe(0)
-    })
-
     it('should keep going when onFailed throws', async () => {
       bulkUpdate.mockRejectedValueOnce(httpError())
       onFailed.mockImplementationOnce(() => {
         throw new Error('toaster broken')
       })
-      ;[1, 2, 3, 4].forEach((id) => sync.enqueue(flashcard(id)))
+      ;[1, 2, 3, 4].forEach((id) => sync.enqueue(update(id)))
 
       expect(await sync.flush()).toBe(false)
       expect(onSaved).toHaveBeenCalledWith([flashcard(4)])
-    })
-
-    it('should hand onSaved the server copies, not the queued ones', async () => {
-      bulkUpdate.mockResolvedValueOnce(savedResponse([flashcard(1, 'S7')]))
-      sync.enqueue(flashcard(1))
-
-      await vi.advanceTimersByTimeAsync(INTERVAL_MS)
-
-      expect(onSaved).toHaveBeenCalledWith([flashcard(1, 'S7')])
-    })
-  })
-
-  describe('attachSession', () => {
-    it('should send the session update for the batch along with it', async () => {
-      const attachSession = vi.fn((flashcards: Flashcard[]) => ({
-        sessionId: 7,
-        request: { elapsedTime: 42, flashcardIds: flashcards.map((it) => ({ id: it.id })) },
-      }))
-      createSync({ attachSession: attachSession })
-      sync.enqueue(flashcard(1))
-      sync.enqueue(flashcard(2))
-
-      await vi.advanceTimersByTimeAsync(INTERVAL_MS)
-
-      expect(bulkUpdate).toHaveBeenCalledWith(SET_ID, [flashcard(1), flashcard(2)], {
-        sessionId: 7,
-        request: { elapsedTime: 42, flashcardIds: [{ id: 1 }, { id: 2 }] },
-      })
-    })
-
-    it('should be asked once per request, with exactly that request batch', async () => {
-      const attachSession = vi.fn(() => undefined)
-      createSync({ attachSession: attachSession })
-      ;[1, 2, 3, 4, 5].forEach((id) => sync.enqueue(flashcard(id)))
-
-      await sync.flush()
-
-      expect(attachSession).toHaveBeenCalledTimes(2)
-      expect(attachSession).toHaveBeenNthCalledWith(1, [flashcard(1), flashcard(2), flashcard(3)])
-      expect(attachSession).toHaveBeenNthCalledWith(2, [flashcard(4), flashcard(5)])
     })
   })
 
   describe('flush', () => {
     it('should send everything at once in full batches', async () => {
-      ;[1, 2, 3, 4].forEach((id) => sync.enqueue(flashcard(id)))
-      sync.enqueue(flashcard(5))
+      ;[1, 2, 3, 4].forEach((id) => sync.enqueue(update(id)))
+      sync.enqueue(update(5))
 
       expect(await sync.flush()).toBe(true)
 
@@ -529,7 +432,7 @@ describe('flashcard-progress-sync', () => {
     })
 
     it('should not let the interval fire an extra request afterwards', async () => {
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
 
       await sync.flush()
       await vi.advanceTimersByTimeAsync(INTERVAL_MS * 5)
@@ -539,7 +442,7 @@ describe('flashcard-progress-sync', () => {
 
     it('should wait for a send already in flight', async () => {
       const release = holdNextBulkUpdate()
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
 
       const flushed = sync.flush()
@@ -551,7 +454,7 @@ describe('flashcard-progress-sync', () => {
 
     it('should not resolve before the request in flight is answered', async () => {
       const release = holdNextBulkUpdate()
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
       const settled = vi.fn()
 
@@ -566,7 +469,7 @@ describe('flashcard-progress-sync', () => {
 
     it('should report a failed send as unsaved and still send the rest', async () => {
       bulkUpdate.mockRejectedValueOnce(httpError())
-      ;[1, 2, 3, 4].forEach((id) => sync.enqueue(flashcard(id)))
+      ;[1, 2, 3, 4].forEach((id) => sync.enqueue(update(id)))
 
       expect(await sync.flush()).toBe(false)
 
@@ -577,10 +480,10 @@ describe('flashcard-progress-sync', () => {
 
     it('should keep reporting a failure from earlier in the review', async () => {
       bulkUpdate.mockRejectedValueOnce(httpError())
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
 
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(2))
 
       expect(await sync.flush()).toBe(false)
       expect(onSaved).toHaveBeenCalledWith([flashcard(2)])
@@ -588,9 +491,9 @@ describe('flashcard-progress-sync', () => {
 
     it('should send what was queued during an in-flight send without waiting for the timer', async () => {
       const release = holdNextBulkUpdate()
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS)
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(2))
 
       const flushed = sync.flush()
       release()
@@ -601,11 +504,11 @@ describe('flashcard-progress-sync', () => {
 
     it('should take in updates enqueued while it runs', async () => {
       const release = holdNextBulkUpdate()
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       const flushed = sync.flush()
       await vi.advanceTimersByTimeAsync(0)
 
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(2))
       release()
 
       expect(await flushed).toBe(true)
@@ -614,7 +517,7 @@ describe('flashcard-progress-sync', () => {
 
     it('should stop a pump between batches and send the rest itself, each update once', async () => {
       const release = holdNextBulkUpdate()
-      ;[1, 2, 3, 4, 5, 6, 7].forEach((id) => sync.enqueue(flashcard(id)))
+      ;[1, 2, 3, 4, 5, 6, 7].forEach((id) => sync.enqueue(update(id)))
       await vi.advanceTimersByTimeAsync(0)
 
       const flushed = sync.flush()
@@ -625,7 +528,7 @@ describe('flashcard-progress-sync', () => {
     })
 
     it('should join a flush already running', async () => {
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
 
       const first = sync.flush()
       const second = sync.flush()
@@ -636,10 +539,10 @@ describe('flashcard-progress-sync', () => {
     })
 
     it('should start a new flush once the previous one is done', async () => {
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await sync.flush()
 
-      sync.enqueue(flashcard(2))
+      sync.enqueue(update(2))
       await sync.flush()
 
       expect(bulkUpdate).toHaveBeenCalledTimes(2)
@@ -649,7 +552,7 @@ describe('flashcard-progress-sync', () => {
     it('should go back to the interval afterwards', async () => {
       await sync.flush()
 
-      sync.enqueue(flashcard(1))
+      sync.enqueue(update(1))
       await vi.advanceTimersByTimeAsync(INTERVAL_MS - 1)
       expect(bulkUpdate).not.toHaveBeenCalled()
 
@@ -664,7 +567,7 @@ describe('flashcard-progress-sync', () => {
 
     it('should never reject, even when every request fails', async () => {
       bulkUpdate.mockRejectedValue(httpError())
-      ;[1, 2, 3, 4, 5, 6, 7].forEach((id) => sync.enqueue(flashcard(id)))
+      ;[1, 2, 3, 4, 5, 6, 7].forEach((id) => sync.enqueue(update(id)))
 
       await expect(sync.flush()).resolves.toBe(false)
       expect(sync.failedCount.value).toBe(7)
@@ -677,9 +580,9 @@ describe('flashcard-progress-sync', () => {
         onSaved.mockImplementationOnce(() => {
           let chain = Promise.resolve()
           for (let i = 0; i < hops; i++) chain = chain.then(() => {})
-          void chain.then(() => sync.enqueue(flashcard(2)))
+          void chain.then(() => sync.enqueue(update(2)))
         })
-        sync.enqueue(flashcard(1))
+        sync.enqueue(update(1))
 
         await sync.flush()
         await vi.advanceTimersByTimeAsync(INTERVAL_MS)
@@ -723,7 +626,7 @@ describe('flashcard-progress-sync', () => {
       let maxPending = 0
 
       for (let id = 1; id <= 60; id++) {
-        sync.enqueue(flashcard(id))
+        sync.enqueue(update(id))
         maxPending = Math.max(maxPending, sync.pendingCount.value)
         await vi.advanceTimersByTimeAsync(100)
       }
@@ -788,13 +691,13 @@ describe('flashcard-progress-sync', () => {
 
     it('should leave the server with the latest answer of each flashcard', async () => {
       const server = serverWithLatency(700)
-      const latest = new Map<number, Flashcard>()
+      const latest = new Map<number, FlashcardReview>()
 
       for (let version = 1; version <= 40; version++) {
         const id = (version % 5) + 1
-        const update = answer(id, version)
-        latest.set(id, update)
-        sync.enqueue(update)
+        const answer = update(id, `S${(version % 7) + 1}`)
+        latest.set(id, answer)
+        sync.enqueue(answer)
         await vi.advanceTimersByTimeAsync(50)
       }
       expect(await settle(sync.flush())).toBe(true)
@@ -802,7 +705,7 @@ describe('flashcard-progress-sync', () => {
       expect(server.state).toEqual(latest)
       expect(server.maxInFlight).toBe(1)
       bulkUpdate.mock.calls.forEach((call) => {
-        const ids = call[1].map((it) => it.id)
+        const ids = call[0].map((it) => it.flashcardId)
         expect(new Set(ids).size).toBe(ids.length)
       })
     })

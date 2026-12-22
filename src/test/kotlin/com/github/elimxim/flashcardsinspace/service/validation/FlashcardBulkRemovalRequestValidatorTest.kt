@@ -1,6 +1,8 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkRemovalRequest
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardId
+import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -17,7 +19,7 @@ class FlashcardBulkRemovalRequestValidatorTest {
     fun `should pass validation if request is valid`() {
         val request = request("1", "2", "3")
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardBulkRemovalRequest::toValid)
 
         assertThat(validRequest.ids).containsExactly(1L, 2L, 3L)
     }
@@ -26,7 +28,7 @@ class FlashcardBulkRemovalRequestValidatorTest {
     fun `should drop repeated ids`() {
         val request = request("1", "2", "1")
 
-        val validRequest = validator.validate(request)
+        val validRequest = validator.validate(request, FlashcardBulkRemovalRequest::toValid)
 
         assertThat(validRequest.ids).containsExactly(1L, 2L)
     }
@@ -36,7 +38,7 @@ class FlashcardBulkRemovalRequestValidatorTest {
         val request = FlashcardBulkRemovalRequest(ids = null)
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkRemovalRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("ids")
@@ -47,7 +49,7 @@ class FlashcardBulkRemovalRequestValidatorTest {
         val request = FlashcardBulkRemovalRequest(ids = emptyList())
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkRemovalRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("ids")
@@ -58,13 +60,13 @@ class FlashcardBulkRemovalRequestValidatorTest {
         val request = request("1", "abc")
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request)
+            validator.validate(request, FlashcardBulkRemovalRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly("id")
     }
 
     private fun request(vararg ids: String) = FlashcardBulkRemovalRequest(
-        ids = ids.map { FlashcardBulkRemovalRequest.FlashcardId(it) }
+        ids = ids.map { FlashcardId(it) }
     )
 }

@@ -23,7 +23,7 @@
       />
       <span class="toggle-switcher" aria-hidden="true" />
     </label>
-    <div v-if="$slots.default" class="toggle-label-container">
+    <div v-if="$slots.default" class="toggle-label-container select-text">
       <slot />
     </div>
   </div>
@@ -39,7 +39,7 @@ const props = withDefaults(
     position?: 'horizontal' | 'vertical'
     size?: 'S' | 'M' | 'L'
     overhang?: boolean
-    trackLength?: 'S' | 'M' | 'L'
+    trackLength?: 'XS' | 'S' | 'M' | 'L'
     speed?: number
     reverse?: boolean
     disabled?: boolean
@@ -57,6 +57,8 @@ const props = withDefaults(
 
 const trackLengthFactor = computed(() => {
   switch (props.trackLength) {
+    case 'XS':
+      return 0.8
     case 'S':
       return 1
     case 'M':
@@ -100,12 +102,24 @@ const thickness = computed(() => {
   --tgl--color-on: var(--toggle--color-on, #007bff);
   --tgl--color-off: var(--toggle--color-off, #b8c4d6);
   --tgl--switcher-color: var(--toggle--switcher-color, #ededed);
-  --tgl--color-on--hover: color-mix(in srgb, var(--tgl--color-on) 85%, #fff);
-  --tgl--color-off--hover: color-mix(in srgb, var(--tgl--color-off) 85%, #fff);
+  --tgl--color-on--hover: var(
+    --toggle--color-on--hover,
+    color-mix(in srgb, var(--tgl--color-on) 85%, #fff)
+  );
+  --tgl--color-off--hover: var(
+    --toggle--color-off--hover,
+    color-mix(in srgb, var(--tgl--color-off) 85%, #fff)
+  );
   --tgl--border-color-on: var(--toggle--color-border-on, #007bff);
   --tgl--border-color-off: var(--toggle--color-border-off, #b8c4d6);
-  --tgl--border-color-on--hover: color-mix(in srgb, var(--tgl--border-color-on) 85%, #fff);
-  --tgl--border-color-off--hover: color-mix(in srgb, var(--tgl--border-color-off) 85%, #fff);
+  --tgl--border-color-on--hover: var(
+    --toggle--color-border-on--hover,
+    color-mix(in srgb, var(--tgl--border-color-on) 85%, #fff)
+  );
+  --tgl--border-color-off--hover: var(
+    --toggle--color-border-off--hover,
+    color-mix(in srgb, var(--tgl--border-color-off) 85%, #fff)
+  );
   --tgl--border-width: var(--toggle--border-width, 3px);
   /* calculated variables */
   --tgl--track-length: calc(var(--tgl--track-size) * var(--tgl--track-length-factor));

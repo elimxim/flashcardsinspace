@@ -3,9 +3,8 @@ import {
   FlashcardContent,
   type FlashcardSet,
   FlashcardSetExtra,
-  type ReviewInfo,
 } from '@/model/flashcard.ts'
-import { specialStages, type Stage } from '@/core-logic/stage-logic.ts'
+import { specialStages } from '@/core-logic/stage-logic.ts'
 import type { Language } from '@/model/language.ts'
 
 export const flashcardSetStatuses = {
@@ -30,6 +29,7 @@ export function newFlashcard(
     backSide: backSide,
     stage: specialStages.WAITING_ROOM.name,
     timesReviewed: 0,
+    timesAttempted: 0,
     reviewHistory: { history: [] },
     creationDate: chronodate,
   }
@@ -69,20 +69,6 @@ export function sortFlashcardSets(flashcardSets: FlashcardSet[]): FlashcardSet[]
   return flashcardSets.sort((a, b) => {
     return a.name.localeCompare(b.name)
   })
-}
-
-export function updateFlashcard(flashcard: Flashcard, stage: Stage, chronodate: string): Flashcard {
-  const info: ReviewInfo = {
-    stage: stage.name,
-    reviewDate: chronodate,
-  }
-
-  flashcard.stage = stage.name
-  flashcard.lastReviewDate = chronodate
-  flashcard.timesReviewed += 1
-  flashcard.reviewHistory.history.push(info)
-  flashcard.lastUpdatedAt = new Date()
-  return flashcard
 }
 
 export function createFlashcardSet(name: string, language: Language): FlashcardSet {

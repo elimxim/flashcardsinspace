@@ -1,13 +1,14 @@
 import { type Flashcard } from '@/model/flashcard.ts'
 import {
   sendFlashcardBulkRemovalRequest,
-  sendFlashcardBulkUpdateRequest,
   sendFlashcardLaunchRequest,
+  sendFlashcardMoveBackRequest,
   sendFlashcardRemovalRequest,
-  sendFlashcardUpdateRequest,
+  sendFlashcardSessionUpdateRequest,
 } from '@/api/api-client.ts'
-import { copyFlashcard, flashcardSides, updateFlashcard } from '@/core-logic/flashcard-logic.ts'
-import { learningStages } from '@/core-logic/stage-logic.ts'
+import type { SessionAttachment } from '@/api/communication.ts'
+import { flashcardSides } from '@/core-logic/flashcard-logic.ts'
+import { specialStages } from '@/core-logic/stage-logic.ts'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useFlashcardSetStore } from '@/stores/flashcard-set-store.ts'
 import { useAudioStore } from '@/stores/audio-store.ts'
@@ -50,42 +51,44 @@ function forgetFlashcards(setId: number, flashcardIds: number[]) {
 
 export async function moveFlashcardBack(
   setId: number,
-  flashcard: Flashcard,
+  flashcardId: number,
   chronodate: string,
+  session: SessionAttachment,
 ): Promise<Flashcard> {
-  const response = await sendFlashcardUpdateRequest(setId, movedBack(flashcard, chronodate))
+  const response = await sendFlashcardSessionUpdateRequest(
+    setId,
+    {
+      flashcardId,
+      reviewDate: chronodate,
+      fromStage: specialStages.OUTER_SPACE.name,
+      toStage: specialStages.WAITING_ROOM.name,
+    },
+    session,
+  )
+
   useFlashcardStore().changeFlashcard(response.data)
   return response.data
 }
 
 export async function moveFlashcardsBack(
   setId: number,
-  flashcards: Flashcard[],
+  flashcardIds: number[],
   chronodate: string,
 ): Promise<Flashcard[]> {
-  const moved = flashcards.map((flashcard) => movedBack(flashcard, chronodate))
-  return saveFlashcards(setId, moved)
-}
-
-function movedBack(flashcard: Flashcard, chronodate: string): Flashcard {
-  return updateFlashcard(copyFlashcard(flashcard), learningStages.S1, chronodate)
+  const response = await sendFlashcardMoveBackRequest(setId, flashcardIds, chronodate)
+  const flashcardStore = useFlashcardStore()
+  response.data.flashcards.forEach((flashcard) => flashcardStore.changeFlashcard(flashcard))
+  return response.data.flashcards
 }
 
 export async function moveFlashcardsToS1(
   setId: number,
   flashcards: Flashcard[],
-): Promise<Flashcard[]> {
+): Promise<number[]> {
   const flashcardIds = flashcards.map((flashcard) => flashcard.id)
   const response = await sendFlashcardLaunchRequest(setId, flashcardIds)
   const flashcardStore = useFlashcardStore()
   response.data.flashcards.forEach((flashcard) => flashcardStore.changeFlashcard(flashcard))
   if (response.data.initialized) await reloadInitializedFlashcardSet(setId)
-  return response.data.flashcards
-}
-
-async function saveFlashcards(setId: number, flashcards: Flashcard[]): Promise<Flashcard[]> {
-  const response = await sendFlashcardBulkUpdateRequest(setId, flashcards)
-  const flashcardStore = useFlashcardStore()
-  response.data.flashcards.forEach((flashcard) => flashcardStore.changeFlashcard(flashcard))
-  return response.data.flashcards
+  return response.data.launchedIds
 }

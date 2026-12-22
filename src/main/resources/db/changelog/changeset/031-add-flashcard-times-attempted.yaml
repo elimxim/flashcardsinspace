@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 031-add-flashcard-times-attempted
+      author: elimxim
+      comment: The review history keeps the stage a flashcard was reviewed at, and times_attempted counts the wrong answers
+      changes:
+        - addColumn:
+            tableName: flashcard
+            columns:
+              - column:
+                  name: times_attempted
+                  type: INTEGER
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+        - customChange:
+            class: com.github.elimxim.flashcardsinspace.db.ReviewHistoryBackfill

@@ -1,7 +1,7 @@
 <template>
   <div class="viewer">
     <div class="viewer-toolbar">
-      <span class="viewer-toolbar-info">{{ infoText }}</span>
+      <span class="viewer-toolbar-info select-text">{{ infoText }}</span>
       <div class="viewer-toolbar-actions">
         <SmartButton
           class="viewer-button viewer-button--select-all"
