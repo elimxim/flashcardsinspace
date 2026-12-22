@@ -109,14 +109,15 @@ function onPointerUp() {
 
 function onKeydown(event: KeyboardEvent) {
   if (props.disabled) return
+  // the value can be above the slider's max when it's also set elsewhere, e.g. in a number field
   switch (event.key) {
     case 'ArrowLeft':
     case 'ArrowDown':
-      value.value = clamp(value.value - props.step)
+      value.value = Math.max(props.min, value.value - props.step)
       break
     case 'ArrowRight':
     case 'ArrowUp':
-      value.value = clamp(value.value + props.step)
+      if (value.value < props.max) value.value = clamp(value.value + props.step)
       break
     case 'Home':
       value.value = props.min
@@ -149,7 +150,7 @@ function onKeydown(event: KeyboardEvent) {
   align-items: center;
   box-sizing: border-box;
   height: var(--sl--thumb-size);
-  padding: 0 calc(var(--sl--thumb-size) / 2);
+  padding: 0 calc(var(--sl--thumb-size) / 2 + 4px);
   cursor: pointer;
   touch-action: none;
   user-select: none;
