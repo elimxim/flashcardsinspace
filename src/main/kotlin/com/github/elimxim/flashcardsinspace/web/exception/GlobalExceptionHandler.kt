@@ -23,7 +23,7 @@ class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException::class)
     fun handleNoResourceFoundException(e: NoResourceFoundException, request: WebRequest): ResponseEntity<Any> =
         withLoggingContext {
-            log.warn("Resource not found for request {}: {}", request.getDescription(false), e.message)
+            log.debug("Resource not found for request {}: {}", request.getDescription(false), e.message)
             ResponseEntity.notFound().build()
         }
 
