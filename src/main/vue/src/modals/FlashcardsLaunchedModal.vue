@@ -20,7 +20,6 @@
 
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
-import NoteParagraph from '@/components/common/NoteParagraph.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import { useLaunchedFlashcardsStore } from '@/stores/launched-flashcards-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
