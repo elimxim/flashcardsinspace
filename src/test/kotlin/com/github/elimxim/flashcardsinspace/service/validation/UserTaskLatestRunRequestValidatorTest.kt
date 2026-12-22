@@ -68,5 +68,6 @@ class UserTaskLatestRunRequestValidatorTest {
         }
 
         assertThat(exception.fields).containsExactly("status")
+        assertThat(exception.message).contains("DONE is not one of SUCCEEDED, SKIPPED, FAILED")
     }
 }

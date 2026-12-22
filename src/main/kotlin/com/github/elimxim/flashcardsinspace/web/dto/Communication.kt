@@ -12,6 +12,7 @@ import com.github.elimxim.flashcardsinspace.security.RequiredConfidential
 import com.github.elimxim.flashcardsinspace.service.validation.*
 import jakarta.validation.Valid
 import jakarta.validation.constraints.*
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -87,7 +88,7 @@ class FlashcardCreationRequest(
     var backSide: String? = null,
     @field:NotNull
     @field:NotBlank
-    @field:ValidFlashcardStage
+    @field:ValidEnum(FlashcardStage::class)
     var stage: String? = null,
     @field:NotNull
     @field:NotBlank
@@ -107,7 +108,7 @@ class FlashcardUpdateRequest(
     var frontSide: String? = null,
     @field:Size(max = 512)
     var backSide: String? = null,
-    @field:ValidFlashcardStage
+    @field:ValidEnum(FlashcardStage::class)
     var stage: String? = null,
     @field:Pattern(regexp = "^\\d+$")
     var timesReviewed: String? = null,
@@ -125,7 +126,7 @@ class FlashcardUpdateRequest(
     class ReviewInfo(
         @field:NotNull
         @field:NotBlank
-        @field:ValidFlashcardStage
+        @field:ValidEnum(FlashcardStage::class)
         var stage: String? = null,
         @field:NotNull
         @field:NotBlank
@@ -266,7 +267,7 @@ class FlashcardSetUpdateRequest(
     @field:Size(max = 64)
     @field:Pattern(regexp = "^[A-Za-z0-9 _-]+$")
     var name: String? = null,
-    @field:ValidFlashcardSetStatus
+    @field:ValidEnum(FlashcardSetStatus::class)
     var status: String? = null,
     @field:Pattern(regexp = "^\\d+$")
     var languageId: String? = null,
@@ -292,7 +293,7 @@ class ChronoBulkUpdateRequest(
     @field:Size(min = 1)
     var ids: List<@Valid ChronodayId> = emptyList(),
     @field:NotNull
-    @field:ValidChronodayStatus
+    @field:ValidEnum(ChronodayStatus::class)
     var status: String? = null,
 ) {
     class ChronodayId(
@@ -346,7 +347,7 @@ data class ValidUserUpdateRequest(
 data class ReviewSessionCreateRequest(
     @field:NotNull
     @field:NotBlank
-    @field:ValidReviewSessionType
+    @field:ValidEnum(ReviewSessionType::class)
     var type: String? = null,
     @field:NotNull
     @field:NotBlank
@@ -399,7 +400,7 @@ class VerificationIntentRequest(
     var email: String? = null,
     @field:NotNull
     @field:NotBlank
-    @field:ValidVerificationType
+    @field:ValidEnum(VerificationType::class)
     var type: String? = null,
 )
 
@@ -449,7 +450,7 @@ class ValidPasswordResetRequest(
 
 class UserTaskRequest(
     @field:NotNull
-    @field:ValidUserTaskType
+    @field:ValidEnum(UserTaskType::class)
     var type: String? = null,
     @field:Size(max = 64)
     @field:Pattern(regexp = "^(?=.*[A-Za-z0-9_-])[A-Za-z0-9 _-]+$")
@@ -476,7 +477,7 @@ class UserTaskRequest(
 
     class Day(
         @field:NotNull
-        @field:ValidDayOfWeek
+        @field:ValidEnum(DayOfWeek::class)
         var day: String? = null,
         @field:NotNull
         @field:Size(min = 1, max = 24)
@@ -499,9 +500,9 @@ class UserTaskRequest(
 
     class FlashcardsLaunchOrder(
         @field:NotNull
-        @field:ValidFlashcardsLaunchOrderField
+        @field:ValidEnum(FlashcardsLaunchOrderField::class)
         var field: String? = null,
-        @field:ValidSortDirection
+        @field:ValidEnum(SortDirection::class)
         var direction: String? = null,
     )
 }
@@ -525,10 +526,10 @@ data class ValidUserTaskStatusRequest(
 
 class UserTaskLatestRunRequest(
     @field:NotNull
-    @field:ValidUserTaskType
+    @field:ValidEnum(UserTaskType::class)
     var type: String? = null,
     @field:NotNull
-    @field:ValidUserTaskRunStatus
+    @field:ValidEnum(UserTaskRunStatus::class)
     var status: String? = null,
 )
 
