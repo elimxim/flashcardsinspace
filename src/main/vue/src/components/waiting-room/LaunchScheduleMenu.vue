@@ -20,7 +20,7 @@
         icon="fa-solid fa-gear"
         tooltip="Configure Schedule"
         tooltip-position="bottom-left"
-        :disabled="!loaded"
+        :disabled="!loaded || (isEmpty && !task)"
         :on-click="toggleStore.toggleLaunchSchedule"
       />
     </div>
@@ -37,14 +37,18 @@ import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import SidebarPartition from '@/components/gallery/sidebar/SidebarPartition.vue'
+import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 
 const MINUTE_MS = 60_000
 const HOUR_MS = 60 * MINUTE_MS
 const DAY_MS = 24 * HOUR_MS
 
+const flashcardStore = useFlashcardStore()
+const launchScheduleStore = useLaunchScheduleStore()
 const toggleStore = useToggleStore()
 
-const { task, state, loaded } = storeToRefs(useLaunchScheduleStore())
+const { isEmpty } = storeToRefs(flashcardStore)
+const { task, state, loaded } = storeToRefs(launchScheduleStore)
 
 const now = ref(new Date())
 
