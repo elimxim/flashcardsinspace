@@ -179,7 +179,7 @@ class FlashcardService(
     private fun moveToStage(flashcard: Flashcard, request: ValidFlashcardReviewUpdateRequest): Flashcard {
         val review = request.toEntity()
 
-        if (isAlreadyApplied(flashcard, request.toStage, review)) return flashcard
+        if (isAlreadyApplied(flashcard, request)) return flashcard
 
         flashcard.stage = request.toStage
         flashcard.lastReviewDate = review.reviewDate
@@ -199,8 +199,8 @@ class FlashcardService(
         return flashcardRepository.save(flashcard)
     }
 
-    private fun isAlreadyApplied(flashcard: Flashcard, toStage: FlashcardStage, review: ReviewInfo): Boolean =
-        flashcard.stage == toStage && flashcard.reviewHistory.history.lastOrNull() == review
+    private fun isAlreadyApplied(flashcard: Flashcard, request: ValidFlashcardReviewUpdateRequest): Boolean =
+        flashcard.stage == request.toStage && flashcard.lastReviewDate == request.reviewDate
 
     private fun verifyNoDuplicates(ids: List<Long>) {
         if (ids.toSet().size != ids.size) {

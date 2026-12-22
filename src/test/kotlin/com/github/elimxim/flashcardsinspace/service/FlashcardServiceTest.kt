@@ -441,6 +441,22 @@ class FlashcardServiceTest {
         }
 
         @Test
+        fun `should save a Lightspeed answer once after another review on the same day`() {
+            givenFlashcards(flashcard(10L))
+            givenUpdates(10L to FlashcardStage.S1)
+            givenSession(ReviewSessionType.QUIZ)
+            updateBulk()
+            givenSession(ReviewSessionType.LIGHTSPEED)
+            updateBulk()
+
+            val flashcard = updateBulk().flashcards.single()
+
+            assertThat(flashcard.timesReviewed).isEqualTo(2)
+            assertThat(flashcard.timesAttempted).isEqualTo(1)
+            assertThat(flashcard.lastReviewDate).isEqualTo(REVIEW_DATE)
+        }
+
+        @Test
         fun `should add a review in a suspended set when the stage stays`() {
             givenSuspendedSet()
             givenSession(ReviewSessionType.QUIZ)
