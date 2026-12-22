@@ -218,6 +218,8 @@ import {
   type FlashcardsLaunchOrder,
   type FlashcardsLaunchTask,
   type FlashcardsLaunchTaskRequest,
+  UserTaskStatus,
+  UserTaskType,
   type Weekday,
   weekdays,
 } from '@/model/user-task.ts'
@@ -229,7 +231,7 @@ const MAX_COUNT = 999
 const SLIDER_MAX_COUNT = 20
 const MAX_S1_LIMIT = 999
 const SLIDER_MAX_S1_LIMIT = 20
-const DEFAULT_TIME = '08:00'
+const PICKER_START_TIME = '08:00'
 const DAY_MINUTES = 24 * 60
 const DEFAULT_COUNT = 5
 const DEFAULT_S1_LIMIT = 5
@@ -307,14 +309,14 @@ interface FormState {
 }
 
 const days = ref<Weekday[]>([...weekdays])
-const times = ref<string[]>([DEFAULT_TIME])
+const times = ref<string[]>([])
 const count = ref(DEFAULT_COUNT)
 const s1LimitEnabled = ref(false)
 const s1Limit = ref(DEFAULT_S1_LIMIT)
 const order = ref<FlashcardsLaunchOrder>(DEFAULT_ORDER)
 const frozen = ref(false)
 const picking = ref(false)
-const draft = ref(DEFAULT_TIME)
+const draft = ref(PICKER_START_TIME)
 
 const initial = ref<FormState>(stateOf(undefined))
 
@@ -375,7 +377,7 @@ const tooCloseIndexes = computed(
 )
 
 const freeTime = computed(() => {
-  const last = minutesOfDay(times.value[times.value.length - 1] ?? DEFAULT_TIME)
+  const last = minutesOfDay(times.value[times.value.length - 1] ?? PICKER_START_TIME)
   const start = nextMark(last + minGapMinutes.value)
   for (let offset = 0; offset < DAY_MINUTES; offset += stepMinutes.value) {
     const candidate = (start + offset) % DAY_MINUTES
@@ -472,7 +474,7 @@ function togglePicker() {
   picking.value = !picking.value
   if (!picking.value) return
   const free = freeTime.value
-  draft.value = times.value.length === 0 || free === undefined ? DEFAULT_TIME : timeOf(free)
+  draft.value = times.value.length === 0 || free === undefined ? PICKER_START_TIME : timeOf(free)
 }
 
 function addDraft() {
@@ -493,7 +495,7 @@ function stateOf(task: FlashcardsLaunchTask | undefined): FormState {
   if (!task) {
     return {
       days: [...weekdays],
-      times: [DEFAULT_TIME],
+      times: [],
       count: DEFAULT_COUNT,
       s1LimitEnabled: false,
       s1Limit: DEFAULT_S1_LIMIT,
@@ -506,12 +508,12 @@ function stateOf(task: FlashcardsLaunchTask | undefined): FormState {
   const scheduledTimes = scheduled[0]?.times ?? []
   return {
     days: pickedDays,
-    times: scheduledTimes.length > 0 ? [...scheduledTimes].sort() : [DEFAULT_TIME],
+    times: [...scheduledTimes].sort(),
     count: task.settings.count,
     s1LimitEnabled: task.settings.s1Limit !== undefined,
     s1Limit: task.settings.s1Limit ?? DEFAULT_S1_LIMIT,
     order: task.settings.order,
-    frozen: task.status === 'FROZEN',
+    frozen: task.status === UserTaskStatus.FROZEN,
   }
 }
 
@@ -534,7 +536,7 @@ function daysInOrder(picked: Weekday[]): Weekday[] {
 
 function request(): FlashcardsLaunchTaskRequest {
   return {
-    type: 'FLASHCARDS_LAUNCH',
+    type: UserTaskType.FLASHCARDS_LAUNCH,
     schedule: {
       days: scheduledDays.value.map((day) => ({ day, times: [...times.value] })),
     },
@@ -567,7 +569,7 @@ async function save() {
       await changeTask(setId, response.data)
     }
     if (task.value && frozenChanged.value) {
-      const status = frozen.value ? 'FROZEN' : 'ACTIVE'
+      const status = frozen.value ? UserTaskStatus.FROZEN : UserTaskStatus.ACTIVE
       const response = await sendUserTaskStatusUpdateRequest(setId, task.value.id, status)
       await changeTask(setId, response.data)
     }
