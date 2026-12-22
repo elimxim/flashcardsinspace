@@ -36,6 +36,7 @@ import {
   type UserTaskLimits,
   type UserTaskRequest,
   type UserTaskRun,
+  type UserTaskRunStatus,
   type UserTaskSettableStatus,
   type UserTaskState,
   type UserTaskType,
@@ -444,6 +445,18 @@ export async function sendUserTaskRemovalRequest(setId: number, id: number) {
 export async function sendUserTaskStateGetRequest(setId: number, id: number) {
   Log.log(LogTag.GET, `/flashcard-sets/${setId}/tasks/${id}/state`)
   return apiClient.get<UserTaskState>(`/flashcard-sets/${setId}/tasks/${id}/state`)
+}
+
+export async function sendUserTaskLatestRunGetRequest(
+  setId: number,
+  type: UserTaskType,
+  status: UserTaskRunStatus,
+): Promise<UserTaskRun | undefined> {
+  Log.log(LogTag.GET, `/flashcard-sets/${setId}/tasks/runs/latest?type=${type}&status=${status}`)
+  const response = await apiClient.get<UserTaskRun>(`/flashcard-sets/${setId}/tasks/runs/latest`, {
+    params: { type, status },
+  })
+  return response.status === 204 ? undefined : response.data
 }
 
 export async function sendUserTaskRunsGetRequest(

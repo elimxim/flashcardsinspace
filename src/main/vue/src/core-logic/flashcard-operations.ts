@@ -74,13 +74,13 @@ function movedBack(flashcard: Flashcard, chronodate: string): Flashcard {
 export async function moveFlashcardsToS1(
   setId: number,
   flashcards: Flashcard[],
-): Promise<Flashcard[]> {
+): Promise<number[]> {
   const flashcardIds = flashcards.map((flashcard) => flashcard.id)
   const response = await sendFlashcardLaunchRequest(setId, flashcardIds)
   const flashcardStore = useFlashcardStore()
   response.data.flashcards.forEach((flashcard) => flashcardStore.changeFlashcard(flashcard))
   if (response.data.initialized) await reloadInitializedFlashcardSet(setId)
-  return response.data.flashcards
+  return response.data.launchedIds
 }
 
 async function saveFlashcards(setId: number, flashcards: Flashcard[]): Promise<Flashcard[]> {

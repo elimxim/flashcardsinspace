@@ -1,6 +1,6 @@
 <template>
   <Teleport to="#app">
-    <component :is="frame" :visible="visible" :focus-on="focusOn" v-bind="frameProps">
+    <component :is="frame" :visible="visible" v-bind="frameProps">
       <template #header>
         <div class="modal-topline">
           <div class="modal-controls modal-controls--left">
@@ -29,8 +29,9 @@
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
 import ModalSheet from '@/components/common/ModalSheet.vue'
+import ModalWindowOffer from '@/components/common/ModalWindowOffer.vue'
 import ModalWindow, { type ModalSize } from '@/components/common/ModalWindow.vue'
-import { computed, onUnmounted, onMounted, ref, watchEffect } from 'vue'
+import { computed, onUnmounted, onMounted, ref, watch } from 'vue'
 import { UXConfig } from '@/utils/ux-config.ts'
 
 const props = withDefaults(
@@ -45,6 +46,7 @@ const props = withDefaults(
     onExit?: () => void
     fromOrigin?: boolean
     size?: ModalSize
+    offer?: boolean
   }>(),
   {
     title: '',
@@ -56,21 +58,29 @@ const props = withDefaults(
     onExit: () => {},
     fromOrigin: true,
     size: 'M',
+    offer: false,
   },
 )
 
-// Switching frames while open would remount the content, so the frame
-// follows the screen only while the modal is closed
-const isSheet = ref(UXConfig.showSheetModals)
-watchEffect(() => {
-  if (!props.visible) isSheet.value = UXConfig.showSheetModals
+// The frame is picked while the modal is closed and kept while it's open:
+// switching it on a rotation would rebuild the content and lose what's in it
+const sheetFits = computed(() => UXConfig.showSheetModals)
+const isSheet = ref(sheetFits.value)
+watch([() => props.visible, sheetFits], ([visible, fits]) => {
+  if (!visible) isSheet.value = fits
 })
-const frame = computed(() => isSheet.value ? ModalSheet : ModalWindow)
-const frameProps = computed(() =>
-  isSheet.value
-    ? { onDismiss: pressExit }
-    : { fromOrigin: props.fromOrigin, size: props.size },
-)
+
+const frame = computed(() => {
+  if (props.offer) return ModalWindowOffer
+  return isSheet.value ? ModalSheet : ModalWindow
+})
+
+const frameProps = computed(() => {
+  if (props.offer) return {}
+  return isSheet.value
+    ? { focusOn: props.focusOn, onDismiss: pressExit }
+    : { focusOn: props.focusOn, fromOrigin: props.fromOrigin, size: props.size }
+})
 
 function pressExit() {
   props.exitButton?.click()

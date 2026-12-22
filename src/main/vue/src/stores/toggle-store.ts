@@ -12,6 +12,7 @@ export interface ToggleState {
   fileUploadOpen: boolean
   moveToS1Open: boolean
   launchScheduleOpen: boolean
+  flashcardsLaunchedOpen: boolean
   openZoomOverlays: symbol[]
   newFlashcardSetHovered: boolean
 }
@@ -30,6 +31,7 @@ export const useToggleStore = defineStore('toggle', {
       fileUploadOpen: false,
       moveToS1Open: false,
       launchScheduleOpen: false,
+      flashcardsLaunchedOpen: false,
       openZoomOverlays: [],
       newFlashcardSetHovered: false,
     }
@@ -70,6 +72,9 @@ export const useToggleStore = defineStore('toggle', {
     toggleLaunchSchedule() {
       this.launchScheduleOpen = !this.launchScheduleOpen
     },
+    toggleFlashcardsLaunched() {
+      this.flashcardsLaunchedOpen = !this.flashcardsLaunchedOpen
+    },
     openZoomOverlay(overlay: symbol) {
       this.openZoomOverlays.push(overlay)
     },
@@ -91,7 +96,8 @@ export const useToggleStore = defineStore('toggle', {
         this.selectedReviewOpen ||
         this.fileUploadOpen ||
         this.moveToS1Open ||
-        this.launchScheduleOpen
+        this.launchScheduleOpen ||
+        this.flashcardsLaunchedOpen
       )
     },
   },

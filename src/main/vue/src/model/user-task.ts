@@ -19,9 +19,13 @@ export interface UserTaskSchedule {
   days: UserTaskScheduleDay[]
 }
 
-export type UserTaskStatus = 'ACTIVE' | 'FROZEN' | 'ARCHIVED'
+export enum UserTaskStatus {
+  ACTIVE = 'ACTIVE',
+  FROZEN = 'FROZEN',
+  ARCHIVED = 'ARCHIVED',
+}
 
-export type UserTaskSettableStatus = Exclude<UserTaskStatus, 'ARCHIVED'>
+export type UserTaskSettableStatus = Exclude<UserTaskStatus, UserTaskStatus.ARCHIVED>
 
 export type FlashcardsLaunchOrderField = 'FRONT_SIDE' | 'CREATED' | 'RANDOM'
 
@@ -47,14 +51,16 @@ interface UserTaskFields {
   lastUpdatedAt?: Date | undefined // ZonedDateTime
 }
 
+export enum UserTaskType {
+  FLASHCARDS_LAUNCH = 'FLASHCARDS_LAUNCH',
+}
+
 export interface FlashcardsLaunchTask extends UserTaskFields {
-  type: 'FLASHCARDS_LAUNCH'
+  type: UserTaskType.FLASHCARDS_LAUNCH
   settings: FlashcardsLaunchSettings
 }
 
 export type UserTask = FlashcardsLaunchTask
-
-export type UserTaskType = UserTask['type']
 
 export interface UserTaskLimits {
   maxPerDay: number
@@ -67,7 +73,11 @@ export interface UserTaskState {
   failedAttempts: number
 }
 
-export type UserTaskRunStatus = 'SUCCEEDED' | 'SKIPPED' | 'FAILED'
+export enum UserTaskRunStatus {
+  SUCCEEDED = 'SUCCEEDED',
+  SKIPPED = 'SKIPPED',
+  FAILED = 'FAILED',
+}
 
 export type UserTaskRunReason =
   'SET_SUSPENDED' | 'WAITING_ROOM_EMPTY' | 'S1_LIMIT_EXCEEDED' | 'ERROR'
@@ -90,7 +100,7 @@ export interface UserTaskRun {
 }
 
 export interface FlashcardsLaunchTaskRequest {
-  type: 'FLASHCARDS_LAUNCH'
+  type: UserTaskType.FLASHCARDS_LAUNCH
   schedule: UserTaskSchedule
   settings: FlashcardsLaunchSettings
 }

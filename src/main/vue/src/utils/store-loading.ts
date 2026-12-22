@@ -20,6 +20,8 @@ import {
   sendUserTaskStateGetRequest,
 } from '@/api/api-client.ts'
 import { useLaunchScheduleStore } from '@/stores/launch-schedule-store.ts'
+import { useLaunchedFlashcardsStore } from '@/stores/launched-flashcards-store.ts'
+import { UserTaskType } from '@/model/user-task.ts'
 import { sortFlashcardSets } from '@/core-logic/flashcard-logic.ts'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
@@ -147,6 +149,7 @@ export async function loadStoresForFlashcardSet(
   const chronoStore = useChronoStore()
   const audioStore = useAudioStore()
   const pictureStore = usePictureStore()
+  const launchedFlashcardsStore = useLaunchedFlashcardsStore()
 
   const currSetId = flashcardStore.flashcardSet?.id
   if (flashcardStore.loaded && flashcardSet.id === currSetId && !forced) {
@@ -158,6 +161,9 @@ export async function loadStoresForFlashcardSet(
   chronoStore.$reset()
   audioStore.$reset()
   pictureStore.$reset()
+  launchedFlashcardsStore.$reset()
+
+  launchedFlashcardsStore.loadState(flashcardSet.id)
 
   return await sendFlashcardsGetRequest(flashcardSet.id)
     .then(async (flashcards) => {
@@ -190,6 +196,7 @@ export async function loadStoresForFlashcardSet(
 
 export async function loadStoresForCurrFlashcardSet(forced: boolean = false): Promise<boolean> {
   const flashcardStore = useFlashcardStore()
+  const launchedFlashcardsStore = useLaunchedFlashcardsStore()
 
   const currFlashcardSet = getCurrFlashcardSet()
   Log.log(LogTag.STORE, `Current FlashcardSet.id=${currFlashcardSet?.id}`)
@@ -197,6 +204,7 @@ export async function loadStoresForCurrFlashcardSet(forced: boolean = false): Pr
     return await loadStoresForFlashcardSet(currFlashcardSet, forced)
   } else {
     flashcardStore.$reset()
+    launchedFlashcardsStore.$reset()
     return true
   }
 }
@@ -206,9 +214,11 @@ export async function loadStoresForFlashcardSetId(
   forced: boolean = false,
 ): Promise<boolean> {
   const toaster = useSpaceToaster()
+  const flashcardSetStore = useFlashcardSetStore()
 
   return await sendFlashcardSetGetRequest(setId)
     .then((response) => {
+      if (flashcardSetStore.findSet(setId)) flashcardSetStore.updateSet(response.data)
       return loadStoresForFlashcardSet(response.data, forced)
     })
     .catch((error) => {
@@ -225,7 +235,7 @@ export async function loadLaunchScheduleStore(setId: number): Promise<boolean> {
       sendUserTasksGetRequest(setId),
       sendUserTaskLimitsGetRequest(),
     ])
-    const task = tasks.data.find((it) => it.type === 'FLASHCARDS_LAUNCH')
+    const task = tasks.data.find((it) => it.type === UserTaskType.FLASHCARDS_LAUNCH)
     const state = task ? (await sendUserTaskStateGetRequest(setId, task.id)).data : undefined
     useLaunchScheduleStore().loadState(setId, task, state, limits.data.FLASHCARDS_LAUNCH)
     return true

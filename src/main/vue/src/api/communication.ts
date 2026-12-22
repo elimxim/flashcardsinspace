@@ -50,6 +50,7 @@ export interface FlashcardLaunchRequest {
 
 export interface FlashcardLaunchResponse {
   flashcards: Flashcard[]
+  launchedIds: number[]
   initialized: boolean
 }
 

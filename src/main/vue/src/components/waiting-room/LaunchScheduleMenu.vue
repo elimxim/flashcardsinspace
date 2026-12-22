@@ -10,7 +10,10 @@
         </div>
       </div>
       <SidebarDisplay v-else class="launch-schedule-menu-status" :faded="loaded && !task">
-        <font-awesome-icon v-if="task?.status === 'FROZEN'" icon="fa-solid fa-snowflake" />
+        <font-awesome-icon
+          v-if="task?.status === UserTaskStatus.FROZEN"
+          icon="fa-solid fa-snowflake"
+        />
         {{ statusText }}
       </SidebarDisplay>
       <SidebarAwesomeButton
@@ -28,6 +31,7 @@
 <script setup lang="ts">
 import SidebarAwesomeButton from '@/components/gallery/sidebar/SidebarAwesomeButton.vue'
 import SidebarDisplay from '@/components/gallery/sidebar/SidebarDisplay.vue'
+import { UserTaskStatus } from '@/model/user-task.ts'
 import { useLaunchScheduleStore } from '@/stores/launch-schedule-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
@@ -47,7 +51,7 @@ const now = ref(new Date())
 let clock: ReturnType<typeof setInterval> | undefined
 
 const nextRunAt = computed(() => {
-  if (!task.value || task.value.status === 'FROZEN') return undefined
+  if (!task.value || task.value.status === UserTaskStatus.FROZEN) return undefined
   return state.value?.nextRunAt
 })
 
@@ -55,7 +59,7 @@ const title = computed(() => (nextRunAt.value ? formatDay(nextRunAt.value, now.v
 
 const statusText = computed(() => {
   if (!loaded.value) return ''
-  if (task.value?.status === 'FROZEN') return 'Frozen'
+  if (task.value?.status === UserTaskStatus.FROZEN) return 'Frozen'
   return 'Nothing scheduled'
 })
 
