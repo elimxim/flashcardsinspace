@@ -22,7 +22,6 @@
 import Modal from '@/components/common/Modal.vue'
 import NoteParagraph from '@/components/common/NoteParagraph.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { useLaunchedFlashcardsStore } from '@/stores/launched-flashcards-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
@@ -31,7 +30,6 @@ import { ref } from 'vue'
 
 const toggleStore = useToggleStore()
 const launchedStore = useLaunchedFlashcardsStore()
-const flashcardStore = useFlashcardStore()
 const { flashcardsLaunchedOpen } = storeToRefs(toggleStore)
 
 const notNowButton = ref<InstanceType<typeof ThemedButton>>()
@@ -45,9 +43,11 @@ function dismiss() {
 
 // the reload starts the check again from the fresh data
 async function reload() {
-  const setId = flashcardStore.flashcardSet?.id
-  if (setId !== undefined) await loadStoresForFlashcardSetId(setId, true)
-  launchedStore.dismiss()
+  const setId = launchedStore.setId
+  if (setId !== undefined) {
+    const success = await loadStoresForFlashcardSetId(setId, true)
+    if (!success) return
+  }
   flashcardsLaunchedOpen.value = false
 }
 </script>

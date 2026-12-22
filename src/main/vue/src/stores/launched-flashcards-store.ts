@@ -35,5 +35,5 @@ export const useLaunchedFlashcardsStore = defineStore('launched-flashcards', () 
     latestRunId.value = undefined
   }
 
-  return { launched, loadState, consume, dismiss, $reset }
+  return { setId, launched, loadState, consume, dismiss, $reset }
 })
