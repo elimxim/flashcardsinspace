@@ -78,6 +78,7 @@ class RequestLoggingFilter(
     private fun requestBody(request: ContentCachingRequestWrapper): Any {
         val requestBody = request.contentAsByteArray
         if (requestBody.isEmpty()) return "NA"
+        if (request.servletPath.startsWith("/auth/")) return "HIDDEN"
 
         return try {
             jsonMapper.readTree(requestBody)
