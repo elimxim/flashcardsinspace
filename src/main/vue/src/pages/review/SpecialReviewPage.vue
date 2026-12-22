@@ -166,6 +166,7 @@ import { routeNames } from '@/router'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { loadSelectedSetIdFromCookies } from '@/utils/cookies.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
+import { FlashcardReview } from '@/model/flashcard.ts'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
@@ -174,7 +175,9 @@ import { destroyReviewStore, useReviewStore } from '@/stores/review-store.ts'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
 import { UXConfig } from '@/utils/ux-config.ts'
 import { useRunOnce } from '@/utils/run-once.ts'
+import { errorResponseData } from '@/core-logic/media-error.ts'
 import { createReviewSessionAttendant } from '@/core-logic/review-session-attendant.ts'
+import { createProgressSync } from '@/core-logic/flashcard-progress-sync.ts'
 
 const props = withDefaults(
   defineProps<{
@@ -213,6 +216,15 @@ const sessionAttendant = createReviewSessionAttendant(
 )
 const { elapsedTime } = sessionAttendant
 
+const progressSync = createProgressSync<FlashcardReview>({
+  send: async (reviews) => {
+    const saved = await sessionAttendant.update(reviews)
+    saved.forEach(flashcardStore.changeFlashcard)
+  },
+  onFailed: (error) =>
+    toaster.bakeError(userApiErrors.REVIEW_SESSION__UPDATING_FAILED, errorResponseData(error)),
+})
+
 const reviewStore = useReviewStore(props.reviewMode.sessionType, flashcardSet)
 
 const {
@@ -226,7 +238,10 @@ const {
   noOneAvailable,
 } = storeToRefs(reviewStore)
 
-usePageHidden(pauseReview)
+usePageHidden(() => {
+  pauseReview()
+  void progressSync.flush()
+})
 
 const flashcardSetName = computed(() => flashcardSet.value?.name || '')
 
@@ -303,6 +318,7 @@ async function finishReview() {
   Log.log(LogTag.LOGIC, `Finishing review: ${props.reviewMode.sessionType}`)
   if (reviewStarting.value) await startReviewOnce()
   if (sessionFailed.value) return
+  await progressSync.flush()
   await sessionAttendant.flush({ all: true })
   Log.log(LogTag.LOGIC, `Finished review: ${props.reviewMode.sessionType}`)
 }
@@ -328,7 +344,6 @@ function pauseReview() {
 
 async function prev() {
   if (noPrevAvailable.value) return
-  await sessionAttendant.flush()
   await reviewStore.prevFlashcard()
 }
 
@@ -342,13 +357,20 @@ async function slideLeft() {
 
 async function next() {
   if (!currFlashcard.value || noOneAvailable.value) return
-  viewedFlashcardIds.value.add(currFlashcard.value.id)
-  sessionAttendant.track(currFlashcard.value.id)
-  await sessionAttendant.flush()
+  const flashcard = currFlashcard.value
+  viewedFlashcardIds.value.add(flashcard.id)
+  sessionAttendant.track(flashcard.id)
+  progressSync.enqueue({
+    flashcardId: flashcard.id,
+    reviewDate: currDay.value.chronodate,
+    fromStage: flashcard.stage,
+    toStage: flashcard.stage,
+  })
   await reviewStore.nextFlashcard()
 }
 
 async function moveBack() {
+  await progressSync.flush()
   const session = currFlashcard.value && sessionAttendant.attach([currFlashcard.value.id])
   if (!flashcardSet.value || !currFlashcard.value || !session) {
     Log.error(

@@ -127,10 +127,22 @@ class FlashcardService(
 
         verifyNoDuplicates(ids)
         verifySessionHasFlashcards(validRequest.sessionRequest, ids)
-        flashcardSet.verifyNotSuspended()
+
+        val reviewSession = reviewSessionService.getEntity(sessionId)
+        val isLightspeed = reviewSession.type == ReviewSessionType.LIGHTSPEED
+
+        if (isLightspeed) flashcardSet.verifyNotSuspended()
 
         val flashcardMap = getEntities(setId, ids).associateBy { it.id }
-        val flashcards = validRequest.items.map { moveToStage(flashcardMap.getValue(it.id), it.reviewRequest) }
+        val reviewedIds = reviewSession.flashcardIds?.toSet() ?: emptySet()
+        val flashcards = validRequest.items.map {
+            val flashcard = flashcardMap.getValue(it.id)
+            when {
+                isLightspeed -> moveToStage(flashcard, it.reviewRequest)
+                it.id in reviewedIds -> flashcard // counted once per session, as PUTs are retried
+                else -> addReview(flashcard, it.reviewRequest.toEntity())
+            }
+        }
         val session = reviewSessionService.updateReviewSession(user, setId, sessionId, validRequest.sessionRequest)
         return FlashcardSessionBulkUpdateResponse(flashcards.map { it.toDto() }, session)
     }
@@ -165,18 +177,22 @@ class FlashcardService(
     }
 
     private fun moveToStage(flashcard: Flashcard, request: ValidFlashcardReviewUpdateRequest): Flashcard {
-        val review = ReviewInfo(stage = request.fromStage, reviewDate = request.reviewDate)
+        val review = request.toEntity()
 
         if (isAlreadyApplied(flashcard, request.toStage, review)) return flashcard
 
         flashcard.stage = request.toStage
         flashcard.lastReviewDate = review.reviewDate
-        flashcard.timesReviewed += 1
 
         if (request.toStage == FlashcardStage.S1) {
             flashcard.timesAttempted += 1
         }
 
+        return addReview(flashcard, review)
+    }
+
+    private fun addReview(flashcard: Flashcard, review: ReviewInfo): Flashcard {
+        flashcard.timesReviewed += 1
         flashcard.reviewHistory = ReviewHistory((flashcard.reviewHistory.history + review).toMutableList())
         flashcard.lastUpdatedAt = ZonedDateTime.now()
 

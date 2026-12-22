@@ -3,6 +3,8 @@ package com.github.elimxim.flashcardsinspace.service
 import com.github.elimxim.flashcardsinspace.entity.Flashcard
 import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
+import com.github.elimxim.flashcardsinspace.entity.ReviewSession
+import com.github.elimxim.flashcardsinspace.entity.ReviewSessionType
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardAudioRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRepository
@@ -85,6 +87,7 @@ class FlashcardServiceTest {
 
     @BeforeEach
     fun setUp() {
+        givenSession(ReviewSessionType.LIGHTSPEED)
         every { verificationService.getVerifiedFlashcardSet(user, SET_ID) } returns flashcardSet
         every { verificationService.verifyFlashcardSet(user, SET_ID) } returns Unit
         every {
@@ -394,6 +397,59 @@ class FlashcardServiceTest {
             verifyNothingSaved()
         }
 
+        @Test
+        fun `should count an attempt when a Lightspeed answer keeps the flashcard in S1`() {
+            givenFlashcards(flashcard(10L))
+            givenUpdates(10L to FlashcardStage.S1)
+
+            val flashcard = updateBulk().flashcards.single()
+
+            assertThat(flashcard.timesAttempted).isEqualTo(1)
+            assertThat(flashcard.lastReviewDate).isEqualTo(REVIEW_DATE)
+        }
+
+        @Test
+        fun `should only add a review in other sessions`() {
+            givenSession(ReviewSessionType.QUIZ)
+            givenFlashcards(flashcard(10L))
+            givenUpdates(10L to FlashcardStage.S1)
+
+            val flashcard = updateBulk().flashcards.single()
+
+            assertThat(flashcard.timesReviewed).isEqualTo(1)
+            assertThat(flashcard.reviewHistory.history.map { it.stage to it.reviewDate })
+                .containsExactly(FlashcardStage.S1.name to REVIEW_DATE)
+            assertThat(flashcard.stage).isEqualTo(FlashcardStage.S1.name)
+            assertThat(flashcard.timesAttempted).isZero()
+            assertThat(flashcard.lastReviewDate).isNull()
+        }
+
+        @Test
+        fun `should add one review per session, even on the same day`() {
+            givenFlashcards(flashcard(10L))
+            givenUpdates(10L to FlashcardStage.S1)
+            givenSession(ReviewSessionType.QUIZ)
+            updateBulk()
+            givenSession(ReviewSessionType.QUIZ, reviewedIds = longArrayOf(10L))
+            updateBulk()
+            givenSession(ReviewSessionType.ATTEMPTED)
+
+            val flashcard = updateBulk().flashcards.single()
+
+            assertThat(flashcard.timesReviewed).isEqualTo(2)
+            assertThat(flashcard.reviewHistory.history).hasSize(2)
+        }
+
+        @Test
+        fun `should add a review in a suspended set when the stage stays`() {
+            givenSuspendedSet()
+            givenSession(ReviewSessionType.QUIZ)
+            givenFlashcards(flashcard(10L))
+            givenUpdates(10L to FlashcardStage.S1)
+
+            assertThat(updateBulk().flashcards.single().timesReviewed).isEqualTo(1)
+        }
+
         private fun updateBulk() =
             service.updateInSessionBulk(user, SET_ID, SESSION_ID, FlashcardSessionBulkUpdateRequest())
 
@@ -516,6 +572,13 @@ class FlashcardServiceTest {
 
     private fun givenFlashcard(flashcard: Flashcard) {
         every { verificationService.getVerifiedFlashcard(user, SET_ID, flashcard.id) } returns flashcard
+    }
+
+    private fun givenSession(type: ReviewSessionType, reviewedIds: LongArray? = null) {
+        every { reviewSessionService.getEntity(SESSION_ID) } returns mockk<ReviewSession> {
+            every { this@mockk.type } returns type
+            every { flashcardIds } returns reviewedIds
+        }
     }
 
     private fun givenSuspendedSet() {

@@ -5,13 +5,14 @@ import {
   SessionAttachment,
 } from '@/api/communication.ts'
 import {
+  sendFlashcardSessionBulkUpdateRequest,
   sendReviewSessionCreateRequest,
   sendReviewSessionGetRequest,
   sendReviewSessionUpdateRequest,
 } from '@/api/api-client.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
-import { FlashcardSet } from '@/model/flashcard.ts'
+import { Flashcard, FlashcardReview, FlashcardSet } from '@/model/flashcard.ts'
 import router from '@/router'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { ref, Ref } from 'vue'
@@ -51,7 +52,9 @@ export interface ReviewSessionAttendant {
 
   touch(options?: FlushOptions): ReviewSessionUpdateRequest | undefined
 
-  attach(flashcardIds: number[]): SessionAttachment | undefined
+  attach(flashcardIds: number[], metadata?: QuizMetadata): SessionAttachment | undefined
+
+  update(reviews: FlashcardReview[], metadata?: QuizMetadata): Promise<Flashcard[]>
 
   track(flashcardId: number): void
 
@@ -238,7 +241,10 @@ export function createReviewSessionAttendant(
     }
   }
 
-  function attach(flashcardIds: number[]): SessionAttachment | undefined {
+  function attach(
+    flashcardIds: number[],
+    metadata?: QuizMetadata,
+  ): SessionAttachment | undefined {
     if (finished || !sessionId.value) return undefined
     return {
       sessionId: sessionId.value,
@@ -246,8 +252,20 @@ export function createReviewSessionAttendant(
         elapsedTime: sessionElapsedTime.value,
         finished: false,
         flashcardIds: flashcardIds.map((id) => ({ id: id })),
+        metadata: toMetadataRequest(metadata),
       },
     }
+  }
+
+  async function update(reviews: FlashcardReview[], metadata?: QuizMetadata) {
+    const session = attach(reviews.map((it) => it.flashcardId), metadata)
+    if (!flashcardSet.value || !session) throw new Error('Review session is undefined')
+    const response = await sendFlashcardSessionBulkUpdateRequest(
+      flashcardSet.value.id,
+      reviews,
+      session,
+    )
+    return response.data.flashcards
   }
 
   function track(flashcardId: number) {
@@ -279,6 +297,7 @@ export function createReviewSessionAttendant(
     flush,
     touch,
     attach,
+    update,
     track,
     freeze,
     unfreeze,

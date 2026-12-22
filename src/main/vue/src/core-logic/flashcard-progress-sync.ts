@@ -1,41 +1,30 @@
 import { readonly, Ref, ref } from 'vue'
-import type { Flashcard, FlashcardReview, FlashcardSet } from '@/model/flashcard.ts'
-import { sendFlashcardSessionBulkUpdateRequest } from '@/api/api-client.ts'
-import type { SessionAttachment } from '@/api/communication.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 
-export interface FlashcardProgressSyncOptions {
-  attachSession: (flashcardIds: number[]) => SessionAttachment | undefined
+export interface ProgressSyncOptions<T> {
+  send: (batch: T[]) => Promise<void>
+  onFailed?: (error: unknown, batch: T[]) => void
   intervalMs?: number
   maxBatchSize?: number
-  onSaved?: (flashcards: Flashcard[]) => void
-  onFailed?: (error: unknown, reviews: FlashcardReview[]) => void
 }
 
-export interface FlashcardProgressSync {
+export interface ProgressSync<T> {
   readonly pendingCount: Readonly<Ref<number>>
   readonly failedCount: Readonly<Ref<number>>
 
-  enqueue(review: FlashcardReview): void
+  enqueue(item: T): void
 
   flush(): Promise<boolean>
 }
 
-export function createFlashcardProgressSync(
-  flashcardSet: Ref<FlashcardSet | undefined>,
-  options: FlashcardProgressSyncOptions,
-): FlashcardProgressSync {
-  const {
-    intervalMs = 2_000,
-    maxBatchSize = 10,
-    attachSession,
-    onSaved = () => {},
-    onFailed = () => {},
-  } = options
+export function createProgressSync<T extends { flashcardId: number }>(
+  options: ProgressSyncOptions<T>,
+): ProgressSync<T> {
+  const { send, onFailed = () => {}, intervalMs = 2_000, maxBatchSize = 10 } = options
 
-  const queue = new Map<number, FlashcardReview>()
+  const queue = new Map<number, T>()
 
-  let inFlight: FlashcardReview[] = []
+  let inFlight: T[] = []
 
   const pendingCount = ref(0)
   const failedCount = ref(0)
@@ -45,8 +34,8 @@ export function createFlashcardProgressSync(
   let sending: Promise<void> | undefined
   let flushing: Promise<boolean> | undefined
 
-  function enqueue(review: FlashcardReview) {
-    queue.set(review.flashcardId, review)
+  function enqueue(item: T) {
+    queue.set(item.flashcardId, item)
     countPending()
     if (queue.size >= maxBatchSize) {
       Log.log(
@@ -104,73 +93,51 @@ export function createFlashcardProgressSync(
 
   function sendBatch(): Promise<void> {
     if (!sending) {
-      sending = send().finally(() => {
+      sending = sendNext().finally(() => {
         sending = undefined
       })
     }
     return sending
   }
 
-  async function send() {
+  async function sendNext() {
     if (queue.size === 0) return
 
     const batch = [...queue.values()].slice(0, maxBatchSize)
-    batch.forEach((review) => queue.delete(review.flashcardId))
+    batch.forEach((it) => queue.delete(it.flashcardId))
     inFlight = batch
-    countPending()
-
-    const set = flashcardSet.value
-    if (!set) {
-      fail(batch, new Error('FlashcardSet is undefined'))
-      return
-    }
-
-    const startedAt = performance.now()
-    let saved: Flashcard[]
-    try {
-      const session = attachSession(batch.map((review) => review.flashcardId))
-
-      if (!session) {
-        fail(batch, Error('Review session is undefined'))
-        return
-      }
-
-      Log.log(
-        LogTag.LOGIC,
-        `Progress sync: sending ${describe(batch)} with session ${session.sessionId}, ${queue.size} left waiting`,
-      )
-      const response = await sendFlashcardSessionBulkUpdateRequest(set.id, batch, session)
-      saved = response.data.flashcards
-    } catch (error) {
-      fail(batch, error)
-      return
-    }
-    inFlight = []
     countPending()
     Log.log(
       LogTag.LOGIC,
-      `Progress sync: saved ${batch.length} flashcards in ${Math.round(performance.now() - startedAt)}ms`,
+      `Progress sync: sending ${describe(batch)}, ${queue.size} left waiting`,
     )
-    notify(() => onSaved(saved))
-  }
 
-  function fail(batch: FlashcardReview[], error: unknown) {
-    inFlight = []
-    countPending()
-    failedCount.value += batch.length
-    Log.error(
-      LogTag.LOGIC,
-      `Progress sync: failed to save ${describe(batch)}, ${failedCount.value} failed so far`,
-      error,
-    )
-    notify(() => onFailed(error, batch))
-  }
-
-  function notify(callback: () => void) {
+    const startedAt = performance.now()
     try {
-      callback()
+      await send(batch)
+      Log.log(
+        LogTag.LOGIC,
+        `Progress sync: saved ${batch.length} flashcards in ${Math.round(performance.now() - startedAt)}ms`,
+      )
     } catch (error) {
-      Log.error(LogTag.LOGIC, 'Progress sync: a callback failed', error)
+      failedCount.value += batch.length
+      Log.error(
+        LogTag.LOGIC,
+        `Progress sync: failed to save ${describe(batch)}, ${failedCount.value} failed so far`,
+        error,
+      )
+      reportFailure(error, batch)
+    } finally {
+      inFlight = []
+      countPending()
+    }
+  }
+
+  function reportFailure(error: unknown, batch: T[]) {
+    try {
+      onFailed(error, batch)
+    } catch (callbackError) {
+      Log.error(LogTag.LOGIC, 'Progress sync: a callback failed', callbackError)
     }
   }
 
@@ -189,11 +156,11 @@ export function createFlashcardProgressSync(
 
   function countPending() {
     const ids = new Set(queue.keys())
-    inFlight.forEach((review) => ids.add(review.flashcardId))
+    inFlight.forEach((it) => ids.add(it.flashcardId))
     pendingCount.value = ids.size
   }
 
-  function describe(batch: FlashcardReview[]) {
+  function describe(batch: T[]) {
     return `${batch.length} flashcards [${batch.map((it) => it.flashcardId).join(', ')}]`
   }
 

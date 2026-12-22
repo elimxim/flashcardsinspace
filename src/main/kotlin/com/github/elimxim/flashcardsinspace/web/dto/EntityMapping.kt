@@ -3,6 +3,7 @@ package com.github.elimxim.flashcardsinspace.web.dto
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchOrder
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchOrderField
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchSettings
+import com.github.elimxim.flashcardsinspace.entity.ReviewInfo
 import com.github.elimxim.flashcardsinspace.entity.SortDirection
 import com.github.elimxim.flashcardsinspace.entity.UserTaskSchedule
 
@@ -22,4 +23,9 @@ fun FlashcardsLaunchSettingsDto.toEntity() = FlashcardsLaunchSettings(
             else -> order.direction ?: SortDirection.ASC
         },
     ),
+)
+
+fun ValidFlashcardReviewUpdateRequest.toEntity() = ReviewInfo(
+    stage = fromStage,
+    reviewDate = reviewDate,
 )

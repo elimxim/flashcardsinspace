@@ -113,7 +113,7 @@ import { routeNames } from '@/router'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { loadSelectedSetIdFromCookies } from '@/utils/cookies.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { Flashcard, FlashcardSet } from '@/model/flashcard.ts'
+import { Flashcard, FlashcardReview, FlashcardSet } from '@/model/flashcard.ts'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
 import { sendChronoBulkUpdateRequest } from '@/api/api-client.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
@@ -130,7 +130,7 @@ import { UXConfig } from '@/utils/ux-config.ts'
 import { useRunOnce } from '@/utils/run-once.ts'
 import { Chronoday } from '@/model/chrono.ts'
 import { createReviewSessionAttendant } from '@/core-logic/review-session-attendant.ts'
-import { createFlashcardProgressSync } from '@/core-logic/flashcard-progress-sync.ts'
+import { createProgressSync } from '@/core-logic/flashcard-progress-sync.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 import LightspeedSummary from '@/components/review/summary/LightspeedSummary.vue'
 
@@ -164,9 +164,8 @@ const sessionAttendant = createReviewSessionAttendant(
 )
 const { elapsedTime } = sessionAttendant
 
-const progressSync = createFlashcardProgressSync(flashcardSet, {
-  attachSession: (flashcardIds) => sessionAttendant.attach(flashcardIds),
-  onSaved: handleProgressSaved,
+const progressSync = createProgressSync<FlashcardReview>({
+  send: saveReviews,
   onFailed: (error) =>
     toaster.bakeError(userApiErrors.FLASHCARD__PROGRESSION_FAILED, errorResponseData(error)),
 })
@@ -188,7 +187,6 @@ const { runOnce: finishReviewOnce } = useRunOnce(finishReview)
 
 usePageHidden(() => {
   pauseReview()
-  // timers freeze in a hidden tab, and a phone may kill it before the user returns
   void progressSync.flush()
 })
 
@@ -314,7 +312,8 @@ async function getNextOrRequestFinish() {
   }
 }
 
-function handleProgressSaved(saved: Flashcard[]) {
+async function saveReviews(reviews: FlashcardReview[]) {
+  const saved = await sessionAttendant.update(reviews)
   saved.forEach((flashcard) => {
     flashcardStore.changeFlashcard(flashcard)
     sessionAttendant.track(flashcard.id)
