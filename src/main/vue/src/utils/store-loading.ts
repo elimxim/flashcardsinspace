@@ -150,6 +150,7 @@ export async function loadStoresForFlashcardSet(
   const audioStore = useAudioStore()
   const pictureStore = usePictureStore()
   const launchedFlashcardsStore = useLaunchedFlashcardsStore()
+  const launchScheduleStore = useLaunchScheduleStore()
 
   const currSetId = flashcardStore.flashcardSet?.id
   if (flashcardStore.loaded && flashcardSet.id === currSetId && !forced) {
@@ -162,6 +163,7 @@ export async function loadStoresForFlashcardSet(
   audioStore.$reset()
   pictureStore.$reset()
   launchedFlashcardsStore.$reset()
+  launchScheduleStore.$reset()
 
   launchedFlashcardsStore.loadState(flashcardSet.id)
 
@@ -197,6 +199,7 @@ export async function loadStoresForFlashcardSet(
 export async function loadStoresForCurrFlashcardSet(forced: boolean = false): Promise<boolean> {
   const flashcardStore = useFlashcardStore()
   const launchedFlashcardsStore = useLaunchedFlashcardsStore()
+  const launchScheduleStore = useLaunchScheduleStore()
 
   const currFlashcardSet = getCurrFlashcardSet()
   Log.log(LogTag.STORE, `Current FlashcardSet.id=${currFlashcardSet?.id}`)
@@ -205,6 +208,7 @@ export async function loadStoresForCurrFlashcardSet(forced: boolean = false): Pr
   } else {
     flashcardStore.$reset()
     launchedFlashcardsStore.$reset()
+    launchScheduleStore.$reset()
     return true
   }
 }
@@ -230,6 +234,12 @@ export async function loadStoresForFlashcardSetId(
 
 export async function loadLaunchScheduleStore(setId: number): Promise<boolean> {
   const toaster = useSpaceToaster()
+  const launchScheduleStore = useLaunchScheduleStore()
+
+  launchScheduleStore.startLoading(setId)
+  // the set can be switched while the requests are on their way
+  const switched = () => launchScheduleStore.setId !== setId
+
   try {
     const [tasks, limits] = await Promise.all([
       sendUserTasksGetRequest(setId),
@@ -237,7 +247,8 @@ export async function loadLaunchScheduleStore(setId: number): Promise<boolean> {
     ])
     const task = tasks.data.find((it) => it.type === UserTaskType.FLASHCARDS_LAUNCH)
     const state = task ? (await sendUserTaskStateGetRequest(setId, task.id)).data : undefined
-    useLaunchScheduleStore().loadState(setId, task, state, limits.data.FLASHCARDS_LAUNCH)
+    if (switched()) return false
+    launchScheduleStore.loadState(setId, task, state, limits.data.FLASHCARDS_LAUNCH)
     return true
   } catch (error) {
     Log.error(
@@ -245,6 +256,7 @@ export async function loadLaunchScheduleStore(setId: number): Promise<boolean> {
       `Failed to load launch-schedule store for FlashcardSet.id=${setId}`,
       error,
     )
+    if (switched()) return false
     toaster.bakeError(userApiErrors.LAUNCH_SCHEDULE__LOADING_FAILED, errorResponseData(error))
     return false
   }

@@ -19,6 +19,10 @@ export const useLaunchScheduleStore = defineStore('launch-schedule', () => {
   const limits = ref<UserTaskLimits>(DEFAULT_LIMITS)
   const loaded = ref(false)
 
+  function startLoading(newSetId: number) {
+    setId.value = newSetId
+  }
+
   function loadState(
     newSetId: number,
     newTask: FlashcardsLaunchTask | undefined,
@@ -56,6 +60,7 @@ export const useLaunchScheduleStore = defineStore('launch-schedule', () => {
     state,
     limits,
     loaded,
+    startLoading,
     loadState,
     changeTask,
     removeTask,
