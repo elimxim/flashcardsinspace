@@ -43,6 +43,7 @@
         :ring-size="240"
         :track-color="reviewMode.isOuterSpace() ? 'rgb(28,20,57)' : '#f1f5f9'"
       />
+      <ReviewUnavailable v-else-if="sessionFailed" :outer-space="reviewMode.isOuterSpace()" />
       <template v-else-if="!loadingStarted">
         <div
           :class="[
@@ -139,6 +140,7 @@
 import ControlBar from '@/components/ControlBar.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import Progressbar from '@/components/common/Progressbar.vue'
+import ReviewUnavailable from '@/components/review/ReviewUnavailable.vue'
 import SpaceDeck from '@/components/SpaceDeck.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
@@ -231,6 +233,7 @@ const flashcardSetName = computed(() => flashcardSet.value?.name || '')
 const spaceDeck = ref<InstanceType<typeof SpaceDeck>>()
 
 const exitRequested = ref(false)
+const sessionFailed = ref(false)
 const summaryVisible = computed(() => noOneAvailable.value || exitRequested.value)
 
 // the flashcards can also run out outside the page's own steps (the last one removed in the deck)
@@ -244,6 +247,7 @@ async function startReview() {
   Log.log(LogTag.LOGIC, `Starting review: ${props.reviewMode.sessionType}`)
   try {
     startLoading()
+    sessionFailed.value = false
     reviewStore.$reset()
     viewedFlashcardIds.value = new Set()
     if (!flashcardStore.loaded) {
@@ -271,6 +275,10 @@ async function startReview() {
           ? { selectedFlashcardIds: reviewQueue.value.remainingFlashcards().map((f) => f.id) }
           : undefined,
       })
+      if (!sessionAttendant.sessionId.value) {
+        sessionFailed.value = true
+        return
+      }
       await reviewStore.nextFlashcard()
       Log.log(LogTag.LOGIC, `Flashcards TOTAL: ${flashcardsTotal.value}`)
     }
@@ -281,6 +289,7 @@ async function startReview() {
 }
 
 async function continueReview() {
+  if (sessionFailed.value) return
   if (exitRequested.value) {
     exitRequested.value = false
     sessionAttendant.unfreeze()
@@ -293,6 +302,7 @@ async function continueReview() {
 async function finishReview() {
   Log.log(LogTag.LOGIC, `Finishing review: ${props.reviewMode.sessionType}`)
   if (reviewStarting.value) await startReviewOnce()
+  if (sessionFailed.value) return
   await sessionAttendant.flush({ all: true })
   Log.log(LogTag.LOGIC, `Finished review: ${props.reviewMode.sessionType}`)
 }
@@ -339,21 +349,25 @@ async function next() {
 }
 
 async function moveBack() {
-  if (!flashcardSet.value || !currFlashcard.value) {
+  const session = currFlashcard.value && sessionAttendant.attach([currFlashcard.value.id])
+  if (!flashcardSet.value || !currFlashcard.value || !session) {
     Log.error(
       LogTag.LOGIC,
       `moveBack is impossible:`,
       `FlashcardSet.id=${flashcardSet.value?.id ?? 'undefined'}`,
       `current Flashcard.id=${currFlashcard.value?.id ?? 'undefined'}`,
+      `ReviewSession.id=${sessionAttendant.sessionId.value ?? 'undefined'}`,
     )
     return
   }
   const success = await moveFlashcardBack(
     flashcardSet.value.id,
-    currFlashcard.value,
+    currFlashcard.value.id,
     currDay.value.chronodate,
+    session,
   )
     .then((flashcard) => {
+      sessionAttendant.track(flashcard.id)
       currFlashcard.value = flashcard
       return true
     })

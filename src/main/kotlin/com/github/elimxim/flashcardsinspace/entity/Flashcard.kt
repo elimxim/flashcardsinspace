@@ -27,6 +27,9 @@ open class Flashcard(
     @Column(nullable = false)
     open var timesReviewed: Int,
 
+    @Column(nullable = false)
+    open var timesAttempted: Int = 0,
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = true)
     open var reviewHistory: ReviewHistory = ReviewHistory(),
@@ -66,6 +69,7 @@ data class ReviewHistory(
 )
 
 data class ReviewInfo(
+    /** The stage the flashcard was reviewed at, not the one it moved to */
     val stage: FlashcardStage,
     @field:JsonFormat(pattern = "yyyy-MM-dd")
     val reviewDate: LocalDate

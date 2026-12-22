@@ -1,6 +1,5 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkUpdateRequest
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator
 import jakarta.validation.ConstraintValidatorContext
@@ -93,83 +92,6 @@ class TimezoneValidator : ConstraintValidator<ValidTimezone, String> {
 }
 
 @Target(
-    AnnotationTarget.FIELD,
-    AnnotationTarget.PROPERTY_GETTER,
-    AnnotationTarget.VALUE_PARAMETER
-)
-@Retention(AnnotationRetention.RUNTIME)
-@Constraint(validatedBy = [MetadataValidator::class])
-annotation class ValidMetadata(
-    val message: String = "{jakarta.validation.constraints.metadata.invalid.message}",
-    val groups: Array<KClass<*>> = [],
-    val payload: Array<KClass<out Payload>> = [],
-)
-
-class MetadataValidator : ConstraintValidator<ValidMetadata, Map<String, Any>> {
-    private val keyPattern = Regex("^[A-Za-z0-9]+$")
-    private val stringPattern = Regex("^[A-Za-z0-9 _\\[,\\]-]+$")
-
-    override fun isValid(value: Map<String, Any>?, context: ConstraintValidatorContext?): Boolean {
-        if (value == null) return true
-        return value.all { (key, v) -> keyPattern.matches(key) && isValidValue(v) }
-    }
-
-    private fun isValidValue(value: Any?): Boolean {
-        return when (value) {
-            null -> true
-            is String -> stringPattern.matches(value)
-            is Number -> true
-            is Boolean -> true
-            is List<*> -> value.all { isValidValue(it) }
-            is Map<*, *> -> value.all { (k, v) ->
-                k is String && keyPattern.matches(k) && isValidValue(v)
-            }
-            else -> false
-        }
-    }
-}
-
-// FIXME: does more than a format check: a session request inside an item and duplicate ids
-//  don't stop the request from converting to a valid one, so they belong in the service layer
-@Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.RUNTIME)
-@Constraint(validatedBy = [FlashcardBulkUpdateValidator::class])
-annotation class ValidFlashcardBulkUpdate(
-    val message: String = "{jakarta.validation.constraints.flashcardBulkUpdate.invalid.message}",
-    val groups: Array<KClass<*>> = [],
-    val payload: Array<KClass<out Payload>> = [],
-)
-
-class FlashcardBulkUpdateValidator : ConstraintValidator<ValidFlashcardBulkUpdate, FlashcardBulkUpdateRequest> {
-    override fun isValid(value: FlashcardBulkUpdateRequest?, context: ConstraintValidatorContext): Boolean {
-        val items = value?.requests ?: return true
-        context.disableDefaultConstraintViolation()
-        var valid = true
-
-        if (items.any { it.flashcard?.sessionRequest != null }) {
-            context.addViolation(
-                "{jakarta.validation.constraints.flashcardBulkUpdate.sessionRequest.message}",
-                "sessionRequest",
-            )
-            valid = false
-        }
-
-        if (items.map { it.id }.toSet().size != items.size) {
-            context.addViolation("{jakarta.validation.constraints.flashcardBulkUpdate.duplicateId.message}", "id")
-            valid = false
-        }
-
-        return valid
-    }
-}
-
-private fun ConstraintValidatorContext.addViolation(template: String, field: String) {
-    buildConstraintViolationWithTemplate(template)
-        .addPropertyNode(field)
-        .addConstraintViolation()
-}
-
-@Target(
     AnnotationTarget.TYPE,
     AnnotationTarget.FIELD,
     AnnotationTarget.PROPERTY_GETTER,
@@ -194,7 +116,8 @@ class ScheduleTimeValidator : ConstraintValidator<ValidScheduleTime, String> {
 @Target(
     AnnotationTarget.FIELD,
     AnnotationTarget.PROPERTY_GETTER,
-    AnnotationTarget.VALUE_PARAMETER
+    AnnotationTarget.VALUE_PARAMETER,
+    AnnotationTarget.TYPE,
 )
 @Retention(AnnotationRetention.RUNTIME)
 @Constraint(validatedBy = [EnumValidator::class])

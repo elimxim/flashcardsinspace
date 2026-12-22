@@ -1,6 +1,7 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkRemovalRequest
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardId
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
@@ -66,6 +67,6 @@ class FlashcardBulkRemovalRequestValidatorTest {
     }
 
     private fun request(vararg ids: String) = FlashcardBulkRemovalRequest(
-        ids = ids.map { FlashcardBulkRemovalRequest.FlashcardId(it) }
+        ids = ids.map { FlashcardId(it) }
     )
 }

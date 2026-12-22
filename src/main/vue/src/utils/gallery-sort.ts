@@ -1,5 +1,5 @@
 import { type Flashcard } from '@/model/flashcard.ts'
-import { type Stage, learningStages } from '@/core-logic/stage-logic.ts'
+import { type Stage, } from '@/core-logic/stage-logic.ts'
 import { toUtcDay } from '@/utils/utils.ts'
 
 export type GallerySortKey =
@@ -76,11 +76,6 @@ export interface GallerySortBadge {
   text: string
 }
 
-export function countAttempts(flashcard: Flashcard): number {
-  return flashcard.reviewHistory.history.filter((info) => info.stage === learningStages.S1.name)
-    .length
-}
-
 function createCollator(locale: string | undefined): Intl.Collator {
   try {
     return new Intl.Collator(locale, { sensitivity: 'base', numeric: true })
@@ -101,7 +96,7 @@ function sortValue(flashcard: Flashcard, key: GallerySortKey): string | number |
     case 'timesReviewed':
       return flashcard.timesReviewed
     case 'timesAttempted':
-      return countAttempts(flashcard)
+      return flashcard.timesAttempted
     case 'created':
       return flashcard.id
     case 'lastReviewed':
@@ -209,7 +204,7 @@ export function gallerySortBadge(
     case 'timesReviewed':
       return { icon, text: String(flashcard.timesReviewed) }
     case 'timesAttempted':
-      return { icon, text: String(countAttempts(flashcard)) }
+      return { icon, text: String(flashcard.timesAttempted) }
     case 'created':
       return { icon, text: formatDateAge(flashcard.creationDate, today) }
     case 'lastReviewed':

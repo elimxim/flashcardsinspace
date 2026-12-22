@@ -33,6 +33,7 @@ import ModalWindowOffer from '@/components/common/ModalWindowOffer.vue'
 import ModalWindow, { type ModalSize } from '@/components/common/ModalWindow.vue'
 import { computed, onUnmounted, onMounted, ref, watch } from 'vue'
 import { UXConfig } from '@/utils/ux-config.ts'
+import { isTextField } from '@/utils/text-field.ts'
 
 const props = withDefaults(
   defineProps<{
@@ -122,7 +123,7 @@ function handleKeydown(event: KeyboardEvent) {
       event.stopPropagation()
       pressEnter()
     }
-  } else if (event.key === 'Delete') {
+  } else if (event.key === 'Delete' && !isTextField(event.target)) {
     event.preventDefault()
     event.stopPropagation()
     holdDelete(event)
@@ -130,13 +131,7 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 function handleKeyUp(event: KeyboardEvent) {
-  if (!props.visible) return
-
-  if (event.key === 'Delete') {
-    event.preventDefault()
-    event.stopPropagation()
-    releaseDelete()
-  }
+  if (event.key === 'Delete') releaseDelete()
 }
 </script>
 

@@ -1,7 +1,6 @@
 package com.github.elimxim.flashcardsinspace.web.dto
 
 import com.fasterxml.jackson.annotation.JsonFormat
-import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonUnwrapped
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchOrderField
 import com.github.elimxim.flashcardsinspace.entity.SCHEDULE_TIME_PATTERN
@@ -49,17 +48,17 @@ data class FlashcardDto(
     val backSide: String? = null,
     val stage: String,
     val timesReviewed: Int,
+    val timesAttempted: Int,
     val reviewHistory: ReviewHistoryDto,
     val creationDate: LocalDate,
     val lastReviewDate: LocalDate?,
     val lastUpdatedAt: ZonedDateTime?,
 )
 
-data class FlashcardUpdateResponse(
+data class FlashcardSessionUpdateResponse(
     @field:JsonUnwrapped
     val flashcard: FlashcardDto,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL)
-    val session: ReviewSessionDto? = null,
+    val session: ReviewSessionDto,
 )
 
 data class FlashcardAudioDto(
@@ -113,8 +112,24 @@ data class ReviewSessionDto(
     val startedAt: ZonedDateTime,
     val finishedAt: ZonedDateTime?,
     val lastUpdatedAt: ZonedDateTime?,
-    val metadata: Map<String, Any>?,
+    val metadata: ReviewSessionMetadataDto?,
 )
+
+sealed interface ReviewSessionMetadataDto
+
+data class QuizMetadataDto(
+    val stages: Set<String>,
+    val round: Int,
+    val nextRoundFlashcardIds: Set<Long>,
+    val currRoundFlashcardIds: Set<Long>,
+    val overallCorrectCount: Int,
+    val overallIncorrectCount: Int,
+    val elapsedTotalTime: Long,
+) : ReviewSessionMetadataDto
+
+data class SelectedMetadataDto(
+    val selectedFlashcardIds: Set<Long>,
+) : ReviewSessionMetadataDto
 
 data class FlashcardAudioMetadataDto(
     val audioId: Long,

@@ -7,12 +7,20 @@ export interface ReviewInfo {
   reviewDate: string // "yyyy-MM-dd"
 }
 
+export interface FlashcardReview {
+  flashcardId: number
+  reviewDate: string // "yyyy-MM-dd"
+  fromStage: string
+  toStage: string
+}
+
 export interface Flashcard {
   id: number
   frontSide?: string | undefined
   backSide?: string | undefined
   stage: string
   timesReviewed: number
+  timesAttempted: number
   reviewHistory: ReviewHistory
   creationDate: string // "yyyy-MM-dd"
   lastReviewDate?: string | undefined // "yyyy-MM-dd"

@@ -217,6 +217,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  cancelHold()
   document.removeEventListener('mouseup', handleGlobalMouseUp)
 })
 

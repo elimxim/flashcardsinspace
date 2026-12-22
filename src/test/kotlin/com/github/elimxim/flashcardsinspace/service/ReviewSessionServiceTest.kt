@@ -9,7 +9,11 @@ import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.ReviewSessionRepository
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionCreateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.SelectedMetadataDto
+import com.github.elimxim.flashcardsinspace.web.dto.ValidQuizMetadata
 import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionCreateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionMetadata
+import com.github.elimxim.flashcardsinspace.web.dto.ValidSelectedMetadata
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
@@ -60,19 +64,19 @@ class ReviewSessionServiceTest {
 
         @Test
         fun `should keep the selected flashcards in the session`() {
-            givenRequest(mapOf("selectedFlashcardIds" to listOf(12, 10)))
+            givenRequest(ValidSelectedMetadata(setOf(12L, 10L)))
 
             val response = service.createReviewSession(user, SET_ID, ReviewSessionCreateRequest())
 
             val metadata = savedSession.captured.metadata
             assertThat(metadata).isInstanceOf(SelectedMetadata::class.java)
             assertThat((metadata as SelectedMetadata).selectedFlashcardIds).containsExactlyInAnyOrder(10L, 12L)
-            assertThat(response.metadata).containsEntry("selectedFlashcardIds", setOf(12L, 10L))
+            assertThat(response.metadata).isEqualTo(SelectedMetadataDto(setOf(12L, 10L)))
         }
 
         @Test
         fun `should reject flashcards from another set`() {
-            givenRequest(mapOf("selectedFlashcardIds" to listOf(10, 99)))
+            givenRequest(ValidSelectedMetadata(setOf(10L, 99L)))
 
             val exception = assertThrows<HttpBadRequestException> {
                 service.createReviewSession(user, SET_ID, ReviewSessionCreateRequest())
@@ -84,7 +88,7 @@ class ReviewSessionServiceTest {
 
         @Test
         fun `should reject a session without flashcards`() {
-            givenRequest(emptyMap())
+            givenRequest(null)
 
             val exception = assertThrows<HttpBadRequestException> {
                 service.createReviewSession(user, SET_ID, ReviewSessionCreateRequest())
@@ -93,9 +97,21 @@ class ReviewSessionServiceTest {
             assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.SFI400)
             verify(exactly = 0) { reviewSessionRepository.save(any()) }
         }
+
+        @Test
+        fun `should reject metadata of another session type`() {
+            givenRequest(ValidQuizMetadata())
+
+            val exception = assertThrows<HttpBadRequestException> {
+                service.createReviewSession(user, SET_ID, ReviewSessionCreateRequest())
+            }
+
+            assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.SMM400)
+            verify(exactly = 0) { reviewSessionRepository.save(any()) }
+        }
     }
 
-    private fun givenRequest(metadata: Map<String, Any>) {
+    private fun givenRequest(metadata: ValidReviewSessionMetadata?) {
         every { requestValidator.validate(any<ReviewSessionCreateRequest>(), ReviewSessionCreateRequest::toValid) } returns
             ValidReviewSessionCreateRequest(
                 type = ReviewSessionType.SELECTED,

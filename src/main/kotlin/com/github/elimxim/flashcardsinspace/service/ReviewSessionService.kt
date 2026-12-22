@@ -47,12 +47,22 @@ class ReviewSessionService(
 
     @Transactional
     fun updateReviewSession(user: User, setId: Long, id: Long, request: ReviewSessionUpdateRequest): ReviewSessionDto {
+        val validRequest = requestValidator.validate(request, ReviewSessionUpdateRequest::toValid)
+        return updateReviewSession(user, setId, id, validRequest)
+    }
+
+    @Transactional
+    fun updateReviewSession(
+        user: User,
+        setId: Long,
+        id: Long,
+        validRequest: ValidReviewSessionUpdateRequest,
+    ): ReviewSessionDto {
         log.info("Updating review session $id for set $setId")
         user.checkVerified()
         val session = getEntity(id)
         session.flashcardSet.verifyUserHasAccess(user)
 
-        val validRequest = requestValidator.validate(request, ReviewSessionUpdateRequest::toValid)
         val changed = mergeReviewSession(session, validRequest)
         if (changed) {
             session.lastUpdatedAt = ZonedDateTime.now()

@@ -32,33 +32,48 @@ fun FlashcardCreationRequest.toValid() = ValidFlashcardCreationRequest(
     creationDate = LocalDate.parse(creationDate!!, DateTimeFormatter.ISO_LOCAL_DATE),
 )
 
-fun FlashcardUpdateRequest.toValid() = ValidFlashcardUpdateRequest(
+fun FlashcardContentUpdateRequest.toValid() = ValidFlashcardContentUpdateRequest(
     frontSide = frontSide,
     backSide = backSide,
-    stage = stage?.let { FlashcardStage.valueOf(it) },
-    timesReviewed = timesReviewed?.toInt(),
-    reviewHistory = reviewHistory?.let {
-        ValidFlashcardUpdateRequest.ReviewHistory(
-            history = it.history.map { info ->
-                ValidFlashcardUpdateRequest.ReviewInfo(
-                    stage = FlashcardStage.valueOf(info.stage!!),
-                    reviewDate = LocalDate.parse(info.reviewDate!!, DateTimeFormatter.ISO_LOCAL_DATE),
-                )
-            }
-        )
-    },
-    lastReviewDate = lastReviewDate?.let { LocalDate.parse(it, DateTimeFormatter.ISO_LOCAL_DATE) },
-    sessionRequest = sessionRequest?.toValid()
+)
+
+fun FlashcardReviewUpdateRequest.toValid() = ValidFlashcardReviewUpdateRequest(
+    reviewDate = LocalDate.parse(reviewDate!!, DateTimeFormatter.ISO_LOCAL_DATE),
+    fromStage = FlashcardStage.valueOf(fromStage!!),
+    toStage = FlashcardStage.valueOf(toStage!!),
+)
+
+fun FlashcardSessionUpdateRequest.toValid() = ValidFlashcardSessionUpdateRequest(
+    reviewRequest = reviewRequest!!.toValid(),
+    sessionRequest = sessionRequest!!.toValid(),
 )
 
 fun FlashcardBulkCreationRequest.toValid() = ValidFlashcardBulkCreationRequest(
     requests = requests!!.map { it.toValid() },
 )
 
-fun FlashcardBulkUpdateRequest.toValid() = ValidFlashcardBulkUpdateRequest(
-    requests = requests!!.map {
-        ValidFlashcardBulkUpdateRequest.Item(id = it.id!!.toLong(), flashcard = it.flashcard!!.toValid())
+fun FlashcardContentBulkUpdateRequest.toValid() = ValidFlashcardContentBulkUpdateRequest(
+    items = items!!.map {
+        ValidFlashcardContentBulkUpdateRequest.Item(
+            id = it.id!!.toLong(),
+            contentRequest = it.contentRequest!!.toValid(),
+        )
     },
+)
+
+fun FlashcardSessionBulkUpdateRequest.toValid() = ValidFlashcardSessionBulkUpdateRequest(
+    items = items!!.map {
+        ValidFlashcardSessionBulkUpdateRequest.Item(
+            id = it.id!!.toLong(),
+            reviewRequest = it.reviewRequest!!.toValid(),
+        )
+    },
+    sessionRequest = sessionRequest!!.toValid(),
+)
+
+fun FlashcardMoveBackRequest.toValid() = ValidFlashcardMoveBackRequest(
+    ids = ids!!.map { it.id!!.toLong() }.distinct(),
+    reviewDate = LocalDate.parse(reviewDate!!, DateTimeFormatter.ISO_LOCAL_DATE),
 )
 
 fun FlashcardBulkRemovalRequest.toValid() = ValidFlashcardBulkRemovalRequest(
@@ -98,15 +113,32 @@ fun UserUpdateRequest.toValid() = ValidUserUpdateRequest(
 fun ReviewSessionCreateRequest.toValid() = ValidReviewSessionCreateRequest(
     type = ReviewSessionType.valueOf(type!!),
     chronodayId = chronodayId!!.toLong(),
-    metadata = metadata ?: emptyMap(),
+    metadata = metadata?.toValid(),
 )
 
 fun ReviewSessionUpdateRequest.toValid() = ValidReviewSessionUpdateRequest(
     elapsedTime = elapsedTime!!.toLong(),
     flashcardIds = flashcardIds?.map { it.id!!.toLong() }?.toSet() ?: emptySet(),
     finished = finished?.toBoolean() ?: false,
-    metadata = metadata ?: emptyMap(),
+    metadata = metadata?.toValid(),
 )
+
+fun ReviewSessionMetadataRequest.toValid(): ValidReviewSessionMetadata = when (this) {
+    is QuizMetadataRequest -> ValidQuizMetadata(
+        stages = stages.orEmpty().toSet(),
+        currRoundFlashcardIds = currRoundFlashcardIds.toIds(),
+        nextRoundFlashcardIds = nextRoundFlashcardIds.toIds(),
+        overallCorrectCount = overallCorrectCount?.toInt(),
+        overallIncorrectCount = overallIncorrectCount?.toInt(),
+        elapsedTotalTime = elapsedTotalTime?.toLong(),
+    )
+
+    is SelectedMetadataRequest -> ValidSelectedMetadata(
+        selectedFlashcardIds = selectedFlashcardIds.toIds(),
+    )
+}
+
+private fun List<String>?.toIds(): Set<Long> = orEmpty().map { it.toLong() }.toSet()
 
 fun VerificationIntentRequest.toValid() = ValidVerificationIntentRequest(
     email = email!!,

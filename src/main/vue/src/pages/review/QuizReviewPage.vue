@@ -25,6 +25,7 @@
     </ControlBar>
     <div class="review-layout">
       <KineticRingSpinner v-if="resolvedLoading" :ring-size="240" />
+      <ReviewUnavailable v-else-if="sessionFailed" />
       <template v-else-if="!loadingStarted">
         <div class="review-progressbar">
           <Progressbar :progress="progress" height="16px" glide />
@@ -99,6 +100,7 @@
 import ControlBar from '@/components/ControlBar.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import Progressbar from '@/components/common/Progressbar.vue'
+import ReviewUnavailable from '@/components/review/ReviewUnavailable.vue'
 import SpaceDeck from '@/components/SpaceDeck.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
@@ -191,6 +193,7 @@ const flashcardSetName = computed(() => flashcardSet.value?.name || '')
 const spaceDeck = ref<InstanceType<typeof SpaceDeck>>()
 
 const exitRequested = ref(false)
+const sessionFailed = ref(false)
 const summaryVisible = computed(() => noOneAvailable.value || exitRequested.value)
 
 // the flashcards can also run out outside the page's own steps (the last one removed in the deck)
@@ -208,6 +211,7 @@ async function startReview() {
   Log.log(LogTag.LOGIC, `Starting review: ${ReviewSessionType.QUIZ}`)
   try {
     startLoading()
+    sessionFailed.value = false
     reviewStore.$reset()
     if (!flashcardStore.loaded) {
       Log.log(LogTag.LOGIC, 'Flashcard set is not loaded, loading...')
@@ -236,6 +240,10 @@ async function startReview() {
         resumed = true
       },
     })
+    if (!sessionAttendant.sessionId.value) {
+      sessionFailed.value = true
+      return
+    }
     await reviewStore.nextFlashcard()
     if (resumed) pauseReview()
 

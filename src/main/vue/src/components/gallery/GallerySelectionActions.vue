@@ -205,7 +205,12 @@ async function runOnSelected(
 async function moveBackSelected() {
   const chronodate = currDay.value.chronodate
   await runOnSelected(
-    (setId, flashcards) => moveFlashcardsBack(setId, flashcards, chronodate),
+    (setId, flashcards) =>
+      moveFlashcardsBack(
+        setId,
+        flashcards.map((flashcard) => flashcard.id),
+        chronodate,
+      ),
     'moved back',
     userApiErrors.FLASHCARD__MOVING_FAILED,
   )

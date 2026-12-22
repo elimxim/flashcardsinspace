@@ -114,6 +114,7 @@ function makeFlashcard(id: number, frontSide: string, backSide: string): Flashca
     backSide,
     stage: 'S1',
     timesReviewed: 0,
+    timesAttempted: 0,
     reviewHistory: { history: [] },
     creationDate: '2026-04-13',
   }

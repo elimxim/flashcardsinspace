@@ -40,6 +40,7 @@ function flashcard(id: number): Flashcard {
     backSide: undefined,
     stage: learningStages.S1.name,
     timesReviewed: 0,
+    timesAttempted: 0,
     reviewHistory: { history: [] },
     creationDate: new Date().toString(),
   }

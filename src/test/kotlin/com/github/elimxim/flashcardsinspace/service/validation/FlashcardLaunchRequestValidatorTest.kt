@@ -1,5 +1,6 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardId
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
@@ -66,6 +67,6 @@ class FlashcardLaunchRequestValidatorTest {
     }
 
     private fun request(vararg ids: String) = FlashcardLaunchRequest(
-        ids = ids.map { FlashcardLaunchRequest.FlashcardId(it) },
+        ids = ids.map { FlashcardId(it) },
     )
 }

@@ -1,5 +1,5 @@
 <template>
-  <div class="ufo-loader" role="status" aria-label="Loading next flashcard">
+  <div class="ufo-loader" role="status" :aria-label="label">
     <svg class="ufo-svg" viewBox="0 0 220 132" aria-hidden="true">
       <ellipse class="shadow" cx="110" cy="118" rx="64" ry="9" fill="#3f4368" opacity="0.12" />
       <g class="craft">
@@ -23,6 +23,15 @@
 </template>
 
 <script setup lang="ts">
+withDefaults(
+  defineProps<{
+    label?: string
+  }>(),
+  {
+    label: 'Loading next flashcard',
+  },
+)
+
 const CYCLE_SECONDS = 1.7
 const cycleDuration = `${CYCLE_SECONDS}s`
 

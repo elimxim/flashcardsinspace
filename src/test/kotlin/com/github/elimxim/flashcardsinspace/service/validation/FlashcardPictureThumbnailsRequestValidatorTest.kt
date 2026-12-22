@@ -1,5 +1,6 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardId
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureThumbnailsRequest
 import com.github.elimxim.flashcardsinspace.web.dto.MAX_THUMBNAILS_PER_REQUEST
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
@@ -78,6 +79,6 @@ class FlashcardPictureThumbnailsRequestValidatorTest {
     }
 
     private fun request(vararg ids: String) = FlashcardPictureThumbnailsRequest(
-        ids = ids.map { FlashcardPictureThumbnailsRequest.FlashcardId(it) }
+        ids = ids.map { FlashcardId(it) }
     )
 }

@@ -144,12 +144,12 @@ describe('review-session-attendant', () => {
     })
 
     it('should create the session for the current type and chronoday', async () => {
-      await attendant.create({ metadata: { } })
+      await attendant.create({ metadata: { stages: ['S1'] } })
 
       expect(createRequest).toHaveBeenCalledWith(SET_ID, {
         type: ReviewSessionType.QUIZ,
         chronodayId: CHRONODAY_ID,
-        metadata: { },
+        metadata: { type: ReviewSessionType.QUIZ, stages: ['S1'] },
       })
     })
 
@@ -415,10 +415,11 @@ describe('review-session-attendant', () => {
       expect(flushedRequest().finished).toBe(true)
     })
 
-    it('should pass metadata through untouched', async () => {
+    it('should send the metadata with the type of the session', async () => {
       await attendant.flush({ metadata: { nextRoundFlashcardIds: [3], overallCorrectCount: 2 } })
 
       expect(flushedRequest().metadata).toEqual({
+        type: ReviewSessionType.QUIZ,
         nextRoundFlashcardIds: [3],
         overallCorrectCount: 2,
       })
@@ -481,12 +482,13 @@ describe('review-session-attendant', () => {
       })
     })
 
-    it('should pass metadata through untouched', () => {
+    it('should send the metadata with the type of the session', () => {
       const request = attendant.touch({
         metadata: { nextRoundFlashcardIds: [3], overallCorrectCount: 2 },
       })
 
       expect(request?.metadata).toEqual({
+        type: ReviewSessionType.QUIZ,
         nextRoundFlashcardIds: [3],
         overallCorrectCount: 2,
       })

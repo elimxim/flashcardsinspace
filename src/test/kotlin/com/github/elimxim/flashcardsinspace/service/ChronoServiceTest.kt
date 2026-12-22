@@ -6,6 +6,7 @@ import com.github.elimxim.flashcardsinspace.entity.repository.DayStreakRepositor
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSetRepository
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.ChronoBulkUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.ChronodayId
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
@@ -382,7 +383,7 @@ class ChronoServiceTest {
             .also { flashcardSet.chronodays.add(it) }
 
     private fun request(status: ChronodayStatus, vararg days: Chronoday) = ChronoBulkUpdateRequest(
-        ids = days.map { ChronoBulkUpdateRequest.ChronodayId(it.id.toString()) },
+        ids = days.map { ChronodayId(it.id.toString()) },
         status = status.name,
     )
 

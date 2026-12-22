@@ -1,17 +1,18 @@
 package com.github.elimxim.flashcardsinspace.util
 
 import com.github.elimxim.flashcardsinspace.entity.ReviewSession
+import com.github.elimxim.flashcardsinspace.entity.ReviewSessionType
 import com.github.elimxim.flashcardsinspace.entity.SelectedMetadata
 import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionCreateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.ValidSelectedMetadata
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
 
 fun addSelectedMetadata(session: ReviewSession, request: ValidReviewSessionCreateRequest) {
-    val selectedFlashcardIds = getMetadataFieldName(SelectedMetadata::selectedFlashcardIds)
-        ?.let { fieldName -> request.metadata[fieldName] }
-        ?.let { parseNumericArray(it) }
-        ?.toMutableSet()
-        ?: mutableSetOf()
+    val selectedFlashcardIds = request.metadata
+        ?.let { requireMetadata<ValidSelectedMetadata>(it, ReviewSessionType.SELECTED) }
+        ?.selectedFlashcardIds
+        .orEmpty()
 
     if (selectedFlashcardIds.isEmpty()) {
         throw HttpBadRequestException(ApiErrorCode.SFI400, "A selected review session needs flashcards")
@@ -26,5 +27,5 @@ fun addSelectedMetadata(session: ReviewSession, request: ValidReviewSessionCreat
         )
     }
 
-    session.metadata = SelectedMetadata(selectedFlashcardIds = selectedFlashcardIds)
+    session.metadata = SelectedMetadata(selectedFlashcardIds = selectedFlashcardIds.toMutableSet())
 }

@@ -11,6 +11,10 @@ class EnumValidatorTest {
         val status: String?,
     )
 
+    private class ListRequest(
+        val statuses: List<@ValidEnum(UserTaskRunStatus::class) String>?,
+    )
+
     private val validator = Validation.buildDefaultValidatorFactory().validator
 
     @Test
@@ -32,5 +36,13 @@ class EnumValidatorTest {
 
         assertThat(violations.map { it.message })
             .containsExactly("\${1 + 1} {allowed} is not one of SUCCEEDED, SKIPPED, FAILED")
+    }
+
+    @Test
+    fun `should check every element of a list`() {
+        val violations = validator.validate(ListRequest(listOf("SKIPPED", "DONE", "FAILED")))
+
+        assertThat(violations.map { it.message }).containsExactly("DONE is not one of SUCCEEDED, SKIPPED, FAILED")
+        assertThat(validator.validate(ListRequest(null))).isEmpty()
     }
 }

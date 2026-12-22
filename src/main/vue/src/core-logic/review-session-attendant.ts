@@ -1,5 +1,6 @@
 import {
   ReviewSessionCreateRequest,
+  ReviewSessionMetadataRequest,
   ReviewSessionUpdateRequest,
   SessionAttachment,
 } from '@/api/communication.ts'
@@ -112,7 +113,7 @@ export function createReviewSessionAttendant(
     const request: ReviewSessionCreateRequest = {
       type: sessionType,
       chronodayId: chronoDay.value.id,
-      metadata: metadata,
+      metadata: toMetadataRequest(metadata),
     }
 
     const reviewSession = await createReviewSession(flashcardSet.value, request)
@@ -207,7 +208,7 @@ export function createReviewSessionAttendant(
     const request: ReviewSessionUpdateRequest = {
       elapsedTime: sessionElapsedTime.value,
       finished: all,
-      metadata: metadata,
+      metadata: toMetadataRequest(metadata),
     }
 
     if (all) {
@@ -221,6 +222,20 @@ export function createReviewSessionAttendant(
     }
 
     return request
+  }
+
+  function toMetadataRequest(
+    metadata: QuizMetadata | SelectedMetadata | undefined,
+  ): ReviewSessionMetadataRequest | undefined {
+    if (!metadata) return undefined
+    switch (sessionType) {
+      case ReviewSessionType.QUIZ:
+        return { type: sessionType, ...metadata }
+      case ReviewSessionType.SELECTED:
+        return { type: sessionType, ...metadata }
+      default:
+        return undefined
+    }
   }
 
   function attach(flashcardIds: number[]): SessionAttachment | undefined {

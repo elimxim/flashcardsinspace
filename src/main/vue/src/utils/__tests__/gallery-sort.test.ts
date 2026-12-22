@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import {
-  countAttempts,
   createGalleryComparator,
   formatDateAge,
   gallerySortBadge,
@@ -9,16 +8,6 @@ import {
 } from '@/utils/gallery-sort.ts'
 import { type Flashcard } from '@/model/flashcard.ts'
 import { type Stage, allStages, learningStages } from '@/core-logic/stage-logic.ts'
-
-describe('countAttempts', () => {
-  it('should count the reviews that sent the flashcard to S1', () => {
-    const card = flashcard(1, {
-      history: ['S2', 'S1', 'S1', 'S2', 'S3', 'S1'],
-    })
-
-    expect(countAttempts(card)).toBe(3)
-  })
-})
 
 describe('createGalleryComparator', () => {
   it('should keep the creation order without a sort', () => {
@@ -217,6 +206,7 @@ function flashcard(
     backSide: undefined,
     stage: learningStages.S1.name,
     timesReviewed: 0,
+    timesAttempted: 0,
     reviewHistory: {
       history: history.map((stage) => ({ stage, reviewDate: '2026-03-01' })),
     },

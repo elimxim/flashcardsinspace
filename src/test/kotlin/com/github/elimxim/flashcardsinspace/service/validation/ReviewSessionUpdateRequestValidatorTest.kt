@@ -1,5 +1,6 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardId
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
@@ -28,8 +29,8 @@ class ReviewSessionUpdateRequestValidatorTest {
     fun `should fail validation if flashcardIds contains non-numeric value`() {
         val request = validRequest().copy(
             flashcardIds = listOf(
-                ReviewSessionUpdateRequest.FlashcardId("1"),
-                ReviewSessionUpdateRequest.FlashcardId("abc"),
+                FlashcardId("1"),
+                FlashcardId("abc"),
             )
         )
 
@@ -43,8 +44,8 @@ class ReviewSessionUpdateRequestValidatorTest {
     private fun validRequest() = ReviewSessionUpdateRequest(
         elapsedTime = "1000",
         flashcardIds = listOf(
-            ReviewSessionUpdateRequest.FlashcardId("1"),
-            ReviewSessionUpdateRequest.FlashcardId("2"),
+            FlashcardId("1"),
+            FlashcardId("2"),
         ),
     )
 }

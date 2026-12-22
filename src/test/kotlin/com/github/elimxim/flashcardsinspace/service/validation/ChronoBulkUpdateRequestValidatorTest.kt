@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus
 import com.github.elimxim.flashcardsinspace.web.dto.ChronoBulkUpdateRequest
+import com.github.elimxim.flashcardsinspace.web.dto.ChronodayId
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
@@ -42,9 +43,9 @@ class ChronoBulkUpdateRequestValidatorTest {
     fun `should fail validation if ids contains non-numeric value`() {
         val request = validRequest().apply {
             ids = listOf(
-                ChronoBulkUpdateRequest.ChronodayId("1"),
-                ChronoBulkUpdateRequest.ChronodayId("abc"),
-                ChronoBulkUpdateRequest.ChronodayId("3"),
+                ChronodayId("1"),
+                ChronodayId("abc"),
+                ChronodayId("3"),
             )
         }
 
@@ -98,7 +99,7 @@ class ChronoBulkUpdateRequestValidatorTest {
     fun `should fail validation if all fields are invalid`() {
         val request = validRequest().apply {
             ids = listOf(
-                ChronoBulkUpdateRequest.ChronodayId("a")
+                ChronodayId("a")
             )
             status = ""
         }
@@ -113,9 +114,9 @@ class ChronoBulkUpdateRequestValidatorTest {
     private fun validRequest(): ChronoBulkUpdateRequest {
         return ChronoBulkUpdateRequest().apply {
             ids = listOf(
-                ChronoBulkUpdateRequest.ChronodayId("1"),
-                ChronoBulkUpdateRequest.ChronodayId("2"),
-                ChronoBulkUpdateRequest.ChronodayId("3"),
+                ChronodayId("1"),
+                ChronodayId("2"),
+                ChronodayId("3"),
             )
             status = "IN_PROGRESS"
         }

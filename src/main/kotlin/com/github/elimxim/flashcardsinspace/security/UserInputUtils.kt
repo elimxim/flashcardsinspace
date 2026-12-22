@@ -34,40 +34,56 @@ fun FlashcardBulkCreationRequest.normalize() = FlashcardBulkCreationRequest(
     requests = requests?.map { it.normalize() },
 )
 
-fun FlashcardUpdateRequest.normalize() = FlashcardUpdateRequest(
+fun FlashcardContentUpdateRequest.normalize() = FlashcardContentUpdateRequest(
     frontSide = frontSide?.normalize(),
     backSide = backSide?.normalize(),
-    stage = stage?.normalize(),
-    timesReviewed = timesReviewed?.normalize(),
-    reviewHistory = FlashcardUpdateRequest.ReviewHistory(
-        history = reviewHistory?.history.orEmpty().map {
-            FlashcardUpdateRequest.ReviewInfo(
-                stage = it.stage?.normalize(),
-                reviewDate = it.reviewDate?.normalize(),
-            )
-        }
-    ),
-    lastReviewDate = lastReviewDate?.normalize(),
+)
+
+fun FlashcardReviewUpdateRequest.normalize() = FlashcardReviewUpdateRequest(
+    reviewDate = reviewDate?.normalize(),
+    fromStage = fromStage?.normalize(),
+    toStage = toStage?.normalize(),
+)
+
+fun FlashcardSessionUpdateRequest.normalize() = FlashcardSessionUpdateRequest(
+    reviewRequest = reviewRequest?.normalize(),
     sessionRequest = sessionRequest?.normalize(),
 )
 
-fun FlashcardBulkUpdateRequest.normalize() = FlashcardBulkUpdateRequest(
-    requests = requests?.map {
-        FlashcardBulkUpdateRequest.Item(id = it.id?.normalize(), flashcard = it.flashcard?.normalize())
+fun FlashcardContentBulkUpdateRequest.normalize() = FlashcardContentBulkUpdateRequest(
+    items = items?.map {
+        FlashcardContentBulkUpdateRequest.Item(
+            id = it.id?.normalize(),
+            contentRequest = it.contentRequest?.normalize(),
+        )
+    },
+)
+
+fun FlashcardSessionBulkUpdateRequest.normalize() = FlashcardSessionBulkUpdateRequest(
+    items = items?.map {
+        FlashcardSessionBulkUpdateRequest.Item(
+            id = it.id?.normalize(),
+            reviewRequest = it.reviewRequest?.normalize(),
+        )
     },
     sessionRequest = sessionRequest?.normalize(),
 )
 
+fun FlashcardMoveBackRequest.normalize() = FlashcardMoveBackRequest(
+    ids = ids?.map { FlashcardId(it.id?.normalize()) },
+    reviewDate = reviewDate?.normalize(),
+)
+
 fun FlashcardBulkRemovalRequest.normalize() = FlashcardBulkRemovalRequest(
-    ids = ids?.map { FlashcardBulkRemovalRequest.FlashcardId(it.id?.normalize()) },
+    ids = ids?.map { FlashcardId(it.id?.normalize()) },
 )
 
 fun FlashcardLaunchRequest.normalize() = FlashcardLaunchRequest(
-    ids = ids?.map { FlashcardLaunchRequest.FlashcardId(it.id?.normalize()) },
+    ids = ids?.map { FlashcardId(it.id?.normalize()) },
 )
 
 fun FlashcardPictureThumbnailsRequest.normalize() = FlashcardPictureThumbnailsRequest(
-    ids = ids?.map { FlashcardPictureThumbnailsRequest.FlashcardId(it.id?.normalize()) },
+    ids = ids?.map { FlashcardId(it.id?.normalize()) },
 )
 
 fun FlashcardSetCreationRequest.normalize() = FlashcardSetCreationRequest(
@@ -83,7 +99,7 @@ fun FlashcardSetUpdateRequest.normalize() = FlashcardSetUpdateRequest(
 )
 
 fun ChronoBulkUpdateRequest.normalize() = ChronoBulkUpdateRequest(
-    ids = ids.map { ChronoBulkUpdateRequest.ChronodayId(it.id?.normalize()) },
+    ids = ids.map { ChronodayId(it.id?.normalize()) },
     status = status?.normalize(),
 )
 
@@ -99,26 +115,29 @@ fun UserUpdateRequest.normalize() = UserUpdateRequest(
 fun ReviewSessionCreateRequest.normalize() = ReviewSessionCreateRequest(
     type = type?.normalize(),
     chronodayId = chronodayId?.normalize(),
-    metadata = metadata?.map { (k, v) -> k.normalize() to normalizeReviewSessionMetadataValue(v) }?.toMap(),
+    metadata = metadata?.normalize(),
 )
 
 fun ReviewSessionUpdateRequest.normalize() = ReviewSessionUpdateRequest(
     elapsedTime = elapsedTime?.normalize(),
-    flashcardIds = flashcardIds?.map { ReviewSessionUpdateRequest.FlashcardId(it.id?.normalize()) },
+    flashcardIds = flashcardIds?.map { FlashcardId(it.id?.normalize()) },
     finished = finished?.normalize(),
-    metadata = metadata?.map { (k, v) -> k.normalize() to normalizeReviewSessionMetadataValue(v) }?.toMap(),
+    metadata = metadata?.normalize(),
 )
 
-private fun normalizeReviewSessionMetadataValue(value: Any): Any {
-    return when (value) {
-        is String -> value.normalize()
-        is List<*> -> value.map { v -> v?.let { normalizeReviewSessionMetadataValue(it) } }
-        is Map<*, *> -> value.map { (k, v) ->
-            (if (k is String) k.normalize() else k) to (if (v != null) normalizeReviewSessionMetadataValue(v) else v)
-        }.toMap()
+fun ReviewSessionMetadataRequest.normalize(): ReviewSessionMetadataRequest = when (this) {
+    is QuizMetadataRequest -> QuizMetadataRequest(
+        stages = stages?.map { it.normalize() },
+        currRoundFlashcardIds = currRoundFlashcardIds?.map { it.normalize() },
+        nextRoundFlashcardIds = nextRoundFlashcardIds?.map { it.normalize() },
+        overallCorrectCount = overallCorrectCount?.normalize(),
+        overallIncorrectCount = overallIncorrectCount?.normalize(),
+        elapsedTotalTime = elapsedTotalTime?.normalize(),
+    )
 
-        else -> value
-    }
+    is SelectedMetadataRequest -> SelectedMetadataRequest(
+        selectedFlashcardIds = selectedFlashcardIds?.map { it.normalize() },
+    )
 }
 
 fun VerificationIntentRequest.normalize() = VerificationIntentRequest(

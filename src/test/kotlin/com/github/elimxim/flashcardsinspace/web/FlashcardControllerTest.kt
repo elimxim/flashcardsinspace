@@ -5,11 +5,13 @@ import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
 import com.github.elimxim.flashcardsinspace.security.JwtService
 import com.github.elimxim.flashcardsinspace.service.FlashcardService
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkCreationResponse
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkUpdateResponse
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardContentBulkUpdateResponse
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardCreationResponse
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchResponse
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardUpdateResponse
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardMoveBackResponse
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSessionBulkUpdateResponse
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSessionUpdateResponse
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewHistoryDto
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionDto
 import io.mockk.every
@@ -21,10 +23,8 @@ import org.mockito.ArgumentMatchers.anyLong
 import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.then
 import org.mockito.kotlin.any
-import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argThat
 import org.mockito.kotlin.eq
-import org.mockito.kotlin.isNull
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.data.domain.PageImpl
@@ -34,8 +34,8 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
-import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.delete
+import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
 import org.springframework.test.web.servlet.put
 import java.time.LocalDate
@@ -117,39 +117,46 @@ class FlashcardControllerTest {
 
     @Nested
     @DisplayName("PUT /api/flashcard-sets/{setId}/flashcards/{id}")
-    inner class UpdateFlashcard {
+    inner class UpdateFlashcardContent {
 
         @Test
-        fun `should return flashcard fields at the top level when no session is attached`() {
-            given(flashcardService.update(any(), anyLong(), anyLong(), any(), anyOrNull()))
-                .willReturn(FlashcardUpdateResponse(flashcardDto(1L)))
+        fun `should return the updated flashcard`() {
+            given(flashcardService.updateContent(any(), anyLong(), anyLong(), any())).willReturn(flashcardDto(1L))
 
-            val result = mockMvc.put("/api/flashcard-sets/1/flashcards/1") {
+            mockMvc.put("/api/flashcard-sets/1/flashcards/1") {
                 with(user(mockUser))
                 with(csrf())
                 contentType = MediaType.APPLICATION_JSON
-                content = "{\"stage\":\"S2\"}"
+                content = "{\"frontSide\":\"front\",\"backSide\":\"back\"}"
             }.andExpect {
                 status { isOk() }
-            }.andReturn()
+                jsonPath("$.id") { value(1) }
+            }
 
-            assertThat(result.response.contentAsString)
-                .contains("\"id\":1")
-                .contains("\"stage\":\"S1\"")
-                .doesNotContain("\"flashcard\"")
-                .doesNotContain("\"session\"")
+            then(flashcardService).should().updateContent(
+                any(),
+                eq(1L),
+                eq(1L),
+                argThat { frontSide == "front" && backSide == "back" },
+            )
         }
+    }
+
+    @Nested
+    @DisplayName("PUT /api/flashcard-sets/{setId}/flashcards/{id}/review")
+    inner class UpdateFlashcardInSession {
 
         @Test
-        fun `should return the session alongside the flashcard fields when a session is attached`() {
-            given(flashcardService.update(any(), anyLong(), anyLong(), any(), anyOrNull()))
-                .willReturn(FlashcardUpdateResponse(flashcardDto(1L), reviewSessionDto(7L)))
+        fun `should return the session alongside the flashcard fields`() {
+            given(flashcardService.updateInSession(any(), anyLong(), anyLong(), anyLong(), any()))
+                .willReturn(FlashcardSessionUpdateResponse(flashcardDto(1L), reviewSessionDto(7L)))
 
-            val result = mockMvc.put("/api/flashcard-sets/1/flashcards/1?sessionId=7") {
+            val result = mockMvc.put("/api/flashcard-sets/1/flashcards/1/review?sessionId=7") {
                 with(user(mockUser))
                 with(csrf())
                 contentType = MediaType.APPLICATION_JSON
-                content = "{\"stage\":\"S2\",\"sessionRequest\":{\"elapsedTime\":\"42\"}}"
+                content = "{\"reviewRequest\":{\"reviewDate\":\"2025-01-01\",\"toStage\":\"S2\"}," +
+                        "\"sessionRequest\":{\"elapsedTime\":\"42\",\"flashcardIds\":[{\"id\":1}]}}"
             }.andExpect {
                 status { isOk() }
             }.andReturn()
@@ -158,6 +165,25 @@ class FlashcardControllerTest {
                 .contains("\"id\":1")
                 .contains("\"session\":{\"id\":7")
                 .doesNotContain("\"flashcard\"")
+            then(flashcardService).should().updateInSession(
+                any(),
+                eq(1L),
+                eq(1L),
+                eq(7L),
+                argThat { reviewRequest?.toStage == "S2" && sessionRequest?.elapsedTime == "42" },
+            )
+        }
+
+        @Test
+        fun `should update nothing without a session id`() {
+            mockMvc.put("/api/flashcard-sets/1/flashcards/1/review") {
+                with(user(mockUser))
+                with(csrf())
+                contentType = MediaType.APPLICATION_JSON
+                content = "{}"
+            }
+
+            then(flashcardService).shouldHaveNoInteractions()
         }
     }
 
@@ -244,46 +270,74 @@ class FlashcardControllerTest {
     }
 
     @Nested
+    @DisplayName("POST /api/flashcard-sets/{setId}/flashcards/move-back")
+    inner class MoveFlashcardsBack {
+
+        @Test
+        fun `should return the moved flashcards`() {
+            given(flashcardService.moveBack(any(), anyLong(), any()))
+                .willReturn(FlashcardMoveBackResponse(listOf(flashcardDto(1L))))
+
+            mockMvc.post("/api/flashcard-sets/1/flashcards/move-back") {
+                with(user(mockUser))
+                with(csrf())
+                contentType = MediaType.APPLICATION_JSON
+                content = "{\"ids\":[{\"id\":1}],\"reviewDate\":\"2025-01-01\"}"
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.flashcards.length()") { value(1) }
+            }
+
+            then(flashcardService).should().moveBack(
+                any(),
+                eq(1L),
+                argThat { ids?.map { it.id } == listOf("1") && reviewDate == "2025-01-01" },
+            )
+        }
+    }
+
+    @Nested
     @DisplayName("PUT /api/flashcard-sets/{setId}/flashcards/bulk")
-    inner class UpdateFlashcardsBulk {
+    inner class UpdateFlashcardsContentBulk {
 
         @Test
         fun `should return the updated flashcards`() {
-            given(flashcardService.updateBulk(any(), anyLong(), any(), anyOrNull()))
-                .willReturn(FlashcardBulkUpdateResponse(listOf(flashcardDto(1L), flashcardDto(2L))))
+            given(flashcardService.updateContentBulk(any(), anyLong(), any()))
+                .willReturn(FlashcardContentBulkUpdateResponse(listOf(flashcardDto(1L), flashcardDto(2L))))
 
-            val result = mockMvc.put("/api/flashcard-sets/1/flashcards/bulk") {
+            mockMvc.put("/api/flashcard-sets/1/flashcards/bulk") {
                 with(user(mockUser))
                 with(csrf())
                 contentType = MediaType.APPLICATION_JSON
-                content = "{\"requests\":[{\"id\":1,\"flashcard\":{\"stage\":\"S1\"}}," +
-                        "{\"id\":2,\"flashcard\":{\"stage\":\"S1\"}}]}"
+                content = "{\"items\":[{\"id\":1,\"contentRequest\":{\"frontSide\":\"one\"}}," +
+                        "{\"id\":2,\"contentRequest\":{\"frontSide\":\"two\"}}]}"
             }.andExpect {
                 status { isOk() }
-            }.andReturn()
+                jsonPath("$.flashcards.length()") { value(2) }
+            }
 
-            assertThat(result.response.contentAsString)
-                .contains("\"flashcards\":[{\"id\":1")
-                .contains("{\"id\":2")
-                .doesNotContain("\"session\"")
-            then(flashcardService).should().updateBulk(
+            then(flashcardService).should().updateContentBulk(
                 any(),
-                anyLong(),
-                argThat { requests?.map { it.id } == listOf("1", "2") },
-                isNull(),
+                eq(1L),
+                argThat { items?.map { it.contentRequest?.frontSide } == listOf("one", "two") },
             )
         }
+    }
+
+    @Nested
+    @DisplayName("PUT /api/flashcard-sets/{setId}/flashcards/bulk/review")
+    inner class UpdateFlashcardsInSessionBulk {
 
         @Test
-        fun `should pass the session along and return it when a session is attached`() {
-            given(flashcardService.updateBulk(any(), anyLong(), any(), anyOrNull()))
-                .willReturn(FlashcardBulkUpdateResponse(listOf(flashcardDto(1L)), reviewSessionDto(7L)))
+        fun `should pass the session along and return it with the flashcards`() {
+            given(flashcardService.updateInSessionBulk(any(), anyLong(), anyLong(), any()))
+                .willReturn(FlashcardSessionBulkUpdateResponse(listOf(flashcardDto(1L)), reviewSessionDto(7L)))
 
-            val result = mockMvc.put("/api/flashcard-sets/1/flashcards/bulk?sessionId=7") {
+            val result = mockMvc.put("/api/flashcard-sets/1/flashcards/bulk/review?sessionId=7") {
                 with(user(mockUser))
                 with(csrf())
                 contentType = MediaType.APPLICATION_JSON
-                content = "{\"requests\":[{\"id\":1,\"flashcard\":{\"stage\":\"S1\"}}]," +
+                content = "{\"items\":[{\"id\":1,\"reviewRequest\":{\"reviewDate\":\"2025-01-01\",\"toStage\":\"S1\"}}]," +
                         "\"sessionRequest\":{\"elapsedTime\":\"42\",\"flashcardIds\":[{\"id\":\"1\"}]}}"
             }.andExpect {
                 status { isOk() }
@@ -292,11 +346,11 @@ class FlashcardControllerTest {
             assertThat(result.response.contentAsString)
                 .contains("\"flashcards\":[{\"id\":1")
                 .contains("\"session\":{\"id\":7")
-            then(flashcardService).should().updateBulk(
+            then(flashcardService).should().updateInSessionBulk(
                 any(),
-                anyLong(),
-                argThat { sessionRequest?.elapsedTime == "42" },
+                eq(1L),
                 eq(7L),
+                argThat { items?.map { it.reviewRequest?.toStage } == listOf("S1") && sessionRequest?.elapsedTime == "42" },
             )
         }
     }
@@ -357,6 +411,7 @@ private fun flashcardDto(id: Long) = FlashcardDto(
     backSide = "back $id",
     stage = "S1",
     timesReviewed = 0,
+    timesAttempted = 0,
     reviewHistory = ReviewHistoryDto(history = emptyList()),
     creationDate = LocalDate.of(2024, 1, 1),
     lastReviewDate = null,

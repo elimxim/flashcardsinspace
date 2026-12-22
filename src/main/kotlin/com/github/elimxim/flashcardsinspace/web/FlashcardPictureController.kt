@@ -6,6 +6,7 @@ import com.github.elimxim.flashcardsinspace.security.escapeJava
 import com.github.elimxim.flashcardsinspace.security.normalize
 import com.github.elimxim.flashcardsinspace.service.FlashcardPictureService
 import com.github.elimxim.flashcardsinspace.util.withLoggingContext
+import com.github.elimxim.flashcardsinspace.web.dto.FlashcardId
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureMetadataDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureThumbnailsRequest
@@ -43,7 +44,7 @@ class FlashcardPictureController(
         @RequestParam side: String,
         @RequestParam(name = "ids", required = false) ids: List<String>?,
     ): ResponseEntity<MultiValueMap<String, HttpEntity<*>>> = withLoggingContext(user) {
-        val request = FlashcardPictureThumbnailsRequest(ids = ids?.map { FlashcardPictureThumbnailsRequest.FlashcardId(it) })
+        val request = FlashcardPictureThumbnailsRequest(ids = ids?.map { FlashcardId(it) })
         val thumbnails = flashcardPictureService.getThumbnails(user, setId, side.normalize().escapeJava(), request.normalize())
         if (thumbnails.isEmpty()) {
             return ResponseEntity.noContent().build()

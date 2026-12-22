@@ -63,7 +63,7 @@ import {
   copyFlashcard,
 } from '@/core-logic/flashcard-logic.ts'
 import { storeToRefs } from 'pinia'
-import { sendFlashcardUpdateRequest } from '@/api/api-client.ts'
+import { sendFlashcardContentUpdateRequest } from '@/api/api-client.ts'
 import { removeFlashcard as removeFlashcardEverywhere } from '@/core-logic/flashcard-operations.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
@@ -528,7 +528,10 @@ async function updateFlashcard(): Promise<boolean> {
   const changed = changeFlashcardSides(flashcardCopy, frontSide.value, backSide.value)
   if (!changed) return true // consider it is updated
 
-  return await sendFlashcardUpdateRequest(flashcardSet.value.id, flashcardCopy)
+  return await sendFlashcardContentUpdateRequest(flashcardSet.value.id, flashcardCopy.id, {
+    frontSide: flashcardCopy.frontSide,
+    backSide: flashcardCopy.backSide,
+  })
     .then((response) => {
       flashcardStore.changeFlashcard(response.data)
       if (flashcard.value) {

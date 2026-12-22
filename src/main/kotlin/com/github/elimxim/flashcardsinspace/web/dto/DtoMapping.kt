@@ -1,7 +1,6 @@
 package com.github.elimxim.flashcardsinspace.web.dto
 
 import com.github.elimxim.flashcardsinspace.entity.*
-import com.github.elimxim.flashcardsinspace.util.getMetadataFieldName
 import org.springframework.data.domain.Page
 import java.time.Duration
 
@@ -38,6 +37,7 @@ fun Flashcard.toDto() = FlashcardDto(
     backSide = backSide,
     stage = stage.name,
     timesReviewed = timesReviewed,
+    timesAttempted = timesAttempted,
     reviewHistory = reviewHistory.toDto(),
     creationDate = creationDate,
     lastReviewDate = lastReviewDate,
@@ -90,24 +90,20 @@ fun ReviewSession.toDto() = ReviewSessionDto(
     metadata = metadata?.toDto(),
 )
 
-fun ReviewSessionMetadata.toDto(): Map<String, Any>? = when (this) {
-    is QuizMetadata -> {
-        buildMap {
-            getMetadataFieldName(QuizMetadata::stages)?.let { put(it, stages) }
-            getMetadataFieldName(QuizMetadata::round)?.let { put(it, round) }
-            getMetadataFieldName(QuizMetadata::nextRoundFlashcardIds)?.let { put(it, nextRoundFlashcardIds) }
-            getMetadataFieldName(QuizMetadata::currRoundFlashcardIds)?.let { put(it, currRoundFlashcardIds) }
-            getMetadataFieldName(QuizMetadata::overallCorrectCount)?.let { put(it, overallCorrectCount) }
-            getMetadataFieldName(QuizMetadata::overallIncorrectCount)?.let { put(it, overallIncorrectCount) }
-            getMetadataFieldName(QuizMetadata::elapsedTotalTime)?.let { put(it, elapsedTotalTime) }
-        }
-    }
+fun ReviewSessionMetadata.toDto(): ReviewSessionMetadataDto = when (this) {
+    is QuizMetadata -> QuizMetadataDto(
+        stages = stages,
+        round = round,
+        nextRoundFlashcardIds = nextRoundFlashcardIds,
+        currRoundFlashcardIds = currRoundFlashcardIds,
+        overallCorrectCount = overallCorrectCount,
+        overallIncorrectCount = overallIncorrectCount,
+        elapsedTotalTime = elapsedTotalTime,
+    )
 
-    is SelectedMetadata -> {
-        buildMap {
-            getMetadataFieldName(SelectedMetadata::selectedFlashcardIds)?.let { put(it, selectedFlashcardIds) }
-        }
-    }
+    is SelectedMetadata -> SelectedMetadataDto(
+        selectedFlashcardIds = selectedFlashcardIds,
+    )
 }
 
 fun DayStreak.toDto() = DayStreakDto(
