@@ -12,7 +12,8 @@ data class UserTaskProperties(
     val scheduleStepMinutes: Int = 10,
     /** The least time between two scheduled times, across midnight and the end of the week too */
     val minScheduleGapMinutes: Int = 60,
-    val maxParallelRuns: Int = 10,
+    /** Keep it below the database pool size (spring.datasource.hikari), or runs hold up user requests */
+    val maxParallelRuns: Int = 2,
     /** Runs of one scheduled time, the first one included */
     val maxAttempts: Int = 3,
     /** The wait before each retry, in order; the last one repeats for the retries past the list */

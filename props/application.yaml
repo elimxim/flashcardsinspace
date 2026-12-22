@@ -10,9 +10,9 @@ app:
   tasks:
     schedule-step-minutes: 10
     min-schedule-gap-minutes: 60
-    max-parallel-runs: 10
+    max-parallel-runs: 2
     max-attempts: 3
-    retry-delay-minutes: 10, 20
+    retry-delay-minutes: 4, 8
     flashcards-launch:
       max-per-day: 1
   security:
