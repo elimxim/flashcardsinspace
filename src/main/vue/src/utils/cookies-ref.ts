@@ -2,7 +2,6 @@ import { ref, watch } from 'vue'
 import {
   loadGallerySidebarExpandedFromCookies,
   loadGalleryZoomFromCookies,
-  loadLaunchScheduleMenuOpenFromCookies,
   loadSelectedSetIdFromCookies,
   loadSidebarExpandedFromCookies,
   loadWaitingRoomSidebarExpandedFromCookies,
@@ -11,7 +10,6 @@ import {
   saveGalleryZoomToCookies,
   saveSelectedSetIdToCookies,
   setGallerySidebarExpandedToCookies,
-  setLaunchScheduleMenuOpenToCookies,
   setSidebarExpandedToCookies,
   saveWaitingRoomZoomToCookies,
   setWaitingRoomSidebarExpandedToCookies,
@@ -37,7 +35,6 @@ const waitingRoomZoomCookie = zoomCookieRef(
   loadWaitingRoomZoomFromCookies,
   saveWaitingRoomZoomToCookies,
 )
-const launchScheduleMenuOpenCookie = ref(loadLaunchScheduleMenuOpenFromCookies())
 const selectedSetIdCookie = ref(loadSelectedSetIdFromCookies())
 
 watch(controlPanelSidebarExpandedCookie, (newVal) => {
@@ -50,10 +47,6 @@ watch(gallerySidebarExpandedCookie, (newVal) => {
 
 watch(waitingRoomSidebarExpandedCookie, (newVal) => {
   setWaitingRoomSidebarExpandedToCookies(newVal)
-})
-
-watch(launchScheduleMenuOpenCookie, (newVal) => {
-  setLaunchScheduleMenuOpenToCookies(newVal)
 })
 
 watch(selectedSetIdCookie, (newVal) => {
@@ -70,6 +63,5 @@ export {
   galleryZoomCookie,
   waitingRoomSidebarExpandedCookie,
   waitingRoomZoomCookie,
-  launchScheduleMenuOpenCookie,
   selectedSetIdCookie,
 }

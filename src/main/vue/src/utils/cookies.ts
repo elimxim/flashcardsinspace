@@ -8,7 +8,6 @@ const COOKIE_GALLERY_SIDEBAR_EXPANDED = 'gallerySidebarExpanded'
 const COOKIE_GALLERY_ZOOM = 'galleryZoom'
 const COOKIE_WAITING_ROOM_SIDEBAR_EXPANDED = 'waitingRoomSidebarExpanded'
 const COOKIE_WAITING_ROOM_ZOOM = 'waitingRoomZoom'
-const COOKIE_LAUNCH_SCHEDULE_MENU_OPEN = 'launchScheduleMenuOpen'
 const COOKIE_LOGGING_ENABLED = 'loggingEnabled'
 const COOKIE_REVERSED_REVIEWS = 'reversedReviews'
 
@@ -109,14 +108,6 @@ function loadWaitingRoomSidebarExpandedFromCookies(): boolean {
   return loadBooleanCookie(COOKIE_WAITING_ROOM_SIDEBAR_EXPANDED)
 }
 
-function setLaunchScheduleMenuOpenToCookies(value: boolean) {
-  saveCookie(COOKIE_LAUNCH_SCHEDULE_MENU_OPEN, value.toString(), 30)
-}
-
-function loadLaunchScheduleMenuOpenFromCookies(): boolean {
-  return loadBooleanCookie(COOKIE_LAUNCH_SCHEDULE_MENU_OPEN)
-}
-
 function saveWaitingRoomZoomToCookies(value: number) {
   saveZoomCookie(COOKIE_WAITING_ROOM_ZOOM, value)
 }
@@ -177,8 +168,6 @@ export {
   loadGalleryZoomFromCookies,
   setWaitingRoomSidebarExpandedToCookies,
   loadWaitingRoomSidebarExpandedFromCookies,
-  setLaunchScheduleMenuOpenToCookies,
-  loadLaunchScheduleMenuOpenFromCookies,
   saveWaitingRoomZoomToCookies,
   loadWaitingRoomZoomFromCookies,
   saveReversedReviewsToCookies,

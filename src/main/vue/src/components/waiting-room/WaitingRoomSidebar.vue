@@ -15,28 +15,18 @@
         <SidebarPartition />
       </template>
       <div class="waiting-room-launch">
-        <div class="waiting-room-launch-row">
-          <SidebarButton
-            text="Move to S1"
-            :count="count"
-            :disabled="isSuspended"
-            :on-click="onMoveToS1"
-            primary
-          />
-          <SidebarAwesomeButton
-            icon="fa-solid fa-calendar-week"
-            :active="launchScheduleMenuOpenCookie"
-            :on-click="toggleLaunchScheduleMenu"
-            tooltip="Schedule"
-            tooltip-position="bottom-left"
-            primary
-          />
-        </div>
+        <SidebarButton
+          text="Move to S1"
+          :count="count"
+          :disabled="isSuspended"
+          :on-click="onMoveToS1"
+          primary
+        />
         <span v-if="isSuspended" class="waiting-room-launch-note">
           The flashcard set is suspended
         </span>
       </div>
-      <LaunchScheduleMenu v-if="launchScheduleMenuOpenCookie" />
+      <LaunchScheduleMenu />
       <SidebarButton text="Practice" :count="count" :on-click="onStartReview" />
       <SidebarPartition />
       <template v-if="hasSelection">
@@ -69,7 +59,6 @@ import SidebarButton from '@/components/gallery/sidebar/SidebarButton.vue'
 import SidebarAwesomeButton from '@/components/gallery/sidebar/SidebarAwesomeButton.vue'
 import LaunchScheduleMenu from '@/components/waiting-room/LaunchScheduleMenu.vue'
 import { UXConfig } from '@/utils/ux-config.ts'
-import { launchScheduleMenuOpenCookie } from '@/utils/cookies-ref.ts'
 import { useFlashcardStore } from '@/stores/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
@@ -93,10 +82,6 @@ defineProps<{
 
 const { isSuspended } = storeToRefs(useFlashcardStore())
 
-function toggleLaunchScheduleMenu() {
-  launchScheduleMenuOpenCookie.value = !launchScheduleMenuOpenCookie.value
-}
-
 const sidebar = ref<InstanceType<typeof Sidebar>>()
 const isOverlay = computed(() => sidebar.value?.isOverlay ?? false)
 
@@ -118,12 +103,6 @@ defineExpose({
 .waiting-room-launch {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.waiting-room-launch-row {
-  display: flex;
-  flex-direction: row;
   gap: 6px;
 }
 
