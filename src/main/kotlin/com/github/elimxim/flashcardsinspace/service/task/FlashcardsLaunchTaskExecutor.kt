@@ -48,9 +48,13 @@ class FlashcardsLaunchTaskExecutor(
         val locale = Locale.forLanguageTag(flashcardSet.language.code)
         val ids = pick(waiting, settings.order, settings.count, locale)
         val response = flashcardLaunchService.launch(flashcardSet.user, flashcardSet, ids)
+        // the user may have moved them meanwhile: the launch skips those
+        if (response.launchedIds.isEmpty()) {
+            return UserTaskOutcome.skipped(UserTaskRunReason.WAITING_ROOM_EMPTY)
+        }
         return UserTaskOutcome.succeeded(
             FlashcardsLaunchRunResult(
-                flashcardIds = response.flashcards.map { it.id },
+                flashcardIds = response.launchedIds,
                 initialized = response.initialized,
             )
         )

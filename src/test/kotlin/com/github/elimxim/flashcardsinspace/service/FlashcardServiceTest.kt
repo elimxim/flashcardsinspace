@@ -117,7 +117,7 @@ class FlashcardServiceTest {
 
         @Test
         fun `should launch the requested flashcards`() {
-            val launched = FlashcardLaunchResponse(flashcards = emptyList(), initialized = true)
+            val launched = FlashcardLaunchResponse(flashcards = emptyList(), launchedIds = emptyList(), initialized = true)
             givenLaunch(10L, 11L)
             every { flashcardLaunchService.launch(user, flashcardSet, listOf(10L, 11L)) } returns launched
 

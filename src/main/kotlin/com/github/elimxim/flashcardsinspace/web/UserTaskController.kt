@@ -74,6 +74,18 @@ class UserTaskController(
         return ResponseEntity.ok(userTaskService.getState(user, setId, id))
     }
 
+    @GetMapping("/runs/latest")
+    fun getLatestTaskRun(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+        @RequestParam(required = false) type: String?,
+        @RequestParam(required = false) status: String?,
+    ): ResponseEntity<UserTaskRunDto> = withLoggingContext(user) {
+        val request = UserTaskLatestRunRequest(type = type?.normalize(), status = status?.normalize())
+        val run = userTaskService.getLatestRun(user, setId, request)
+        return if (run != null) ResponseEntity.ok(run) else ResponseEntity.noContent().build()
+    }
+
     @GetMapping("/{id:\\d+}/runs")
     fun getTaskRuns(
         @AuthenticationPrincipal user: User,

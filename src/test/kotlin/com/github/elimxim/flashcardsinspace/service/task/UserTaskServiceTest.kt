@@ -10,10 +10,12 @@ import com.github.elimxim.flashcardsinspace.web.dto.FlashcardsLaunchOrderDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardsLaunchSettingsDto
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskLimitsDto
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskRequest
+import com.github.elimxim.flashcardsinspace.web.dto.UserTaskLatestRunRequest
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskScheduleDayDto
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskScheduleDto
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskStatusRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidUserTaskRequest
+import com.github.elimxim.flashcardsinspace.web.dto.ValidUserTaskLatestRunRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidUserTaskStatusRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
@@ -31,6 +33,7 @@ import org.assertj.core.api.Assertions.entry
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.springframework.data.domain.Limit
 import java.time.DayOfWeek
 import java.time.DayOfWeek.MONDAY
 import java.time.LocalTime
@@ -80,6 +83,48 @@ class UserTaskServiceTest {
         every { userTaskStateRepository.save(any<UserTaskState>()) } answers { firstArg() }
         every { userTaskStateRepository.findById(any()) } returns Optional.empty()
         givenRequest(count = 5)
+    }
+
+    @Test
+    fun `should return the set's latest run of the type and status`() {
+        val request = latestRunRequest()
+        every {
+            userTaskRunRepository.findSetRunsLatestFirst(
+                SET_ID, UserTaskType.FLASHCARDS_LAUNCH, UserTaskRunStatus.SUCCEEDED, Limit.of(1),
+            )
+        } returns listOf(run(7L, ZonedDateTime.now()))
+
+        val run = service.getLatestRun(user, SET_ID, request)
+
+        assertThat(run?.id).isEqualTo(7L)
+    }
+
+    @Test
+    fun `should return no latest run when the set has none`() {
+        val request = latestRunRequest()
+        every { userTaskRunRepository.findSetRunsLatestFirst(any(), any(), any(), any()) } returns emptyList()
+
+        val run = service.getLatestRun(user, SET_ID, request)
+
+        assertThat(run).isNull()
+    }
+
+    private fun run(id: Long, finishedAt: ZonedDateTime) = UserTaskRun(
+        id = id,
+        status = UserTaskRunStatus.SUCCEEDED,
+        attempt = 1,
+        scheduledAt = finishedAt,
+        startedAt = finishedAt,
+        finishedAt = finishedAt,
+        result = FlashcardsLaunchRunResult(flashcardIds = listOf(1L, 2L), initialized = false),
+        userTask = mockk(relaxed = true),
+    )
+
+    private fun latestRunRequest(): UserTaskLatestRunRequest {
+        val request = UserTaskLatestRunRequest()
+        every { requestValidator.validate(request, UserTaskLatestRunRequest::toValid) } returns
+                ValidUserTaskLatestRunRequest(UserTaskType.FLASHCARDS_LAUNCH, UserTaskRunStatus.SUCCEEDED)
+        return request
     }
 
     @Test

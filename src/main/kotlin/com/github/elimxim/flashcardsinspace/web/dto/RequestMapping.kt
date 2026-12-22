@@ -157,3 +157,8 @@ fun UserTaskRequest.FlashcardsLaunchOrder.toDto() = FlashcardsLaunchOrderDto(
 fun UserTaskStatusRequest.toValid() = ValidUserTaskStatusRequest(
     status = UserTaskStatus.valueOf(status!!),
 )
+
+fun UserTaskLatestRunRequest.toValid() = ValidUserTaskLatestRunRequest(
+    type = UserTaskType.valueOf(type!!),
+    status = UserTaskRunStatus.valueOf(status!!),
+)

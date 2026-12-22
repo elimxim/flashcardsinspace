@@ -220,7 +220,7 @@ class FlashcardControllerTest {
         @Test
         fun `should return the launched flashcards and whether the set was started`() {
             given(flashcardService.launch(any(), anyLong(), any()))
-                .willReturn(FlashcardLaunchResponse(listOf(flashcardDto(1L), flashcardDto(2L)), initialized = true))
+                .willReturn(FlashcardLaunchResponse(listOf(flashcardDto(1L), flashcardDto(2L)), listOf(1L, 2L), initialized = true))
 
             val result = mockMvc.post("/api/flashcard-sets/1/flashcards/launch") {
                 with(user(mockUser))

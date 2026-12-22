@@ -16,6 +16,7 @@ import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestExceptio
 import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.slf4j.LoggerFactory
+import org.springframework.data.domain.Limit
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -178,6 +179,16 @@ class UserTaskService(
                 userTaskRepository.delete(task)
             }
         }
+    }
+
+    @Transactional(readOnly = true)
+    fun getLatestRun(user: User, setId: Long, request: UserTaskLatestRunRequest): UserTaskRunDto? {
+        val validRequest = requestValidator.validate(request, UserTaskLatestRunRequest::toValid)
+        val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
+        return userTaskRunRepository
+            .findSetRunsLatestFirst(flashcardSet.id, validRequest.type, validRequest.status, Limit.of(1))
+            .firstOrNull()
+            ?.toDto()
     }
 
     @Transactional(readOnly = true)

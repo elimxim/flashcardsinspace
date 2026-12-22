@@ -220,7 +220,10 @@ data class ValidFlashcardLaunchRequest(
 )
 
 data class FlashcardLaunchResponse(
+    // very requested flashcard as it is now
     val flashcards: List<FlashcardDto>,
+    // the ones this launch actually moved
+    val launchedIds: List<Long>,
     val initialized: Boolean,
 )
 
@@ -518,4 +521,18 @@ class UserTaskStatusRequest(
 
 data class ValidUserTaskStatusRequest(
     val status: UserTaskStatus,
+)
+
+class UserTaskLatestRunRequest(
+    @field:NotNull
+    @field:ValidUserTaskType
+    var type: String? = null,
+    @field:NotNull
+    @field:ValidUserTaskRunStatus
+    var status: String? = null,
+)
+
+data class ValidUserTaskLatestRunRequest(
+    val type: UserTaskType,
+    val status: UserTaskRunStatus,
 )

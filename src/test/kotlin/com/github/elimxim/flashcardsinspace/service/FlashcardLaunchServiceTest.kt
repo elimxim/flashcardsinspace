@@ -61,6 +61,7 @@ class FlashcardLaunchServiceTest {
         val response = service.launch(user, flashcardSet, listOf(10L, 11L))
 
         assertThat(response.flashcards.map { it.id }).containsExactlyInAnyOrder(10L, 11L)
+        assertThat(response.launchedIds).containsExactlyInAnyOrder(10L, 11L)
         assertThat(response.flashcards.map { it.stage }).containsOnly(FlashcardStage.S1.name)
         assertThat(response.flashcards.map { it.lastUpdatedAt }).doesNotContainNull()
         verify(exactly = 1) { transactionManager.commit(any()) }
@@ -101,22 +102,33 @@ class FlashcardLaunchServiceTest {
     }
 
     @Test
-    fun `should launch nothing when a flashcard is not in the Waiting Room`() {
-        every { flashcardSet.startedAt } returns null
+    fun `should skip flashcards that already left the Waiting Room and return them as they are`() {
         val waiting = flashcard(10L)
         val reviewed = flashcard(11L, FlashcardStage.S3)
         givenFlashcards(waiting, reviewed)
 
-        val exception = assertThrows<HttpBadRequestException> {
-            service.launch(user, flashcardSet, listOf(10L, 11L))
-        }
+        val response = service.launch(user, flashcardSet, listOf(10L, 11L))
 
-        assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.FNW400)
-        assertThat(waiting.stage).isEqualTo(FlashcardStage.WR)
-        assertThat(reviewed.stage).isEqualTo(FlashcardStage.S3)
+        assertThat(response.launchedIds).containsExactly(10L)
+        assertThat(response.flashcards.associate { it.id to it.stage })
+            .containsEntry(10L, FlashcardStage.S1.name)
+            .containsEntry(11L, FlashcardStage.S3.name)
+        assertThat(reviewed.lastUpdatedAt).isNull()
+        verify { flashcardRepository.saveAll(listOf(waiting)) }
+    }
+
+    @Test
+    fun `should neither start the set nor save when no flashcard is waiting`() {
+        every { flashcardSet.startedAt } returns null
+        givenFlashcards(flashcard(10L, FlashcardStage.S1), flashcard(11L, FlashcardStage.S2))
+
+        val response = service.launch(user, flashcardSet, listOf(10L, 11L))
+
+        assertThat(response.launchedIds).isEmpty()
+        assertThat(response.initialized).isFalse()
+        assertThat(response.flashcards.map { it.id }).containsExactlyInAnyOrder(10L, 11L)
         verify(exactly = 0) { flashcardSetInitService.init(any()) }
         verify(exactly = 0) { flashcardRepository.saveAll(any<Iterable<Flashcard>>()) }
-        verifyRolledBack()
     }
 
     @Test

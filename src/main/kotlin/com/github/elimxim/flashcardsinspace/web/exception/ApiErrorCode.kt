@@ -19,7 +19,6 @@ enum class ApiErrorCode {
     CDN400,
     WFS400,
     FPI400,
-    FNW400,
     UTA400,
     AUF401,
     RTE401,

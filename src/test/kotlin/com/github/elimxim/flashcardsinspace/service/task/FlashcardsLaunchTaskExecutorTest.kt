@@ -48,6 +48,7 @@ class FlashcardsLaunchTaskExecutorTest {
         every { flashcardLaunchService.launch(owner, flashcardSet, any()) } answers {
             FlashcardLaunchResponse(
                 flashcards = thirdArg<List<Long>>().map { flashcardDto(it) },
+                launchedIds = thirdArg(),
                 initialized = false,
             )
         }
@@ -62,6 +63,18 @@ class FlashcardsLaunchTaskExecutorTest {
         assertThat(outcome.status).isEqualTo(UserTaskRunStatus.SUCCEEDED)
         assertThat((outcome.result as FlashcardsLaunchRunResult).flashcardIds).containsExactly(2L, 1L)
         verify { flashcardLaunchService.launch(owner, flashcardSet, listOf(2L, 1L)) }
+    }
+
+    @Test
+    fun `should skip when the picked flashcards left the Waiting Room meanwhile`() {
+        givenWaiting(key(1, "a"))
+        every { flashcardLaunchService.launch(owner, flashcardSet, any()) } returns
+                FlashcardLaunchResponse(flashcards = listOf(flashcardDto(1L)), launchedIds = emptyList(), initialized = false)
+
+        val outcome = executor.execute(task())
+
+        assertThat(outcome.status).isEqualTo(UserTaskRunStatus.SKIPPED)
+        assertThat(outcome.reason).isEqualTo(UserTaskRunReason.WAITING_ROOM_EMPTY)
     }
 
     @Test

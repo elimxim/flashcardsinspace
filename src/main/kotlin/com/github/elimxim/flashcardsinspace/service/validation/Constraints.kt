@@ -387,3 +387,22 @@ class UserTaskTypeValidator : ConstraintValidator<ValidUserTaskType, String> {
         return value == null || UserTaskType.entries.any { it.name == value }
     }
 }
+
+@Target(
+    AnnotationTarget.FIELD,
+    AnnotationTarget.PROPERTY_GETTER,
+    AnnotationTarget.VALUE_PARAMETER
+)
+@Retention(AnnotationRetention.RUNTIME)
+@Constraint(validatedBy = [UserTaskRunStatusValidator::class])
+annotation class ValidUserTaskRunStatus(
+    val message: String = "{jakarta.validation.constraints.userTask.run.status.invalid.message}",
+    val groups: Array<KClass<*>> = [],
+    val payload: Array<KClass<out Payload>> = [],
+)
+
+class UserTaskRunStatusValidator : ConstraintValidator<ValidUserTaskRunStatus, String> {
+    override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
+        return value == null || UserTaskRunStatus.entries.any { it.name == value }
+    }
+}
