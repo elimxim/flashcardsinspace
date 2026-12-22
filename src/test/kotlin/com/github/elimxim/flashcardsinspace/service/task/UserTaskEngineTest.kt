@@ -133,6 +133,20 @@ class UserTaskEngineTest {
     }
 
     @Test
+    fun `should not count a retry cut short against the next scheduled run`() {
+        state.failedAttempts = 1
+        every { executor.execute(task) } returns UserTaskOutcome.skipped(UserTaskRunReason.WAITING_ROOM_EMPTY)
+        // the result never reaches the database, as when the app stops during the run
+        every { userTaskRunRepository.save(any()) } throws IllegalStateException("stopped")
+
+        engine.poll()
+
+        verify { executor.execute(task) }
+        assertThat(state.failedAttempts).isEqualTo(0)
+        assertThat(state.nextRunAt).isAfter(ZonedDateTime.now())
+    }
+
+    @Test
     fun `should not run a frozen task`() {
         task.status = UserTaskStatus.FROZEN
 
@@ -190,6 +204,18 @@ class UserTaskEngineTest {
 
         assertThat(state.lastScheduledAt).isEqualTo(utc(14, 9))
         assertThat(state.nextRunAt).isEqualTo(utc(14, 18))
+    }
+
+    @Test
+    fun `should move the run after a retry cut short to a new timezone`() {
+        val task = launchTask(mapOf(MONDAY to listOf(LocalTime.parse("18:00"))), timezone = "Europe/Berlin")
+        val state = UserTaskState(userTask = task, nextRunAt = utc(14, 9, 10), failedAttempts = 1, taskVersion = 0, timezone = "UTC")
+
+        planNexTaskRun(state, task, utc(14, 9, 10))
+        state.nextRunAt = utc(14, 18) // planned while the user was still in UTC
+        healState(state, task, utc(14, 10))
+
+        assertThat(state.nextRunAt).isEqualTo(utc(14, 17))
     }
 
     @Test

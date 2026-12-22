@@ -208,6 +208,7 @@ private fun locked(taskId: Long, action: () -> Unit) {
 internal fun planNexTaskRun(state: UserTaskState, task: UserTask, now: ZonedDateTime) {
     state.lastScheduledAt = state.nextRunAt
     state.nextRunAt = taskRunTime(task, now, state.lastScheduledAt)
+    state.failedAttempts = 0
 }
 
 internal fun planNextRunAfterRun(
