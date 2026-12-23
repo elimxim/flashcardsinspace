@@ -102,7 +102,7 @@ onMounted(() => {
   grid-row: 1;
   text-align: left;
   color: var(--control-bar--title--color);
-  font-size: var(--control-bar--title--font-size);
+  font-size: 1rem;
   font-weight: 300;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -13,7 +13,7 @@
         'sidebar--no-transition': isTransitioning,
       }"
     >
-      <ControlBar class="sidebar-control-bar" :title="title" center-title shadow>
+      <ControlBar :title="title" center-title shadow>
         <template #left>
           <slot name="left" />
         </template>
@@ -170,6 +170,6 @@ onUnmounted(() => {
 }
 
 .sidebar-control-bar {
-  --control-bar--title--font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+  --control-bar--title--font-size: 1rem;
 }
 </style>
