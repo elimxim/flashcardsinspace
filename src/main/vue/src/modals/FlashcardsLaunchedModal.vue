@@ -1,15 +1,17 @@
 <template>
   <Modal
+    title="Liftoff!"
+    size="S"
     :visible="flashcardsLaunchedOpen"
     :exit-button="notNowButton"
     :enter-button="reloadButton"
-    offer
+    :from-origin="false"
   >
     <div class="modal-main-area">
-      <p class="launched-offer-text">
-        Your launch schedule just moved flashcards to Stage 1. Reload to see them where they are
-        now.
+      <p class="launched-text">
+        Your launch schedule moved <strong>{{ countText }}</strong> to Stage 1. Reload to see them.
       </p>
+      <LaunchingCards class="launched-animation" playing />
     </div>
     <div class="modal-control-buttons">
       <ThemedButton ref="notNowButton" variant="off" text="Not now" :on-click="dismiss" auto-blur />
@@ -20,16 +22,23 @@
 
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
+import LaunchingCards from '@/components/common/animations/LaunchingCards.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import { useLaunchedFlashcardsStore } from '@/stores/launched-flashcards-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
 import { storeToRefs } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 const toggleStore = useToggleStore()
 const launchedStore = useLaunchedFlashcardsStore()
 const { flashcardsLaunchedOpen } = storeToRefs(toggleStore)
+
+const countText = computed(() => {
+  const count = launchedStore.launchedCount
+  if (!count) return 'flashcards'
+  return count === 1 ? '1 flashcard' : `${count} flashcards`
+})
 
 const notNowButton = ref<InstanceType<typeof ThemedButton>>()
 const reloadButton = ref<InstanceType<typeof ThemedButton>>()
@@ -57,6 +66,7 @@ async function reload() {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-height: 0;
 }
 
 .modal-control-buttons {
@@ -66,9 +76,16 @@ async function reload() {
   gap: 10px;
 }
 
-.launched-offer-text {
+.launched-animation {
+  flex: 1 1 200px;
+  min-height: 0;
+}
+
+.launched-text {
   margin: 0;
-  max-width: 240px;
+  color: #2f3340;
+  line-height: 1.4;
+  text-align: center;
   text-wrap: balance;
 }
 </style>

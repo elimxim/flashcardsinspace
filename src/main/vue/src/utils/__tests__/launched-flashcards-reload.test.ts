@@ -42,13 +42,14 @@ describe('reloading after a launch', () => {
     useFlashcardStore().loadState(set, [])
     const launchedStore = useLaunchedFlashcardsStore()
     launchedStore.loadState(SET_ID)
-    launchedStore.consume(SET_ID, 5)
-    launchedStore.consume(SET_ID, 6)
+    launchedStore.consume(SET_ID, 5, 3)
+    launchedStore.consume(SET_ID, 6, 10)
   })
 
   it('should drop the offer once the data is reloaded', async () => {
     const launchedStore = useLaunchedFlashcardsStore()
     expect(launchedStore.launched).toBe(true)
+    expect(launchedStore.launchedCount).toBe(10)
 
     expect(await loadStoresForFlashcardSetId(SET_ID, true)).toBe(true)
 

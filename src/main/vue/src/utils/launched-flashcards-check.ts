@@ -38,7 +38,7 @@ export function useLaunchedFlashcardsWatch() {
         UserTaskRunStatus.SUCCEEDED,
       )
 
-      launchedStore.consume(setId, run?.id ?? null)
+      launchedStore.consume(setId, run?.id ?? null, run?.result?.flashcardIds.length ?? 0)
     } catch (error) {
       Log.error(LogTag.STORE, `Failed to get the latest launch of FlashcardSet.id=${setId}`, error)
     } finally {
