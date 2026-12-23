@@ -31,7 +31,7 @@ export const useToggleStore = defineStore('toggle', {
       fileUploadOpen: false,
       flashcardsLaunchOpen: false,
       launchScheduleOpen: false,
-      liftoffOpen: true,
+      liftoffOpen: false,
       openZoomOverlays: [],
       newFlashcardSetHovered: false,
     }
