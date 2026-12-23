@@ -3,7 +3,9 @@ import {
   createGalleryComparator,
   formatDateAge,
   gallerySortBadge,
+  type GallerySortSettings,
   groupGalleryFlashcards,
+  parseGallerySortSettings,
   sortGalleryFlashcards,
 } from '@/utils/gallery-sort.ts'
 import { type Flashcard } from '@/model/flashcard.ts'
@@ -183,6 +185,28 @@ describe('gallerySortBadge', () => {
 
     expect(fromServer?.text).toBe('Never')
     expect(local?.text).toBe('Never')
+  })
+})
+
+describe('parseGallerySortSettings', () => {
+  it.each<GallerySortSettings>([
+    { sort: { key: 'created', direction: 'desc' }, grouped: false, badges: true },
+    { sort: undefined, grouped: true, badges: false },
+  ])('should read back the saved settings %o', (settings) => {
+    expect(parseGallerySortSettings(JSON.stringify(settings))).toEqual(settings)
+  })
+
+  it.each([
+    undefined,
+    '',
+    'not json',
+    'null',
+    '{"grouped":true}',
+    '{"grouped":"true","badges":true}',
+    '{"sort":{"key":"removedKey","direction":"asc"},"grouped":true,"badges":true}',
+    '{"sort":{"key":"created","direction":"up"},"grouped":true,"badges":true}',
+  ])('should ignore %s', (value) => {
+    expect(parseGallerySortSettings(value)).toBeUndefined()
   })
 })
 

@@ -41,6 +41,7 @@
         v-model:filter="filter"
         v-model:selected-ids="selectedIds"
         v-model:zoom="waitingRoomZoomCookie"
+        v-model:sort-settings="waitingRoomSortSettingsCookie"
         :flashcards="waitingFlashcards"
         empty-text="No flashcards are waiting"
         :groupable="false"
@@ -74,7 +75,11 @@ import { type Flashcard } from '@/model/flashcard.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { waitingRoomSidebarExpandedCookie, waitingRoomZoomCookie } from '@/utils/cookies-ref.ts'
+import {
+  waitingRoomSidebarExpandedCookie,
+  waitingRoomSortSettingsCookie,
+  waitingRoomZoomCookie,
+} from '@/utils/cookies-ref.ts'
 import { routeNames } from '@/router'
 import { ReviewSessionType } from '@/core-logic/review-logic.ts'
 import { specialStages } from '@/core-logic/stage-logic.ts'

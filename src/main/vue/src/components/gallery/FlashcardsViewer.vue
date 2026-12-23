@@ -126,6 +126,7 @@ import {
 import {
   type GallerySort,
   type GallerySortKey,
+  type GallerySortSettings,
   gallerySortBadge,
   groupGalleryFlashcards,
   sortGalleryFlashcards,
@@ -145,6 +146,9 @@ import { userApiErrors } from '@/api/user-api-error.ts'
 const filter = defineModel<GalleryFilter>('filter', { required: true })
 const selectedIds = defineModel<number[]>('selectedIds', { required: true })
 const zoom = defineModel<number | undefined>('zoom', { required: true })
+const sortSettings = defineModel<GallerySortSettings | undefined>('sortSettings', {
+  required: true,
+})
 
 const props = withDefaults(
   defineProps<{
@@ -185,9 +189,27 @@ const filterContext = useGalleryFilterContext(() => selectedIds.value)
 
 const shownFlashcards = computed(() => props.flashcards ?? setFlashcards.value)
 
-const sort = ref<GallerySort | undefined>(props.defaultSort)
-const grouped = ref(props.groupable)
-const badges = ref(props.showSortBadges)
+const currentSortSettings = computed<GallerySortSettings>(
+  () =>
+    sortSettings.value ?? {
+      sort: props.defaultSort,
+      grouped: props.groupable,
+      badges: props.showSortBadges,
+    },
+)
+
+function sortSetting<K extends keyof GallerySortSettings>(key: K) {
+  return computed({
+    get: () => currentSortSettings.value[key],
+    set: (value: GallerySortSettings[K]) => {
+      sortSettings.value = { ...currentSortSettings.value, [key]: value }
+    },
+  })
+}
+
+const sort = sortSetting('sort')
+const grouped = sortSetting('grouped')
+const badges = sortSetting('badges')
 
 const locale = computed(() => {
   const languageId = flashcardSet.value?.languageId

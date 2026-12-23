@@ -1,16 +1,20 @@
 import { ref, watch } from 'vue'
 import {
   loadGallerySidebarExpandedFromCookies,
+  loadGallerySortSettingsFromCookies,
   loadGalleryZoomFromCookies,
   loadSelectedSetIdFromCookies,
   loadSidebarExpandedFromCookies,
   loadWaitingRoomSidebarExpandedFromCookies,
+  loadWaitingRoomSortSettingsFromCookies,
   loadWaitingRoomZoomFromCookies,
   removeSelectedSetIdCookie,
+  saveGallerySortSettingsToCookies,
   saveGalleryZoomToCookies,
   saveSelectedSetIdToCookies,
   setGallerySidebarExpandedToCookies,
   setSidebarExpandedToCookies,
+  saveWaitingRoomSortSettingsToCookies,
   saveWaitingRoomZoomToCookies,
   setWaitingRoomSidebarExpandedToCookies,
 } from '@/utils/cookies.ts'
@@ -30,11 +34,13 @@ function zoomCookieRef(load: () => number | undefined, save: (value: number) => 
 const controlPanelSidebarExpandedCookie = ref(loadSidebarExpandedFromCookies())
 const gallerySidebarExpandedCookie = ref(loadGallerySidebarExpandedFromCookies())
 const galleryZoomCookie = zoomCookieRef(loadGalleryZoomFromCookies, saveGalleryZoomToCookies)
+const gallerySortSettingsCookie = ref(loadGallerySortSettingsFromCookies())
 const waitingRoomSidebarExpandedCookie = ref(loadWaitingRoomSidebarExpandedFromCookies())
 const waitingRoomZoomCookie = zoomCookieRef(
   loadWaitingRoomZoomFromCookies,
   saveWaitingRoomZoomToCookies,
 )
+const waitingRoomSortSettingsCookie = ref(loadWaitingRoomSortSettingsFromCookies())
 const selectedSetIdCookie = ref(loadSelectedSetIdFromCookies())
 
 watch(controlPanelSidebarExpandedCookie, (newVal) => {
@@ -45,8 +51,16 @@ watch(gallerySidebarExpandedCookie, (newVal) => {
   setGallerySidebarExpandedToCookies(newVal)
 })
 
+watch(gallerySortSettingsCookie, (newVal) => {
+  if (newVal) saveGallerySortSettingsToCookies(newVal)
+})
+
 watch(waitingRoomSidebarExpandedCookie, (newVal) => {
   setWaitingRoomSidebarExpandedToCookies(newVal)
+})
+
+watch(waitingRoomSortSettingsCookie, (newVal) => {
+  if (newVal) saveWaitingRoomSortSettingsToCookies(newVal)
 })
 
 watch(selectedSetIdCookie, (newVal) => {
@@ -61,7 +75,9 @@ export {
   controlPanelSidebarExpandedCookie,
   gallerySidebarExpandedCookie,
   galleryZoomCookie,
+  gallerySortSettingsCookie,
   waitingRoomSidebarExpandedCookie,
   waitingRoomZoomCookie,
+  waitingRoomSortSettingsCookie,
   selectedSetIdCookie,
 }

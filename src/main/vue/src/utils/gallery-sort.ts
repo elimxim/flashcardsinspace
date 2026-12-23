@@ -12,6 +12,12 @@ export interface GallerySort {
   direction: GallerySortDirection
 }
 
+export interface GallerySortSettings {
+  sort?: GallerySort
+  grouped: boolean
+  badges: boolean
+}
+
 export interface GallerySortOption {
   key: GallerySortKey
   label: string
@@ -213,4 +219,22 @@ export function gallerySortBadge(
         text: flashcard.lastReviewDate ? formatDateAge(flashcard.lastReviewDate, today) : 'Never',
       }
   }
+}
+
+export function parseGallerySortSettings(
+  value: string | undefined,
+): GallerySortSettings | undefined {
+  if (!value) return undefined
+  try {
+    const { sort, grouped, badges } = JSON.parse(value) as Partial<GallerySortSettings>
+    if (typeof grouped !== 'boolean' || typeof badges !== 'boolean') return undefined
+    if (sort && !isGallerySort(sort)) return undefined
+    return { sort, grouped, badges }
+  } catch {
+    return undefined
+  }
+}
+
+function isGallerySort(sort: GallerySort): boolean {
+  return gallerySortOptionMap.has(sort.key) && ['asc', 'desc'].includes(sort.direction)
 }

@@ -37,6 +37,7 @@
         v-model:filter="filter"
         v-model:selected-ids="selectedIds"
         v-model:zoom="galleryZoomCookie"
+        v-model:sort-settings="gallerySortSettingsCookie"
       />
     </div>
   </div>
@@ -52,7 +53,11 @@ import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { gallerySidebarExpandedCookie, galleryZoomCookie } from '@/utils/cookies-ref.ts'
+import {
+  gallerySidebarExpandedCookie,
+  gallerySortSettingsCookie,
+  galleryZoomCookie,
+} from '@/utils/cookies-ref.ts'
 import { routeNames } from '@/router'
 import {
   type GalleryFilter,
