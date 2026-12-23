@@ -7,9 +7,9 @@
       <FlashcardField
         class="move-to-s1-field"
         :progress="launched ? 1 : slideProgress"
-        :card-width="18"
-        :card-height="26"
-        :scatter="0.5"
+        :card-width="26"
+        :card-height="34"
+        :scatter="0.2"
         direction="vertical"
         hexagonal
       />
