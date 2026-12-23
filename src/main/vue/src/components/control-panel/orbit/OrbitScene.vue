@@ -3,6 +3,7 @@
     ref="scene"
     class="orbit-scene"
     :style="sceneStyle"
+    @pointerdown="freeTouch"
     @pointermove="aim"
     @pointerleave="pointer = { x: 0, y: 0 }"
     @pointercancel="pointer = { x: 0, y: 0 }"
@@ -42,7 +43,7 @@
         </g>
         <text
           class="orbit-scene-call"
-          :class="{ 'orbit-scene-call--lit': planetLit, 'orbit-scene-call--grown': planetHovered || planetPressed }"
+          :class="{ 'orbit-scene-call--lit': planetLit, 'orbit-scene-call--grown': planetHovered || planetReleased }"
           :fill="colors.call"
           :style="{ '--call-size': `${planet.call.size}px` }"
         >
@@ -56,11 +57,10 @@
           :cy="planet.cy"
           :r="planet.R"
           @click="launch"
-          @pointerdown="pressPlanet"
+          @pointerdown="pressedBy = $event.pointerType"
           @pointerup="releasePlanet"
-          @pointercancel="releasePlanet"
-          @pointerenter="hoverPlanet($event, true)"
-          @pointerleave="hoverPlanet($event, false)"
+          @pointerenter="planetHovered = true"
+          @pointerleave="planetHovered = false"
         />
       </svg>
     </div>
@@ -237,8 +237,8 @@
           v-if="k === g.orbits.length - 1"
           class="orbit-scene-target orbit-scene-target--fill"
           :d="g.outerSpace.hit"
-          @pointerenter="hoverOrbit($event, outerSpace, true)"
-          @pointerleave="hoverOrbit($event, outerSpace, false)"
+          @pointerenter="hoverOrbit(outerSpace, true)"
+          @pointerleave="hoverOrbit(outerSpace, false)"
           @click.stop="pick(outerSpace)"
         />
         <!-- as wide as the gap to the next orbit up, so the bands never overlap -->
@@ -246,8 +246,8 @@
           class="orbit-scene-target orbit-scene-target--stroke"
           :d="orbit.path"
           :stroke-width="orbit.gap"
-          @pointerenter="hoverOrbit($event, k, true)"
-          @pointerleave="hoverOrbit($event, k, false)"
+          @pointerenter="hoverOrbit(k, true)"
+          @pointerleave="hoverOrbit(k, false)"
           @click.stop="pick(k)"
         />
       </g>
@@ -328,8 +328,8 @@ const sceneStyle = computed(() => ({
   '--starfield--star--color': colors.value.stars,
 }))
 
-// Orbits light up while the mouse is on them. A click or a tap keeps one lit until the
-// next click: on it, it goes out; on another orbit, the light moves there.
+// Orbits light up while the mouse or a finger is on them. A click or a tap keeps one lit
+// until the next click: on it, it goes out; on another orbit, the light moves there.
 const outerSpace = props.stages.length
 const hoveredOrbit = ref<number | null>(null)
 const pickedOrbit = ref<number | null>(null)
@@ -338,8 +338,14 @@ function isLit(k: number): boolean {
   return hoveredOrbit.value === k || pickedOrbit.value === k
 }
 
-function hoverOrbit(event: PointerEvent, k: number, on: boolean) {
-  if (event.pointerType !== 'mouse') return
+// a touch is held by what it started on: let go of it, so that a finger swiping
+// through the scene enters and leaves the planet and the orbits as the mouse does
+function freeTouch(event: PointerEvent) {
+  const target = event.target as Element
+  if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId)
+}
+
+function hoverOrbit(k: number, on: boolean) {
   if (on) hoveredOrbit.value = k
   else if (hoveredOrbit.value === k) hoveredOrbit.value = null
 }
@@ -370,12 +376,12 @@ const outerSpaceStyle = computed(() => {
 })
 
 const planetHovered = ref(false)
-const planetPressed = ref(false)
+const planetReleased = ref(false)
 const focused = ref(false)
-const planetLit = computed(() => planetHovered.value || planetPressed.value || focused.value || props.lit)
+const planetLit = computed(() => planetHovered.value || planetReleased.value || focused.value || props.lit)
 
-// a touch has no hover: the planet lights up under the finger and stays lit a moment
-// after, and the launch waits for the glow to show
+// a finger lifted off the planet leaves it lit a moment longer, and the launch waits
+// for the glow to show
 const TAP_GLOW_MS = 700
 const TAP_LAUNCH_DELAY_MS = 350
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -383,20 +389,11 @@ let pressedBy = ''
 let glowTimer = 0
 let launchTimer = 0
 
-function hoverPlanet(event: PointerEvent, hovered: boolean) {
-  if (event.pointerType === 'mouse') planetHovered.value = hovered
-}
-
-function pressPlanet(event: PointerEvent) {
-  pressedBy = event.pointerType
-  if (pressedBy === 'mouse') return
+function releasePlanet(event: PointerEvent) {
+  if (event.pointerType === 'mouse') return
   clearTimeout(glowTimer)
-  planetPressed.value = true
-}
-
-function releasePlanet() {
-  clearTimeout(glowTimer)
-  glowTimer = window.setTimeout(() => (planetPressed.value = false), TAP_GLOW_MS)
+  planetReleased.value = true
+  glowTimer = window.setTimeout(() => (planetReleased.value = false), TAP_GLOW_MS)
 }
 
 function launch() {
@@ -609,6 +606,8 @@ onUnmounted(() => {
   isolation: isolate;
   /* a finger drags the scene around, as a mouse does by hovering; pinching still zooms */
   touch-action: pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .orbit-scene-hidden {
