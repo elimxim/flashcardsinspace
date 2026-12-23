@@ -86,6 +86,7 @@ URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth.
 
 - **No semicolons** in `.ts` and `.vue` files — ESLint forbids it.
 - **No `any` type** — ESLint forbids it. Use explicit types, generics, or a named alias with a targeted `as` cast where a heterogeneous collection forces it.
+- **Nullable server fields are `T | null`**, never optional or `undefined`: the server sends every field, empty ones as `null`. Compare them with `null` — TypeScript accepts `=== undefined` on them, though it is never true. `undefined` is for frontend-only values that are not there.
 - **Globally registered components** (registered via `app.component(...)` in `main.ts`) must be declared in `env.d.ts` under `declare module 'vue' { interface GlobalComponents { ... } }`. Locally imported SFCs need nothing — the import is the registration. Without the declaration neither `vue-tsc` nor the IDE type-checks the tag's props.
 
 ## Dev Environment

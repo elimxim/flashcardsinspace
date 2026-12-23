@@ -11,7 +11,7 @@ describe('selectConsecutiveDaysBeforeIncluding', () => {
   const chronodays: Chronoday[] = [
     makeChronoday(0, 0, chronodayStatuses.COMPLETED),
     makeChronoday(1, 1, chronodayStatuses.COMPLETED),
-    makeChronoday(2, undefined, chronodayStatuses.OFF),
+    makeChronoday(2, null, chronodayStatuses.OFF),
     makeChronoday(3, 2, chronodayStatuses.COMPLETED),
     makeChronoday(4, 3, chronodayStatuses.COMPLETED),
     makeChronoday(5, 4, chronodayStatuses.NOT_STARTED),
@@ -87,7 +87,7 @@ describe('nextChronoday', () => {
   const chronodays: Chronoday[] = [
     makeChronoday(0, 0, chronodayStatuses.COMPLETED),
     makeChronoday(1, 1, chronodayStatuses.COMPLETED),
-    makeChronoday(2, undefined, chronodayStatuses.OFF),
+    makeChronoday(2, null, chronodayStatuses.OFF),
     makeChronoday(3, 2, chronodayStatuses.NOT_STARTED),
   ]
 
@@ -119,7 +119,7 @@ describe('nextChronoday', () => {
 
   it('should skip the initial day sharing its date with the created day', () => {
     const launchDays = [
-      { ...makeChronoday(0, undefined, chronodayStatuses.CREATED), chronodate: '2025-08-11' },
+      { ...makeChronoday(0, null, chronodayStatuses.CREATED), chronodate: '2025-08-11' },
       makeChronoday(1, 0, chronodayStatuses.INITIAL),
       makeChronoday(2, 1, chronodayStatuses.NOT_STARTED),
     ]
@@ -141,8 +141,8 @@ describe('calcCalendarPage', () => {
 
   it('should mark the created day as the creation day', () => {
     const chronodays = [
-      makeChronoday(0, undefined, chronodayStatuses.CREATED),
-      makeChronoday(1, undefined, chronodayStatuses.PRELAUNCH),
+      makeChronoday(0, null, chronodayStatuses.CREATED),
+      makeChronoday(1, null, chronodayStatuses.PRELAUNCH),
       makeChronoday(2, 0, chronodayStatuses.INITIAL),
     ]
 
@@ -151,7 +151,7 @@ describe('calcCalendarPage', () => {
 
   it('should show the initial day on the creation day when the set started on it', () => {
     const chronodays = [
-      { ...makeChronoday(0, undefined, chronodayStatuses.CREATED), chronodate: '2025-08-11' },
+      { ...makeChronoday(0, null, chronodayStatuses.CREATED), chronodate: '2025-08-11' },
       makeChronoday(1, 0, chronodayStatuses.INITIAL),
       makeChronoday(2, 1, chronodayStatuses.NOT_STARTED),
     ]
@@ -160,7 +160,7 @@ describe('calcCalendarPage', () => {
   })
 })
 
-const makeChronoday = (id: number, seqNumber: number | undefined, status: string): Chronoday => ({
+const makeChronoday = (id: number, seqNumber: number | null, status: string): Chronoday => ({
   id,
   chronodate: `2025-08-${10 + id}`,
   seqNumber,

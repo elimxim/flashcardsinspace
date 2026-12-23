@@ -153,13 +153,15 @@ describe('countGalleryFilter', () => {
 function flashcard(id: number, stage: Stage): Flashcard {
   return {
     id: id,
-    frontSide: undefined,
-    backSide: undefined,
+    frontSide: null,
+    backSide: null,
     stage: stage.name,
     timesReviewed: 0,
     timesAttempted: 0,
     reviewHistory: { history: [] },
     creationDate: '2026-03-01',
+    lastReviewDate: null,
+    lastUpdatedAt: null,
   }
 }
 

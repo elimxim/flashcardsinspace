@@ -113,8 +113,8 @@ const sidesRef = ref<InstanceType<typeof FlashcardInput>>()
 
 const stateChanged = computed(() => {
   return (
-    flashcard.value?.frontSide !== frontSide.value ||
-    flashcard.value?.backSide !== backSide.value ||
+    (flashcard.value?.frontSide ?? '') !== frontSide.value ||
+    (flashcard.value?.backSide ?? '') !== backSide.value ||
     isFrontSideAudioChanged.value ||
     isBackSideAudioChanged.value ||
     isFrontSidePictureChanged.value ||

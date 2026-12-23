@@ -5,18 +5,18 @@ interface ReviewSessionFields {
   flashcardIds: number[]
   elapsedTime: number
   startedAt: Date // ZonedDateTime
-  finishedAt?: Date | undefined // ZonedDateTime
-  lastUpdatedAt?: Date | undefined // ZonedDateTime
+  finishedAt: Date | null // ZonedDateTime
+  lastUpdatedAt: Date | null // ZonedDateTime
 }
 
 export interface QuizReviewSession extends ReviewSessionFields {
   type: ReviewSessionType.QUIZ
-  metadata?: QuizMetadata
+  metadata: QuizMetadata | null
 }
 
 export interface SelectedReviewSession extends ReviewSessionFields {
   type: ReviewSessionType.SELECTED
-  metadata?: SelectedMetadata
+  metadata: SelectedMetadata | null
 }
 
 export interface PlainReviewSession extends ReviewSessionFields {
@@ -25,7 +25,7 @@ export interface PlainReviewSession extends ReviewSessionFields {
     | ReviewSessionType.WAITING_ROOM
     | ReviewSessionType.ATTEMPTED
     | ReviewSessionType.OUTER_SPACE
-  metadata?: undefined
+  metadata: null
 }
 
 export type ReviewSession = QuizReviewSession | SelectedReviewSession | PlainReviewSession

@@ -107,7 +107,7 @@ const autoRepeatVoice = defineModel<boolean>('autoRepeatVoice', { default: false
 const props = withDefaults(
   defineProps<{
     stage?: string
-    text?: string
+    text?: string | null
     audio?: Blob | undefined
     picture?: Blob | undefined
     fillPicture?: boolean
@@ -118,7 +118,7 @@ const props = withDefaults(
   }>(),
   {
     stage: undefined,
-    text: undefined,
+    text: null,
     audio: undefined,
     picture: undefined,
     fillPicture: false,

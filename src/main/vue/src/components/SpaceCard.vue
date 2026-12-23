@@ -65,10 +65,10 @@ const autoRepeatVoice = defineModel<boolean>('autoRepeatVoice', { default: false
 const props = withDefaults(
   defineProps<{
     stage?: string
-    frontSide?: string | undefined
+    frontSide?: string | null
     frontSideAudio?: Blob | undefined
     frontSidePicture?: Blob | undefined
-    backSide?: string | undefined
+    backSide?: string | null
     backSideAudio?: Blob | undefined
     backSidePicture?: Blob | undefined
     fillPictures?: boolean
@@ -80,10 +80,10 @@ const props = withDefaults(
   }>(),
   {
     stage: undefined,
-    frontSide: undefined,
+    frontSide: null,
     frontSideAudio: undefined,
     frontSidePicture: undefined,
-    backSide: undefined,
+    backSide: null,
     backSideAudio: undefined,
     backSidePicture: undefined,
     fillPictures: false,

@@ -16,11 +16,15 @@ const bulkUpdate = vi.fn<(reviews: FlashcardReview[]) => Promise<Flashcard[]>>()
 function flashcard(id: number, stage: string = 'S1'): Flashcard {
   return {
     id: id,
+    frontSide: null,
+    backSide: null,
     stage: stage,
     timesReviewed: 1,
     timesAttempted: 0,
     reviewHistory: { history: [] },
     creationDate: '2026-11-01',
+    lastReviewDate: null,
+    lastUpdatedAt: null,
   }
 }
 

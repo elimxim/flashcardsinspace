@@ -19,8 +19,8 @@ export const flashcardSides = {
 }
 
 export function newFlashcard(
-  frontSide: string | undefined,
-  backSide: string | undefined,
+  frontSide: string | null,
+  backSide: string | null,
   chronodate: string,
 ): Flashcard {
   return {
@@ -32,6 +32,8 @@ export function newFlashcard(
     timesAttempted: 0,
     reviewHistory: { history: [] },
     creationDate: chronodate,
+    lastReviewDate: null,
+    lastUpdatedAt: null,
   }
 }
 
@@ -41,11 +43,11 @@ export function changeFlashcardSides(
   backSide: string,
 ): boolean {
   let changed = false
-  if (flashcard.frontSide !== frontSide) {
+  if ((flashcard.frontSide ?? '') !== frontSide) {
     flashcard.frontSide = frontSide
     changed = true
   }
-  if (flashcard.backSide !== backSide) {
+  if ((flashcard.backSide ?? '') !== backSide) {
     flashcard.backSide = backSide
     changed = true
   }
@@ -78,6 +80,8 @@ export function createFlashcardSet(name: string, language: Language): FlashcardS
     status: flashcardSetStatuses.ACTIVE,
     languageId: language.id,
     createdAt: new Date(),
+    startedAt: null,
+    lastUpdatedAt: null,
   }
 }
 
@@ -119,6 +123,6 @@ function flashcardContentKey(content: FlashcardContent): string {
   return `${normalizeSide(content.frontSide)}::${normalizeSide(content.backSide)}`
 }
 
-function normalizeSide(side: string | undefined): string {
+function normalizeSide(side: string | null): string {
   return side?.trim().replace(/\s+/g, ' ').toLowerCase() ?? ''
 }

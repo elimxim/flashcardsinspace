@@ -56,8 +56,8 @@ export interface FlashcardLaunchResponse {
 }
 
 export interface FlashcardContentUpdateRequest {
-  frontSide?: string | undefined
-  backSide?: string | undefined
+  frontSide: string | null
+  backSide: string | null
 }
 
 export interface FlashcardReviewUpdateRequest {
@@ -146,6 +146,6 @@ export interface FlashcardId {
 
 export interface VerificationIntentResponse {
   result: string
-  type?: string
-  attempts?: number
+  type: string | null
+  attempts: number | null
 }

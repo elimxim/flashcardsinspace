@@ -14,6 +14,8 @@ function quizSession(elapsedTime: number, metadata: QuizMetadata): ReviewSession
     flashcardIds: [],
     elapsedTime,
     startedAt: new Date('2026-08-31T10:00:00Z'),
+    finishedAt: null,
+    lastUpdatedAt: null,
     metadata,
   }
 }

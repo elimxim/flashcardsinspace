@@ -33,12 +33,12 @@ export type SortDirection = 'ASC' | 'DESC'
 
 export interface FlashcardsLaunchOrder {
   field: FlashcardsLaunchOrderField
-  direction?: SortDirection | undefined
+  direction: SortDirection | null
 }
 
 export interface FlashcardsLaunchSettings {
   count: number
-  s1Limit?: number | undefined
+  s1Limit: number | null
   order: FlashcardsLaunchOrder
 }
 
@@ -48,7 +48,7 @@ interface UserTaskFields {
   status: UserTaskStatus
   schedule: UserTaskSchedule
   createdAt: Date // ZonedDateTime
-  lastUpdatedAt?: Date | undefined // ZonedDateTime
+  lastUpdatedAt: Date | null // ZonedDateTime
 }
 
 export enum UserTaskType {
@@ -69,7 +69,7 @@ export interface UserTaskLimits {
 }
 
 export interface UserTaskState {
-  nextRunAt?: Date | undefined // ZonedDateTime
+  nextRunAt: Date | null // ZonedDateTime
   failedAttempts: number
 }
 
@@ -90,13 +90,13 @@ export interface FlashcardsLaunchRunResult {
 export interface UserTaskRun {
   id: number
   status: UserTaskRunStatus
-  reason?: UserTaskRunReason | undefined
+  reason: UserTaskRunReason | null
   attempt: number
   scheduledAt: Date // ZonedDateTime
   startedAt: Date // ZonedDateTime
   finishedAt: Date // ZonedDateTime
   durationMs: number
-  result?: FlashcardsLaunchRunResult | undefined
+  result: FlashcardsLaunchRunResult | null
 }
 
 export interface FlashcardsLaunchTaskRequest {

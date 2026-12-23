@@ -47,11 +47,11 @@ describe('createGalleryComparator', () => {
     expect(ids(desc)).toEqual([3, 1, 2])
   })
 
-  it('should put the flashcards the server sends without a review date last', () => {
+  it('should put the flashcards without a review date last', () => {
     const cards = [
-      neverReviewedFromServer(flashcard(1)),
+      flashcard(1),
       flashcard(2, { lastReviewDate: '2026-03-05' }),
-      neverReviewedFromServer(flashcard(3)),
+      flashcard(3),
       flashcard(4, { lastReviewDate: '2026-03-01' }),
     ]
 
@@ -180,11 +180,7 @@ describe('gallerySortBadge', () => {
   it('should show Never for a flashcard that was never reviewed', () => {
     const sort = { key: 'lastReviewed', direction: 'asc' } as const
 
-    const fromServer = gallerySortBadge(neverReviewedFromServer(flashcard(1)), sort, '2026-03-20')
-    const local = gallerySortBadge(flashcard(2), sort, '2026-03-20')
-
-    expect(fromServer?.text).toBe('Never')
-    expect(local?.text).toBe('Never')
+    expect(gallerySortBadge(flashcard(1), sort, '2026-03-20')?.text).toBe('Never')
   })
 })
 
@@ -214,11 +210,6 @@ function ids(flashcards: Flashcard[]): number[] {
   return flashcards.map((f) => f.id)
 }
 
-/** As the server sends it: null, though the model says undefined */
-function neverReviewedFromServer(card: Flashcard): Flashcard {
-  return { ...card, lastReviewDate: null } as unknown as Flashcard
-}
-
 function flashcard(
   id: number,
   changes: Partial<Omit<Flashcard, 'reviewHistory'>> & { history?: string[] } = {},
@@ -226,8 +217,8 @@ function flashcard(
   const { history = [], ...rest } = changes
   return {
     id: id,
-    frontSide: undefined,
-    backSide: undefined,
+    frontSide: null,
+    backSide: null,
     stage: learningStages.S1.name,
     timesReviewed: 0,
     timesAttempted: 0,
@@ -235,6 +226,8 @@ function flashcard(
       history: history.map((stage) => ({ stage, reviewDate: '2026-03-01' })),
     },
     creationDate: '2026-03-01',
+    lastReviewDate: null,
+    lastUpdatedAt: null,
     ...rest,
   }
 }

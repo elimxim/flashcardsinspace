@@ -235,7 +235,7 @@ const PICKER_START_TIME = '08:00'
 const DAY_MINUTES = 24 * 60
 const DEFAULT_COUNT = 5
 const DEFAULT_S1_LIMIT = 5
-const DEFAULT_ORDER: FlashcardsLaunchOrder = { field: 'RANDOM' }
+const DEFAULT_ORDER: FlashcardsLaunchOrder = { field: 'RANDOM', direction: null }
 
 const weekdayShortNames: Record<Weekday, string> = {
   MONDAY: 'Mon',
@@ -260,7 +260,7 @@ interface LaunchOrderOption {
 }
 
 const launchOrderOptions: LaunchOrderOption[] = [
-  { name: 'Random', phrase: 'random', order: { field: 'RANDOM' } },
+  { name: 'Random', phrase: 'random', order: { field: 'RANDOM', direction: null } },
   { name: 'Oldest first', phrase: 'oldest', order: { field: 'CREATED', direction: 'ASC' } },
   { name: 'Newest first', phrase: 'newest', order: { field: 'CREATED', direction: 'DESC' } },
   { name: 'A → Z', phrase: 'A → Z', order: { field: 'FRONT_SIDE', direction: 'ASC' } },
@@ -509,7 +509,7 @@ function stateOf(task: FlashcardsLaunchTask | undefined): FormState {
     days: pickedDays,
     times: [...scheduledTimes].sort(),
     count: task.settings.count,
-    s1LimitEnabled: task.settings.s1Limit !== undefined,
+    s1LimitEnabled: task.settings.s1Limit !== null,
     s1Limit: task.settings.s1Limit ?? DEFAULT_S1_LIMIT,
     order: task.settings.order,
     frozen: task.status === UserTaskStatus.FROZEN,
@@ -542,7 +542,7 @@ function request(): FlashcardsLaunchTaskRequest {
     },
     settings: {
       count: count.value,
-      s1Limit: s1LimitEnabled.value ? s1Limit.value : undefined,
+      s1Limit: s1LimitEnabled.value ? s1Limit.value : null,
       order: order.value,
     },
   }

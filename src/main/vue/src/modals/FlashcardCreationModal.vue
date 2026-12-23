@@ -102,7 +102,7 @@ let echoTimer: ReturnType<typeof setTimeout> | undefined
 watch([frontSide, backSide, flashcards], () => {
   clearTimeout(echoTimer)
   const duplicate = findExactDuplicateFlashcard(
-    { frontSide: frontSide.value, backSide: backSide.value },
+    { frontSide: frontSide.value ?? null, backSide: backSide.value ?? null },
     flashcards.value.filter((f) => f.id !== createdFlashcard.value?.id),
   )
   if (!duplicate) {
@@ -218,7 +218,11 @@ async function create() {
 async function addNewFlashcard(): Promise<boolean> {
   if (!flashcardSet.value) return false
   const setId = flashcardSet.value.id
-  const flashcard = newFlashcard(frontSide.value, backSide.value, currDay.value.chronodate)
+  const flashcard = newFlashcard(
+    frontSide.value ?? null,
+    backSide.value ?? null,
+    currDay.value.chronodate,
+  )
   return await sendFlashcardCreationRequest(setId, flashcard)
     .then((response) => {
       createdFlashcard.value = response.data.flashcard

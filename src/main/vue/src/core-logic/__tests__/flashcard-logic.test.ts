@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { findExactDuplicateFlashcard, findDuplicates } from '@/core-logic/flashcard-logic.ts'
+import {
+  changeFlashcardSides,
+  findExactDuplicateFlashcard,
+  findDuplicates,
+} from '@/core-logic/flashcard-logic.ts'
 import { Flashcard } from '@/model/flashcard.ts'
 
 describe('findDuplicates', () => {
@@ -102,12 +106,36 @@ describe('findExactDuplicateFlashcard', () => {
 
     expect(findExactDuplicateFlashcard({ frontSide: 'Hello', backSide: '' }, existing)).toBeUndefined()
     expect(
-      findExactDuplicateFlashcard({ frontSide: '  ', backSide: undefined }, existing),
+      findExactDuplicateFlashcard({ frontSide: '  ', backSide: null }, existing),
     ).toBeUndefined()
   })
 })
 
-function makeFlashcard(id: number, frontSide: string, backSide: string): Flashcard {
+describe('changeFlashcardSides', () => {
+  it('should NOT count an empty input over a side without text as a change', () => {
+    const flashcard = makeFlashcard(1, null, 'World')
+
+    expect(changeFlashcardSides(flashcard, '', 'World')).toBe(false)
+    expect(flashcard.frontSide).toBeNull()
+    expect(flashcard.lastUpdatedAt).toBeNull()
+  })
+
+  it('should add text to a side without text', () => {
+    const flashcard = makeFlashcard(1, null, 'World')
+
+    expect(changeFlashcardSides(flashcard, 'Hello', 'World')).toBe(true)
+    expect(flashcard.frontSide).toBe('Hello')
+  })
+
+  it('should clear the text of a side', () => {
+    const flashcard = makeFlashcard(1, 'Hello', 'World')
+
+    expect(changeFlashcardSides(flashcard, '', 'World')).toBe(true)
+    expect(flashcard.frontSide).toBe('')
+  })
+})
+
+function makeFlashcard(id: number, frontSide: string | null, backSide: string | null): Flashcard {
   return {
     id,
     frontSide,
@@ -117,5 +145,7 @@ function makeFlashcard(id: number, frontSide: string, backSide: string): Flashca
     timesAttempted: 0,
     reviewHistory: { history: [] },
     creationDate: '2026-04-13',
+    lastReviewDate: null,
+    lastUpdatedAt: null,
   }
 }

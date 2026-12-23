@@ -36,13 +36,15 @@ function blobResponse(blob: Blob = new Blob(['media'])): AxiosResponse<Blob> {
 function flashcard(id: number): Flashcard {
   return {
     id: id,
-    frontSide: undefined,
-    backSide: undefined,
+    frontSide: null,
+    backSide: null,
     stage: learningStages.S1.name,
     timesReviewed: 0,
     timesAttempted: 0,
     reviewHistory: { history: [] },
     creationDate: new Date().toString(),
+    lastReviewDate: null,
+    lastUpdatedAt: null,
   }
 }
 

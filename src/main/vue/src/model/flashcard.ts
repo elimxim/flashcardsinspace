@@ -16,24 +16,24 @@ export interface FlashcardReview {
 
 export interface Flashcard {
   id: number
-  frontSide?: string | undefined
-  backSide?: string | undefined
+  frontSide: string | null
+  backSide: string | null
   stage: string
   timesReviewed: number
   timesAttempted: number
   reviewHistory: ReviewHistory
   creationDate: string // "yyyy-MM-dd"
-  lastReviewDate?: string | undefined // "yyyy-MM-dd"
-  lastUpdatedAt?: Date | undefined // ZonedDateTime
+  lastReviewDate: string | null // "yyyy-MM-dd"
+  lastUpdatedAt: Date | null // ZonedDateTime
 }
 
 export interface FlashcardAudio {
   id: number
   side: string
-  mimeType?: string | undefined
+  mimeType: string | null
   audioSize: number
   flashcardId: number
-  uploadedAt?: Date | undefined // ZonedDateTime
+  uploadedAt: Date | null // ZonedDateTime
 }
 
 export interface FlashcardAudioMetadata {
@@ -45,12 +45,12 @@ export interface FlashcardAudioMetadata {
 export interface FlashcardPicture {
   id: number
   side: string
-  mimeType?: string | undefined
+  mimeType: string | null
   pictureSize: number
   width: number
   height: number
   flashcardId: number
-  uploadedAt?: Date | undefined // ZonedDateTime
+  uploadedAt: Date | null // ZonedDateTime
 }
 
 export interface FlashcardPictureMetadata {
@@ -67,8 +67,8 @@ export interface FlashcardSet {
   status: string
   languageId: number
   createdAt: Date // ZonedDateTime
-  startedAt?: Date | undefined // ZonedDateTime
-  lastUpdatedAt?: Date | undefined // ZonedDateTime
+  startedAt: Date | null // ZonedDateTime
+  lastUpdatedAt: Date | null // ZonedDateTime
 }
 
 export interface FlashcardSetExtra {
@@ -77,6 +77,6 @@ export interface FlashcardSetExtra {
 }
 
 export interface FlashcardContent {
-  frontSide?: string | undefined
-  backSide?: string | undefined
+  frontSide: string | null
+  backSide: string | null
 }

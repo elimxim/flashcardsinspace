@@ -126,7 +126,7 @@ export function calcCalendarPage(
       date: date.toDateString(),
       status: chronoday?.status,
       stages: toSortedOrderNumbers(chronoday?.stages ?? []).toString(),
-      seqNumber: chronoday?.seqNumber,
+      seqNumber: chronoday?.seqNumber ?? undefined,
       isCurrMonth: true,
       isCreationDay: isoDateStr === creationDate,
       isCurrDay: isoDateStr === currDay.chronodate,

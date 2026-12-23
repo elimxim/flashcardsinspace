@@ -55,8 +55,8 @@ const now = ref(new Date())
 let clock: ReturnType<typeof setInterval> | undefined
 
 const nextRunAt = computed(() => {
-  if (!task.value || task.value.status === UserTaskStatus.FROZEN) return undefined
-  return state.value?.nextRunAt
+  if (!task.value || task.value.status === UserTaskStatus.FROZEN) return null
+  return state.value?.nextRunAt ?? null
 })
 
 const title = computed(() => (nextRunAt.value ? formatDay(nextRunAt.value, now.value) : 'Schedule'))

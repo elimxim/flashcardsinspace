@@ -67,6 +67,8 @@ function flashcardSet(): FlashcardSet {
     status: flashcardSetStatuses.ACTIVE,
     languageId: 1,
     createdAt: new Date('2026-08-01T00:00:00Z'),
+    startedAt: null,
+    lastUpdatedAt: null,
   }
 }
 
@@ -87,6 +89,9 @@ function reviewSession(overrides: Partial<QuizReviewSession> = {}): QuizReviewSe
     flashcardIds: [],
     elapsedTime: 0,
     startedAt: new Date('2026-08-31T10:00:00Z'),
+    finishedAt: null,
+    lastUpdatedAt: null,
+    metadata: null,
     ...overrides,
   }
 }
@@ -98,6 +103,9 @@ function outerSpaceSession(overrides: Partial<PlainReviewSession> = {}): PlainRe
     flashcardIds: [],
     elapsedTime: 0,
     startedAt: new Date('2026-08-31T10:00:00Z'),
+    finishedAt: null,
+    lastUpdatedAt: null,
+    metadata: null,
     ...overrides,
   }
 }
@@ -275,7 +283,7 @@ describe('review-session-attendant', () => {
   })
 
   describe('onboarding a quiz', () => {
-    async function loadStored(metadata: QuizMetadata | undefined) {
+    async function loadStored(metadata: QuizMetadata | null) {
       getRequest.mockResolvedValue(okResponse(reviewSession({ id: SESSION_ID, metadata: metadata })))
       await attendant.loadOrCreate({ sessionId: SESSION_ID })
     }
@@ -317,7 +325,7 @@ describe('review-session-attendant', () => {
     })
 
     it('should resume a quiz that carries no metadata', async () => {
-      await loadStored(undefined)
+      await loadStored(null)
 
       expect(createRequest).not.toHaveBeenCalled()
       expect(attendant.sessionId.value).toBe(SESSION_ID)

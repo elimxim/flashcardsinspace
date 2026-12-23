@@ -48,7 +48,7 @@ export const useChronoStore = defineStore('chrono', {
     },
     canGoPrev(): boolean {
       this.checkStateLoaded()
-      if (this.currDay.seqNumber === undefined || this.currDay.seqNumber === 0) {
+      if (this.currDay.seqNumber === null || this.currDay.seqNumber === 0) {
         Log.log(
           LogTag.STORE,
           `chrono.canGoPrev: no prev day, currDay.status=${this.currDay.status}`,

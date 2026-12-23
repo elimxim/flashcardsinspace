@@ -26,10 +26,7 @@ function transformResponseDates(data: unknown): unknown {
   if (typeof data === 'object') {
     const result: Record<string, unknown> = {}
     for (const key in data) {
-      const value = (data as Record<string, unknown>)[key]
-      if (value !== null) {
-        result[key] = transformResponseDates(value)
-      }
+      result[key] = transformResponseDates((data as Record<string, unknown>)[key])
     }
     return result
   }
