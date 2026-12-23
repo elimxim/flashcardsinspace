@@ -221,6 +221,8 @@ onMounted(async () => {
 
 <style scoped>
 .modal-main-area {
+  --note-paragraph--bg-color: #236bbc;
+  --note-paragraph--border-radius: 6px;
   flex: 1;
   display: flex;
   flex-direction: column;

@@ -51,18 +51,18 @@ const panel = ref<HTMLDivElement>()
 }
 
 .modal-window--S {
-  --mdl-wndw--min-height: 250px;
-  --mdl-wndw--max-height: 400px;
+  --mdl-wndw--min-height: 260px;
+  --mdl-wndw--max-height: 420px;
 }
 
 .modal-window--M {
-  --mdl-wndw--min-height: 350px;
-  --mdl-wndw--max-height: 500px;
+  --mdl-wndw--min-height: 360px;
+  --mdl-wndw--max-height: 520px;
 }
 
 .modal-window--L {
-  --mdl-wndw--min-height: 450px;
-  --mdl-wndw--max-height: 600px;
+  --mdl-wndw--min-height: 460px;
+  --mdl-wndw--max-height: 620px;
 }
 
 .modal-window-content {

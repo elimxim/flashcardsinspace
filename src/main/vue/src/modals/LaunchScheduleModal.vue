@@ -608,6 +608,8 @@ watch(launchScheduleOpen, (open) => {
 
 <style scoped>
 .modal-main-area {
+  --note-paragraph--bg-color: #32334a;
+  --note-paragraph--border-radius: 10px;
   --split-button--font-size: 14px;
   --split-button--part-padding-y: 10px;
   --split-button--border-radius: 10px;
