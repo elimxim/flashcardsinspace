@@ -5,8 +5,8 @@
     :style="sceneStyle"
     @pointerdown="freeTouch"
     @pointermove="aim"
-    @pointerleave="pointer = { x: 0, y: 0 }"
-    @pointercancel="pointer = { x: 0, y: 0 }"
+    @pointerleave="pointer = undefined"
+    @pointercancel="pointer = undefined"
   >
     <h2 class="orbit-scene-hidden">{{ title }}</h2>
     <button class="orbit-scene-hidden" @click="emit('launch')" @focus="focused = true" @blur="focused = false">
@@ -252,12 +252,18 @@
         />
       </g>
     </svg>
+
+    <!-- in front of it all, letting the pointer through to the orbits behind her -->
+    <div v-if="g" ref="stacyLayer" class="orbit-scene-layer">
+      <OrbitSceneStacy :stacy="g.stacy" :palette="colors" :scene="g" :home="stacyHome" :pointer="scenePointer" />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import Starfield from '@/components/common/Starfield.vue'
 import OrbitScenePlanet from '@/components/control-panel/orbit/OrbitScenePlanet.vue'
+import OrbitSceneStacy from '@/components/control-panel/orbit/OrbitSceneStacy.vue'
 import {
   buildGeometry,
   cardRect,
@@ -267,6 +273,8 @@ import {
   orbitDepth,
   type OrbitSceneOptions,
   type OrbitScenePalette,
+  orbitTopAt,
+  type Point,
 } from '@/components/control-panel/orbit/orbit-scene.ts'
 import { learningStageArray } from '@/core-logic/stage-logic.ts'
 import { type ComponentPublicInstance, computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -311,6 +319,7 @@ const stars = ref<ComponentPublicInstance>()
 const planetLayer = ref<HTMLElement>()
 const floaterLayer = ref<SVGGElement>()
 const outerSpaceLayer = ref<HTMLElement>()
+const stacyLayer = ref<HTMLElement>()
 const underEls: (SVGGElement | undefined)[] = []
 const glowEls: (SVGGElement | undefined)[] = []
 const overEls: (SVGGElement | undefined)[] = []
@@ -453,8 +462,9 @@ const floaters: Floater[] = Array.from({ length: opts.value.floaters }, (_, i) =
   color: randomColor(),
 }))
 
-// the pointer against the scene's centre, -1..1 each way, and the view easing after it
-const pointer = ref({ x: 0, y: 0 })
+// the pointer against the scene's centre, -1..1 each way, and the view easing after it,
+// back to the centre once the pointer is gone
+const pointer = ref<Point>()
 const view = { x: 0, y: 0 }
 
 function aim(event: PointerEvent) {
@@ -473,6 +483,23 @@ const orbitShifts = computed(() => {
   )
 })
 
+const scenePointer = computed<Point | undefined>(() => {
+  if (!g.value || !pointer.value) return undefined
+  return {
+    x: ((pointer.value.x + 1) / 2) * g.value.width,
+    y: ((pointer.value.y + 1) / 2) * g.value.height,
+  }
+})
+
+// where Stacy rests once the view has caught up with the pointer
+const stacyHome = computed<Point>(() => {
+  const by = opts.value.parallax * opts.value.depth.stacy
+  return {
+    x: (g.value?.stacy.x ?? 0) - (pointer.value?.x ?? 0) * by,
+    y: (g.value?.stacy.y ?? 0) - (pointer.value?.y ?? 0) * by,
+  }
+})
+
 // layers go against the pointer, as if the eye moved with it
 function shift(by: number): string {
   return `translate(${(-view.x * by).toFixed(2)} ${(-view.y * by).toFixed(2)})`
@@ -489,6 +516,7 @@ function drawLayers() {
   move(planetLayer.value, parallax)
   floaterLayer.value?.setAttribute('transform', shift(parallax * depth.floaters))
   move(outerSpaceLayer.value, parallax * depth.outerSpace)
+  move(stacyLayer.value, parallax * depth.stacy)
   orbitShifts.value.forEach((by, k) => {
     underEls[k]?.setAttribute('transform', shift(by))
     glowEls[k]?.setAttribute('transform', shift(by))
@@ -508,9 +536,8 @@ function drawOrbiter(geometry: Geometry, o: Orbiter) {
 
 // the top of the last orbit at x, or the panel's bottom where it has come down already
 function lastOrbitAt(geometry: Geometry, x: number): number {
-  const { a, b } = geometry.orbits[geometry.orbits.length - 1]
-  const u = (x - geometry.cx) / a
-  return Math.abs(u) < 1 ? geometry.cy - b * Math.sqrt(1 - u * u) : geometry.height
+  const last = geometry.orbits[geometry.orbits.length - 1]
+  return orbitTopAt(geometry.cx, geometry.cy, geometry.height, last, x)
 }
 
 function drawFloater(geometry: Geometry, f: Floater, now: number) {
@@ -540,8 +567,8 @@ function tick(now: number) {
   const dt = Math.min(0.1, (now - (last || now)) / 1000)
   last = now
   const ease = 1 - Math.exp(-dt * 3)
-  view.x = settle(view.x, pointer.value.x, ease)
-  view.y = settle(view.y, pointer.value.y, ease)
+  view.x = settle(view.x, pointer.value?.x ?? 0, ease)
+  view.y = settle(view.y, pointer.value?.y ?? 0, ease)
   // a view at rest leaves the layers be: nothing of them is painted again
   if (view.x !== drawn.x || view.y !== drawn.y) {
     drawLayers()

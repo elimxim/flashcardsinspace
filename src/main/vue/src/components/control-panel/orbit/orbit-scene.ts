@@ -61,6 +61,7 @@ export interface OrbitSceneOptions {
     outerSpace: number
     farOrbit: number
     nearOrbit: number
+    stacy: number
   }
   /** Craters over the whole planet and how wide the biggest are, in radii */
   craters: number
@@ -110,7 +111,7 @@ export const DEFAULT_OPTIONS: OrbitSceneOptions = {
   floaters: 16,
   floatersWidth: 900,
   parallax: 100,
-  depth: { stars: 0.1, floaters: 0.2, outerSpace: 0.16, farOrbit: 0.3, nearOrbit: 0.7 },
+  depth: { stars: 0.1, floaters: 0.2, outerSpace: 0.16, farOrbit: 0.3, nearOrbit: 0.7, stacy: 0.8 },
   craters: 900,
   craterSize: 0.09,
   craterSeed: 11,
@@ -132,6 +133,11 @@ export const CRATER_LIGHTS = Array.from({ length: CRATER_TURNS }, (_, i) => {
     y: Math.sin(turn) * SUN.x + Math.cos(turn) * SUN.y,
   }
 })
+
+export interface Point {
+  x: number
+  y: number
+}
 
 interface Ellipse {
   a: number
@@ -181,6 +187,10 @@ export interface Planet {
   dustBox: { x: number; y: number; width: number; height: number }
 }
 
+export interface Stacy extends Point {
+  width: number
+}
+
 export interface Geometry {
   width: number
   height: number
@@ -192,6 +202,7 @@ export interface Geometry {
   outerSpace: { path: string; offset: number; size: number; hit: string }
   floaterHeight: number
   floaters: number
+  stacy: Stacy
 }
 
 const clamp = (min: number, value: number, max: number) => Math.min(max, Math.max(min, value))
@@ -199,6 +210,12 @@ const clamp = (min: number, value: number, max: number) => Math.min(max, Math.ma
 /** Share of the way from the nearest orbit (0) to the furthest one (1) */
 export function orbitDepth(k: number, count: number): number {
   return count > 1 ? k / (count - 1) : 0
+}
+
+/** The top of an orbit at x, or the panel's bottom where it has come down already */
+export function orbitTopAt(cx: number, cy: number, H: number, { a, b }: Ellipse, x: number): number {
+  const u = (x - cx) / a
+  return Math.abs(u) < 1 ? cy - b * Math.sqrt(1 - u * u) : H
 }
 
 /** The rect of a card this high, centred on its origin */
@@ -279,6 +296,15 @@ export function buildGeometry(
   const planet =
     previous?.planet.key === planetKey ? previous.planet : buildPlanet(planetKey, cx, cy, R, H, domeRight, o)
 
+  // Stacy floats right of the planet, where the scene is emptiest: over the first orbit, or
+  // above the bottom where that has come down already
+  const stacyWidth = clamp(110, Math.min(W, H) * 0.24, 240)
+  const stacyX = W * 0.8
+  const stacyY = Math.min(
+    orbitTopAt(cx, cy, H, orbits[0], stacyX),
+    H - o.margin - stacyWidth / 2,
+  )
+
   return {
     width: W,
     height: H,
@@ -290,6 +316,7 @@ export function buildGeometry(
     outerSpace: { ...arc(ellipse(count), W / 2), size: outerSpaceSize, hit: outerSpaceHit },
     floaterHeight: cardHeight * o.farScale * 0.85,
     floaters: Math.round(o.floaters * Math.min(1, W / o.floatersWidth)),
+    stacy: { x: stacyX, y: stacyY, width: stacyWidth },
   }
 }
 
