@@ -13,6 +13,8 @@
         'smart-button--fit-content': fitContent,
         'smart-button--tapped': animatingOnTap,
         'smart-button--clicked': clicked,
+        'smart-button--holdable': holdTime > 0,
+        'smart-button--hold-hinted': holdHinted,
       }"
       :disabled="disabled"
       :hidden="hidden"
@@ -21,7 +23,9 @@
       @mouseup="onMouseUp"
       @mouseleave="onMouseLeave"
       @touchstart="onTouchStart"
+      @touchmove.passive="onTouchMove"
       @touchend="onTouchEnd"
+      @touchcancel="onTouchEnd"
       @click.stop="handleClick"
       @contextmenu.prevent
     >
@@ -35,10 +39,11 @@
           <font-awesome-icon icon="fa-solid fa-spinner" spin-pulse class="smart-button-spinner" />
         </span>
         <template v-else>
-          <slot v-if="hasSlot" />
-          <span v-else>
-            {{ text }}
+          <span class="smart-button-label">
+            <slot v-if="hasSlot" />
+            <template v-else>{{ text }}</template>
           </span>
+          <span v-if="holdHinted" class="smart-button-hold-hint" aria-hidden="true">Hold…</span>
         </template>
       </span>
     </button>
@@ -89,18 +94,22 @@ const props = withDefaults(
   },
 )
 
+const HOLD_HINT_LINGER_MS = 1500
+
 const { resolvedLoading, startLoading, stopLoading } = useDeferredLoading()
 
 const slots = useSlots()
 const hasSlot = computed(() => !!slots.default)
 
 let holdTimeout: ReturnType<typeof setTimeout> | null = null
+let holdHintTimeout: ReturnType<typeof setTimeout> | undefined
 let animationFrame: number | null = null
 let pressStartTime: number | null = null
 let running = false
 
 const button = ref<HTMLButtonElement>()
 const animatingOnTap = ref(false)
+const holdHinted = ref(false)
 const progress = ref(0)
 const progressPercentage = computed(() => `${progress.value * 100}%`)
 
@@ -152,6 +161,20 @@ function onTouchStart(event: Event) {
   startHold(event)
 }
 
+// Touch has no "leave" event: the button keeps getting touchmove after the finger
+// slides off it, so check the finger's position to cancel the hold
+function onTouchMove(event: TouchEvent) {
+  const touch = event.targetTouches[0]
+  const rect = button.value?.getBoundingClientRect()
+  if (!pressStartTime || !touch || !rect) return
+  const inside =
+    touch.clientX >= rect.left &&
+    touch.clientX <= rect.right &&
+    touch.clientY >= rect.top &&
+    touch.clientY <= rect.bottom
+  if (!inside) cancelHold()
+}
+
 function onTouchEnd() {
   cancelHold()
 }
@@ -162,10 +185,12 @@ function startHold(event: Event) {
     event.preventDefault()
   }
 
+  showHoldHint()
   pressStartTime = performance.now()
   animationFrame = requestAnimationFrame(updateProgress)
 
   holdTimeout = setTimeout(async () => {
+    hideHoldHint()
     if (pressStartTime) await run()
     cancelHold()
   }, props.holdTime * 1000)
@@ -189,6 +214,21 @@ function cancelHold() {
   if (button.value) {
     progress.value = 0
   }
+
+  // Released too early: the hint stays long enough to be read
+  if (holdHinted.value) {
+    holdHintTimeout = setTimeout(hideHoldHint, HOLD_HINT_LINGER_MS)
+  }
+}
+
+function showHoldHint() {
+  clearTimeout(holdHintTimeout)
+  holdHinted.value = true
+}
+
+function hideHoldHint() {
+  clearTimeout(holdHintTimeout)
+  holdHinted.value = false
 }
 
 function updateProgress() {
@@ -214,6 +254,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   cancelHold()
+  hideHoldHint()
   document.removeEventListener('mouseup', handleGlobalMouseUp)
 })
 
@@ -285,6 +326,28 @@ function handleGlobalMouseUp() {
 .smart-button-progress--drain {
   left: auto;
   right: 0;
+}
+
+.smart-button--holdable:not(.smart-button--disabled):not(.smart-button--loading)::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background-color: var(--s-btn--bg--progress);
+  pointer-events: none;
+}
+
+.smart-button--hold-hinted .smart-button-label {
+  opacity: 0;
+}
+
+.smart-button-hold-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .smart-button-title {
