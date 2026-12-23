@@ -10,9 +10,9 @@ export interface ToggleState {
   quizOpen: boolean
   selectedReviewOpen: boolean
   fileUploadOpen: boolean
-  moveToS1Open: boolean
+  flashcardsLaunchOpen: boolean
   launchScheduleOpen: boolean
-  flashcardsLaunchedOpen: boolean
+  liftoffOpen: boolean
   openZoomOverlays: symbol[]
   newFlashcardSetHovered: boolean
 }
@@ -29,9 +29,9 @@ export const useToggleStore = defineStore('toggle', {
       quizOpen: false,
       selectedReviewOpen: false,
       fileUploadOpen: false,
-      moveToS1Open: false,
+      flashcardsLaunchOpen: false,
       launchScheduleOpen: false,
-      flashcardsLaunchedOpen: false,
+      liftoffOpen: true,
       openZoomOverlays: [],
       newFlashcardSetHovered: false,
     }
@@ -66,14 +66,14 @@ export const useToggleStore = defineStore('toggle', {
     toggleFileUpload() {
       this.fileUploadOpen = !this.fileUploadOpen
     },
-    toggleMoveToS1() {
-      this.moveToS1Open = !this.moveToS1Open
+    toggleFlashcardsLaunch() {
+      this.flashcardsLaunchOpen = !this.flashcardsLaunchOpen
     },
     toggleLaunchSchedule() {
       this.launchScheduleOpen = !this.launchScheduleOpen
     },
-    toggleFlashcardsLaunched() {
-      this.flashcardsLaunchedOpen = !this.flashcardsLaunchedOpen
+    toggleLiftoff() {
+      this.liftoffOpen = !this.liftoffOpen
     },
     openZoomOverlay(overlay: symbol) {
       this.openZoomOverlays.push(overlay)
@@ -95,9 +95,9 @@ export const useToggleStore = defineStore('toggle', {
         this.quizOpen ||
         this.selectedReviewOpen ||
         this.fileUploadOpen ||
-        this.moveToS1Open ||
+        this.flashcardsLaunchOpen ||
         this.launchScheduleOpen ||
-        this.flashcardsLaunchedOpen
+        this.liftoffOpen
       )
     },
   },

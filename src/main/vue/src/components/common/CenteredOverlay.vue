@@ -32,6 +32,7 @@ import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 /**
  * A backdrop with its content centered on the screen. The content grows out of the
  * control that opened it and shrinks back into it; focus returns there afterwards.
+ * Without such a control it zooms and fades in place, in the center.
  */
 const props = withDefaults(
   defineProps<{
@@ -100,8 +101,9 @@ function setOrigin(el: Element): HTMLElement | null {
   const overlay = el as HTMLElement
   const box = overlay.querySelector<HTMLElement>('.centered-overlay-panel')
   const button = origin?.isConnected ? origin.getBoundingClientRect() : undefined
-  let transform = 'scale(0.92)'
-  if (box && button?.width) {
+  const inPlace = !box || !button?.width
+  let transform = 'scale(0.6)'
+  if (!inPlace) {
     // offset* ignore transforms, so this is where the panel sits when fully open.
     const dx = button.left + button.width / 2 - (box.offsetLeft + box.offsetWidth / 2)
     const dy = button.top + button.height / 2 - (box.offsetTop + box.offsetHeight / 2)
@@ -110,6 +112,7 @@ function setOrigin(el: Element): HTMLElement | null {
     transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`
   }
   overlay.style.setProperty('--overlay-origin', transform)
+  overlay.classList.toggle('centered-overlay--in-place', inPlace)
   return box
 }
 
@@ -164,6 +167,19 @@ function returnFocus() {
   transition:
     transform 240ms cubic-bezier(0.45, 0, 0.55, 1),
     opacity 100ms linear 140ms;
+}
+
+/* With no button to go to, the zoom alone is short, so the fade goes along with all of it. */
+.centered-overlay--in-place.centered-overlay-enter-active .centered-overlay-panel {
+  transition:
+    transform 340ms cubic-bezier(0.2, 1.12, 0.36, 1),
+    opacity 200ms linear;
+}
+
+.centered-overlay--in-place.centered-overlay-leave-active .centered-overlay-panel {
+  transition:
+    transform 240ms cubic-bezier(0.45, 0, 0.55, 1),
+    opacity 240ms linear;
 }
 
 .centered-overlay-enter-from .centered-overlay-panel,

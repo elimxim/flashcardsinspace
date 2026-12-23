@@ -120,7 +120,7 @@ const allActions = computed<SelectionAction[]>(() => [
     icon: 'fa-solid fa-circle-right',
     variant: 'space',
     unavailableReason: moveToS1UnavailableReason.value,
-    run: async () => useToggleStore().toggleMoveToS1(),
+    run: async () => useToggleStore().toggleFlashcardsLaunch(),
   },
   {
     key: 'review',

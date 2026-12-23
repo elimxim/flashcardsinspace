@@ -1,31 +1,27 @@
 <template>
-  <Modal title="Ready for liftoff?" :visible="moveToS1Open" :exit-button="cancelButton">
+  <Modal title="Ready for liftoff?" :visible="flashcardsLaunchOpen" :exit-button="cancelButton">
     <div class="modal-main-area">
-      <span class="move-to-s1-note">
+      <span class="flashcards-launch-note">
         <strong>{{ countText }}</strong> will leave the Waiting Room for Stage 1
       </span>
-      <FlashcardField
-        class="move-to-s1-field"
-        :progress="launched ? 1 : slideProgress"
-        :card-width="26"
-        :card-height="34"
-        :scatter="0.2"
-        direction="vertical"
-        hexagonal
+      <LaunchingCards
+        ref="launchPad"
+        class="flashcards-launch-animation"
+        :progress="slideProgress"
       />
-      <div class="move-to-s1-launch">
-        <span class="move-to-s1-one-way"> A one-way trip: they won't come back </span>
+      <div class="flashcards-launch-controls">
+        <span class="flashcards-launch-one-way"> A one-way trip: they won't come back </span>
         <SlideToConfirm
           v-model:progress="slideProgress"
-          class="move-to-s1-slider"
+          class="flashcards-launch-slider"
           text="Slide to launch"
           icon="fa-solid fa-rocket"
-          :disabled="count === 0"
+          :disabled="shownCount === 0"
           :on-confirm="confirm"
         />
         <SmartButton
           ref="cancelButton"
-          class="move-to-s1-cancel"
+          class="flashcards-launch-cancel"
           text="Not now"
           :on-click="close"
           auto-blur
@@ -39,37 +35,47 @@
 import Modal from '@/components/common/Modal.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
 import SlideToConfirm from '@/components/common/SlideToConfirm.vue'
-import FlashcardField from '@/components/common/animations/FlashcardField.vue'
+import LaunchingCards from '@/components/common/animations/LaunchingCards.vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 
 const props = defineProps<{
   count: number
-  onConfirm: () => Promise<void>
+  // resolves to whether the flashcards were moved
+  onConfirm: () => Promise<boolean>
 }>()
 
 const toggleStore = useToggleStore()
-const { moveToS1Open } = storeToRefs(toggleStore)
+const { flashcardsLaunchOpen } = storeToRefs(toggleStore)
 
 const cancelButton = ref<InstanceType<typeof SmartButton>>()
 const slideProgress = ref(0)
-const launched = ref(false)
+const launchPad = ref<InstanceType<typeof LaunchingCards>>()
+// kept for the flight, as the moved flashcards are no longer counted
+const launchingCount = ref<number>()
 
-const countText = computed(() => (props.count === 1 ? '1 flashcard' : `${props.count} flashcards`))
+const shownCount = computed(() => launchingCount.value ?? props.count)
+const countText = computed(() =>
+  shownCount.value === 1 ? '1 flashcard' : `${shownCount.value} flashcards`,
+)
 
 function close() {
-  if (moveToS1Open.value) {
-    toggleStore.toggleMoveToS1()
+  if (flashcardsLaunchOpen.value) {
+    toggleStore.toggleFlashcardsLaunch()
     slideProgress.value = 0
-    launched.value = false
+    launchingCount.value = undefined
   }
 }
 
 async function confirm() {
-  await props.onConfirm()
-  launched.value = true
-  close()
+  launchingCount.value = props.count
+  if (await props.onConfirm()) {
+    await launchPad.value?.launch()
+    close()
+  } else {
+    launchingCount.value = undefined
+  }
 }
 </script>
 
@@ -84,7 +90,7 @@ async function confirm() {
   min-height: 0;
 }
 
-.move-to-s1-note {
+.flashcards-launch-note {
   color: #2f3340;
   font-size: 1.1rem;
   line-height: 1.4;
@@ -92,13 +98,13 @@ async function confirm() {
   text-align: center;
 }
 
-.move-to-s1-field {
+.flashcards-launch-animation {
   flex: 1;
-  width: 90%;
+  width: 100%;
   min-height: 0;
 }
 
-.move-to-s1-one-way {
+.flashcards-launch-one-way {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -106,7 +112,7 @@ async function confirm() {
   font-size: 0.9rem;
 }
 
-.move-to-s1-launch {
+.flashcards-launch-controls {
   width: min(340px, 100%);
   display: flex;
   flex-direction: column;
@@ -115,14 +121,14 @@ async function confirm() {
   gap: 12px;
 }
 
-.move-to-s1-slider {
+.flashcards-launch-slider {
   --slide-to-confirm--height: 60px;
   --slide-to-confirm--padding: 5px;
   --slide-to-confirm--text--font-size: 17px;
   width: 100%;
 }
 
-.move-to-s1-cancel {
+.flashcards-launch-cancel {
   --smart-button--width: fit-content;
   --smart-button--min-width: 140px;
   --smart-button--height: 44px;

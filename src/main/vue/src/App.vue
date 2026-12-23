@@ -4,13 +4,13 @@
     <router-view />
   </div>
   <SpaceToast />
-  <FlashcardsLaunchedModal />
+  <LiftoffModal />
 </template>
 
 <script setup lang="ts">
 import Navbar from '@/components/Navbar.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
-import FlashcardsLaunchedModal from '@/modals/FlashcardsLaunchedModal.vue'
+import LiftoffModal from '@/modals/LiftoffModal.vue'
 import { onMounted } from 'vue'
 import { loadLanguageStore } from '@/utils/store-loading.ts'
 import { useLaunchedFlashcardsWatch } from '@/utils/launched-flashcards-check.ts'

@@ -19,7 +19,7 @@
           text="Move to S1"
           :count="count"
           :disabled="isSuspended"
-          :on-click="onMoveToS1"
+          :on-click="onLaunchFlashcards"
           primary
         />
         <span v-if="isSuspended" class="waiting-room-launch-note">
@@ -76,7 +76,7 @@ defineProps<{
   hasSelection: boolean
   count: number
   onStartReview: () => void | Promise<void>
-  onMoveToS1: () => void | Promise<void>
+  onLaunchFlashcards: () => void | Promise<void>
 }>()
 
 const { isSuspended } = storeToRefs(useFlashcardStore())

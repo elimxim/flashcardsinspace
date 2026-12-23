@@ -64,7 +64,7 @@ export function useLaunchedFlashcardsWatch() {
     [() => launchedStore.launched, () => route.name, () => toggleStore.isAnyModalOpen()],
     ([launched, routeName, anyModalOpen]) => {
       if (launched && routeName !== routeNames.review && !anyModalOpen) {
-        toggleStore.flashcardsLaunchedOpen = true
+        toggleStore.liftoffOpen = true
       }
     },
   )

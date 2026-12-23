@@ -10,7 +10,7 @@
       :has-selection="selectedIds.length > 0"
       :count="targetIds.length"
       :on-start-review="startReview"
-      :on-move-to-s1="toggleStore.toggleMoveToS1"
+      :on-launch-flashcards="toggleStore.toggleFlashcardsLaunch"
     />
     <div class="waiting-room-main">
       <ControlBar :title="title" shadow>
@@ -50,7 +50,7 @@
         :selection-actions="SELECTION_ACTIONS"
       />
     </div>
-    <MoveToS1Modal :count="targetIds.length" :on-confirm="moveToS1" />
+    <FlashcardsLaunchModal :count="targetIds.length" :on-confirm="moveToS1" />
     <LaunchScheduleModal />
   </div>
 </template>
@@ -60,7 +60,7 @@ import ControlBar from '@/components/ControlBar.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import WaitingRoomSidebar from '@/components/waiting-room/WaitingRoomSidebar.vue'
 import FlashcardsViewer from '@/components/gallery/FlashcardsViewer.vue'
-import MoveToS1Modal from '@/modals/MoveToS1Modal.vue'
+import FlashcardsLaunchModal from '@/modals/FlashcardsLaunchModal.vue'
 import LaunchScheduleModal from '@/modals/LaunchScheduleModal.vue'
 import { loadLaunchScheduleStore } from '@/utils/store-loading.ts'
 import { type SelectionActionKey } from '@/components/gallery/GallerySelectionActions.vue'
@@ -148,20 +148,21 @@ async function startReview() {
   })
 }
 
-async function moveToS1() {
+// whether the flashcards were moved
+async function moveToS1(): Promise<boolean> {
   const setId = flashcardSet.value?.id
   const moving = targetIds.value
     .map((id) => flashcardMap.value.get(id))
     .filter((flashcard): flashcard is Flashcard => flashcard !== undefined)
 
-  if (setId === undefined || moving.length === 0) return
+  if (setId === undefined || moving.length === 0) return false
 
   let launchedCount: number
   try {
     launchedCount = (await moveFlashcardsToS1(setId, moving)).length
   } catch (error) {
     toaster.bakeError(userApiErrors.FLASHCARD__MOVING_FAILED, errorResponseData(error))
-    return
+    return false
   }
 
   const movedIds = new Set(moving.map((flashcard) => flashcard.id))
@@ -172,6 +173,7 @@ async function moveToS1() {
     launchedCount > 0 ? `${countText} moved to Stage 1` : 'Already in Stage 1',
     200,
   )
+  return true
 }
 
 async function exit() {

@@ -2,16 +2,16 @@
   <Modal
     title="Liftoff!"
     size="S"
-    :visible="flashcardsLaunchedOpen"
+    :visible="liftoffOpen"
     :exit-button="notNowButton"
     :enter-button="reloadButton"
     :from-origin="false"
   >
     <div class="modal-main-area">
-      <p class="launched-text">
+      <p class="liftoff-text">
         Your launch schedule moved <strong>{{ countText }}</strong> to Stage 1. Reload to see them.
       </p>
-      <LaunchingCards class="launched-animation" playing />
+      <LaunchingCards class="liftoff-animation" playing />
     </div>
     <div class="modal-control-buttons">
       <ThemedButton ref="notNowButton" variant="off" text="Not now" :on-click="dismiss" auto-blur />
@@ -32,7 +32,7 @@ import { computed, ref } from 'vue'
 
 const toggleStore = useToggleStore()
 const launchedStore = useLaunchedFlashcardsStore()
-const { flashcardsLaunchedOpen } = storeToRefs(toggleStore)
+const { liftoffOpen } = storeToRefs(toggleStore)
 
 const countText = computed(() => {
   const count = launchedStore.launchedCount
@@ -46,7 +46,7 @@ const reloadButton = ref<InstanceType<typeof ThemedButton>>()
 // asks again only for a later launch
 function dismiss() {
   launchedStore.dismiss()
-  flashcardsLaunchedOpen.value = false
+  liftoffOpen.value = false
 }
 
 // the reload starts the check again from the fresh data
@@ -56,7 +56,7 @@ async function reload() {
     const success = await loadStoresForFlashcardSetId(setId, true)
     if (!success) return
   }
-  flashcardsLaunchedOpen.value = false
+  liftoffOpen.value = false
 }
 </script>
 
@@ -76,12 +76,12 @@ async function reload() {
   gap: 10px;
 }
 
-.launched-animation {
+.liftoff-animation {
   flex: 1 1 200px;
   min-height: 0;
 }
 
-.launched-text {
+.liftoff-text {
   margin: 0;
   color: #2f3340;
   line-height: 1.4;

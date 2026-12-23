@@ -105,8 +105,10 @@ function onPointerCancel() {
 async function onKeydown(event: KeyboardEvent) {
   if (locked()) return
   if (event.key === 'ArrowRight') {
-    progress.value = Math.min(1, progress.value + KEY_STEP)
-    if (progress.value >= 1) await settle()
+    // with a v-model the new value can be read only after the parent has rendered
+    const next = Math.min(1, progress.value + KEY_STEP)
+    progress.value = next
+    if (next >= 1) await settle(next)
   } else if (event.key === 'ArrowLeft' || event.key === 'Home') {
     progress.value = event.key === 'Home' ? 0 : Math.max(0, progress.value - KEY_STEP)
   } else {
@@ -116,8 +118,8 @@ async function onKeydown(event: KeyboardEvent) {
   event.stopPropagation()
 }
 
-async function settle() {
-  if (progress.value < CONFIRM_AT) {
+async function settle(slid = progress.value) {
+  if (slid < CONFIRM_AT) {
     progress.value = 0
     return
   }
