@@ -1,6 +1,6 @@
 <template>
   <div :class="['page', 'page--bg--light', 'flex-row']">
-    <FlashcardSetListSideBar
+    <FlashcardSetListSidebar
       ref="sidebar"
       style="z-index: 200"
       :on-flashcard-set-changed="onFlashcardSetChanged"
@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import FlashcardSetListSideBar from '@/features/control-panel/sidebar/FlashcardSetListSideBar.vue'
+import FlashcardSetListSidebar from '@/features/control-panel/sidebar/FlashcardSetListSidebar.vue'
 import ControlBar from '@/components/ControlBar.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import OrbitScene from '@/features/control-panel/orbit/OrbitScene.vue'
@@ -94,7 +94,7 @@ const { loadingStarted, resolvedLoading, startLoading, stopLoading, resetLoading
 
 const flashcardSetName = ref<string>()
 
-const sidebar = ref<InstanceType<typeof FlashcardSetListSideBar>>()
+const sidebar = ref<InstanceType<typeof FlashcardSetListSidebar>>()
 const isSidebarOverlay = computed(() => sidebar.value?.isOverlay ?? false)
 
 function openFlashcardSetSettings() {
