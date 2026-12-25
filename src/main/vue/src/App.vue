@@ -10,10 +10,10 @@
 <script setup lang="ts">
 import Navbar from '@/components/Navbar.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
-import LiftoffModal from '@/modals/LiftoffModal.vue'
+import LiftoffModal from '@/features/gallery/waiting-room/launch-schedule/LiftoffModal.vue'
 import { onMounted } from 'vue'
 import { loadLanguageStore } from '@/utils/store-loading.ts'
-import { useLaunchedFlashcardsWatch } from '@/utils/launched-flashcards-check.ts'
+import { useLaunchedFlashcardsWatch } from '@/features/gallery/waiting-room/launch-schedule/launched-flashcards-check.ts'
 
 useLaunchedFlashcardsWatch()
 

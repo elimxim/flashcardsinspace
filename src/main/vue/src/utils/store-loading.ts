@@ -14,13 +14,9 @@ import {
   sendFlashcardSetGetRequest,
   sendFlashcardSetsGetRequest,
   sendFlashcardsGetRequest,
-  sendUserTaskLimitsGetRequest,
-  sendUserTasksGetRequest,
-  sendUserTaskStateGetRequest,
 } from '@/api/api-client.ts'
-import { useLaunchScheduleStore } from '@/stores/launch-schedule-store.ts'
-import { useLaunchedFlashcardsStore } from '@/stores/launched-flashcards-store.ts'
-import { UserTaskType } from '@/model/user-task.ts'
+import { useLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-schedule-store.ts'
+import { useLaunchedFlashcardsStore } from '@/features/gallery/waiting-room/launch-schedule/launched-flashcards-store.ts'
 import { sortFlashcardSets } from '@/features/flashcards/flashcard-logic.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
@@ -29,7 +25,6 @@ import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { selectedSetIdCookie } from '@/utils/cookies-ref.ts'
 import { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
 import { chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
-import { errorResponseData } from '@/core-logic/media-error.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 import { createReviewQueue } from '@/features/review/review-queue.ts'
 
@@ -230,36 +225,6 @@ export async function loadStoresForFlashcardSetId(
       toaster.bakeError(userApiErrors.DATA_LOADING, error.response?.data)
       return false
     })
-}
-
-export async function loadLaunchScheduleStore(setId: number): Promise<boolean> {
-  const toaster = useSpaceToaster()
-  const launchScheduleStore = useLaunchScheduleStore()
-
-  launchScheduleStore.startLoading(setId)
-  // the set can be switched while the requests are on their way
-  const switched = () => launchScheduleStore.setId !== setId
-
-  try {
-    const [tasks, limits] = await Promise.all([
-      sendUserTasksGetRequest(setId),
-      sendUserTaskLimitsGetRequest(),
-    ])
-    const task = tasks.data.find((it) => it.type === UserTaskType.FLASHCARDS_LAUNCH)
-    const state = task ? (await sendUserTaskStateGetRequest(setId, task.id)).data : undefined
-    if (switched()) return false
-    launchScheduleStore.loadState(setId, task, state, limits.data.FLASHCARDS_LAUNCH)
-    return true
-  } catch (error) {
-    Log.error(
-      LogTag.STORE,
-      `Failed to load launch-schedule store for FlashcardSet.id=${setId}`,
-      error,
-    )
-    if (switched()) return false
-    toaster.bakeError(userApiErrors.LAUNCH_SCHEDULE__LOADING_FAILED, errorResponseData(error))
-    return false
-  }
 }
 
 export async function reloadInitializedFlashcardSet(setId: number): Promise<boolean> {

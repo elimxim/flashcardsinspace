@@ -46,7 +46,7 @@ import {
   type UserTaskRunStatus,
   type UserTaskState,
   type UserTaskType,
-} from '@/model/user-task.ts'
+} from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { FlashcardSet, FlashcardSetExtra } from '@/features/flashcards/flashcard-set-model.ts'
 
