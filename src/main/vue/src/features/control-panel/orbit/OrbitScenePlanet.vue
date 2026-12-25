@@ -84,7 +84,7 @@ import {
   type OrbitSceneOptions,
   type OrbitScenePalette,
   type Planet,
-} from '@/components/control-panel/orbit/orbit-scene.ts'
+} from '@/features/control-panel/orbit/orbit-scene.ts'
 
 /** The planet's surface: drawn once per size of the planet, its filters never painted again */
 defineProps<{

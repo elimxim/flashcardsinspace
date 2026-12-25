@@ -15,15 +15,15 @@
 </template>
 
 <script setup lang="ts">
-import GalleryWidget from '@/components/control-panel/widgets/GalleryWidget.vue'
-import FlashcardWidget from '@/components/control-panel/widgets/FlashcardWidget.vue'
-import CalendarWidget from '@/components/control-panel/widgets/CalendarWidget.vue'
-import ReviewInfoWidget from '@/components/control-panel/widgets/ReviewInfoWidget.vue'
-import AttemptedWidget from '@/components/control-panel/widgets/AttemptedWidget.vue'
-import WaitingRoomWidget from '@/components/control-panel/widgets/WaitingRoomWidget.vue'
-import DayStreakWidget from '@/components/control-panel/widgets/DayStreakWidget.vue'
-import LaunchWidget from '@/components/control-panel/widgets/LaunchWidget.vue'
-import QuizWidget from '@/components/control-panel/widgets/QuizWidget.vue'
+import GalleryWidget from '@/features/control-panel/widgets/GalleryWidget.vue'
+import FlashcardWidget from '@/features/control-panel/widgets/FlashcardWidget.vue'
+import CalendarWidget from '@/features/control-panel/widgets/CalendarWidget.vue'
+import ReviewInfoWidget from '@/features/control-panel/widgets/ReviewInfoWidget.vue'
+import AttemptedWidget from '@/features/control-panel/widgets/AttemptedWidget.vue'
+import WaitingRoomWidget from '@/features/control-panel/widgets/WaitingRoomWidget.vue'
+import DayStreakWidget from '@/features/control-panel/widgets/DayStreakWidget.vue'
+import LaunchWidget from '@/features/control-panel/widgets/launch/LaunchWidget.vue'
+import QuizWidget from '@/features/control-panel/widgets/QuizWidget.vue'
 import {
   type Component,
   computed,
@@ -34,13 +34,13 @@ import {
   shallowRef,
   watch,
 } from 'vue'
-import { useFlip } from '@/utils/flip.ts'
+import { useFlip } from '@/features/control-panel/flip.ts'
 import {
   type GridLayout,
   type GridMetrics,
   layoutWidgets,
   type WidgetSizing,
-} from '@/utils/widget-grid.ts'
+} from '@/features/control-panel/widget-grid.ts'
 
 const GRID_METRICS: GridMetrics = {
   // Lets a 360px phone fit 3 cells

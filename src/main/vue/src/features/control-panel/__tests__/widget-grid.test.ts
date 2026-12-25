@@ -5,7 +5,7 @@ import {
   maxCells,
   packWidgets,
   WidgetSizing,
-} from '@/utils/widget-grid.ts'
+} from '@/features/control-panel/widget-grid.ts'
 
 const square = (id: string): WidgetSizing => ({ id, colSpans: [1], rowSpans: [1] })
 const stretchy = (id: string): WidgetSizing => ({ id, colSpans: [1, 2], rowSpans: [1] })

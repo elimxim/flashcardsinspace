@@ -262,8 +262,8 @@
 
 <script setup lang="ts">
 import Starfield from '@/components/common/Starfield.vue'
-import OrbitScenePlanet from '@/components/control-panel/orbit/OrbitScenePlanet.vue'
-import OrbitSceneStacy from '@/components/control-panel/orbit/OrbitSceneStacy.vue'
+import OrbitScenePlanet from '@/features/control-panel/orbit/OrbitScenePlanet.vue'
+import OrbitSceneStacy from '@/features/control-panel/orbit/OrbitSceneStacy.vue'
 import {
   buildGeometry,
   cardRect,
@@ -275,7 +275,7 @@ import {
   type OrbitScenePalette,
   orbitTopAt,
   type Point,
-} from '@/components/control-panel/orbit/orbit-scene.ts'
+} from '@/features/control-panel/orbit/orbit-scene.ts'
 import { learningStageArray } from '@/features/flashcards/flashcard-stages.ts'
 import { type ComponentPublicInstance, computed, onMounted, onUnmounted, ref, watch } from 'vue'
 

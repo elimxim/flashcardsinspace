@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import SvgImage from '@/components/common/SvgImage.vue'
-import type { OrbitScenePalette, Point, Stacy } from '@/components/control-panel/orbit/orbit-scene.ts'
+import type { OrbitScenePalette, Point, Stacy } from '@/features/control-panel/orbit/orbit-scene.ts'
 import { UXConfig } from '@/utils/ux-config.ts'
 import { computed, ref, watch } from 'vue'
 

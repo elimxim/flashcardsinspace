@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { springEasing } from '@/utils/flip.ts'
+import { springEasing } from '@/features/control-panel/flip.ts'
 
 function values(easing: string): number[] {
   return easing

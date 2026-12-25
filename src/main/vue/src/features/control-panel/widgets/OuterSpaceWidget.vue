@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import Starfield from '@/components/common/Starfield.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
-import WidgetReviewBadge from '@/components/control-panel/WidgetReviewBadge.vue'
+import WidgetReviewBadge from '@/features/control-panel/widgets/WidgetReviewBadge.vue'
 import { computed } from 'vue'
 import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'

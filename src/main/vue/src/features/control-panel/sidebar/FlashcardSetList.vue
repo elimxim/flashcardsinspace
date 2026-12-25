@@ -17,7 +17,7 @@
 </template>
 
 <script setup lang="ts">
-import FlashcardSetCard from '@/components/control-panel/FlashcardSetCard.vue'
+import FlashcardSetCard from '@/features/control-panel/sidebar/FlashcardSetCard.vue'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'

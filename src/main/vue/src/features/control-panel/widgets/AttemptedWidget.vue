@@ -24,8 +24,8 @@
 
 <script setup lang="ts">
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
-import WidgetCountBadge from '@/components/control-panel/WidgetCountBadge.vue'
-import WidgetReviewBadge from '@/components/control-panel/WidgetReviewBadge.vue'
+import WidgetCountBadge from '@/features/control-panel/widgets/WidgetCountBadge.vue'
+import WidgetReviewBadge from '@/features/control-panel/widgets/WidgetReviewBadge.vue'
 import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import { computed } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'

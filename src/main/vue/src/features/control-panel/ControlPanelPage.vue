@@ -56,11 +56,11 @@
 </template>
 
 <script setup lang="ts">
-import FlashcardSetListSideBar from '@/components/control-panel/FlashcardSetListSideBar.vue'
+import FlashcardSetListSideBar from '@/features/control-panel/sidebar/FlashcardSetListSideBar.vue'
 import ControlBar from '@/components/ControlBar.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
-import OrbitScene from '@/components/control-panel/orbit/OrbitScene.vue'
-import WidgetBoard from '@/components/control-panel/WidgetBoard.vue'
+import OrbitScene from '@/features/control-panel/orbit/OrbitScene.vue'
+import WidgetBoard from '@/features/control-panel/WidgetBoard.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import FlashcardSetSettingsModal from '@/features/flashcards/FlashcardSetSettingsModal.vue'
 import FlashcardSetCreationModal from '@/features/flashcards/FlashcardSetCreationModal.vue'

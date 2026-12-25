@@ -2,7 +2,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth-store.ts'
 import { storeToRefs } from 'pinia'
 import HomePage from '@/pages/HomePage.vue'
-import ControlPanel from '@/pages/ControlPanel.vue'
+import ControlPanelPage from '@/features/control-panel/ControlPanelPage.vue'
 import FlashcardsGalleryPage from '@/pages/FlashcardsGalleryPage.vue'
 import WaitingRoomPage from '@/pages/WaitingRoomPage.vue'
 import GetHelpPage from '@/pages/GetHelpPage.vue'
@@ -55,7 +55,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/control-panel',
     name: routeNames.controlPanel,
-    component: ControlPanel,
+    component: ControlPanelPage,
     meta: {
       title: 'Control Panel',
       requiresAuth: true,
