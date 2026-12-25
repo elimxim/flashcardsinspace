@@ -111,7 +111,6 @@ import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { reviewIcons, ReviewSessionType } from '@/features/review/review-session.ts'
 import { routeNames } from '@/router'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
-import { loadSelectedSetIdFromCookies } from '@/utils/cookies.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
@@ -135,6 +134,7 @@ import { errorResponseData } from '@/core-logic/media-error.ts'
 import LightspeedSummary from '@/features/review/lightspeed/LightspeedSummary.vue'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 import { createReviewQueue } from '@/features/review/review-queue.ts'
+import { loadSelectedSetIdFromCookies } from '@/features/flashcards/cookies.ts'
 
 withDefaults(
   defineProps<{

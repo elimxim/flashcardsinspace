@@ -45,13 +45,7 @@
       </div>
     </div>
     <div class="modal-control-buttons">
-      <ThemedButton
-        ref="cancelButton"
-        variant="off"
-        text="Cancel"
-        :on-click="cancel"
-        auto-blur
-      />
+      <ThemedButton ref="cancelButton" variant="off" text="Cancel" :on-click="cancel" auto-blur />
       <ThemedButton
         ref="createButton"
         variant="safe"
@@ -86,7 +80,8 @@ import { sendChronoSyncRequest, sendFlashcardSetCreationRequest } from '@/api/ap
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
-import { selectedSetIdCookie } from '@/utils/cookies-ref.ts'
+
+import { selectedSetIdCookie } from '@/features/flashcards/cookies-ref.ts'
 
 const toggleStore = useToggleStore()
 const toaster = useSpaceToaster()

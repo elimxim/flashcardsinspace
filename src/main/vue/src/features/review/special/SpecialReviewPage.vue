@@ -162,7 +162,6 @@ import {
 } from '@/features/review/review-session.ts'
 import { routeNames } from '@/router'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
-import { loadSelectedSetIdFromCookies } from '@/utils/cookies.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
@@ -180,6 +179,7 @@ import {
   createReviewQueueForFlashcards,
   createReviewQueueForStages,
 } from '@/features/review/review-queue.ts'
+import { loadSelectedSetIdFromCookies } from '@/features/flashcards/cookies.ts'
 
 const props = withDefaults(
   defineProps<{

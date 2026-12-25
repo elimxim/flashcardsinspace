@@ -1,29 +1,7 @@
-import { ref, watch } from 'vue'
-import { loadLoggingEnabledFromCookies, saveLoggingEnabledToCookies } from '@/utils/cookies.ts'
-
 declare global {
   interface Window {
     loggingEnabled: boolean
   }
-}
-
-const loggingEnabledCookie = ref(loadLoggingEnabledFromCookies())
-
-watch(loggingEnabledCookie, (newVal) => {
-  saveLoggingEnabledToCookies(newVal)
-})
-
-if (typeof window !== 'undefined') {
-  Object.defineProperty(window, 'loggingEnabled', {
-    get() {
-      return loggingEnabledCookie.value
-    },
-    set(value: boolean) {
-      loggingEnabledCookie.value = value
-    },
-    configurable: true,
-    enumerable: true,
-  })
 }
 
 export enum LogTag {

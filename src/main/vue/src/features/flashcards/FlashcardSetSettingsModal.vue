@@ -109,7 +109,9 @@ import { copyFlashcardSet, flashcardSetStatuses } from '@/features/flashcards/fl
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
-import { removeReversedReviewsCookie } from '@/utils/cookies.ts'
+
+
+import { removeReversedReviewsCookie } from '@/features/review/cookies.ts'
 
 const toggleStore = useToggleStore()
 const toaster = useSpaceToaster()

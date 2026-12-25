@@ -73,7 +73,6 @@ import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
-import { controlPanelSidebarExpandedCookie } from '@/utils/cookies-ref.ts'
 import {
   loadFlashcardSetStore,
   loadStoresForCurrFlashcardSet,
@@ -82,6 +81,7 @@ import {
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
+import { controlPanelSidebarExpandedCookie } from '@/features/control-panel/cookies-ref.ts'
 
 const flashcardSetStore = useFlashcardSetStore()
 const flashcardStore = useFlashcardStore()

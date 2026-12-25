@@ -24,7 +24,8 @@ import { storeToRefs } from 'pinia'
 import { loadFlashcardSetExtras } from '@/utils/store-loading.ts'
 import { onMounted } from 'vue'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
-import { selectedSetIdCookie } from '@/utils/cookies-ref.ts'
+
+import { selectedSetIdCookie } from '@/features/flashcards/cookies-ref.ts'
 
 const props = defineProps<{
   onFlashcardSetChanged: (setId: number) => Promise<boolean>

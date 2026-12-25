@@ -1,11 +1,7 @@
 import Cookies from 'js-cookie'
 import { Log, LogTag } from '@/utils/logger.ts'
 
-const COOKIE_SELECTED_SET_ID = 'selectedSetId'
 const COOKIE_USER_SIGNED_UP = 'userSignedUp'
-const COOKIE_CONTROL_PANEL_SIDEBAR_EXPANDED = 'controlPanelSidebarExpanded'
-const COOKIE_LOGGING_ENABLED = 'loggingEnabled'
-const COOKIE_REVERSED_REVIEWS = 'reversedReviews'
 
 function saveCookie(name: string, value: string, expires: number) {
   Log.log(LogTag.COOKIES, `${value} => ${name}`)
@@ -51,26 +47,6 @@ function loadUserSignedUpFromCookies(): boolean {
   return loadBooleanCookie(COOKIE_USER_SIGNED_UP)
 }
 
-function saveSelectedSetIdToCookies(value: number) {
-  saveCookie(COOKIE_SELECTED_SET_ID, value.toString(), 30)
-}
-
-function loadSelectedSetIdFromCookies(): number | undefined {
-  return loadNumberCookie(COOKIE_SELECTED_SET_ID)
-}
-
-function removeSelectedSetIdCookie() {
-  removeCookie(COOKIE_SELECTED_SET_ID)
-}
-
-function setSidebarExpandedToCookies(value: boolean) {
-  saveCookie(COOKIE_CONTROL_PANEL_SIDEBAR_EXPANDED, value.toString(), 30)
-}
-
-function loadSidebarExpandedFromCookies(): boolean {
-  return loadBooleanCookie(COOKIE_CONTROL_PANEL_SIDEBAR_EXPANDED)
-}
-
 function saveZoomCookie(name: string, value: number) {
   saveCookie(name, value.toFixed(3), 365)
 }
@@ -80,43 +56,6 @@ function loadZoomCookie(name: string): number | undefined {
   return value >= 0 && value <= 1 ? value : undefined
 }
 
-function reversedReviewsCookieName(setId: number): string {
-  return `${COOKIE_REVERSED_REVIEWS}.${setId}`
-}
-
-function saveReversedReviewsToCookies(setId: number, value: string[]) {
-  if (value.length > 0) {
-    saveCookie(reversedReviewsCookieName(setId), value.join(','), 365)
-  } else {
-    removeCookie(reversedReviewsCookieName(setId))
-  }
-}
-
-function loadReversedReviewsFromCookies(setId: number): string[] {
-  const value = loadCookie(reversedReviewsCookieName(setId))
-  return value ? value.split(',') : []
-}
-
-function removeReversedReviewsCookie(setId: number) {
-  removeCookie(reversedReviewsCookieName(setId))
-}
-
-function loadLoggingEnabledFromCookies(): boolean {
-  const value = Cookies.get(COOKIE_LOGGING_ENABLED)
-  if (value) {
-    return value === 'true'
-  }
-  return false
-}
-
-function saveLoggingEnabledToCookies(value: boolean) {
-  Cookies.set(COOKIE_LOGGING_ENABLED, value.toString(), {
-    expires: 30,
-    sameSite: 'Lax',
-    secure: true,
-    path: '/', // valid for the entire site
-  })
-}
 
 export {
   saveCookie,
@@ -125,16 +64,7 @@ export {
   loadNumberCookie,
   saveZoomCookie,
   loadZoomCookie,
+  removeCookie,
   saveUserSignedUpToCookies,
   loadUserSignedUpFromCookies,
-  saveSelectedSetIdToCookies,
-  loadSelectedSetIdFromCookies,
-  removeSelectedSetIdCookie,
-  setSidebarExpandedToCookies,
-  loadSidebarExpandedFromCookies,
-  saveReversedReviewsToCookies,
-  loadReversedReviewsFromCookies,
-  removeReversedReviewsCookie,
-  loadLoggingEnabledFromCookies,
-  saveLoggingEnabledToCookies,
 }

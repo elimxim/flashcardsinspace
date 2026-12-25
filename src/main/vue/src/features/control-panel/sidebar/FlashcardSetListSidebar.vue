@@ -28,8 +28,8 @@ import { useToggleStore } from '@/stores/toggle-store.ts'
 import { useLanguageStore } from '@/shared/language/language-store.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { computed, ref } from 'vue'
-import { controlPanelSidebarExpandedCookie } from '@/utils/cookies-ref.ts'
 import { waitUntilStoreLoaded } from '@/utils/store-loading.ts'
+import { controlPanelSidebarExpandedCookie } from '@/features/control-panel/cookies-ref.ts'
 
 defineProps<{
   onFlashcardSetChanged: (setId: number) => Promise<boolean>
