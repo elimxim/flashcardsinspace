@@ -90,7 +90,7 @@ import {
   waitingRoomSortSettingsCookie,
   waitingRoomZoomCookie,
 } from '@/features/gallery/waiting-room/cookies-ref.ts'
-import { loadLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-sdchedule-loading.ts'
+import { loadLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-schedule-loading.ts'
 
 const DEFAULT_SORT: GallerySort = { key: 'alphabetical', direction: 'asc' }
 const SORT_KEYS: GallerySortKey[] = ['alphabetical', 'created']

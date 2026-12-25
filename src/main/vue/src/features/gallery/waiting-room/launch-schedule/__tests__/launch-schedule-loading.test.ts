@@ -10,7 +10,7 @@ import {
   sendUserTaskStateGetRequest,
 } from '@/api/api-client.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
-import { loadLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-sdchedule-loading.ts'
+import { loadLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-schedule-loading.ts'
 
 const { bakeError } = vi.hoisted(() => ({ bakeError: vi.fn() }))
 
