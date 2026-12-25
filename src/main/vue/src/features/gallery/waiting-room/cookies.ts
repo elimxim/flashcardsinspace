@@ -6,7 +6,7 @@ import {
 import {
   loadSortSettingsCookie,
   saveSortSettingsCookie,
-} from '@/features/gallery/save-sort-settings-cookies.ts'
+} from '@/features/gallery/gallery-sort-settings-cookies.ts'
 
 const COOKIE_WAITING_ROOM_SORT_SETTINGS = 'waitingRoomSortSettings'
 const COOKIE_WAITING_ROOM_SIDEBAR_EXPANDED = 'waitingRoomSidebarExpanded'

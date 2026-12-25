@@ -6,7 +6,7 @@ import {
 import {
   loadSortSettingsCookie,
   saveSortSettingsCookie,
-} from '@/features/gallery/save-sort-settings-cookies.ts'
+} from '@/features/gallery/gallery-sort-settings-cookies.ts'
 
 const COOKIE_GALLERY_SORT_SETTINGS = 'gallerySortSettings'
 const COOKIE_GALLERY_SIDEBAR_EXPANDED = 'gallerySidebarExpanded'
