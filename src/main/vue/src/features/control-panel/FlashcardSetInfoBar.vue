@@ -23,7 +23,7 @@ import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
-import { useLanguageStore } from '@/stores/language-store.ts'
+import { useLanguageStore } from '@/shared/language/language-store.ts'
 
 withDefaults(
   defineProps<{

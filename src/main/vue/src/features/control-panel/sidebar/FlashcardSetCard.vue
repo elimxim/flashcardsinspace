@@ -31,7 +31,7 @@
 import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
-import { useLanguageStore } from '@/stores/language-store.ts'
+import { useLanguageStore } from '@/shared/language/language-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'

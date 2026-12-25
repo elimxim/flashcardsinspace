@@ -129,7 +129,7 @@ import {
   groupGalleryFlashcards,
   sortGalleryFlashcards,
 } from '@/features/gallery/gallery-sort.ts'
-import { useLanguageStore } from '@/stores/language-store.ts'
+import { useLanguageStore } from '@/shared/language/language-store.ts'
 import {
   type FlashcardMedia,
   fetchFlashcardMedia,

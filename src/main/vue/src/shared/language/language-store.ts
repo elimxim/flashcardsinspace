@@ -1,4 +1,4 @@
-import type { Language } from '@/model/language.ts'
+import type { Language } from '@/shared/language/language.ts'
 import { defineStore } from 'pinia'
 
 export interface LanguageState {

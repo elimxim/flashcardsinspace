@@ -96,8 +96,8 @@ import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { Language } from '@/model/language.ts'
-import { useLanguageStore } from '@/stores/language-store.ts'
+import { Language } from '@/shared/language/language.ts'
+import { useLanguageStore } from '@/shared/language/language-store.ts'
 import {
   sendFlashcardSetRemovalRequest,
   sendFlashcardSetSuspendRequest,

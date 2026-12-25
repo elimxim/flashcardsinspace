@@ -25,7 +25,7 @@ import FlashcardSetList from '@/features/control-panel/sidebar/FlashcardSetList.
 import FlashcardSetListSkeleton from '@/features/control-panel/sidebar/FlashcardSetListSkeleton.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { useLanguageStore } from '@/stores/language-store.ts'
+import { useLanguageStore } from '@/shared/language/language-store.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { computed, ref } from 'vue'
 import { controlPanelSidebarExpandedCookie } from '@/utils/cookies-ref.ts'

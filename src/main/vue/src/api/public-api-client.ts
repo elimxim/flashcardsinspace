@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { Language } from '@/model/language.ts'
+import { Language } from '@/shared/language/language.ts'
 import { configureRetry, DEFAULT_TIMEOUT_MS } from '@/api/retry-config.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 
