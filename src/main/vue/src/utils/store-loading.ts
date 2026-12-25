@@ -27,11 +27,11 @@ import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
 import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { selectedSetIdCookie } from '@/utils/cookies-ref.ts'
-import { createReviewQueue } from '@/core-logic/review-logic.ts'
 import { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
 import { chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
+import { createReviewQueue } from '@/features/review/review-queue.ts'
 
 export function getCurrFlashcardSet(): FlashcardSet | undefined {
   const flashcardSetStore = useFlashcardSetStore()

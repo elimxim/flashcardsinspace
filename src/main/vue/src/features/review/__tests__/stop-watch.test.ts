@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { useStopWatch } from '@/utils/stop-watch.ts'
+import { useStopWatch } from '@/features/review/stop-watch.ts'
 
 describe('useStopWatch', () => {
   beforeEach(() => {

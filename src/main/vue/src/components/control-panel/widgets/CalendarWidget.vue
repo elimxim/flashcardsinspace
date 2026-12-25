@@ -53,8 +53,8 @@ import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { chronodayStatuses, chronodayStatusesBeforeLaunch } from '@/features/flashcards/chrono/chrono-logic.ts'
 import { tomorrowMidnight } from '@/utils/utils.ts'
-import { createReviewQueue } from '@/core-logic/review-logic.ts'
 import { UXConfig } from '@/utils/ux-config.ts'
+import { createReviewQueue } from '@/features/review/review-queue.ts'
 
 const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()

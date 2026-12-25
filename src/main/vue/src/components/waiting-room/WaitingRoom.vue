@@ -81,7 +81,7 @@ import {
   waitingRoomZoomCookie,
 } from '@/utils/cookies-ref.ts'
 import { routeNames } from '@/router'
-import { ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import { type GallerySort, type GallerySortKey } from '@/utils/gallery-sort.ts'
 import {

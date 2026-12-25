@@ -35,15 +35,16 @@ import Starfield from '@/components/common/Starfield.vue'
 import SmartButton from '@/components/common/SmartButton.vue'
 import WidgetReviewBadge from '@/components/control-panel/WidgetReviewBadge.vue'
 import { computed } from 'vue'
-import { countFlashcards, ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { storeToRefs } from 'pinia'
 import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import { routeNames } from '@/router'
 import { useRouter } from 'vue-router'
-import { REVERSE_HOLD_TIME, useReverseMode } from '@/utils/reverse-mode.ts'
+import { REVERSE_HOLD_TIME, useReverseMode } from '@/features/review/reverse-mode.ts'
 import { useLongPress } from '@/utils/long-press.ts'
+import { countFlashcards } from '@/features/flashcards/flashcard-due.ts'
 
 const router = useRouter()
 const flashcardStore = useFlashcardStore()

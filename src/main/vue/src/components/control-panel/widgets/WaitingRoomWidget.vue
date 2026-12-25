@@ -23,10 +23,11 @@ import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import { computed } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
-import { countFlashcards, reviewIcons, ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { reviewIcons, ReviewSessionType } from '@/features/review/review-session.ts'
 import { storeToRefs } from 'pinia'
 import { routeNames } from '@/router'
 import { useRouter } from 'vue-router'
+import { countFlashcards } from '@/features/flashcards/flashcard-due.ts'
 
 const ICON = reviewIcons.get(ReviewSessionType.WAITING_ROOM)!
 

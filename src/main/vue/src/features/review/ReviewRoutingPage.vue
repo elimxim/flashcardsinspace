@@ -24,12 +24,12 @@
 </template>
 
 <script setup lang="ts">
-import LightspeedReviewPage from '@/pages/review/LightspeedReviewPage.vue'
-import SpecialReviewPage from '@/pages/review/SpecialReviewPage.vue'
-import QuizReviewPage from '@/pages/review/QuizReviewPage.vue'
+import LightspeedReviewPage from '@/features/review/lightspeed/LightspeedReviewPage.vue'
+import SpecialReviewPage from '@/features/review/special/SpecialReviewPage.vue'
+import QuizReviewPage from '@/features/review/quiz/QuizReviewPage.vue'
 import { Stage } from '@/features/flashcards/flashcard-stages.ts'
 import { computed } from 'vue'
-import { determineReviewMode } from '@/core-logic/review-logic.ts'
+import { determineReviewMode } from '@/features/review/review-session.ts'
 
 const props = withDefaults(
   defineProps<{

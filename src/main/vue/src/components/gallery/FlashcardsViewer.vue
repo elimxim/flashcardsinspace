@@ -116,7 +116,6 @@ import { useFlashcardSetLoading } from '@/stores/flashcard-set-loading.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { allStages } from '@/features/flashcards/flashcard-stages.ts'
-import { flashcardStageOn } from '@/core-logic/review-logic.ts'
 import {
   type GalleryFilter,
   emptyGalleryFilter,
@@ -142,6 +141,7 @@ import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
 import { usePictureCache } from '@/features/flashcards/picture/picture-cache.ts'
 import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
+import { flashcardStageOn } from '@/features/flashcards/flashcard-due.ts'
 
 const filter = defineModel<GalleryFilter>('filter', { required: true })
 const selectedIds = defineModel<number[]>('selectedIds', { required: true })

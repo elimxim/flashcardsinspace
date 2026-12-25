@@ -103,10 +103,11 @@ import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
-import { countFlashcards, ReviewSessionType } from '@/core-logic/review-logic.ts'
-import { useReverseMode } from '@/utils/reverse-mode.ts'
-import { getActualLatestUncompletedQuizSession } from '@/core-logic/quiz.ts'
-import { QuizReviewSession } from '@/model/review.ts'
+import { ReviewSessionType } from '@/features/review/review-session.ts'
+import { useReverseMode } from '@/features/review/reverse-mode.ts'
+import { getActualLatestUncompletedQuizSession } from '@/features/review/quiz/quiz.ts'
+import { QuizReviewSession } from '@/features/review/review-model.ts'
+import { countFlashcards } from '@/features/flashcards/flashcard-due.ts'
 
 const router = useRouter()
 const toggleStore = useToggleStore()

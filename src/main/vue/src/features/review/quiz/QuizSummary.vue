@@ -67,7 +67,7 @@ import Clock from '@/components/common/Clock.vue'
 import SplitProgressbar, {
   type SplitProgressbarSide,
 } from '@/components/common/SplitProgressbar.vue'
-import ReviewSummary from '@/components/review/summary/ReviewSummary.vue'
+import ReviewSummary from '@/features/review/ReviewSummary.vue'
 import { computed } from 'vue'
 
 const props = withDefaults(

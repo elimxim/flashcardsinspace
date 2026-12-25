@@ -1,6 +1,13 @@
 <template>
   <div
-    :class="['page', 'page--bg--light', 'flex-column', 'flex-center', 'scroll-none', 'touch-none']"
+    :class="[
+      'page',
+      { 'page--bg--light': !reviewMode.isOuterSpace() },
+      'flex-column',
+      'flex-center',
+      'scroll-none',
+      'touch-none',
+    ]"
   >
     <ControlBar
       style="z-index: 10"
@@ -8,9 +15,9 @@
       :center-title-padding="100"
       center-title
     >
-      <template #left>
+      <template v-if="reviewMode.topic" #left>
         <div class="review-mode">
-          <font-awesome-icon :icon="reviewIcons.get(ReviewSessionType.LIGHTSPEED)!!" />
+          <font-awesome-icon :icon="reviewIcons.get(reviewMode.sessionType)!!" />
         </div>
       </template>
       <template #right>
@@ -24,10 +31,26 @@
       </template>
     </ControlBar>
     <div class="review-layout">
-      <KineticRingSpinner v-if="resolvedLoading" :ring-size="240" />
-      <ReviewUnavailable v-else-if="sessionFailed" />
+      <Starfield
+        v-if="reviewMode.isOuterSpace()"
+        :density="120"
+        :star-size="1.8"
+        twinkle
+        vertical-drift="3px"
+      />
+      <KineticRingSpinner
+        v-if="resolvedLoading"
+        :ring-size="240"
+        :track-color="reviewMode.isOuterSpace() ? 'rgb(28,20,57)' : '#f1f5f9'"
+      />
+      <ReviewUnavailable v-else-if="sessionFailed" :outer-space="reviewMode.isOuterSpace()" />
       <template v-else-if="!loadingStarted">
-        <div class="review-progressbar">
+        <div
+          :class="[
+            'review-progressbar',
+            { 'review-progressbar--outer-space': reviewMode.isOuterSpace() },
+          ]"
+        >
           <Progressbar :progress="progress" height="16px" glide />
         </div>
         <div class="review-info">
@@ -42,44 +65,65 @@
           <div class="review-body">
             <SpaceDeck
               ref="spaceDeck"
-              :session-type="ReviewSessionType.LIGHTSPEED"
+              :session-type="reviewMode.sessionType"
               :reversed="reversed"
-              :can-slide-left="!noOneAvailable"
+              :can-slide-left="!noPrevAvailable"
               :can-slide-right="!noOneAvailable"
-              :on-slide-left="stageDown"
-              :on-slide-right="stageUp"
-              swipe-left-text="Don't know"
-              swipe-right-text="Know"
+              slide-left-backward
+              :on-slide-left="prev"
+              :on-slide-right="next"
+              swipe-left-text="Prev"
+              swipe-right-text="Next"
             />
             <div v-if="UXConfig.showNavButtons" class="review-nav">
               <ThemedButton
-                text="Don't know"
-                class="decision-button"
-                variant="danger"
-                :disabled="noOneAvailable"
-                :hidden="noOneAvailable"
-                :on-click="spaceDeck?.slideLeft"
+                variant="calm"
+                text="Prev"
+                :disabled="noPrevAvailable"
+                :on-click="slideLeft"
                 auto-blur
                 rounded
               />
               <ThemedButton
-                text="Know"
+                v-if="reviewMode.isOuterSpace()"
                 class="decision-button"
-                variant="safe"
+                variant="danger"
+                text="Move back"
                 :disabled="noOneAvailable"
                 :hidden="noOneAvailable"
+                :on-click="moveBack"
+                :hold-time="1.2"
+                auto-blur
+                rounded
+              />
+              <ThemedButton
+                variant="calm"
+                text="Next"
+                :disabled="noOneAvailable"
                 :on-click="spaceDeck?.slideRight"
+                auto-blur
+                rounded
+              />
+            </div>
+            <div v-else-if="reviewMode.isOuterSpace()" class="review-nav review-nav--centered">
+              <ThemedButton
+                class="decision-button"
+                variant="danger"
+                text="Move back"
+                :disabled="noOneAvailable"
+                :on-click="moveBack"
+                :hold-time="1.2"
                 auto-blur
                 rounded
               />
             </div>
           </div>
           <template #overlay>
-            <LightspeedSummary
+            <SpecialSummary
               :completed="noOneAvailable"
-              :correct="correctCount"
-              :incorrect="incorrectCount"
+              :outer-space="reviewMode.isOuterSpace()"
               :total="flashcardsTotal"
+              :viewed="viewedFlashcardIds.size"
               :elapsed-time="elapsedTime"
               :on-back="continueReview"
               :on-finish="finishReviewAndLeave"
@@ -96,54 +140,60 @@
 import ControlBar from '@/components/ControlBar.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import Progressbar from '@/components/common/Progressbar.vue'
-import ReviewUnavailable from '@/components/review/ReviewUnavailable.vue'
-import SpaceDeck from '@/components/SpaceDeck.vue'
+import ReviewUnavailable from '@/features/review/ReviewUnavailable.vue'
+import SpaceDeck from '@/features/review/SpaceDeck.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
+import Starfield from '@/components/common/Starfield.vue'
+import SpecialSummary from '@/features/review/special/SpecialSummary.vue'
 import SlideUpOverlay from '@/components/common/SlideUpOverlay.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { usePageHidden } from '@/utils/page-hidden.ts'
+import { usePageHidden } from '@/features/review/page-hidden.ts'
 import { storeToRefs } from 'pinia'
-import { nextStage, prevStage, Stage } from '@/features/flashcards/flashcard-stages.ts'
+import { moveFlashcardBack } from '@/features/flashcards/flashcard-operations.ts'
+import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
-import { createReviewQueue, reviewIcons, ReviewSessionType } from '@/core-logic/review-logic.ts'
+import {
+  reviewIcons,
+  ReviewMode,
+  reviewSessionTypeToSpecialStage,
+} from '@/features/review/review-session.ts'
 import { routeNames } from '@/router'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { loadSelectedSetIdFromCookies } from '@/utils/cookies.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
+import { FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
-import { sendChronoBulkUpdateRequest } from '@/api/api-client.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
-import {
-  chronodayStatuses,
-  chronodayStatusesToCompleteDay,
-  chronodayStatusesToProgressDay,
-} from '@/features/flashcards/chrono/chrono-logic.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
-import { destroyReviewStore, useReviewStore } from '@/stores/review-store.ts'
+import { destroyReviewStore, useReviewStore } from '@/features/review/review-store.ts'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
 import { UXConfig } from '@/utils/ux-config.ts'
-import { useRunOnce } from '@/utils/run-once.ts'
-import { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
-import { createReviewSessionAttendant } from '@/core-logic/review-session-attendant.ts'
-import { createProgressSync } from '@/core-logic/flashcard-progress-sync.ts'
+import { useRunOnce } from '@/features/review/run-once.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
-import LightspeedSummary from '@/components/review/summary/LightspeedSummary.vue'
-import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
+import { createReviewSessionAttendant } from '@/features/review/review-session-attendant.ts'
+import { createProgressSync } from '@/features/review/flashcard-progress-sync.ts'
+import {
+  createReviewQueueForFlashcards,
+  createReviewQueueForStages,
+} from '@/features/review/review-queue.ts'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     sessionId?: number
-    stages: Stage[]
+    reviewMode: ReviewMode
     reversed?: boolean
+    flashcardIds?: number[]
+    returnTo?: string
   }>(),
   {
     sessionId: undefined,
     reversed: false,
+    flashcardIds: () => [],
+    returnTo: undefined,
   },
 )
 
@@ -153,25 +203,31 @@ const toggleStore = useToggleStore()
 const chronoStore = useChronoStore()
 const flashcardStore = useFlashcardStore()
 
+const { runOnce: startReviewOnce, isPending: reviewStarting } = useRunOnce(startReview)
+const { runOnce: finishReviewOnce } = useRunOnce(finishReview)
+
 const { flashcardSet, flashcards } = storeToRefs(flashcardStore)
 const { currDay } = storeToRefs(chronoStore)
 
 const { loadingStarted, resolvedLoading, startLoading, stopLoading } = useDeferredLoading()
 
 const sessionAttendant = createReviewSessionAttendant(
-  ReviewSessionType.LIGHTSPEED,
+  props.reviewMode.sessionType,
   flashcardSet,
   currDay,
 )
 const { elapsedTime } = sessionAttendant
 
 const progressSync = createProgressSync<FlashcardReview>({
-  send: saveReviews,
+  send: async (reviews) => {
+    const saved = await sessionAttendant.update(reviews)
+    saved.forEach(flashcardStore.changeFlashcard)
+  },
   onFailed: (error) =>
-    toaster.bakeError(userApiErrors.FLASHCARD__PROGRESSION_FAILED, errorResponseData(error)),
+    toaster.bakeError(userApiErrors.REVIEW_SESSION__UPDATING_FAILED, errorResponseData(error)),
 })
 
-const reviewStore = useReviewStore(ReviewSessionType.LIGHTSPEED, flashcardSet)
+const reviewStore = useReviewStore(props.reviewMode.sessionType, flashcardSet)
 
 const {
   reviewQueue,
@@ -180,11 +236,9 @@ const {
   flashcardsRemaining,
   flashcardsSeen,
   progress,
+  noPrevAvailable,
   noOneAvailable,
 } = storeToRefs(reviewStore)
-
-const { runOnce: startReviewOnce, isPending: reviewStarting } = useRunOnce(startReview)
-const { runOnce: finishReviewOnce } = useRunOnce(finishReview)
 
 usePageHidden(() => {
   pauseReview()
@@ -204,20 +258,15 @@ watch(noOneAvailable, (noneLeft) => {
   if (noneLeft) sessionAttendant.freeze()
 })
 
-const correctCount = ref(0)
-const incorrectCount = ref(0)
-
-let dayInProgressMarking: Promise<void> | undefined
+const viewedFlashcardIds = ref(new Set<number>())
 
 async function startReview() {
-  Log.log(LogTag.LOGIC, `Starting review: ${ReviewSessionType.LIGHTSPEED}`)
+  Log.log(LogTag.LOGIC, `Starting review: ${props.reviewMode.sessionType}`)
   try {
-    sessionAttendant.clear()
     startLoading()
     sessionFailed.value = false
     reviewStore.$reset()
-    correctCount.value = 0
-    incorrectCount.value = 0
+    viewedFlashcardIds.value = new Set()
     if (!flashcardStore.loaded) {
       Log.log(LogTag.LOGIC, 'Flashcard set is not loaded, loading...')
       const selectedSetId = loadSelectedSetIdFromCookies()
@@ -227,12 +276,22 @@ async function startReview() {
         Log.log(LogTag.LOGIC, 'Flashcard set not found in cookies')
       }
     }
-    reviewStore.loadState(createReviewQueue(flashcards.value, currDay.value))
+    if (props.reviewMode.isSelected()) {
+      reviewStore.loadState(createReviewQueueForFlashcards(flashcards.value, props.flashcardIds))
+    } else {
+      const stage =
+        reviewSessionTypeToSpecialStage(props.reviewMode.sessionType) ?? specialStages.WAITING_ROOM
+      reviewStore.loadState(createReviewQueueForStages(flashcards.value, [stage], currDay.value))
+    }
 
     if (reviewQueue.value.remaining() === 0) {
       Log.log(LogTag.LOGIC, "Can't start review - no flashcards remaining")
     } else {
-      await sessionAttendant.create()
+      await sessionAttendant.create({
+        metadata: props.reviewMode.isSelected()
+          ? { selectedFlashcardIds: reviewQueue.value.remainingFlashcards().map((f) => f.id) }
+          : undefined,
+      })
       if (!sessionAttendant.sessionId.value) {
         sessionFailed.value = true
         return
@@ -246,22 +305,29 @@ async function startReview() {
   spaceDeck.value?.setDeckReady()
 }
 
+async function continueReview() {
+  if (sessionFailed.value) return
+  if (exitRequested.value) {
+    exitRequested.value = false
+    sessionAttendant.unfreeze()
+  } else if (!noPrevAvailable.value) {
+    sessionAttendant.unfreeze()
+    await prev()
+  }
+}
+
 async function finishReview() {
-  Log.log(LogTag.LOGIC, `Finishing review: ${ReviewSessionType.LIGHTSPEED}`)
+  Log.log(LogTag.LOGIC, `Finishing review: ${props.reviewMode.sessionType}`)
   if (reviewStarting.value) await startReviewOnce()
   if (sessionFailed.value) return
-  const progressSaved = await progressSync.flush()
+  await progressSync.flush()
   await sessionAttendant.flush({ all: true })
-  await dayInProgressMarking
-  if (progressSaved && flashcardSet.value && noOneAvailable.value) {
-    await markDaysAsCompleted(flashcardSet.value, currDay.value)
-  }
-  Log.log(LogTag.LOGIC, `Finished review: ${ReviewSessionType.LIGHTSPEED}`)
+  Log.log(LogTag.LOGIC, `Finished review: ${props.reviewMode.sessionType}`)
 }
 
 async function finishReviewAndLeave() {
   await finishReviewOnce()
-  await router.push({ name: routeNames.controlPanel })
+  await router.push({ name: props.returnTo ?? routeNames.controlPanel })
 }
 
 async function requestExit() {
@@ -278,101 +344,74 @@ function pauseReview() {
   sessionAttendant.freeze()
 }
 
-function continueReview() {
-  if (!exitRequested.value) return
-  exitRequested.value = false
-  sessionAttendant.unfreeze()
+async function prev() {
+  if (noPrevAvailable.value) return
+  await reviewStore.prevFlashcard()
 }
 
-async function stageDown() {
-  if (!currFlashcard.value) return
-  enqueueAnswer(currFlashcard.value, prevStage(currFlashcard.value.stage))
-  incorrectCount.value++
-  await getNextOrRequestFinish()
+async function slideLeft() {
+  if (noOneAvailable.value) {
+    await prev()
+  } else {
+    await spaceDeck.value?.slideLeft()
+  }
 }
 
-async function stageUp() {
-  if (!currFlashcard.value) return
-  enqueueAnswer(currFlashcard.value, nextStage(currFlashcard.value.stage))
-  correctCount.value++
-  await getNextOrRequestFinish()
-}
-
-function enqueueAnswer(flashcard: Flashcard, toStage: Stage) {
+async function next() {
+  if (!currFlashcard.value || noOneAvailable.value) return
+  const flashcard = currFlashcard.value
+  viewedFlashcardIds.value.add(flashcard.id)
+  sessionAttendant.track(flashcard.id)
   progressSync.enqueue({
     flashcardId: flashcard.id,
     reviewDate: currDay.value.chronodate,
     fromStage: flashcard.stage,
-    toStage: toStage.name,
+    toStage: flashcard.stage,
   })
+  await reviewStore.nextFlashcard()
 }
 
-async function getNextOrRequestFinish() {
-  if (!(await reviewStore.nextFlashcard())) {
-    void finishReviewOnce()
+async function moveBack() {
+  await progressSync.flush()
+  const session = currFlashcard.value && sessionAttendant.attach([currFlashcard.value.id])
+  if (!flashcardSet.value || !currFlashcard.value || !session) {
+    Log.error(
+      LogTag.LOGIC,
+      `moveBack is impossible:`,
+      `FlashcardSet.id=${flashcardSet.value?.id ?? 'undefined'}`,
+      `current Flashcard.id=${currFlashcard.value?.id ?? 'undefined'}`,
+      `ReviewSession.id=${sessionAttendant.sessionId.value ?? 'undefined'}`,
+    )
+    return
   }
-}
-
-async function saveReviews(reviews: FlashcardReview[]) {
-  const saved = await sessionAttendant.update(reviews)
-  saved.forEach((flashcard) => {
-    flashcardStore.changeFlashcard(flashcard)
-    sessionAttendant.track(flashcard.id)
-  })
-  if (flashcardSet.value) {
-    dayInProgressMarking ??= markDaysAsInProgress(flashcardSet.value, currDay.value)
-  }
-}
-
-function warnAboutUnsavedProgress(event: BeforeUnloadEvent) {
-  if (progressSync.pendingCount.value === 0) return
-  event.preventDefault()
-}
-
-async function markDaysAs(
-  flashcardSetId: number,
-  currDay: Chronoday,
-  status: string,
-  acceptedStatuses: Set<string>,
-) {
-  if (!acceptedStatuses.has(currDay.status)) return
-  if (currDay.status === status) return
-
-  await sendChronoBulkUpdateRequest(flashcardSetId, status, [currDay])
-    .then((response) => {
-      chronoStore.updateDays(response.data.chronodays)
-      chronoStore.updateDayStreak(response.data.dayStreak)
+  const success = await moveFlashcardBack(
+    flashcardSet.value.id,
+    currFlashcard.value.id,
+    currDay.value.chronodate,
+    session,
+  )
+    .then((flashcard) => {
+      sessionAttendant.track(flashcard.id)
+      currFlashcard.value = flashcard
+      return true
     })
     .catch((error) => {
       Log.error(
         LogTag.LOGIC,
-        `Failed to mark days as ${status} for FlashcardSet.id=${flashcardSetId}`,
+        `Failed to move back Flashcard.id=${currFlashcard.value?.id}`,
         error.response?.data,
       )
-      toaster.bakeError(userApiErrors.SCHEDULE__UPDATING_FAILED, error.response?.data)
+      toaster.bakeError(userApiErrors.FLASHCARD__PROGRESSION_FAILED, error.response?.data)
+      return false
     })
-}
-
-async function markDaysAsInProgress(flashcardSet: FlashcardSet, currDay: Chronoday) {
-  await markDaysAs(
-    flashcardSet.id,
-    currDay,
-    chronodayStatuses.IN_PROGRESS,
-    chronodayStatusesToProgressDay,
-  )
-}
-
-async function markDaysAsCompleted(flashcardSet: FlashcardSet, currDay: Chronoday) {
-  await markDaysAs(
-    flashcardSet.id,
-    currDay,
-    chronodayStatuses.COMPLETED,
-    chronodayStatusesToCompleteDay,
-  )
+  if (success) {
+    reviewQueue.value.removeCurrent()
+    await spaceDeck.value?.animateOutLeft(true)
+    await reviewStore.nextFlashcard()
+  }
 }
 
 onMounted(async () => {
-  window.addEventListener('beforeunload', warnAboutUnsavedProgress)
   await startReviewOnce()
   document.addEventListener('keydown', handleKeydown)
 })
@@ -382,7 +421,6 @@ onBeforeRouteLeave(async () => {
 })
 
 onUnmounted(async () => {
-  window.removeEventListener('beforeunload', warnAboutUnsavedProgress)
   await finishReviewOnce()
   sessionAttendant.clear()
   destroyReviewStore(reviewStore)
@@ -397,8 +435,11 @@ async function handleKeydown(event: KeyboardEvent) {
     await requestExit()
   } else if (event.key === 'ArrowLeft') {
     event.stopPropagation()
-    if (summaryVisible.value) return
-    await spaceDeck?.value?.slideLeft()
+    if (summaryVisible.value) {
+      await continueReview()
+    } else {
+      await slideLeft()
+    }
   } else if (event.key === 'ArrowRight') {
     event.stopPropagation()
     if (summaryVisible.value) return
@@ -421,6 +462,13 @@ async function handleKeydown(event: KeyboardEvent) {
 .review-mode {
   color: rgba(243, 239, 239, 0.7);
   font-size: 18px;
+}
+
+.review-progressbar--outer-space {
+  --review-progressbar--from: var(--palette--secondary--light);
+  --review-progressbar--via: var(--palette--secondary);
+  --review-progressbar--to: var(--palette--secondary--dark);
+  --review-progressbar--bg-color: rgba(255, 255, 255, 0.15);
 }
 
 .review-info {
@@ -447,6 +495,10 @@ async function handleKeydown(event: KeyboardEvent) {
   width: 100%;
   height: fit-content;
   gap: 10px;
+}
+
+.review-nav--centered {
+  justify-content: center;
 }
 
 .decision-button {

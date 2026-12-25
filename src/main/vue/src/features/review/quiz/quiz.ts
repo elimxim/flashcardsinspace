@@ -1,5 +1,5 @@
-import { QuizReviewSession, ReviewSession } from '@/model/review.ts'
-import { ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { QuizReviewSession, ReviewSession } from '@/features/review/review-model.ts'
+import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { sendLatestUncompletedQuizGetRequest } from '@/api/api-client.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'

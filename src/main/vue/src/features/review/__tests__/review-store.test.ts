@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia, getActivePinia } from 'pinia'
 import { AxiosHeaders, AxiosResponse } from 'axios'
-import { destroyReviewStore, useReviewStore } from '@/stores/review-store.ts'
-import { MonoStageReviewQueue, ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { destroyReviewStore, useReviewStore } from '@/features/review/review-store.ts'
+import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { learningStages } from '@/features/flashcards/flashcard-stages.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
@@ -11,6 +11,7 @@ import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { sendFlashcardAudioGetRequest, sendFlashcardPictureGetRequest } from '@/api/api-client.ts'
 import { ref } from 'vue'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
+import { MonoStageReviewQueue } from '@/features/review/review-queue.ts'
 
 vi.mock('@/api/api-client.ts', () => ({
   sendFlashcardAudioGetRequest: vi.fn(),

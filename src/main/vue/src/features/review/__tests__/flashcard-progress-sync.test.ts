@@ -5,7 +5,7 @@ import {
   createProgressSync,
   ProgressSync,
   ProgressSyncOptions,
-} from '@/core-logic/flashcard-progress-sync.ts'
+} from '@/features/review/flashcard-progress-sync.ts'
 
 const REVIEW_DATE = '2026-11-02'
 const INTERVAL_MS = 1_000

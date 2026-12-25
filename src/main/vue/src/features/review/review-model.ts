@@ -1,4 +1,4 @@
-import { ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { ReviewSessionType } from '@/features/review/review-session.ts'
 
 interface ReviewSessionFields {
   id: number

@@ -34,12 +34,15 @@
 </template>
 
 <script setup lang="ts">
-import { learningStageArray, Stage } from '@/features/flashcards/flashcard-stages.ts'
-import { countFlashcards } from '@/core-logic/review-logic.ts'
+import {
+  learningStageArray,
+  Stage,
+} from '@/features/flashcards/flashcard-stages.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { countFlashcards } from '@/features/flashcards/flashcard-due.ts'
 
 const props = withDefaults(
   defineProps<{

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
-import { QuizMetadata, ReviewSession } from '@/model/review.ts'
-import { ReviewSessionType } from '@/core-logic/review-logic.ts'
-import { readQuizSession } from '@/core-logic/quiz.ts'
+import { QuizMetadata, ReviewSession } from '@/features/review/review-model.ts'
+import { ReviewSessionType } from '@/features/review/review-session.ts'
+import { readQuizSession } from '@/features/review/quiz/quiz.ts'
 
 vi.mock('@/api/api-client.ts', () => ({
   sendLatestUncompletedQuizGetRequest: vi.fn(),

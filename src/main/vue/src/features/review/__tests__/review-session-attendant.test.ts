@@ -3,15 +3,15 @@ import { AxiosHeaders, AxiosResponse } from 'axios'
 import { ref, Ref } from 'vue'
 import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
 import { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
-import { PlainReviewSession, QuizMetadata, QuizReviewSession } from '@/model/review.ts'
-import { ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { PlainReviewSession, QuizMetadata, QuizReviewSession } from '@/features/review/review-model.ts'
+import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
 import { flashcardSetStatuses } from '@/features/flashcards/flashcard-logic.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import {
   createReviewSessionAttendant,
   ReviewSessionAttendant,
-} from '@/core-logic/review-session-attendant.ts'
+} from '@/features/review/review-session-attendant.ts'
 import {
   sendFlashcardSessionBulkUpdateRequest,
   sendReviewSessionCreateRequest,

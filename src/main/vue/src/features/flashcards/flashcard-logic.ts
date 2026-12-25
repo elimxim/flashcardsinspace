@@ -1,7 +1,4 @@
-import {
-  type Flashcard,
-  FlashcardContent,
-} from '@/features/flashcards/flashcard-model.ts'
+import { type Flashcard, FlashcardContent } from '@/features/flashcards/flashcard-model.ts'
 import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import type { Language } from '@/model/language.ts'
 import { FlashcardSet, FlashcardSetExtra } from '@/features/flashcards/flashcard-set-model.ts'

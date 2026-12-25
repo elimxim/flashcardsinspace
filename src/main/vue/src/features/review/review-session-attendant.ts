@@ -16,11 +16,11 @@ import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-mode
 import router from '@/router'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { ref, Ref } from 'vue'
-import { ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
-import { useStopWatch } from '@/utils/stop-watch.ts'
-import { QuizMetadata, ReviewSession, SelectedMetadata } from '@/model/review.ts'
+import { useStopWatch } from '@/features/review/stop-watch.ts'
+import { QuizMetadata, ReviewSession, SelectedMetadata } from '@/features/review/review-model.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 export interface CreateOptions {

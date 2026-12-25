@@ -47,11 +47,14 @@ import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
-import { specialStages, specialStageSet } from '@/features/flashcards/flashcard-stages.ts'
-import { flashcardStageOn } from '@/core-logic/review-logic.ts'
+import {
+  specialStages,
+  specialStageSet,
+} from '@/features/flashcards/flashcard-stages.ts'
 import { moveFlashcardsBack, removeFlashcards } from '@/features/flashcards/flashcard-operations.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 import { type UserApiError, userApiErrors } from '@/api/user-api-error.ts'
+import { flashcardStageOn } from '@/features/flashcards/flashcard-due.ts'
 
 interface SelectionAction {
   key: SelectionActionKey

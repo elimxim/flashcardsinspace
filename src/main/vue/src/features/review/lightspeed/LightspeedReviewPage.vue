@@ -5,12 +5,12 @@
     <ControlBar
       style="z-index: 10"
       :title="flashcardSetName"
-      :center-title-padding="40"
+      :center-title-padding="100"
       center-title
     >
       <template #left>
         <div class="review-mode">
-          <font-awesome-icon :icon="reviewIcons.get(ReviewSessionType.QUIZ)!!" />
+          <font-awesome-icon :icon="reviewIcons.get(ReviewSessionType.LIGHTSPEED)!!" />
         </div>
       </template>
       <template #right>
@@ -42,20 +42,20 @@
           <div class="review-body">
             <SpaceDeck
               ref="spaceDeck"
-              :session-type="ReviewSessionType.QUIZ"
+              :session-type="ReviewSessionType.LIGHTSPEED"
               :reversed="reversed"
               :can-slide-left="!noOneAvailable"
               :can-slide-right="!noOneAvailable"
-              :on-slide-left="() => quizAnswer(false)"
-              :on-slide-right="() => quizAnswer(true)"
+              :on-slide-left="stageDown"
+              :on-slide-right="stageUp"
               swipe-left-text="Don't know"
               swipe-right-text="Know"
             />
             <div v-if="UXConfig.showNavButtons" class="review-nav">
               <ThemedButton
+                text="Don't know"
                 class="decision-button"
                 variant="danger"
-                text="Don't know"
                 :disabled="noOneAvailable"
                 :hidden="noOneAvailable"
                 :on-click="spaceDeck?.slideLeft"
@@ -63,9 +63,9 @@
                 rounded
               />
               <ThemedButton
+                text="Know"
                 class="decision-button"
                 variant="safe"
-                text="Know"
                 :disabled="noOneAvailable"
                 :hidden="noOneAvailable"
                 :on-click="spaceDeck?.slideRight"
@@ -75,16 +75,12 @@
             </div>
           </div>
           <template #overlay>
-            <QuizSummary
+            <LightspeedSummary
+              :completed="noOneAvailable"
+              :correct="correctCount"
+              :incorrect="incorrectCount"
+              :total="flashcardsTotal"
               :elapsed-time="elapsedTime"
-              :elapsed-total-time="elapsedPreviousTime + elapsedTime"
-              :round="quizRound"
-              :overall-correct="quizOverallCorrect"
-              :overall-incorrect="quizOverallIncorrect"
-              :round-total="flashcardsTotal"
-              :round-remaining="flashcardsRemaining"
-              :round-incorrect="incorrectFlashcards.length"
-              :on-next-round="startNextQuizRound"
               :on-back="continueReview"
               :on-finish="finishReviewAndLeave"
             />
@@ -100,59 +96,55 @@
 import ControlBar from '@/components/ControlBar.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import Progressbar from '@/components/common/Progressbar.vue'
-import ReviewUnavailable from '@/components/review/ReviewUnavailable.vue'
-import SpaceDeck from '@/components/SpaceDeck.vue'
+import ReviewUnavailable from '@/features/review/ReviewUnavailable.vue'
+import SpaceDeck from '@/features/review/SpaceDeck.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
-import QuizSummary from '@/components/review/summary/QuizSummary.vue'
 import SlideUpOverlay from '@/components/common/SlideUpOverlay.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { usePageHidden } from '@/utils/page-hidden.ts'
+import { usePageHidden } from '@/features/review/page-hidden.ts'
 import { storeToRefs } from 'pinia'
-import { Stage } from '@/features/flashcards/flashcard-stages.ts'
+import { nextStage, prevStage, Stage } from '@/features/flashcards/flashcard-stages.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
-import {
-  createReviewQueueForFlashcards,
-  createReviewQueueForStages,
-  MonoStageReviewQueue,
-  reviewIcons,
-  ReviewSessionType,
-} from '@/core-logic/review-logic.ts'
+import { reviewIcons, ReviewSessionType } from '@/features/review/review-session.ts'
 import { routeNames } from '@/router'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { loadSelectedSetIdFromCookies } from '@/utils/cookies.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
-import { sendReviewSessionChildCreateRequest } from '@/api/api-client.ts'
+import { sendChronoBulkUpdateRequest } from '@/api/api-client.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
+import {
+  chronodayStatuses,
+  chronodayStatusesToCompleteDay,
+  chronodayStatusesToProgressDay,
+} from '@/features/flashcards/chrono/chrono-logic.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
-import { destroyReviewStore, useReviewStore } from '@/stores/review-store.ts'
+import { destroyReviewStore, useReviewStore } from '@/features/review/review-store.ts'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
 import { UXConfig } from '@/utils/ux-config.ts'
-import { useRunOnce } from '@/utils/run-once.ts'
-import { createReviewSessionAttendant } from '@/core-logic/review-session-attendant.ts'
-import { createProgressSync } from '@/core-logic/flashcard-progress-sync.ts'
-import { QuizMetadata, ReviewSession } from '@/model/review.ts'
+import { useRunOnce } from '@/features/review/run-once.ts'
+import { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
+import { createReviewSessionAttendant } from '@/features/review/review-session-attendant.ts'
+import { createProgressSync } from '@/features/review/flashcard-progress-sync.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
-import { readQuizSession } from '@/core-logic/quiz.ts'
+import LightspeedSummary from '@/features/review/lightspeed/LightspeedSummary.vue'
+import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
+import { createReviewQueue } from '@/features/review/review-queue.ts'
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     sessionId?: number
     stages: Stage[]
     reversed?: boolean
-    flashcardIds?: number[]
-    returnTo?: string
   }>(),
   {
     sessionId: undefined,
     reversed: false,
-    flashcardIds: () => [],
-    returnTo: undefined,
   },
 )
 
@@ -167,21 +159,20 @@ const { currDay } = storeToRefs(chronoStore)
 
 const { loadingStarted, resolvedLoading, startLoading, stopLoading } = useDeferredLoading()
 
-const sessionAttendant = createReviewSessionAttendant(ReviewSessionType.QUIZ, flashcardSet, currDay)
-
+const sessionAttendant = createReviewSessionAttendant(
+  ReviewSessionType.LIGHTSPEED,
+  flashcardSet,
+  currDay,
+)
 const { elapsedTime } = sessionAttendant
 
-const progressSync = createProgressSync<FlashcardReview & { metadata: QuizMetadata }>({
-  send: async (batch) => {
-    const metadata = withTotalTime(batch[batch.length - 1].metadata)
-    const saved = await sessionAttendant.update(batch, metadata)
-    saved.forEach(flashcardStore.changeFlashcard)
-  },
+const progressSync = createProgressSync<FlashcardReview>({
+  send: saveReviews,
   onFailed: (error) =>
-    toaster.bakeError(userApiErrors.REVIEW_SESSION__UPDATING_FAILED, errorResponseData(error)),
+    toaster.bakeError(userApiErrors.FLASHCARD__PROGRESSION_FAILED, errorResponseData(error)),
 })
 
-const reviewStore = useReviewStore(ReviewSessionType.QUIZ, flashcardSet)
+const reviewStore = useReviewStore(ReviewSessionType.LIGHTSPEED, flashcardSet)
 
 const {
   reviewQueue,
@@ -191,7 +182,6 @@ const {
   flashcardsSeen,
   progress,
   noOneAvailable,
-  noNextAvailable,
 } = storeToRefs(reviewStore)
 
 const { runOnce: startReviewOnce, isPending: reviewStarting } = useRunOnce(startReview)
@@ -215,20 +205,20 @@ watch(noOneAvailable, (noneLeft) => {
   if (noneLeft) sessionAttendant.freeze()
 })
 
-const quizRound = ref(1)
-const quizOverallCorrect = ref(0)
-const quizOverallIncorrect = ref(0)
-const elapsedPreviousTime = ref(0)
-const incorrectFlashcards = ref<Flashcard[]>([])
+const correctCount = ref(0)
+const incorrectCount = ref(0)
 
-let roundFinishing: Promise<void> | undefined
+let dayInProgressMarking: Promise<void> | undefined
 
 async function startReview() {
-  Log.log(LogTag.LOGIC, `Starting review: ${ReviewSessionType.QUIZ}`)
+  Log.log(LogTag.LOGIC, `Starting review: ${ReviewSessionType.LIGHTSPEED}`)
   try {
+    sessionAttendant.clear()
     startLoading()
     sessionFailed.value = false
     reviewStore.$reset()
+    correctCount.value = 0
+    incorrectCount.value = 0
     if (!flashcardStore.loaded) {
       Log.log(LogTag.LOGIC, 'Flashcard set is not loaded, loading...')
       const selectedSetId = loadSelectedSetIdFromCookies()
@@ -238,60 +228,41 @@ async function startReview() {
         Log.log(LogTag.LOGIC, 'Flashcard set not found in cookies')
       }
     }
-    reviewStore.loadState(
-      props.flashcardIds.length > 0
-        ? createReviewQueueForFlashcards(flashcards.value, props.flashcardIds)
-        : createReviewQueueForStages(flashcards.value, props.stages, currDay.value),
-    )
+    reviewStore.loadState(createReviewQueue(flashcards.value, currDay.value))
 
-    let resumed = false
-    await sessionAttendant.loadOrCreate({
-      sessionId: props.sessionId,
-      metadata: {
-        stages: props.stages.map((v) => v.name),
-        currRoundFlashcardIds: reviewQueue.value.remainingFlashcards().map((f) => f.id),
-      },
-      onboarding: (session) => {
-        onboardSession(session)
-        resumed = true
-      },
-    })
-    if (!sessionAttendant.sessionId.value) {
-      sessionFailed.value = true
-      return
+    if (reviewQueue.value.remaining() === 0) {
+      Log.log(LogTag.LOGIC, "Can't start review - no flashcards remaining")
+    } else {
+      await sessionAttendant.create()
+      if (!sessionAttendant.sessionId.value) {
+        sessionFailed.value = true
+        return
+      }
+      await reviewStore.nextFlashcard()
+      Log.log(LogTag.LOGIC, `Flashcards TOTAL: ${flashcardsTotal.value}`)
     }
-    await reviewStore.nextFlashcard()
-    if (resumed) pauseReview()
-
-    Log.log(LogTag.LOGIC, `Flashcards TOTAL: ${flashcardsTotal.value}`)
   } finally {
     await stopLoading()
   }
   spaceDeck.value?.setDeckReady()
 }
 
-function resetState() {
-  exitRequested.value = false
-  sessionAttendant.clear()
-  reviewStore.$reset()
-  incorrectFlashcards.value = []
-  quizOverallIncorrect.value = 0
-  quizOverallCorrect.value = 0
-  elapsedPreviousTime.value = 0
-  roundFinishing = undefined
-}
-
 async function finishReview() {
-  Log.log(LogTag.LOGIC, `Finishing review: ${ReviewSessionType.QUIZ}`)
+  Log.log(LogTag.LOGIC, `Finishing review: ${ReviewSessionType.LIGHTSPEED}`)
   if (reviewStarting.value) await startReviewOnce()
   if (sessionFailed.value) return
-  await saveAnswers()
-  Log.log(LogTag.LOGIC, `Finished review: ${ReviewSessionType.QUIZ}`)
+  const progressSaved = await progressSync.flush()
+  await sessionAttendant.flush({ all: true })
+  await dayInProgressMarking
+  if (progressSaved && flashcardSet.value && noOneAvailable.value) {
+    await markDaysAsCompleted(flashcardSet.value, currDay.value)
+  }
+  Log.log(LogTag.LOGIC, `Finished review: ${ReviewSessionType.LIGHTSPEED}`)
 }
 
 async function finishReviewAndLeave() {
   await finishReviewOnce()
-  await router.push({ name: props.returnTo ?? routeNames.controlPanel })
+  await router.push({ name: routeNames.controlPanel })
 }
 
 async function requestExit() {
@@ -314,109 +285,95 @@ function continueReview() {
   sessionAttendant.unfreeze()
 }
 
-async function quizAnswer(know: boolean) {
+async function stageDown() {
   if (!currFlashcard.value) return
+  enqueueAnswer(currFlashcard.value, prevStage(currFlashcard.value.stage))
+  incorrectCount.value++
+  await getNextOrRequestFinish()
+}
 
-  const flashcard = currFlashcard.value
-  sessionAttendant.track(flashcard.id)
-  if (know) {
-    quizOverallCorrect.value++
-  } else {
-    quizOverallIncorrect.value++
-    incorrectFlashcards.value.push(flashcard)
-  }
+async function stageUp() {
+  if (!currFlashcard.value) return
+  enqueueAnswer(currFlashcard.value, nextStage(currFlashcard.value.stage))
+  correctCount.value++
+  await getNextOrRequestFinish()
+}
 
-  const metadata: QuizMetadata = {
-    nextRoundFlashcardIds: incorrectFlashcards.value.map((f) => f.id),
-    overallCorrectCount: quizOverallCorrect.value,
-    overallIncorrectCount: quizOverallIncorrect.value,
-  }
+function enqueueAnswer(flashcard: Flashcard, toStage: Stage) {
   progressSync.enqueue({
     flashcardId: flashcard.id,
     reviewDate: currDay.value.chronodate,
     fromStage: flashcard.stage,
-    toStage: flashcard.stage,
-    metadata,
+    toStage: toStage.name,
   })
-  if (noNextAvailable.value) {
-    roundFinishing = finishRound(metadata)
+}
+
+async function getNextOrRequestFinish() {
+  if (!(await reviewStore.nextFlashcard())) {
+    void finishReviewOnce()
   }
-
-  await reviewStore.nextFlashcard()
 }
 
-async function finishRound(metadata: QuizMetadata) {
-  await progressSync.flush()
-  await sessionAttendant.flush({ all: true, metadata: withTotalTime(metadata) })
-}
-
-async function saveAnswers() {
-  await progressSync.flush()
-  await roundFinishing
-}
-
-function withTotalTime(metadata: QuizMetadata): QuizMetadata {
-  return { ...metadata, elapsedTotalTime: elapsedPreviousTime.value + elapsedTime.value }
-}
-
-async function startNextQuizRound() {
-  const sessionId = sessionAttendant.sessionId.value
-
-  if (!flashcardSet.value || !sessionId) return
-  if (incorrectFlashcards.value.length === 0) {
-    Log.error(LogTag.LOGIC, 'Cannot start new round: no flashcards')
-    return
+async function saveReviews(reviews: FlashcardReview[]) {
+  const saved = await sessionAttendant.update(reviews)
+  saved.forEach((flashcard) => {
+    flashcardStore.changeFlashcard(flashcard)
+    sessionAttendant.track(flashcard.id)
+  })
+  if (flashcardSet.value) {
+    dayInProgressMarking ??= markDaysAsInProgress(flashcardSet.value, currDay.value)
   }
+}
 
-  try {
-    await saveAnswers()
-    const response = await sendReviewSessionChildCreateRequest(flashcardSet.value.id, sessionId, {
-      type: ReviewSessionType.QUIZ,
-      chronodayId: currDay.value.id,
+function warnAboutUnsavedProgress(event: BeforeUnloadEvent) {
+  if (progressSync.pendingCount.value === 0) return
+  event.preventDefault()
+}
+
+async function markDaysAs(
+  flashcardSetId: number,
+  currDay: Chronoday,
+  status: string,
+  acceptedStatuses: Set<string>,
+) {
+  if (!acceptedStatuses.has(currDay.status)) return
+  if (currDay.status === status) return
+
+  await sendChronoBulkUpdateRequest(flashcardSetId, status, [currDay])
+    .then((response) => {
+      chronoStore.updateDays(response.data.chronodays)
+      chronoStore.updateDayStreak(response.data.dayStreak)
     })
-
-    Log.log(LogTag.LOGIC, `Child review session ${response.data.id} created, parent: ${sessionId}`)
-    await router.replace({
-      query: {
-        ...router.currentRoute.value.query,
-        sessionId: response.data.id,
-      },
+    .catch((error) => {
+      Log.error(
+        LogTag.LOGIC,
+        `Failed to mark days as ${status} for FlashcardSet.id=${flashcardSetId}`,
+        error.response?.data,
+      )
+      toaster.bakeError(userApiErrors.SCHEDULE__UPDATING_FAILED, error.response?.data)
     })
-    resetState()
-    onboardSession(response.data)
-    sessionAttendant.init(response.data)
-    spaceDeck.value?.setDeckReady()
-    return reviewStore.nextFlashcard()
-  } catch (error) {
-    Log.error(LogTag.LOGIC, `Failed to create child review session`, error)
-    toaster.bakeError(userApiErrors.QUIZ_SESSION__NEXT_ROUND_FAILED, errorResponseData(error))
-  }
 }
 
-function onboardSession(session: ReviewSession) {
-  const {
-    round,
-    overallCorrect,
-    overallIncorrect,
-    elapsedPrevious,
-    currRound,
-    nextRound,
-    forReview,
-  } = readQuizSession(session, flashcards.value)
+async function markDaysAsInProgress(flashcardSet: FlashcardSet, currDay: Chronoday) {
+  await markDaysAs(
+    flashcardSet.id,
+    currDay,
+    chronodayStatuses.IN_PROGRESS,
+    chronodayStatusesToProgressDay,
+  )
+}
 
-  quizRound.value = round
-  quizOverallCorrect.value = overallCorrect
-  quizOverallIncorrect.value = overallIncorrect
-  elapsedPreviousTime.value = elapsedPrevious
-  incorrectFlashcards.value = nextRound
-
-  reviewStore.loadState(new MonoStageReviewQueue(forReview))
-  reviewStore.setFlashcardsTotal(currRound.length)
-
-  Log.log(LogTag.LOGIC, `Quiz session ${session.id} onboarded`)
+async function markDaysAsCompleted(flashcardSet: FlashcardSet, currDay: Chronoday) {
+  await markDaysAs(
+    flashcardSet.id,
+    currDay,
+    chronodayStatuses.COMPLETED,
+    chronodayStatusesToCompleteDay,
+  )
 }
 
 onMounted(async () => {
+  window.addEventListener('beforeunload', warnAboutUnsavedProgress)
   await startReviewOnce()
   document.addEventListener('keydown', handleKeydown)
 })
@@ -426,8 +383,9 @@ onBeforeRouteLeave(async () => {
 })
 
 onUnmounted(async () => {
+  window.removeEventListener('beforeunload', warnAboutUnsavedProgress)
   await finishReviewOnce()
-  resetState()
+  sessionAttendant.clear()
   destroyReviewStore(reviewStore)
   document.removeEventListener('keydown', handleKeydown)
 })

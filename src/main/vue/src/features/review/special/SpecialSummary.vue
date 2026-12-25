@@ -42,8 +42,8 @@ import CometBorder from '@/components/common/CometBorder.vue'
 import DoughnutChart, { type DoughnutPiece } from '@/components/common/DoughnutChart.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import Clock from '@/components/common/Clock.vue'
-import ReviewSummary from '@/components/review/summary/ReviewSummary.vue'
-import { deckEmptyMessage, deckNotEmptyMessage } from '@/core-logic/review-logic.ts'
+import ReviewSummary from '@/features/review/ReviewSummary.vue'
+import { deckEmptyMessage, deckNotEmptyMessage } from '@/features/review/review-session.ts'
 import { computed } from 'vue'
 
 const props = withDefaults(

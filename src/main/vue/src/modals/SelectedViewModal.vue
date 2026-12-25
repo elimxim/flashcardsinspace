@@ -71,7 +71,10 @@ import { storeToRefs } from 'pinia'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { routeNames } from '@/router'
-import { flashcardStageOn, ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { ReviewSessionType } from '@/features/review/review-session.ts'
+
+
+import { flashcardStageOn } from '@/features/flashcards/flashcard-due.ts'
 
 type ChoiceType = ReviewSessionType.SELECTED | ReviewSessionType.QUIZ
 

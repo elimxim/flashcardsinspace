@@ -66,7 +66,7 @@ import FlashcardSetSettingsModal from '@/features/flashcards/FlashcardSetSetting
 import FlashcardSetCreationModal from '@/features/flashcards/FlashcardSetCreationModal.vue'
 import FlashcardCreationModal from '@/features/flashcards/FlashcardCreationModal.vue'
 import CalendarModal from '@/features/calendar/CalendarModal.vue'
-import QuizModal from '@/modals/QuizModal.vue'
+import QuizModal from '@/features/review/quiz/QuizModal.vue'
 import FlashcardSetUploadModal from '@/features/flashcards/file/FlashcardSetUploadModal.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
