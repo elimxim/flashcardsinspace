@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useLaunchedFlashcardsStore } from '@/stores/launched-flashcards-store.ts'
-import { chronodayStatuses } from '@/core-logic/chrono-logic.ts'
+import { chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
 import {
   sendChronoSyncRequest,
   sendFlashcardAudioMetadataGetRequest,

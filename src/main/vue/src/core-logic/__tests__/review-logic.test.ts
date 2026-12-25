@@ -12,10 +12,10 @@ import {
   MultiStageReviewQueue,
   ReviewQueue,
 } from '@/core-logic/review-logic.ts'
-import { chronodayStatuses } from '@/core-logic/chrono-logic.ts'
+import { chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
-import { type Chronoday } from '@/model/chrono.ts'
-import { type Stage, learningStages, specialStages } from '@/core-logic/stage-logic.ts'
+import { type Chronoday } from '@/features/flashcards/chrono/chrono.ts'
+import { type Stage, learningStages, specialStages } from '@/features/flashcards/flashcard-stages.ts'
 
 describe('MultiStageReviewQueue', () => {
   it('should return flashcards from the highest stage first', () => {

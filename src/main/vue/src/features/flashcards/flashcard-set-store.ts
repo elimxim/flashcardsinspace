@@ -1,4 +1,3 @@
-
 import { defineStore } from 'pinia'
 import { mapFlashcardSetExtra } from '@/features/flashcards/flashcard-logic.ts'
 import { Log, LogTag } from '@/utils/logger.ts'

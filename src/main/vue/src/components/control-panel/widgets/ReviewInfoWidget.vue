@@ -24,11 +24,11 @@
 
 <script setup lang="ts">
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { useChronoStore } from '@/stores/chrono-store.ts'
+import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 import { calcStageReviews, ReviewStage } from '@/core-logic/review-logic.ts'
-import { chronodayStatuses, nextChronoday } from '@/core-logic/chrono-logic.ts'
+import { chronodayStatuses, nextChronoday } from '@/features/flashcards/chrono/chrono-logic.ts'
 
 const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()

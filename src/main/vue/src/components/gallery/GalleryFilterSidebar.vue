@@ -67,7 +67,7 @@ import LearningStagesFilter from '@/components/gallery/sidebar/LearningStagesFil
 import MediaFilter from '@/components/gallery/sidebar/MediaFilter.vue'
 import { UXConfig } from '@/utils/ux-config.ts'
 import { computed, ref } from 'vue'
-import { specialStages } from '@/core-logic/stage-logic.ts'
+import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import {
   type GalleryFilter,
   type GalleryFilterCounts,

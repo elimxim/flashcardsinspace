@@ -9,7 +9,7 @@ import {
   sortGalleryFlashcards,
 } from '@/utils/gallery-sort.ts'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
-import { type Stage, allStages, learningStages } from '@/core-logic/stage-logic.ts'
+import { type Stage, allStages, learningStages } from '@/features/flashcards/flashcard-stages.ts'
 
 describe('createGalleryComparator', () => {
   it('should keep the creation order without a sort', () => {

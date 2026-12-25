@@ -276,7 +276,7 @@ import {
   orbitTopAt,
   type Point,
 } from '@/components/control-panel/orbit/orbit-scene.ts'
-import { learningStageArray } from '@/core-logic/stage-logic.ts'
+import { learningStageArray } from '@/features/flashcards/flashcard-stages.ts'
 import { type ComponentPublicInstance, computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 const props = withDefaults(

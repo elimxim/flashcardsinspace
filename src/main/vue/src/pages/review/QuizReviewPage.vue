@@ -111,8 +111,8 @@ import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { usePageHidden } from '@/utils/page-hidden.ts'
 import { storeToRefs } from 'pinia'
-import { Stage } from '@/core-logic/stage-logic.ts'
-import { useChronoStore } from '@/stores/chrono-store.ts'
+import { Stage } from '@/features/flashcards/flashcard-stages.ts'
+import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import {
   createReviewQueueForFlashcards,
   createReviewQueueForStages,

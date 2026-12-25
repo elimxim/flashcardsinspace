@@ -59,10 +59,11 @@ import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import SwipeTape from '@/components/common/SwipeTape.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useChronoStore } from '@/stores/chrono-store.ts'
-import { calcCalendarPage, type CalendarDay, chronodayStatuses } from '@/core-logic/chrono-logic.ts'
+import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
+import { type CalendarDay, chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
 import { dateNextMonth, datePrevMonth, parseIsoDate } from '@/utils/utils.ts'
 import { ComponentExposed } from 'vue-component-type-helpers'
+import { calcCalendarPage } from '@/features/calendar/calendar-page.ts'
 
 const chronoStore = useChronoStore()
 const { chronodays, currDay, dayStreak } = storeToRefs(chronoStore)

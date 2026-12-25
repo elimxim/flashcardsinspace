@@ -7,9 +7,9 @@ import {
   stageOrderMap,
   learningStages,
   specialStageSet,
-} from '@/core-logic/stage-logic.ts'
-import type { Chronoday } from '@/model/chrono.ts'
-import { chronodayStatusesToStartReview } from '@/core-logic/chrono-logic.ts'
+} from '@/features/flashcards/flashcard-stages.ts'
+import type { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
+import { chronodayStatusesToStartReview } from '@/features/flashcards/chrono/chrono-logic.ts'
 import { shuffle, toUtcDay } from '@/utils/utils.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 

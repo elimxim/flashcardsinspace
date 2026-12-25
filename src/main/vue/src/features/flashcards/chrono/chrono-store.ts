@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
-import { type Chronoday, DayStreak } from '@/model/chrono.ts'
-import { chronodayStatuses } from '@/core-logic/chrono-logic.ts'
+import { type Chronoday, DayStreak } from '@/features/flashcards/chrono/chrono.ts'
+import { chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
 import { asIsoDateStr } from '@/utils/utils.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 

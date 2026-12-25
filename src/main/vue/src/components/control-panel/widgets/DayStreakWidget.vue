@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import { useChronoStore } from '@/stores/chrono-store.ts'
+import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { storeToRefs } from 'pinia'
 
 const chronoStore = useChronoStore()

@@ -98,7 +98,7 @@ import SpacePicture from '@/features/flashcards/SpacePicture.vue'
 import TotemScroll from '@/components/common/TotemScroll.vue'
 import ZoomOverlay from '@/components/common/ZoomOverlay.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { specialStages, stageNameMap } from '@/core-logic/stage-logic.ts'
+import { specialStages, stageNameMap } from '@/features/flashcards/flashcard-stages.ts'
 import { UXConfig } from '@/utils/ux-config.ts'
 
 const autoPlayVoice = defineModel<boolean>('autoPlayVoice', { default: false })

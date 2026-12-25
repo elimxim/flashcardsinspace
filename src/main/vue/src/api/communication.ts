@@ -1,4 +1,4 @@
-import type { Chronoday, DayStreak } from '@/model/chrono.ts'
+import type { Chronoday, DayStreak } from '@/features/flashcards/chrono/chrono.ts'
 import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import type { ReviewSession } from '@/model/review.ts'
 import type { ReviewSessionType } from '@/core-logic/review-logic.ts'

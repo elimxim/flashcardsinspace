@@ -27,7 +27,7 @@
 import LightspeedReviewPage from '@/pages/review/LightspeedReviewPage.vue'
 import SpecialReviewPage from '@/pages/review/SpecialReviewPage.vue'
 import QuizReviewPage from '@/pages/review/QuizReviewPage.vue'
-import { Stage } from '@/core-logic/stage-logic.ts'
+import { Stage } from '@/features/flashcards/flashcard-stages.ts'
 import { computed } from 'vue'
 import { determineReviewMode } from '@/core-logic/review-logic.ts'
 

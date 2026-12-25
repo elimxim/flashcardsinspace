@@ -12,7 +12,7 @@ import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { createReviewQueue, ReviewSessionType } from '@/core-logic/review-logic.ts'
-import { useChronoStore } from '@/stores/chrono-store.ts'
+import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { useReverseMode } from '@/utils/reverse-mode.ts'
 
 const router = useRouter()

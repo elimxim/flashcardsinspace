@@ -106,7 +106,7 @@ import {
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { loadStoresForCurrFlashcardSet } from '@/utils/store-loading.ts'
 import { copyFlashcardSet, flashcardSetStatuses } from '@/features/flashcards/flashcard-logic.ts'
-import { useChronoStore } from '@/stores/chrono-store.ts'
+import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { removeReversedReviewsCookie } from '@/utils/cookies.ts'

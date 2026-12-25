@@ -1,5 +1,5 @@
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
-import { type Stage, } from '@/core-logic/stage-logic.ts'
+import { type Stage, } from '@/features/flashcards/flashcard-stages.ts'
 import { toUtcDay } from '@/utils/utils.ts'
 
 export type GallerySortKey =

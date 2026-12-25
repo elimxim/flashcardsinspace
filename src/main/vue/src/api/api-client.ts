@@ -32,7 +32,7 @@ import {
 
 
 } from '@/features/flashcards/flashcard-model.ts'
-import { Chronoday } from '@/model/chrono.ts'
+import { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
 import { configureDateTransformers } from './date-transformers.ts'
 import { configureTokenRefreshInterceptor } from '@/api/token-refresh.ts'
 import { configureRetry, DEFAULT_TIMEOUT_MS, LONG_TIMEOUT_MS } from '@/api/retry-config.ts'

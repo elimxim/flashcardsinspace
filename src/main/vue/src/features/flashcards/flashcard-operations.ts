@@ -8,7 +8,7 @@ import {
 } from '@/api/api-client.ts'
 import type { SessionAttachment } from '@/api/communication.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
-import { specialStages } from '@/core-logic/stage-logic.ts'
+import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'

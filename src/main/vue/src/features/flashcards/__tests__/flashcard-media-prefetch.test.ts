@@ -6,7 +6,7 @@ import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
 import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { useAudioCache } from '@/features/flashcards/audio/audio-cache.ts'
 import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
-import { learningStages } from '@/core-logic/stage-logic.ts'
+import { learningStages } from '@/features/flashcards/flashcard-stages.ts'
 import {
   createMediaPrefetcher,
   FlashcardMediaPrefetcher,

@@ -56,7 +56,7 @@ import Modal from '@/components/common/Modal.vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { useChronoStore } from '@/stores/chrono-store.ts'
+import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import {
@@ -64,7 +64,7 @@ import {
   flashcardSides,
   newFlashcard,
 } from '@/features/flashcards/flashcard-logic.ts'
-import { specialStages, stageNameMap } from '@/core-logic/stage-logic.ts'
+import { specialStages, stageNameMap } from '@/features/flashcards/flashcard-stages.ts'
 import { uploadFlashcardAudioBlob } from '@/features/flashcards/audio/flashcard-audio-logic.ts'
 import { uploadFlashcardPictureBlob } from '@/features/flashcards/picture/flashcard-picture-logic.ts'
 import { storeToRefs } from 'pinia'

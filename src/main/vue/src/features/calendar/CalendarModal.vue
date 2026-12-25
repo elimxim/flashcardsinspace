@@ -27,9 +27,9 @@
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
-import Calendar from '@/components/Calendar.vue'
+import Calendar from '@/features/calendar/Calendar.vue'
 import { computed } from 'vue'
-import { useChronoStore } from '@/stores/chrono-store.ts'
+import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { storeToRefs } from 'pinia'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'

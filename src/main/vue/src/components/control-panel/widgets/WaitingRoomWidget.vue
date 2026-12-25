@@ -19,10 +19,10 @@
 <script setup lang="ts">
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import WidgetCountBadge from '@/components/control-panel/WidgetCountBadge.vue'
-import { specialStages } from '@/core-logic/stage-logic.ts'
+import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import { computed } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { useChronoStore } from '@/stores/chrono-store.ts'
+import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { countFlashcards, reviewIcons, ReviewSessionType } from '@/core-logic/review-logic.ts'
 import { storeToRefs } from 'pinia'
 import { routeNames } from '@/router'

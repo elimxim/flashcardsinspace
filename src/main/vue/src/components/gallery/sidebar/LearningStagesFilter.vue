@@ -15,7 +15,7 @@
 <script setup lang="ts">
 import SmartCheckbox from '@/components/common/SmartCheckbox.vue'
 import FilterCount from '@/components/gallery/sidebar/FilterCount.vue'
-import { type Stage, learningStageArray } from '@/core-logic/stage-logic.ts'
+import { type Stage, learningStageArray } from '@/features/flashcards/flashcard-stages.ts'
 import { type GalleryFilter, type GalleryFilterCounts } from '@/utils/gallery-filter.ts'
 
 const filter = defineModel<GalleryFilter>('filter', { required: true })

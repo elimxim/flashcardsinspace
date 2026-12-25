@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import FilterToggleRow from '@/components/gallery/sidebar/FilterToggleRow.vue'
 import { computed } from 'vue'
-import { type Stage, specialStages } from '@/core-logic/stage-logic.ts'
+import { type Stage, specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import { type GalleryFilter, type GalleryFilterCounts } from '@/utils/gallery-filter.ts'
 
 type SpecialStageField = 'waitingRoom' | 'attempted' | 'outerSpace'
