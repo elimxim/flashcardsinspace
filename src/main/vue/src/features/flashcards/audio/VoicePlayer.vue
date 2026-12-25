@@ -22,7 +22,7 @@
 <script setup lang="ts">
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import { ref, onBeforeUnmount, watch, onMounted } from 'vue'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { usePlaybackControl } from '@/features/flashcards/audio/playback-store.ts'
 
 const props = withDefaults(

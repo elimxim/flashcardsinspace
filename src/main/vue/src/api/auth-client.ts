@@ -1,11 +1,11 @@
 import axios from 'axios'
-import { User } from '@/model/user.ts'
+import { User } from '@/shared/auth/user.ts'
 import apiClient from '@/api/api-client.ts'
 import { configureDateTransformers } from './date-transformers.ts'
 import { configureRetry, DEFAULT_TIMEOUT_MS } from '@/api/retry-config.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { VerificationIntentResponse } from '@/api/communication.ts'
-import { VerificationType } from '@/core-logic/user-logic.ts'
+import { VerificationType } from '@/shared/auth/auth-logic.ts'
 
 const authClient = axios.create({
   baseURL: '/auth',

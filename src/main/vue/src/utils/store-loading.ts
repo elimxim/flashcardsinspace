@@ -2,7 +2,7 @@ import { toRef, watch } from 'vue'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { useLanguageStore } from '@/shared/language/language-store.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { sendLanguagesGetRequest } from '@/api/public-api-client.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import {

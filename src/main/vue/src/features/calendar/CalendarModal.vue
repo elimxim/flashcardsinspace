@@ -35,8 +35,8 @@ import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { sendChronoSyncNextDay, sendChronoSyncPrevDay } from '@/api/api-client.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
-import { useAuthStore, UserRole } from '@/stores/auth-store.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { useAuthStore, UserRole } from '@/shared/auth/auth-store.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 
 const toggleStore = useToggleStore()

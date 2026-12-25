@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { useAuthStore } from '@/stores/auth-store.ts'
+import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { storeToRefs } from 'pinia'
 import HomePage from '@/pages/HomePage.vue'
 import ControlPanelPage from '@/features/control-panel/ControlPanelPage.vue'
@@ -18,9 +18,9 @@ import ReviewRoutingPage from '@/features/review/ReviewRoutingPage.vue'
 import CodeVerificationPage from '@/pages/CodeVerificationPage.vue'
 import EmailChangePage from '@/pages/auth/EmailChangePage.vue'
 import { toLearningStages } from '@/features/flashcards/flashcard-stages.ts'
-import { loadUserSignedUpFromCookies } from '@/utils/cookies.ts'
 import { parseNumber, parseNumberList } from '@/utils/utils.ts'
-import { parseVerificationType } from '@/core-logic/user-logic.ts'
+import { parseVerificationType } from '@/shared/auth/auth-logic.ts'
+import { loadUserSignedUpFromCookies } from '@/shared/auth/cookies.ts'
 
 export const routeNames = {
   home: 'home',

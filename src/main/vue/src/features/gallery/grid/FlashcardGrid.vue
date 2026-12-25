@@ -50,7 +50,7 @@ import {
   useGalleryGridTileTracker,
 } from '@/features/gallery/grid/gallery-grid-tile-tracker.ts'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
-import { type GallerySortBadge } from '@/features/gallery/gallery-sort.ts'
+import { type GallerySortBadge } from '@/features/gallery/sort/gallery-sort.ts'
 import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 

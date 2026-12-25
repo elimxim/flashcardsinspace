@@ -1,12 +1,13 @@
-import { loadBooleanCookie, loadZoomCookie, saveCookie, saveZoomCookie } from '@/utils/cookies.ts'
+import { loadBooleanCookie, saveCookie } from '@/shared/cookies.ts'
 import {
   GallerySortSettings,
 
-} from '@/features/gallery/gallery-sort-settings.ts'
+} from '@/features/gallery/sort/gallery-sort-settings.ts'
 import {
   loadSortSettingsCookie,
   saveSortSettingsCookie,
-} from '@/features/gallery/gallery-sort-settings-cookies.ts'
+} from '@/features/gallery/sort/gallery-sort-settings-cookies.ts'
+import { loadZoomCookie, saveZoomCookie } from '@/features/gallery/zoom-cookie.ts'
 
 const COOKIE_WAITING_ROOM_SORT_SETTINGS = 'waitingRoomSortSettings'
 const COOKIE_WAITING_ROOM_SIDEBAR_EXPANDED = 'waitingRoomSidebarExpanded'

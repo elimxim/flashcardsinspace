@@ -36,7 +36,7 @@ import { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
 import { configureDateTransformers } from './date-transformers.ts'
 import { configureTokenRefreshInterceptor } from '@/api/token-refresh.ts'
 import { configureRetry, DEFAULT_TIMEOUT_MS, LONG_TIMEOUT_MS } from '@/api/retry-config.ts'
-import { User } from '@/model/user.ts'
+import { User } from '@/shared/auth/user.ts'
 import { QuizReviewSession, ReviewSession } from '@/features/review/review-model.ts'
 import {
   type UserTask,
@@ -47,7 +47,7 @@ import {
   type UserTaskState,
   type UserTaskType,
 } from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { FlashcardSet, FlashcardSetExtra } from '@/features/flashcards/flashcard-set-model.ts'
 
 const apiClient = axios.create({

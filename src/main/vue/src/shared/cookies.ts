@@ -1,7 +1,5 @@
 import Cookies from 'js-cookie'
-import { Log, LogTag } from '@/utils/logger.ts'
-
-const COOKIE_USER_SIGNED_UP = 'userSignedUp'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 
 function saveCookie(name: string, value: string, expires: number) {
   Log.log(LogTag.COOKIES, `${value} => ${name}`)
@@ -39,32 +37,4 @@ function loadNumberCookie(name: string): number | undefined {
   }
 }
 
-function saveUserSignedUpToCookies(value: boolean) {
-  saveCookie(COOKIE_USER_SIGNED_UP, value.toString(), 30)
-}
-
-function loadUserSignedUpFromCookies(): boolean {
-  return loadBooleanCookie(COOKIE_USER_SIGNED_UP)
-}
-
-function saveZoomCookie(name: string, value: number) {
-  saveCookie(name, value.toFixed(3), 365)
-}
-
-function loadZoomCookie(name: string): number | undefined {
-  const value = parseFloat(loadCookie(name) ?? '')
-  return value >= 0 && value <= 1 ? value : undefined
-}
-
-
-export {
-  saveCookie,
-  loadCookie,
-  loadBooleanCookie,
-  loadNumberCookie,
-  saveZoomCookie,
-  loadZoomCookie,
-  removeCookie,
-  saveUserSignedUpToCookies,
-  loadUserSignedUpFromCookies,
-}
+export { saveCookie, loadCookie, loadBooleanCookie, loadNumberCookie, removeCookie }

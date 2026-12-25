@@ -10,7 +10,7 @@ import {
   sendReviewSessionGetRequest,
   sendReviewSessionUpdateRequest,
 } from '@/api/api-client.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
 import router from '@/router'

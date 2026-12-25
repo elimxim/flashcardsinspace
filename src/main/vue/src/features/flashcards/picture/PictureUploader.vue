@@ -79,7 +79,7 @@ import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { decodeAndResize, encodeToWebp } from '@/features/flashcards/picture/image-processing.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 
 const MAX_RAW_SIZE_BYTES = 30 * 1024 * 1024 // 30 MB
 const MAX_PROCESSED_SIZE_BYTES = 500 * 1024 // 500 KB

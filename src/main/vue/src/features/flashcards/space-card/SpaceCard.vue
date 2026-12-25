@@ -57,7 +57,7 @@
 
 <script setup lang="ts">
 import { ref, nextTick } from 'vue'
-import SpaceCardSide from '@/features/flashcards/SpaceCardSide.vue'
+import SpaceCardSide from '@/features/flashcards/space-card/SpaceCardSide.vue'
 
 const autoPlayVoice = defineModel<boolean>('autoPlayVoice', { default: false })
 const autoRepeatVoice = defineModel<boolean>('autoRepeatVoice', { default: false })

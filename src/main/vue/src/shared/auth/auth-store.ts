@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { User } from '@/model/user.ts'
+import type { User } from '@/shared/auth/user.ts'
 
 export interface AuthState {
   user: User | undefined

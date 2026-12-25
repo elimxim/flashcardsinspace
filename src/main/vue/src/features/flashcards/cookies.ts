@@ -1,4 +1,4 @@
-import { loadNumberCookie, removeCookie, saveCookie } from '@/utils/cookies.ts'
+import { loadNumberCookie, removeCookie, saveCookie } from '@/shared/cookies.ts'
 
 const COOKIE_SELECTED_SET_ID = 'selectedSetId'
 

@@ -1,7 +1,7 @@
 import { sendUserGetRequest } from '@/api/auth-client.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { attemptTokenRefresh } from '@/api/token-refresh.ts'
-import { useAuthStore } from '@/stores/auth-store.ts'
+import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { sendUserTimezoneUpdateRequest } from '@/api/api-client.ts'
 
 export enum VerificationResult {

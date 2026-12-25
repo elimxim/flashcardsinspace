@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   GallerySortSettings,
   parseGallerySortSettings,
-} from '@/features/gallery/gallery-sort-settings.ts'
+} from '@/features/gallery/sort/gallery-sort-settings.ts'
 
 describe('gallerySortSettings', () => {
   it.each<GallerySortSettings>([

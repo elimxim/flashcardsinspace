@@ -1,4 +1,4 @@
-import { GallerySort, isGallerySort } from '@/features/gallery/gallery-sort.ts'
+import { GallerySort, isGallerySort } from '@/features/gallery/sort/gallery-sort.ts'
 
 export interface GallerySortSettings {
   sort?: GallerySort

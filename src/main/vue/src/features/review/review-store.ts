@@ -11,7 +11,7 @@ import {
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 import { EmptyReviewQueue, ReviewQueue } from '@/features/review/review-queue.ts'
 

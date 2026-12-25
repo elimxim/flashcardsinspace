@@ -5,10 +5,10 @@ import {
   type InternalAxiosRequestConfig,
 } from 'axios'
 import { sendRefreshTokenRequest } from '@/api/auth-client.ts'
-import { useAuthStore } from '@/stores/auth-store.ts'
+import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { redirectToLoginPage } from '@/router/index.ts'
-import { loadUserSignedUpFromCookies } from '@/utils/cookies.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
+import { loadUserSignedUpFromCookies } from '@/shared/auth/cookies.ts'
 
 export function configureTokenRefreshInterceptor(axiosInstance: AxiosInstance) {
   axiosInstance.interceptors.response.use(

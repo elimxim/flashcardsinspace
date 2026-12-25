@@ -22,7 +22,9 @@ vi.mock('@/api/api-client.ts', () => ({
 }))
 vi.mock('@/api/public-api-client.ts', () => ({ sendLanguagesGetRequest: vi.fn() }))
 vi.mock('@/stores/toast-store.ts', () => ({ useSpaceToaster: () => ({ bakeError: vi.fn() }) }))
-vi.mock('@/utils/cookies-ref.ts', () => ({ selectedSetIdCookie: { value: undefined } }))
+vi.mock('@/features/flashcards/cookies-ref.ts', () => ({
+  selectedSetIdCookie: { value: undefined },
+}))
 
 const SET_ID = 1
 const set = { id: SET_ID } as FlashcardSet

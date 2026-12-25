@@ -46,7 +46,7 @@
       </div>
     </div>
   </div>
-  <FlashcardSetSettingsModal />
+  <FlashcardSetSettingsModal @removed="removeReversedReviewsCookie" />
   <FlashcardSetCreationModal />
   <FlashcardCreationModal />
   <CalendarModal />
@@ -62,9 +62,9 @@ import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.
 import OrbitScene from '@/features/control-panel/orbit/OrbitScene.vue'
 import WidgetBoard from '@/features/control-panel/WidgetBoard.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
-import FlashcardSetSettingsModal from '@/features/flashcards/FlashcardSetSettingsModal.vue'
-import FlashcardSetCreationModal from '@/features/flashcards/FlashcardSetCreationModal.vue'
-import FlashcardCreationModal from '@/features/flashcards/FlashcardCreationModal.vue'
+import FlashcardSetSettingsModal from '@/features/flashcards/set-editor/FlashcardSetSettingsModal.vue'
+import FlashcardSetCreationModal from '@/features/flashcards/set-editor/FlashcardSetCreationModal.vue'
+import FlashcardCreationModal from '@/features/flashcards/card-editor/FlashcardCreationModal.vue'
 import CalendarModal from '@/features/calendar/CalendarModal.vue'
 import QuizModal from '@/features/review/quiz/QuizModal.vue'
 import FlashcardSetUploadModal from '@/features/flashcards/file/FlashcardSetUploadModal.vue'
@@ -79,8 +79,9 @@ import {
   loadStoresForFlashcardSet,
 } from '@/utils/store-loading.ts'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
+import { removeReversedReviewsCookie } from '@/features/review/cookies.ts'
 import { controlPanelSidebarExpandedCookie } from '@/features/control-panel/cookies-ref.ts'
 
 const flashcardSetStore = useFlashcardSetStore()

@@ -1,4 +1,4 @@
-import { loadBooleanCookie, saveCookie } from '@/utils/cookies.ts'
+import { loadBooleanCookie, saveCookie } from '@/shared/cookies.ts'
 
 const COOKIE_CONTROL_PANEL_SIDEBAR_EXPANDED = 'controlPanelSidebarExpanded'
 

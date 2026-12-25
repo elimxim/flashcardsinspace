@@ -105,7 +105,7 @@ import {
   type GallerySortKey,
   gallerySortOptionMap,
   gallerySortOptions,
-} from '@/features/gallery/gallery-sort.ts'
+} from '@/features/gallery/sort/gallery-sort.ts'
 
 const sort = defineModel<GallerySort | undefined>('sort', { required: true })
 const grouped = defineModel<boolean>('grouped', { required: true })

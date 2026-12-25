@@ -6,7 +6,7 @@ import {
   sendUserTaskStateGetRequest,
 } from '@/api/api-client.ts'
 import { UserTaskType } from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 

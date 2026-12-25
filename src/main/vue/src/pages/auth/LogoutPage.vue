@@ -24,10 +24,10 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { useAuthStore } from '@/stores/auth-store.ts'
+import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { sendLogoutRequest } from '@/api/auth-client.ts'
 import Progressbar from '@/components/common/Progressbar.vue'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { resetAllPiniaStores } from '@/utils/pinia-reset-plugin.ts'
 
 const authStore = useAuthStore()

@@ -113,15 +113,15 @@ import {
   sendVerificationContextRequest,
   sendVerificationCodeRequest,
 } from '@/api/auth-client.ts'
-import { useAuthStore } from '@/stores/auth-store.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { useAuthStore } from '@/shared/auth/auth-store.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import {
   parseVerificationType,
   toVerificationCodeResult,
   VerificationResult,
   VerificationType,
   whoAmI,
-} from '@/core-logic/user-logic.ts'
+} from '@/shared/auth/auth-logic.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { VerificationIntentResponse } from '@/api/communication.ts'

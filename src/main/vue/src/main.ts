@@ -7,9 +7,9 @@ import { createPinia } from 'pinia'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { applyFaSolidIcons } from '@/fa-solid.ts'
 import { applyFaRegularIcons } from '@/fa-regular.ts'
-import { whoAmI } from '@/core-logic/user-logic.ts'
+import { whoAmI } from '@/shared/auth/auth-logic.ts'
 import { PiniaResetPlugin } from '@/utils/pinia-reset-plugin.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 
 declare global {
   interface Window {

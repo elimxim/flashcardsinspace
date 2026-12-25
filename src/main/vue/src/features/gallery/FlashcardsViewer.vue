@@ -103,10 +103,10 @@ import FlashcardGrid, { type FlashcardGridSection } from '@/features/gallery/gri
 import GallerySelectionActions, {
   type SelectionActionKey,
 } from '@/features/gallery/GallerySelectionActions.vue'
-import GallerySortMenu from '@/features/gallery/GallerySortMenu.vue'
-import SpaceCard from '@/features/flashcards/SpaceCard.vue'
+import GallerySortMenu from '@/features/gallery/sort/GallerySortMenu.vue'
+import SpaceCard from '@/features/flashcards/space-card/SpaceCard.vue'
 import ZoomOverlay from '@/components/common/ZoomOverlay.vue'
-import FlashcardEditModal from '@/features/flashcards/FlashcardEditModal.vue'
+import FlashcardEditModal from '@/features/flashcards/card-editor/FlashcardEditModal.vue'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
@@ -128,7 +128,7 @@ import {
   gallerySortBadge,
   groupGalleryFlashcards,
   sortGalleryFlashcards,
-} from '@/features/gallery/gallery-sort.ts'
+} from '@/features/gallery/sort/gallery-sort.ts'
 import { useLanguageStore } from '@/shared/language/language-store.ts'
 import {
   type FlashcardMedia,
@@ -141,7 +141,7 @@ import { usePictureCache } from '@/features/flashcards/picture/picture-cache.ts'
 import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { flashcardStageOn } from '@/features/flashcards/flashcard-due.ts'
-import { GallerySortSettings } from '@/features/gallery/gallery-sort-settings.ts'
+import { GallerySortSettings } from '@/features/gallery/sort/gallery-sort-settings.ts'
 
 const filter = defineModel<GalleryFilter>('filter', { required: true })
 const selectedIds = defineModel<number[]>('selectedIds', { required: true })

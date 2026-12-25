@@ -48,7 +48,7 @@
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
-import FlashcardInput from '@/features/flashcards/FlashcardInput.vue'
+import FlashcardInput from '@/features/flashcards/card-editor/FlashcardInput.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
@@ -65,7 +65,7 @@ import {
 import { storeToRefs } from 'pinia'
 import { sendFlashcardContentUpdateRequest } from '@/api/api-client.ts'
 import { removeFlashcard as removeFlashcardEverywhere } from '@/features/flashcards/flashcard-operations.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import {
   removeFlashcardAudioBlob,

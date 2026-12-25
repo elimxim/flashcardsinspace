@@ -5,7 +5,7 @@ import {
   gallerySortBadge,
   groupGalleryFlashcards,
   sortGalleryFlashcards,
-} from '@/features/gallery/gallery-sort.ts'
+} from '@/features/gallery/sort/gallery-sort.ts'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { type Stage, allStages, learningStages } from '@/features/flashcards/flashcard-stages.ts'
 

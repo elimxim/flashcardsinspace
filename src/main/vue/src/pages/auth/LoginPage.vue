@@ -80,13 +80,13 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { email, maxLength, required } from '@vuelidate/validators'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth-store.ts'
+import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { routeNames } from '@/router'
 import { sendLoginRequest } from '@/api/auth-client.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
-import { saveUserSignedUpToCookies } from '@/utils/cookies.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
+import { saveUserSignedUpToCookies } from '@/shared/auth/cookies.ts'
 
 const router = useRouter()
 const authStore = useAuthStore()

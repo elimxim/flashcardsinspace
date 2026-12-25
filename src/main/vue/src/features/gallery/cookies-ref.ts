@@ -7,7 +7,7 @@ import {
   saveGalleryZoomToCookies,
   setGallerySidebarExpandedToCookies,
 } from '@/features/gallery/cookies.ts'
-import { zoomCookieRef } from '@/utils/cookies-ref.ts'
+import { zoomCookieRef } from '@/features/gallery/zoom-cookie.ts'
 
 const gallerySidebarExpandedCookie = ref(loadGallerySidebarExpandedFromCookies())
 const galleryZoomCookie = zoomCookieRef(loadGalleryZoomFromCookies, saveGalleryZoomToCookies)

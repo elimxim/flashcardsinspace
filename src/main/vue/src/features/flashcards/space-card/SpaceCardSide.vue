@@ -94,7 +94,7 @@
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import Tooltip from '@/components/common/Tooltip.vue'
 import VoicePlayer from '@/features/flashcards/audio/VoicePlayer.vue'
-import SpacePicture from '@/features/flashcards/SpacePicture.vue'
+import SpacePicture from '@/features/flashcards/space-card/SpacePicture.vue'
 import TotemScroll from '@/components/common/TotemScroll.vue'
 import ZoomOverlay from '@/components/common/ZoomOverlay.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'

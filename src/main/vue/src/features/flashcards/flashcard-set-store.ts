@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { mapFlashcardSetExtra } from '@/features/flashcards/flashcard-logic.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { FlashcardSet, FlashcardSetExtra } from '@/features/flashcards/flashcard-set-model.ts'
 
 export interface FlashcardSetsState {

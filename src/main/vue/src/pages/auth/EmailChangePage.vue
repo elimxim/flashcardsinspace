@@ -62,14 +62,14 @@ import ErrorText from '@/components/common/ErrorText.vue'
 import { computed, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { email, helpers, required } from '@vuelidate/validators'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { sendEmailChangeRequest } from '@/api/auth-client.ts'
 import { useRouter } from 'vue-router'
 import { routeNames } from '@/router'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
-import { useAuthStore } from '@/stores/auth-store.ts'
-import { VerificationResult, VerificationType } from '@/core-logic/user-logic.ts'
+import { useAuthStore } from '@/shared/auth/auth-store.ts'
+import { VerificationResult, VerificationType } from '@/shared/auth/auth-logic.ts'
 
 const router = useRouter()
 const toaster = useSpaceToaster()

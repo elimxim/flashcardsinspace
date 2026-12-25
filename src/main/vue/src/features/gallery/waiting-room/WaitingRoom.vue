@@ -77,7 +77,7 @@ import { useRouter } from 'vue-router'
 import { routeNames } from '@/router'
 import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
-import { type GallerySort, type GallerySortKey } from '@/features/gallery/gallery-sort.ts'
+import { type GallerySort, type GallerySortKey } from '@/features/gallery/sort/gallery-sort.ts'
 import {
   type GalleryFilter,
   countGalleryFilter,

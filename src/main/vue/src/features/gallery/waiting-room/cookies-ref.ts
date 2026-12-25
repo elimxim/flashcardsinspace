@@ -1,4 +1,4 @@
-import { zoomCookieRef } from '@/utils/cookies-ref.ts'
+import { zoomCookieRef } from '@/features/gallery/zoom-cookie.ts'
 import {
   loadWaitingRoomSidebarExpandedFromCookies,
   loadWaitingRoomSortSettingsFromCookies,

@@ -121,7 +121,7 @@ import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-mode
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
 import { sendReviewSessionChildCreateRequest } from '@/api/api-client.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { destroyReviewStore, useReviewStore } from '@/features/review/review-store.ts'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'

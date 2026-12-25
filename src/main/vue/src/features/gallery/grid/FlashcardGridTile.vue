@@ -36,7 +36,7 @@
 <script setup lang="ts">
 import FlashcardGridTileBadge from '@/features/gallery/grid/FlashcardGridTileBadge.vue'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
-import { type GallerySortBadge } from '@/features/gallery/gallery-sort.ts'
+import { type GallerySortBadge } from '@/features/gallery/sort/gallery-sort.ts'
 import { galleryGridTileTrackerKey } from '@/features/gallery/grid/gallery-grid-tile-tracker.ts'
 import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 

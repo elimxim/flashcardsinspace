@@ -51,7 +51,7 @@
 <script setup lang="ts">
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
-import FlashcardInput from '@/features/flashcards/FlashcardInput.vue'
+import FlashcardInput from '@/features/flashcards/card-editor/FlashcardInput.vue'
 import Modal from '@/components/common/Modal.vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
@@ -70,7 +70,7 @@ import { uploadFlashcardPictureBlob } from '@/features/flashcards/picture/flashc
 import { storeToRefs } from 'pinia'
 import { sendFlashcardCreationRequest } from '@/api/api-client.ts'
 import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 
 const toggleStore = useToggleStore()

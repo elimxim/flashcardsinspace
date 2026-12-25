@@ -78,7 +78,7 @@ import { createFlashcardSet } from '@/features/flashcards/flashcard-logic.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { sendChronoSyncRequest, sendFlashcardSetCreationRequest } from '@/api/api-client.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 
 import { selectedSetIdCookie } from '@/features/flashcards/cookies-ref.ts'

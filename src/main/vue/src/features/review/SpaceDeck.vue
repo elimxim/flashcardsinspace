@@ -85,9 +85,9 @@
 </template>
 
 <script setup lang="ts">
-import SpaceCard from '@/features/flashcards/SpaceCard.vue'
+import SpaceCard from '@/features/flashcards/space-card/SpaceCard.vue'
 import UfoLoader from '@/components/common/spinners/UfoLoader.vue'
-import FlashcardEditModal from '@/features/flashcards/FlashcardEditModal.vue'
+import FlashcardEditModal from '@/features/flashcards/card-editor/FlashcardEditModal.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, useSlots, watch } from 'vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
@@ -97,7 +97,7 @@ import { storeToRefs } from 'pinia'
 import { UXConfig } from '@/utils/ux-config.ts'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 
 const props = withDefaults(
   defineProps<{

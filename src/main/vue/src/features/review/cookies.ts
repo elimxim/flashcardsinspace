@@ -1,4 +1,4 @@
-import { loadCookie, removeCookie, saveCookie } from '@/utils/cookies.ts'
+import { loadCookie, removeCookie, saveCookie } from '@/shared/cookies.ts'
 
 const COOKIE_REVERSED_REVIEWS = 'reversedReviews'
 

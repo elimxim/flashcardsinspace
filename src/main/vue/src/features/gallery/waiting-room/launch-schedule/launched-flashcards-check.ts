@@ -6,7 +6,7 @@ import { UserTaskRunStatus, UserTaskType } from '@/features/gallery/waiting-room
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useLaunchedFlashcardsStore } from '@/features/gallery/waiting-room/launch-schedule/launched-flashcards-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 
 const CHECK_MS = 30_000
 

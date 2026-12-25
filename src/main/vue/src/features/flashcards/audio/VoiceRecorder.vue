@@ -55,7 +55,7 @@
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import VoicePlayer from '@/features/flashcards/audio/VoicePlayer.vue'
 import { ref, computed, onBeforeUnmount, watch } from 'vue'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 
 const audioBlob = defineModel<Blob | undefined>('audio-blob', { required: true })
 const expanded = defineModel<boolean>('expanded', { default: false })

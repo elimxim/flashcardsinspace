@@ -34,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import FlashcardSideInput from '@/features/flashcards/FlashcardSideInput.vue'
+import FlashcardSideInput from '@/features/flashcards/card-editor/FlashcardSideInput.vue'
 import { ref, computed, watch } from 'vue'
 
 defineProps<{

@@ -88,7 +88,7 @@ import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { useEventStore } from '@/features/flashcards/file/event-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 
 type Panel = 'main' | 'io' | 'download'
 

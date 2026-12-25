@@ -107,11 +107,10 @@ import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { loadStoresForCurrFlashcardSet } from '@/utils/store-loading.ts'
 import { copyFlashcardSet, flashcardSetStatuses } from '@/features/flashcards/flashcard-logic.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 
-
-import { removeReversedReviewsCookie } from '@/features/review/cookies.ts'
+const emit = defineEmits<{ removed: [setId: number] }>()
 
 const toggleStore = useToggleStore()
 const toaster = useSpaceToaster()
@@ -209,7 +208,7 @@ async function removeFlashcardSet(): Promise<boolean> {
   return await sendFlashcardSetRemovalRequest(removedSet.id)
     .then(() => {
       flashcardSetStore.removeSet(removedSet)
-      removeReversedReviewsCookie(removedSet.id)
+      emit('removed', removedSet.id)
       toaster.bakeSuccess('Success', 'Flashcard Set removed', 400)
       return true
     })

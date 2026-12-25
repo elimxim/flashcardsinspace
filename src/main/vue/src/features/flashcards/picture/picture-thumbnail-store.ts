@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { Log, LogTag } from '@/utils/logger.ts'
+import { Log, LogTag } from '@/shared/log/logger.ts'
 
 export const usePictureThumbnailStore = defineStore('picture-thumbnail', () => {
   const thumbnails = ref(new Map<string, Blob | null>())

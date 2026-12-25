@@ -22,7 +22,9 @@ vi.mock('@/api/api-client.ts', () => ({
 }))
 vi.mock('@/api/public-api-client.ts', () => ({ sendLanguagesGetRequest: vi.fn() }))
 vi.mock('@/stores/toast-store.ts', () => ({ useSpaceToaster: () => ({ bakeError }) }))
-vi.mock('@/utils/cookies-ref.ts', () => ({ selectedSetIdCookie: { value: undefined } }))
+vi.mock('@/features/flashcards/cookies-ref.ts', () => ({
+  selectedSetIdCookie: { value: undefined },
+}))
 
 const OLD_SET = 1
 const NEW_SET = 2

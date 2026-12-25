@@ -1,7 +1,22 @@
+import { loggingEnabledCookie } from '@/shared/log/logger-cookies.ts'
+
 declare global {
   interface Window {
     loggingEnabled: boolean
   }
+}
+
+if (typeof window !== 'undefined') {
+  Object.defineProperty(window, 'loggingEnabled', {
+    get() {
+      return loggingEnabledCookie.value
+    },
+    set(value: boolean) {
+      loggingEnabledCookie.value = value
+    },
+    configurable: true,
+    enumerable: true,
+  })
 }
 
 export enum LogTag {
