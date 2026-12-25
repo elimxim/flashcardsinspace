@@ -1,12 +1,12 @@
 import { computed, type ComputedRef } from 'vue'
-import { type Flashcard } from '@/model/flashcard.ts'
+import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { type Chronoday } from '@/model/chrono.ts'
 import { type Stage, specialStages } from '@/core-logic/stage-logic.ts'
 import { flashcardStageOn, isFlashcardDue } from '@/core-logic/review-logic.ts'
 import { nextChronoday } from '@/core-logic/chrono-logic.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
-import { usePictureStore } from '@/stores/picture-store.ts'
-import { useAudioStore } from '@/stores/audio-store.ts'
+import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
+import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
 
 export interface GalleryFilter {
   selected: boolean

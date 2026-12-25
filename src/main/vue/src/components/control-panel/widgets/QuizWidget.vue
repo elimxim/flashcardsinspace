@@ -23,7 +23,7 @@
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import WidgetReviewBadge from '@/components/control-panel/WidgetReviewBadge.vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
 import { reviewIcons, ReviewSessionType } from '@/core-logic/review-logic.ts'
 import { REVERSE_HOLD_TIME, useReverseMode } from '@/utils/reverse-mode.ts'

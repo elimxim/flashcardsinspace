@@ -8,7 +8,7 @@
 import LaunchButton from '@/components/control-panel/LaunchButton.vue'
 import { useRouter } from 'vue-router'
 import { routeNames } from '@/router'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { createReviewQueue, ReviewSessionType } from '@/core-logic/review-logic.ts'

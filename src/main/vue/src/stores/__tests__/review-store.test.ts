@@ -3,13 +3,14 @@ import { setActivePinia, createPinia, getActivePinia } from 'pinia'
 import { AxiosHeaders, AxiosResponse } from 'axios'
 import { destroyReviewStore, useReviewStore } from '@/stores/review-store.ts'
 import { MonoStageReviewQueue, ReviewSessionType } from '@/core-logic/review-logic.ts'
-import { Flashcard, FlashcardSet } from '@/model/flashcard.ts'
+import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { learningStages } from '@/core-logic/stage-logic.ts'
-import { flashcardSides } from '@/core-logic/flashcard-logic.ts'
-import { useAudioStore } from '@/stores/audio-store.ts'
-import { usePictureStore } from '@/stores/picture-store.ts'
+import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
+import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
+import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { sendFlashcardAudioGetRequest, sendFlashcardPictureGetRequest } from '@/api/api-client.ts'
 import { ref } from 'vue'
+import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 vi.mock('@/api/api-client.ts', () => ({
   sendFlashcardAudioGetRequest: vi.fn(),

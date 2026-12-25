@@ -49,9 +49,9 @@ import {
   galleryGridTileTrackerKey,
   useGalleryGridTileTracker,
 } from '@/utils/gallery-grid-tile-tracker.ts'
-import { type Flashcard } from '@/model/flashcard.ts'
+import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { type GallerySortBadge } from '@/utils/gallery-sort.ts'
-import { useAudioStore } from '@/stores/audio-store.ts'
+import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 
 const props = withDefaults(

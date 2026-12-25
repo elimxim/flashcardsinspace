@@ -12,7 +12,7 @@ import {
 } from '@/api/api-client.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
-import { Flashcard, FlashcardReview, FlashcardSet } from '@/model/flashcard.ts'
+import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
 import router from '@/router'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { ref, Ref } from 'vue'
@@ -21,6 +21,7 @@ import { Chronoday } from '@/model/chrono.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 import { useStopWatch } from '@/utils/stop-watch.ts'
 import { QuizMetadata, ReviewSession, SelectedMetadata } from '@/model/review.ts'
+import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 export interface CreateOptions {
   elapsedTime?: number

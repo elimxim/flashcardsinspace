@@ -36,7 +36,7 @@
 <script setup lang="ts">
 import { learningStageArray, Stage } from '@/core-logic/stage-logic.ts'
 import { countFlashcards } from '@/core-logic/review-logic.ts'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, ref, onMounted, onUnmounted } from 'vue'

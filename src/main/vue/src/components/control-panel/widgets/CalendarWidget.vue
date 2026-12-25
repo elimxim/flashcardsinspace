@@ -47,7 +47,7 @@
 <script setup lang="ts">
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'

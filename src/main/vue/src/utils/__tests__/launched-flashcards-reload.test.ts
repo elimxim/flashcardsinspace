@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useLaunchedFlashcardsStore } from '@/stores/launched-flashcards-store.ts'
-import { type FlashcardSet } from '@/model/flashcard.ts'
 import { chronodayStatuses } from '@/core-logic/chrono-logic.ts'
 import {
   sendChronoSyncRequest,
@@ -12,6 +11,7 @@ import {
   sendFlashcardSetGetRequest,
   sendFlashcardsGetRequest,
 } from '@/api/api-client.ts'
+import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 vi.mock('@/api/api-client.ts', () => ({
   sendChronoSyncRequest: vi.fn(),

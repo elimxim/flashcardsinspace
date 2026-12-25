@@ -8,7 +8,7 @@ import {
   parseGallerySortSettings,
   sortGalleryFlashcards,
 } from '@/utils/gallery-sort.ts'
-import { type Flashcard } from '@/model/flashcard.ts'
+import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { type Stage, allStages, learningStages } from '@/core-logic/stage-logic.ts'
 
 describe('createGalleryComparator', () => {

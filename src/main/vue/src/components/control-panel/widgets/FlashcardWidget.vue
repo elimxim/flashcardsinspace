@@ -18,7 +18,7 @@
 <script setup lang="ts">
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
 
 const toggleStore = useToggleStore()

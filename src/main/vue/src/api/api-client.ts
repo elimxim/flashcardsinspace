@@ -29,9 +29,9 @@ import {
   FlashcardPicture,
   FlashcardPictureMetadata,
   type FlashcardReview,
-  FlashcardSet,
-  FlashcardSetExtra,
-} from '@/model/flashcard.ts'
+
+
+} from '@/features/flashcards/flashcard-model.ts'
 import { Chronoday } from '@/model/chrono.ts'
 import { configureDateTransformers } from './date-transformers.ts'
 import { configureTokenRefreshInterceptor } from '@/api/token-refresh.ts'
@@ -48,6 +48,7 @@ import {
   type UserTaskType,
 } from '@/model/user-task.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
+import { FlashcardSet, FlashcardSetExtra } from '@/features/flashcards/flashcard-set-model.ts'
 
 const apiClient = axios.create({
   baseURL: '/api',

@@ -1,5 +1,5 @@
 import { computed, readonly, Ref, ref } from 'vue'
-import { Flashcard, FlashcardSet } from '@/model/flashcard.ts'
+import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { EmptyReviewQueue, ReviewQueue, ReviewSessionType } from '@/core-logic/review-logic.ts'
 import { defineStore, getActivePinia } from 'pinia'
 import {
@@ -7,11 +7,12 @@ import {
   FlashcardMedia,
   FlashcardMediaPrefetcher,
   NO_MEDIA,
-} from '@/core-logic/flashcard-media-prefetch.ts'
+} from '@/features/flashcards/flashcard-media-prefetch.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
+import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 export type ReviewStore = ReturnType<typeof useReviewStore>
 

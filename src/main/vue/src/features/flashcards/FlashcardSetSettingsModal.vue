@@ -1,0 +1,326 @@
+<template>
+  <Modal
+    title="Flashcard Set Settings"
+    :visible="toggleStore.flashcardSetSettingsOpen"
+    :focus-on="nameInput"
+    :exit-button="cancelButton"
+    :enter-button="updateButton"
+    :delete-button="removeButton"
+  >
+    <div class="modal-main-area">
+      <div class="modal-main-area--inner">
+        <SmartInput
+          ref="nameInput"
+          v-model="newName"
+          type="text"
+          :invalid="curNameInvalid"
+          placeholder="Name"
+        />
+        <ErrorText
+          :errors="[
+            {
+              when: curNameMaxLengthInvalid,
+              text: 'Too long. Maximum 64 characters',
+            },
+            {
+              when: curNameRegexMismatch,
+              text: 'Please use only letters, numbers, dashes, underscores, and spaces',
+            },
+          ]"
+        />
+      </div>
+      <div class="modal-main-area--inner">
+        <AwesomeContainer icon="fa-solid fa-globe" class="awesome-globe">
+          <FuzzySelect
+            id="language"
+            v-model="newLanguage"
+            :options="languages"
+            :option-label="(lang) => lang.name"
+            :invalid="curLanguageInvalid"
+            option-placeholder="Language"
+            search-placeholder="Search..."
+            :right-edge-shift="2"
+          />
+        </AwesomeContainer>
+      </div>
+      <div class="modal-main-area--toggle">
+        <Toggle v-model="newSuspended" size="L" reverse :disabled="!isStarted">
+          <span class="toggle-label"> Suspended (vacation mode 🌴) </span>
+        </Toggle>
+      </div>
+      <div class="modal-main-area--actions">
+        <FlashcardSetImportExport />
+      </div>
+    </div>
+    <div class="modal-control-buttons">
+      <ThemedButton
+        ref="cancelButton"
+        variant="off"
+        text="Cancel"
+        :on-click="cancel"
+        auto-blur
+      />
+      <ThemedButton
+        ref="removeButton"
+        variant="danger"
+        text="Remove"
+        :hold-time="4"
+        :on-click="remove"
+        auto-blur
+      />
+      <ThemedButton
+        ref="updateButton"
+        variant="calm"
+        text="Save"
+        :on-click="update"
+        :disabled="!stateChanged || formInvalid"
+        auto-blur
+      />
+    </div>
+  </Modal>
+</template>
+
+<script setup lang="ts">
+import Modal from '@/components/common/Modal.vue'
+import SmartInput from '@/components/common/SmartInput.vue'
+import ThemedButton from '@/components/common/ThemedButton.vue'
+import Toggle from '@/components/common/Toggle.vue'
+import FuzzySelect from '@/components/common/FuzzySelect.vue'
+import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
+import ErrorText from '@/components/common/ErrorText.vue'
+import FlashcardSetImportExport from '@/features/flashcards/file/FlashcardSetImportExport.vue'
+import { computed, ref, watch } from 'vue'
+import { helpers, maxLength, required } from '@vuelidate/validators'
+import { useVuelidate } from '@vuelidate/core'
+import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
+import { storeToRefs } from 'pinia'
+import { useToggleStore } from '@/stores/toggle-store.ts'
+import { Language } from '@/model/language.ts'
+import { useLanguageStore } from '@/stores/language-store.ts'
+import {
+  sendFlashcardSetRemovalRequest,
+  sendFlashcardSetSuspendRequest,
+  sendFlashcardSetUpdateRequest,
+} from '@/api/api-client.ts'
+import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { loadStoresForCurrFlashcardSet } from '@/utils/store-loading.ts'
+import { copyFlashcardSet, flashcardSetStatuses } from '@/features/flashcards/flashcard-logic.ts'
+import { useChronoStore } from '@/stores/chrono-store.ts'
+import { Log, LogTag } from '@/utils/logger.ts'
+import { userApiErrors } from '@/api/user-api-error.ts'
+import { removeReversedReviewsCookie } from '@/utils/cookies.ts'
+
+const toggleStore = useToggleStore()
+const toaster = useSpaceToaster()
+const languageStore = useLanguageStore()
+const flashcardSetStore = useFlashcardSetStore()
+const flashcardStore = useFlashcardStore()
+const chronoStore = useChronoStore()
+
+const { languages } = storeToRefs(languageStore)
+const { flashcardSet, isStarted } = storeToRefs(flashcardStore)
+const { currDay } = storeToRefs(chronoStore)
+
+const language = computed(() => languageStore.getLanguage(flashcardSet.value?.languageId ?? -1))
+const cancelButton = ref<InstanceType<typeof ThemedButton>>()
+const removeButton = ref<InstanceType<typeof ThemedButton>>()
+const updateButton = ref<InstanceType<typeof ThemedButton>>()
+const nameInput = ref<HTMLElement>()
+const newName = ref<string | undefined>(flashcardSet.value?.name)
+const newLanguage = ref<Language | undefined>(language.value)
+const newSuspended = ref<boolean>(flashcardSet.value?.status === flashcardSetStatuses.SUSPENDED)
+const wasSuspended = computed(() => flashcardSet.value?.status === flashcardSetStatuses.SUSPENDED)
+const becameSuspended = computed(() => !wasSuspended.value && newSuspended.value)
+
+const stateChanged = computed(() => {
+  return (
+    flashcardSet.value?.name !== newName.value ||
+    language.value !== newLanguage.value ||
+    wasSuspended.value !== newSuspended.value
+  )
+})
+
+const validationRules = {
+  name: {
+    required,
+    maxLength: maxLength(64),
+    regex: helpers.regex(/^[A-Za-z0-9 _-]+$/),
+  },
+  language: { required },
+}
+
+const $v = useVuelidate(validationRules, {
+  name: newName,
+  language: newLanguage,
+})
+
+const formInvalid = computed(() => $v.value.$errors.length > 0)
+const curNameInvalid = computed(() => $v.value.name.$errors.length > 0)
+const curNameMaxLengthInvalid = computed(
+  () => $v.value.name.$errors.find((v) => v.$validator === 'maxLength') !== undefined,
+)
+const curNameRegexMismatch = computed(
+  () => $v.value.name.$errors.find((v) => v.$validator === 'regex') !== undefined,
+)
+const curLanguageInvalid = computed(() => $v.value.language.$errors.length > 0)
+
+function cancel() {
+  toggleStore.toggleFlashcardSetSettings()
+  resetState()
+}
+
+async function remove() {
+  const removed = await removeFlashcardSet()
+  if (removed) {
+    await loadStoresForCurrFlashcardSet(true).then(() => {
+      toggleStore.toggleFlashcardSetSettings()
+      resetState()
+    })
+  }
+}
+
+async function update() {
+  if (stateChanged.value) {
+    $v.value.$touch()
+    if (!formInvalid.value) {
+      const updated = await updateFlashcardSet()
+      if (updated) {
+        toggleStore.toggleFlashcardSetSettings()
+        resetState()
+      }
+    }
+  }
+}
+
+function resetState() {
+  $v.value.$reset()
+  newName.value = flashcardSet.value?.name
+  newLanguage.value = language.value
+  newSuspended.value = flashcardSet.value?.status === flashcardSetStatuses.SUSPENDED
+}
+
+async function removeFlashcardSet(): Promise<boolean> {
+  if (!flashcardSet.value) return false
+
+  const removedSet = flashcardSet.value
+  return await sendFlashcardSetRemovalRequest(removedSet.id)
+    .then(() => {
+      flashcardSetStore.removeSet(removedSet)
+      removeReversedReviewsCookie(removedSet.id)
+      toaster.bakeSuccess('Success', 'Flashcard Set removed', 400)
+      return true
+    })
+    .catch((error) => {
+      Log.error(LogTag.LOGIC, `Failed to remove FlashcardSet.id=${removedSet.id}`, error)
+      toaster.bakeError(userApiErrors.FLASHCARD_SET__REMOVING_FAILED, error.response?.data)
+      return false
+    })
+}
+
+async function updateFlashcardSet(): Promise<boolean> {
+  if (!flashcardSet.value) return false
+
+  const updatedSet = copyFlashcardSet(flashcardSet.value)
+  updatedSet.name = newName.value ?? updatedSet.name
+  updatedSet.languageId = newLanguage.value?.id ?? updatedSet.languageId
+  updatedSet.status = newSuspended.value
+    ? flashcardSetStatuses.SUSPENDED
+    : flashcardSetStatuses.ACTIVE
+
+  if (becameSuspended.value) {
+    return await sendFlashcardSetSuspendRequest(updatedSet.id, updatedSet)
+      .then((response) => {
+        flashcardSetStore.updateSet(response.data.flashcardSet)
+        flashcardStore.changeSet(response.data.flashcardSet)
+        chronoStore.loadState(response.data.chronodays, response.data.currDay, {
+          streak: 0,
+          lastDate: currDay.value.chronodate,
+        })
+        return true
+      })
+      .catch((error) => {
+        Log.error(LogTag.LOGIC, `Failed to suspend FlashcardSet.id=${updatedSet.id}`, error)
+        toaster.bakeError(userApiErrors.FLASHCARD_SET__SUSPENDING_FAILED, error.response?.data)
+        return false
+      })
+  } else {
+    return await sendFlashcardSetUpdateRequest(updatedSet.id, updatedSet)
+      .then((response) => {
+        flashcardSetStore.updateSet(response.data)
+        flashcardStore.changeSet(response.data)
+        return true
+      })
+      .catch((error) => {
+        Log.error(LogTag.LOGIC, `Failed to update FlashcardSet.id=${updatedSet.id}`, error)
+        toaster.bakeError(userApiErrors.FLASHCARD_SET__UPDATING_FAILED, error.response?.data)
+        return false
+      })
+  }
+}
+
+watch(flashcardSet, (newVal) => {
+  newName.value = newVal?.name
+  newSuspended.value = newVal?.status === flashcardSetStatuses.SUSPENDED
+})
+
+watch(language, (newVal) => {
+  newLanguage.value = newVal
+})
+
+watch(newName, () => {
+  if (curNameInvalid.value) {
+    $v.value.name.$reset()
+  }
+})
+
+watch(newLanguage, () => {
+  if (curLanguageInvalid.value) {
+    $v.value.language.$reset()
+  }
+})
+</script>
+
+<style scoped>
+.modal-main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.modal-main-area--inner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-main-area--toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 8px;
+  padding-right: 2px;
+}
+
+.modal-main-area--actions {
+  width: 100%;
+}
+
+.modal-control-buttons {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.toggle-label {
+  font-size: 1rem;
+  color: #45454a;
+  line-height: 1.5;
+  display: inline-block;
+  vertical-align: middle;
+  text-wrap: nowrap;
+}
+</style>

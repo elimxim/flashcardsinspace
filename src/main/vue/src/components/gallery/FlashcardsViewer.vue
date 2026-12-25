@@ -104,11 +104,11 @@ import GallerySelectionActions, {
   type SelectionActionKey,
 } from '@/components/gallery/GallerySelectionActions.vue'
 import GallerySortMenu from '@/components/gallery/GallerySortMenu.vue'
-import SpaceCard from '@/components/SpaceCard.vue'
+import SpaceCard from '@/features/flashcards/SpaceCard.vue'
 import ZoomOverlay from '@/components/common/ZoomOverlay.vue'
-import FlashcardEditModal from '@/modals/FlashcardEditModal.vue'
-import { type Flashcard } from '@/model/flashcard.ts'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import FlashcardEditModal from '@/features/flashcards/FlashcardEditModal.vue'
+import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/stores/chrono-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { useSpaceToaster } from '@/stores/toast-store.ts'
@@ -136,11 +136,11 @@ import {
   type FlashcardMedia,
   fetchFlashcardMedia,
   NO_MEDIA,
-} from '@/core-logic/flashcard-media-prefetch.ts'
+} from '@/features/flashcards/flashcard-media-prefetch.ts'
 import { errorResponseData } from '@/core-logic/media-error.ts'
-import { flashcardSides } from '@/core-logic/flashcard-logic.ts'
-import { usePictureCache } from '@/stores/picture-cache.ts'
-import { usePictureThumbnailStore } from '@/stores/picture-thumbnail-store.ts'
+import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
+import { usePictureCache } from '@/features/flashcards/picture/picture-cache.ts'
+import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 
 const filter = defineModel<GalleryFilter>('filter', { required: true })

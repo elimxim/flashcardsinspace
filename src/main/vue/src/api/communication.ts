@@ -1,7 +1,8 @@
 import type { Chronoday, DayStreak } from '@/model/chrono.ts'
-import { Flashcard, FlashcardSet } from '@/model/flashcard.ts'
+import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import type { ReviewSession } from '@/model/review.ts'
 import type { ReviewSessionType } from '@/core-logic/review-logic.ts'
+import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 export interface Page<T> {
   content: T[]

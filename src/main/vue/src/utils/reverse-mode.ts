@@ -1,7 +1,7 @@
 import { computed, type MaybeRefOrGetter, ref, toValue } from 'vue'
 import { ReviewSessionType } from '@/core-logic/review-logic.ts'
 import { loadReversedReviewsFromCookies, saveReversedReviewsToCookies } from '@/utils/cookies.ts'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 
 export const REVERSE_HOLD_TIME = 0.8
 

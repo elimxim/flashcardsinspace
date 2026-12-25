@@ -1,7 +1,8 @@
 import { QuizReviewSession, ReviewSession } from '@/model/review.ts'
 import { ReviewSessionType } from '@/core-logic/review-logic.ts'
-import { Flashcard, FlashcardSet } from '@/model/flashcard.ts'
+import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { sendLatestUncompletedQuizGetRequest } from '@/api/api-client.ts'
+import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 export function readQuizSession(session: ReviewSession, flashcards: Flashcard[]) {
   const metadata = session.type === ReviewSessionType.QUIZ ? session.metadata : undefined

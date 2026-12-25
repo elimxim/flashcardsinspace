@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { loadLaunchScheduleStore, loadStoresForFlashcardSet } from '@/utils/store-loading.ts'
 import { useLaunchScheduleStore } from '@/stores/launch-schedule-store.ts'
-import { type FlashcardSet } from '@/model/flashcard.ts'
 import { UserTaskType } from '@/model/user-task.ts'
 import {
   sendFlashcardsGetRequest,
@@ -10,6 +9,7 @@ import {
   sendUserTasksGetRequest,
   sendUserTaskStateGetRequest,
 } from '@/api/api-client.ts'
+import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 const { bakeError } = vi.hoisted(() => ({ bakeError: vi.fn() }))
 

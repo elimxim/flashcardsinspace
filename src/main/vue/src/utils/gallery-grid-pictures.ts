@@ -1,17 +1,18 @@
 import { onMounted, onUnmounted, watch } from 'vue'
-import { type Flashcard } from '@/model/flashcard.ts'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
-import { usePictureStore } from '@/stores/picture-store.ts'
-import { usePictureThumbnailStore } from '@/stores/picture-thumbnail-store.ts'
-import { usePictureCache } from '@/stores/picture-cache.ts'
+import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
+import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
+import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'
+import { usePictureCache } from '@/features/flashcards/picture/picture-cache.ts'
 import {
   requestFlashcardPictureBlob,
-  requestFlashcardPictureThumbnails,
-} from '@/core-logic/flashcard-picture-logic.ts'
-import { flashcardSides } from '@/core-logic/flashcard-logic.ts'
+
+} from '@/features/flashcards/picture/flashcard-picture-logic.ts'
+import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
 import { isCanceledError } from '@/core-logic/media-error.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
 import { type GalleryGridTileTracker } from '@/utils/gallery-grid-tile-tracker.ts'
+import { requestFlashcardPictureThumbnails } from '@/features/flashcards/picture/flashcard-picture-thumbnails-logic.ts'
 
 // Tiles show their front picture. Thumbnails of the whole grid are loaded up front, a page
 // at a time; once tiles grow past what a thumbnail renders sharply, the tiles near the

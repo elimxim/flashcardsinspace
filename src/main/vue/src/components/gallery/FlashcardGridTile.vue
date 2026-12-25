@@ -35,7 +35,7 @@
 
 <script setup lang="ts">
 import TileBadge from '@/components/gallery/TileBadge.vue'
-import { type Flashcard } from '@/model/flashcard.ts'
+import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { type GallerySortBadge } from '@/utils/gallery-sort.ts'
 import { galleryGridTileTrackerKey } from '@/utils/gallery-grid-tile-tracker.ts'
 import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'

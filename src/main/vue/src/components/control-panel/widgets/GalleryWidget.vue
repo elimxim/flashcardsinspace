@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { routeNames } from '@/router'

@@ -62,14 +62,14 @@ import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.
 import OrbitScene from '@/components/control-panel/orbit/OrbitScene.vue'
 import WidgetBoard from '@/components/control-panel/WidgetBoard.vue'
 import AwesomeButton from '@/components/common/AwesomeButton.vue'
-import FlashcardSetSettingsModal from '@/modals/FlashcardSetSettingsModal.vue'
-import FlashcardSetCreationModal from '@/modals/FlashcardSetCreationModal.vue'
-import FlashcardCreationModal from '@/modals/FlashcardCreationModal.vue'
+import FlashcardSetSettingsModal from '@/features/flashcards/FlashcardSetSettingsModal.vue'
+import FlashcardSetCreationModal from '@/features/flashcards/FlashcardSetCreationModal.vue'
+import FlashcardCreationModal from '@/features/flashcards/FlashcardCreationModal.vue'
 import CalendarModal from '@/modals/CalendarModal.vue'
 import QuizModal from '@/modals/QuizModal.vue'
-import FlashcardSetUploadModal from '@/modals/FlashcardSetUploadModal.vue'
+import FlashcardSetUploadModal from '@/features/flashcards/file/FlashcardSetUploadModal.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -81,7 +81,7 @@ import {
 } from '@/utils/store-loading.ts'
 import { useDeferredLoading } from '@/utils/deferred-loading.ts'
 import { Log, LogTag } from '@/utils/logger.ts'
-import { useFlashcardSetStore } from '@/stores/flashcard-set-store.ts'
+import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 
 const flashcardSetStore = useFlashcardSetStore()
 const flashcardStore = useFlashcardStore()

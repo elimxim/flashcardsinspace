@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { AxiosHeaders, AxiosResponse } from 'axios'
 import { ref, Ref } from 'vue'
-import { Flashcard, FlashcardReview, FlashcardSet } from '@/model/flashcard.ts'
+import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
 import { Chronoday } from '@/model/chrono.ts'
 import { PlainReviewSession, QuizMetadata, QuizReviewSession } from '@/model/review.ts'
 import { ReviewSessionType } from '@/core-logic/review-logic.ts'
 import { chronodayStatuses } from '@/core-logic/chrono-logic.ts'
-import { flashcardSetStatuses } from '@/core-logic/flashcard-logic.ts'
+import { flashcardSetStatuses } from '@/features/flashcards/flashcard-logic.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import {
   createReviewSessionAttendant,
@@ -19,6 +19,7 @@ import {
   sendReviewSessionUpdateRequest,
 } from '@/api/api-client.ts'
 import router from '@/router'
+import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 vi.mock('@/api/api-client.ts', () => ({
   sendFlashcardSessionBulkUpdateRequest: vi.fn(),

@@ -58,7 +58,7 @@ import MediaFilter from '@/components/gallery/sidebar/MediaFilter.vue'
 import SidebarButton from '@/components/gallery/sidebar/SidebarButton.vue'
 import LaunchScheduleMenu from '@/components/waiting-room/LaunchScheduleMenu.vue'
 import { UXConfig } from '@/utils/ux-config.ts'
-import { useFlashcardStore } from '@/stores/flashcard-store.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 import {
