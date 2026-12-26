@@ -34,7 +34,7 @@
 <script setup lang="ts">
 import Modal from '@/shared/ui/overlays/Modal.vue'
 import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
-import SlideToConfirm from '@/components/common/SlideToConfirm.vue'
+import SlideToConfirm from '@/shared/ui/buttons/SlideToConfirm.vue'
 import LaunchingCards from '@/components/common/animations/LaunchingCards.vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
