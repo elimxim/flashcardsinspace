@@ -70,7 +70,7 @@
 import Modal from '@/shared/ui/overlays/Modal.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import CounterButton from '@/shared/ui/buttons/CounterButton.vue'
-import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
+import KineticRingSpinner from '@/shared/ui/loading/KineticRingSpinner.vue'
 import { computed, onUnmounted, ref } from 'vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { useEventStore } from '@/features/flashcards/file/event-store.ts'

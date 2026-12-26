@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import DeferredLoading from '@/components/common/DeferredLoading.vue'
+import DeferredLoading from '@/shared/ui/loading/DeferredLoading.vue'
 import UserInfo from '@/features/user/UserInfo.vue'
 import UserInfoSkeleton from '@/features/user/UserInfoSkeleton.vue'
 import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'

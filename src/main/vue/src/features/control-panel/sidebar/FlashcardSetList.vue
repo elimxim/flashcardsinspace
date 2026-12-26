@@ -23,7 +23,7 @@ import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { loadFlashcardSetExtras } from '@/features/flashcards/flashcard-stores-loading.ts'
 import { onMounted } from 'vue'
-import { useDeferredLoading } from '@/shared/ui/deferred-loading.ts'
+import { useDeferredLoading } from '@/shared/ui/loading/deferred-loading.ts'
 
 import { selectedSetIdCookie } from '@/features/flashcards/cookies-ref.ts'
 

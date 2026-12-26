@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import UfoLoader from '@/components/common/spinners/UfoLoader.vue'
+import UfoLoader from '@/shared/ui/loading/UfoLoader.vue'
 
 withDefaults(
   defineProps<{

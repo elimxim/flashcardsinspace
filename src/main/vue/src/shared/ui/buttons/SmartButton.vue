@@ -52,7 +52,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useSlots } from 'vue'
-import { useDeferredLoading } from '@/shared/ui/deferred-loading.ts'
+import { useDeferredLoading } from '@/shared/ui/loading/deferred-loading.ts'
 import { UXConfig } from '@/shared/ui/ux-config.ts'
 
 const props = withDefaults(

@@ -58,7 +58,7 @@
 <script setup lang="ts">
 import FlashcardSetListSidebar from '@/features/control-panel/sidebar/FlashcardSetListSidebar.vue'
 import ControlBar from '@/shared/ui/layout/ControlBar.vue'
-import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
+import KineticRingSpinner from '@/shared/ui/loading/KineticRingSpinner.vue'
 import OrbitScene from '@/features/control-panel/orbit/OrbitScene.vue'
 import WidgetBoard from '@/features/control-panel/WidgetBoard.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
@@ -78,7 +78,7 @@ import {
   loadStoresForCurrFlashcardSet,
   loadStoresForFlashcardSet,
 } from '@/features/flashcards/flashcard-stores-loading.ts'
-import { useDeferredLoading } from '@/shared/ui/deferred-loading.ts'
+import { useDeferredLoading } from '@/shared/ui/loading/deferred-loading.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { removeReversedReviewsCookie } from '@/features/review/cookies.ts'

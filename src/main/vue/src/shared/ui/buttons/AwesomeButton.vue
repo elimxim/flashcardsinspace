@@ -59,7 +59,7 @@
 <script setup lang="ts">
 import Tooltip from '@/shared/ui/hints/Tooltip.vue'
 import { computed, ref, watch } from 'vue'
-import { useDeferredLoading } from '@/shared/ui/deferred-loading.ts'
+import { useDeferredLoading } from '@/shared/ui/loading/deferred-loading.ts'
 import { UXConfig } from '@/shared/ui/ux-config.ts'
 import { useLongPress } from '@/shared/ui/long-press.ts'
 

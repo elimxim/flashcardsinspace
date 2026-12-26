@@ -138,7 +138,7 @@
 
 <script setup lang="ts">
 import ControlBar from '@/shared/ui/layout/ControlBar.vue'
-import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
+import KineticRingSpinner from '@/shared/ui/loading/KineticRingSpinner.vue'
 import Progressbar from '@/components/common/Progressbar.vue'
 import ReviewUnavailable from '@/features/review/ReviewUnavailable.vue'
 import SpaceDeck from '@/features/review/SpaceDeck.vue'
@@ -169,7 +169,7 @@ import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { destroyReviewStore, useReviewStore } from '@/features/review/review-store.ts'
-import { useDeferredLoading } from '@/shared/ui/deferred-loading.ts'
+import { useDeferredLoading } from '@/shared/ui/loading/deferred-loading.ts'
 import { UXConfig } from '@/shared/ui/ux-config.ts'
 import { useRunOnce } from '@/features/review/run-once.ts'
 import { errorResponseData } from '@/api/api-error.ts'
