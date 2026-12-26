@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import LightspeedScheduleSection from '@/components/LightspeedScheduleSection.vue'
+import LightspeedScheduleSection from '@/features/site/LightspeedScheduleSection.vue'
 </script>
 
 <style scoped>
