@@ -76,7 +76,7 @@
 </template>
 
 <script setup lang="ts">
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import { ref } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { storeToRefs } from 'pinia'

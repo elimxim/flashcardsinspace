@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import FloatingPlaceholder from '@/components/common/FloatingPlaceholder.vue'
 import { computed, ref } from 'vue'
 

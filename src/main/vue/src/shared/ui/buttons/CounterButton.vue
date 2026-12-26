@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import ThemedButton, { type ButtonVariant } from '@/components/common/ThemedButton.vue'
+import ThemedButton, { type ButtonVariant } from '@/shared/ui/buttons/ThemedButton.vue'
 import { ref } from 'vue'
 
 defineOptions({ inheritAttrs: false })

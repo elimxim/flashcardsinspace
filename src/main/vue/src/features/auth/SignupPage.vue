@@ -116,7 +116,7 @@
 import FuzzySelect from '@/components/common/FuzzySelect.vue'
 import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
 import SmartInput from '@/components/common/SmartInput.vue'
-import ThemedButton from '@/components/common/ThemedButton.vue'
+import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import ErrorText from '@/components/common/ErrorText.vue'
 import { computed, ref, watch } from 'vue'

@@ -38,7 +38,7 @@ export type SelectionActionKey = 'move-back' | 'move-to-s1' | 'review' | 'remove
 </script>
 
 <script setup lang="ts">
-import ThemedButton, { type ButtonVariant } from '@/components/common/ThemedButton.vue'
+import ThemedButton, { type ButtonVariant } from '@/shared/ui/buttons/ThemedButton.vue'
 import SelectedViewModal from '@/features/gallery/SelectedViewModal.vue'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'

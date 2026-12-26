@@ -98,7 +98,7 @@
 
 <script setup lang="ts">
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
 import FlashcardGrid, { type FlashcardGridSection } from '@/features/gallery/grid/FlashcardGrid.vue'
 import GallerySelectionActions, {
   type SelectionActionKey,

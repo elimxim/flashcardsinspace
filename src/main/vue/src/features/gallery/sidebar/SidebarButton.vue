@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import CounterButton from '@/components/common/CounterButton.vue'
+import CounterButton from '@/shared/ui/buttons/CounterButton.vue'
 
 withDefaults(
   defineProps<{

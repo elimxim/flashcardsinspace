@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import Calendar from '@/features/calendar/Calendar.vue'
 import { computed } from 'vue'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'

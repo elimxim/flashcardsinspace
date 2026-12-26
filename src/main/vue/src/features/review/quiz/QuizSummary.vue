@@ -61,8 +61,8 @@
 
 <script setup lang="ts">
 import DoughnutChart, { type DoughnutPiece } from '@/components/common/DoughnutChart.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
-import ThemedButton from '@/components/common/ThemedButton.vue'
+import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
+import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import Clock from '@/components/common/Clock.vue'
 import SplitProgressbar, {
   type SplitProgressbarSide,

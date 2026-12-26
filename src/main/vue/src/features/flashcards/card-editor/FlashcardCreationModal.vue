@@ -49,8 +49,8 @@
 </template>
 
 <script setup lang="ts">
-import ThemedButton from '@/components/common/ThemedButton.vue'
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import FlashcardInput from '@/features/flashcards/card-editor/FlashcardInput.vue'
 import Modal from '@/components/common/Modal.vue'
 import { computed, onUnmounted, ref, watch } from 'vue'

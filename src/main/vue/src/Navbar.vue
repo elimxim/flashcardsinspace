@@ -112,7 +112,7 @@
 <script setup lang="ts">
 import SvgImage from '@/components/common/SvgImage.vue'
 import Starfield from '@/components/common/Starfield.vue'
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { storeToRefs } from 'pinia'
 import { routeNames } from '@/router'

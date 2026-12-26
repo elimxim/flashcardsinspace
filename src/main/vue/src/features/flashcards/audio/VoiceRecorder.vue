@@ -52,7 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import VoicePlayer from '@/features/flashcards/audio/VoicePlayer.vue'
 import { ref, computed, onBeforeUnmount, watch } from 'vue'
 import { Log, LogTag } from '@/shared/logger/logger.ts'

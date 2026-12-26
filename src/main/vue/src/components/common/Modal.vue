@@ -26,8 +26,8 @@
 </template>
 
 <script setup lang="ts">
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
-import SmartButton from '@/components/common/SmartButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
+import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
 import ModalSheet from '@/components/common/ModalSheet.vue'
 import ModalWindow, { type ModalSize } from '@/components/common/ModalWindow.vue'
 import { computed, onUnmounted, onMounted, ref, watch } from 'vue'

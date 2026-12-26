@@ -72,8 +72,8 @@
 </template>
 
 <script lang="ts" setup>
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
-import PictureThumbButton from '@/components/common/PictureThumbButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
+import PictureThumbButton from '@/shared/ui/buttons/PictureThumbButton.vue'
 import ZoomOverlay from '@/components/common/ZoomOverlay.vue'
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { decodeAndResize, encodeToWebp } from '@/features/flashcards/picture/image-processing.ts'

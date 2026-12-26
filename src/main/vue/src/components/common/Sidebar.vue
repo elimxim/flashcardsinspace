@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
 import ControlBar from '@/components/ControlBar.vue'
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import { onMounted, onUnmounted, ref } from 'vue'
 
 defineProps<{

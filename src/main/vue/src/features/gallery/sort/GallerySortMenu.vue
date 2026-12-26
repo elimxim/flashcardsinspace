@@ -97,7 +97,7 @@
 
 <script setup lang="ts">
 import Toggle from '@/components/common/Toggle.vue'
-import SplitButton from '@/components/common/SplitButton.vue'
+import SplitButton from '@/shared/ui/buttons/SplitButton.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   type GallerySort,

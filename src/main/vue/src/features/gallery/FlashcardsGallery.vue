@@ -45,7 +45,7 @@
 
 <script setup lang="ts">
 import ControlBar from '@/components/ControlBar.vue'
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import GalleryFilterSidebar from '@/features/gallery/sidebar/GalleryFilterSidebar.vue'
 import FlashcardsViewer from '@/features/gallery/FlashcardsViewer.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'

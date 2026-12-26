@@ -73,7 +73,7 @@
 <script setup lang="ts">
 import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
 import SmartInput from '@/components/common/SmartInput.vue'
-import ThemedButton from '@/components/common/ThemedButton.vue'
+import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import FuzzySelect from '@/components/common/FuzzySelect.vue'
 import ErrorText from '@/components/common/ErrorText.vue'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'

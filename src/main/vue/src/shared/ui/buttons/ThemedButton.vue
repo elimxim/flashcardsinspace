@@ -11,7 +11,7 @@ export type ButtonVariant = 'off' | 'calm' | 'safe' | 'space' | 'danger'
 </script>
 
 <script setup lang="ts">
-import SmartButton from '@/components/common/SmartButton.vue'
+import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
 import { ref } from 'vue'
 
 defineOptions({ inheritAttrs: false })

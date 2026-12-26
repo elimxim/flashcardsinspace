@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import SwipeTape from '@/components/common/SwipeTape.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'

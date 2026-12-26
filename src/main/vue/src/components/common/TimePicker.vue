@@ -61,8 +61,8 @@
 <script setup lang="ts">
 import GridPicker, { type GridPickerItem } from '@/components/common/GridPicker.vue'
 import ScrollRoller from '@/components/common/ScrollRoller.vue'
-import SplitButton from '@/components/common/SplitButton.vue'
-import TossButton, { type TossButtonFace } from '@/components/common/TossButton.vue'
+import SplitButton from '@/shared/ui/buttons/SplitButton.vue'
+import TossButton, { type TossButtonFace } from '@/shared/ui/buttons/TossButton.vue'
 import { UXConfig } from '@/shared/ui/ux-config.ts'
 import { computed, onMounted, ref } from 'vue'
 

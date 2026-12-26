@@ -91,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import Tooltip from '@/components/common/Tooltip.vue'
 import VoicePlayer from '@/features/flashcards/audio/VoicePlayer.vue'
 import SpacePicture from '@/features/flashcards/space-card/SpacePicture.vue'

@@ -23,7 +23,7 @@
 </template>
 
 <script setup lang="ts">
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import WidgetCountBadge from '@/features/control-panel/widgets/WidgetCountBadge.vue'
 import WidgetReviewBadge from '@/features/control-panel/widgets/WidgetReviewBadge.vue'
 import { specialStages } from '@/features/flashcards/flashcard-stages.ts'

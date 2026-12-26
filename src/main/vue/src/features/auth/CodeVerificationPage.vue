@@ -128,7 +128,7 @@ import { VerificationIntentResponse } from '@/api/communication.ts'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { routeNames } from '@/router'
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 
 const props = withDefaults(
   defineProps<{

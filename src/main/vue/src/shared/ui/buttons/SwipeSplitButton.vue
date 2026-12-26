@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends string">
-import type { SplitButtonPart } from '@/components/common/SplitButton.vue'
+import type { SplitButtonPart } from '@/shared/ui/buttons/SplitButton.vue'
 import { onUnmounted, ref } from 'vue'
 
 const props = withDefaults(

@@ -23,7 +23,7 @@
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
 import LaunchingCards from '@/components/common/animations/LaunchingCards.vue'
-import ThemedButton from '@/components/common/ThemedButton.vue'
+import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { loadStoresForFlashcardSetId } from '@/features/flashcards/flashcard-stores-loading.ts'

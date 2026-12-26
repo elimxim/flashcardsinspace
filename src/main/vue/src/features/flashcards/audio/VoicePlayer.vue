@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import AwesomeButton from '@/components/common/AwesomeButton.vue'
+import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import { ref, onBeforeUnmount, watch, onMounted } from 'vue'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { usePlaybackControl } from '@/features/flashcards/audio/playback-store.ts'

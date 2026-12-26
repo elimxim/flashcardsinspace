@@ -27,7 +27,7 @@
 
 <script setup lang="ts">
 import DoughnutChart, { type DoughnutPiece } from '@/components/common/DoughnutChart.vue'
-import ThemedButton from '@/components/common/ThemedButton.vue'
+import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import Clock from '@/components/common/Clock.vue'
 import ReviewSummary from '@/features/review/ReviewSummary.vue'
 import { deckEmptyMessage, deckNotEmptyMessage } from '@/features/review/review-session.ts'
