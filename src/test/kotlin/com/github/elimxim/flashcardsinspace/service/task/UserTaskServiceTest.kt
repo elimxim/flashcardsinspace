@@ -48,7 +48,7 @@ class UserTaskServiceTest {
     private val userTaskStateRepository = mockk<UserTaskStateRepository>(relaxed = true)
     private val userTaskRunRepository = mockk<UserTaskRunRepository>(relaxed = true)
     // real task lookup through userTaskRepository; the set lookup is stubbed below
-    private val verificationService = spyk(VerificationService(mockk(), mockk(), userTaskRepository))
+    private val verificationService = spyk(VerificationService(mockk(), mockk()))
 
     private val properties = UserTaskProperties()
 
