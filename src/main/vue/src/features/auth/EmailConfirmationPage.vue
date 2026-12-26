@@ -42,7 +42,7 @@
 import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
 import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
-import ErrorText from '@/components/common/ErrorText.vue'
+import ErrorText from '@/shared/ui/hints/ErrorText.vue'
 import { computed, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { email, required } from '@vuelidate/validators'

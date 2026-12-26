@@ -46,7 +46,7 @@
 
 <script setup lang="ts">
 import TextInput from '@/shared/ui/inputs/TextInput.vue'
-import ErrorText from '@/components/common/ErrorText.vue'
+import ErrorText from '@/shared/ui/hints/ErrorText.vue'
 import VoiceRecorder from '@/features/flashcards/audio/VoiceRecorder.vue'
 import PictureUploader from '@/features/flashcards/picture/PictureUploader.vue'
 import { useVuelidate } from '@vuelidate/core'

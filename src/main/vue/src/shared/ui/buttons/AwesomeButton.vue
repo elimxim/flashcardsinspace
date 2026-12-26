@@ -57,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import Tooltip from '@/components/common/Tooltip.vue'
+import Tooltip from '@/shared/ui/hints/Tooltip.vue'
 import { computed, ref, watch } from 'vue'
 import { useDeferredLoading } from '@/shared/ui/deferred-loading.ts'
 import { UXConfig } from '@/shared/ui/ux-config.ts'

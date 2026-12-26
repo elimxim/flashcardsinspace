@@ -92,7 +92,7 @@
 
 <script setup lang="ts">
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
-import Tooltip from '@/components/common/Tooltip.vue'
+import Tooltip from '@/shared/ui/hints/Tooltip.vue'
 import VoicePlayer from '@/features/flashcards/audio/VoicePlayer.vue'
 import SpacePicture from '@/features/flashcards/space-card/SpacePicture.vue'
 import TotemScroll from '@/shared/ui/layout/TotemScroll.vue'

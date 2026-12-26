@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-import Tooltip from '@/components/common/Tooltip.vue'
+import Tooltip from '@/shared/ui/hints/Tooltip.vue'
 import { computed } from 'vue'
 
 const props = withDefaults(
