@@ -6,7 +6,6 @@ import {
 } from 'axios'
 import { sendRefreshTokenRequest } from '@/api/auth-client.ts'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
-import { redirectToLoginPage } from '@/router/index.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { loadUserSignedUpFromCookies } from '@/shared/auth/cookies.ts'
 
@@ -21,6 +20,12 @@ export function configureTokenRefreshInterceptor(axiosInstance: AxiosInstance) {
       }
     },
   )
+}
+
+let onSessionExpired: () => Promise<void> = async () => {}
+
+export function setSessionExpiredHandler(handler: () => Promise<void>) {
+  onSessionExpired = handler
 }
 
 interface QueuedRequest {
@@ -103,7 +108,7 @@ async function handleUnauthorizedError(
             processQueuedRequests(axiosInstance)
           } else {
             rejectQueuedRequests(error)
-            await redirectToLoginPage()
+            await onSessionExpired()
           }
         })
       }

@@ -89,7 +89,8 @@ import SpaceCard from '@/features/flashcards/space-card/SpaceCard.vue'
 import UfoLoader from '@/shared/ui/loading/UfoLoader.vue'
 import FlashcardEditModal from '@/features/flashcards/card-editor/FlashcardEditModal.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, useSlots, watch } from 'vue'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
+import { useOverlayStore } from '@/shared/ui/overlays/overlay-store.ts'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { deckEmptyMessage, ReviewSessionType } from '@/features/review/review-session.ts'
 import { type FlashcardPeek, useReviewStore } from '@/features/review/review-store.ts'
@@ -126,7 +127,8 @@ const props = withDefaults(
 )
 
 const slots = useSlots()
-const toggleStore = useToggleStore()
+const toggleStore = useFlashcardToggleStore()
+const overlayStore = useOverlayStore()
 
 const flashcardStore = useFlashcardStore()
 const { flashcardSet } = storeToRefs(flashcardStore)
@@ -652,7 +654,7 @@ onUnmounted(() => {
 })
 
 function handleKeydown(event: KeyboardEvent) {
-  if (toggleStore.isAnyModalOpen()) return
+  if (overlayStore.isAnyOpen()) return
   if (event.key === ' ' || ['Space', 'ArrowUp', 'ArrowDown'].includes(event.code)) {
     event.stopPropagation()
     spaceCard.value?.flip()

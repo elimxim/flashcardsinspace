@@ -87,12 +87,12 @@ import {
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { useEventStore } from '@/features/flashcards/file/event-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 type Panel = 'main' | 'io' | 'download'
 
-const toggleStore = useToggleStore()
+const toggleStore = useFlashcardToggleStore()
 const eventStore = useEventStore()
 const flashcardStore = useFlashcardStore()
 const toaster = useSpaceToaster()

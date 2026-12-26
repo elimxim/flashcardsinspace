@@ -22,7 +22,7 @@ import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 
 const router = useRouter()
 const { flashcardSet } = storeToRefs(useFlashcardStore())

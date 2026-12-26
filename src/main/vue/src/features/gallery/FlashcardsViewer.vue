@@ -68,7 +68,7 @@
       :open="selecting"
       :action-keys="selectionActions"
     />
-    <ZoomOverlay v-model:open="zoomOpen" :z-index="850" :close-on-escape="!flashcardEditOpen">
+    <ZoomOverlay v-model:open="zoomOpen" :z-index="850">
       <div v-if="zoomedFlashcard" class="viewer-zoomed-card">
         <SpaceCard
           :key="zoomedFlashcard.id"
@@ -110,7 +110,7 @@ import FlashcardEditModal from '@/features/flashcards/card-editor/FlashcardEditM
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { useFlashcardSetLoading } from '@/features/gallery/flashcard-set-loading.ts'
 import { storeToRefs } from 'pinia'
@@ -178,7 +178,7 @@ const props = withDefaults(
 
 const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()
-const toggleStore = useToggleStore()
+const toggleStore = useFlashcardToggleStore()
 
 const { flashcardSet, flashcards: setFlashcards } = storeToRefs(flashcardStore)
 const { currDay } = storeToRefs(chronoStore)

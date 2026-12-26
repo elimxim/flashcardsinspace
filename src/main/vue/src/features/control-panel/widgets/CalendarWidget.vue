@@ -49,7 +49,7 @@ import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useCalendarToggleStore } from '@/features/calendar/calendar-toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { chronodayStatuses, chronodayStatusesBeforeLaunch } from '@/features/flashcards/chrono/chrono-logic.ts'
 import { tomorrowMidnight } from '@/shared/dates.ts'
@@ -58,7 +58,7 @@ import { createReviewQueue } from '@/features/review/review-queue.ts'
 
 const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()
-const toggleStore = useToggleStore()
+const toggleStore = useCalendarToggleStore()
 
 const { flashcardSet, flashcards, isSuspended } = storeToRefs(flashcardStore)
 const { currDay, isDayOff } = storeToRefs(chronoStore)

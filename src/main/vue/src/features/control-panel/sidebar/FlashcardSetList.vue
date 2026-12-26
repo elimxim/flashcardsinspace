@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import FlashcardSetCard from '@/features/control-panel/sidebar/FlashcardSetCard.vue'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { loadFlashcardSetExtras } from '@/features/flashcards/flashcard-stores-loading.ts'
 import { onMounted } from 'vue'
@@ -31,7 +31,9 @@ const props = defineProps<{
   onFlashcardSetChanged: (setId: number) => Promise<boolean>
 }>()
 
-const toggleStore = useToggleStore()
+const emit = defineEmits<{ newSetHovered: [hovered: boolean] }>()
+
+const toggleStore = useFlashcardToggleStore()
 const { flashcardSets } = storeToRefs(useFlashcardSetStore())
 
 const { resolvedLoading, startLoading, stopLoading } = useDeferredLoading()
@@ -48,7 +50,7 @@ async function selectFlashcardSet(setId: number) {
 
 // a mouse only: a tap leaves no pointer behind to take the hover away
 function hoverNewSet(event: PointerEvent, hovered: boolean) {
-  if (event.pointerType === 'mouse') toggleStore.newFlashcardSetHovered = hovered
+  if (event.pointerType === 'mouse') emit('newSetHovered', hovered)
 }
 
 onMounted(async () => {

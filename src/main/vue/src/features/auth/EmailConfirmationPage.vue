@@ -52,7 +52,7 @@ import { VerificationResult, VerificationType } from '@/shared/auth/auth-logic.t
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { useRouter } from 'vue-router'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 
 const router = useRouter()
 const toaster = useSpaceToaster()

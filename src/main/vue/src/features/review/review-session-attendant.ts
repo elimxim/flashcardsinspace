@@ -13,7 +13,7 @@ import {
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
-import router from '@/router'
+import { useRouter } from 'vue-router'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { ref, Ref } from 'vue'
 import { ReviewSessionType } from '@/features/review/review-session.ts'
@@ -71,6 +71,8 @@ export function createReviewSessionAttendant(
   flashcardSet: Ref<FlashcardSet | undefined>,
   chronoDay: Ref<Chronoday>,
 ): ReviewSessionAttendant {
+  const router = useRouter()
+
   const sessionId: Ref<number | undefined> = ref()
   const sessionElapsedTime = ref(0)
   const { startWatch, stopWatch, resetWatch } = useStopWatch(sessionElapsedTime)

@@ -18,7 +18,6 @@ import {
   sendReviewSessionGetRequest,
   sendReviewSessionUpdateRequest,
 } from '@/api/api-client.ts'
-import router from '@/router'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 vi.mock(import('@/api/api-client.ts'), () => ({
@@ -28,16 +27,11 @@ vi.mock(import('@/api/api-client.ts'), () => ({
   sendReviewSessionUpdateRequest: vi.fn(),
 }))
 
-vi.mock(
-  import('@/router'),
-  () =>
-    ({
-      default: {
-        replace: vi.fn(),
-        currentRoute: { value: { query: {} } },
-      },
-    }) as never,
-)
+const { router } = vi.hoisted(() => ({
+  router: { replace: vi.fn(), currentRoute: { value: { query: {} } } },
+}))
+
+vi.mock(import('vue-router'), () => ({ useRouter: () => router }) as never)
 
 const { bakeError } = vi.hoisted(() => ({ bakeError: vi.fn() }))
 

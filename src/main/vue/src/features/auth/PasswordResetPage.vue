@@ -73,10 +73,12 @@ import { useVuelidate } from '@vuelidate/core'
 import { helpers, maxLength, minLength, required } from '@vuelidate/validators'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { sendPasswordResetRequest } from '@/api/auth-client.ts'
-import router, { routeNames } from '@/router'
+import { useRouter } from 'vue-router'
+import { routeNames } from '@/router/route-names.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 
+const router = useRouter()
 const toaster = useSpaceToaster()
 
 const newPassword = ref('')

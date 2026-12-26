@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { type App, createApp, nextTick, reactive } from 'vue'
+import { type App, createApp, defineComponent, h, nextTick, reactive, ref } from 'vue'
 import { useLaunchedFlashcardsWatch } from '@/features/gallery/waiting-room/launch-schedule/launched-flashcards-check.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'
+import { useOpenOverlay } from '@/shared/ui/overlays/overlay-store.ts'
 import { sendUserTaskLatestRunGetRequest } from '@/api/api-client.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
@@ -14,7 +15,7 @@ const { route } = vi.hoisted(() => ({
 
 vi.mock(import('vue-router'), () => ({ useRoute: () => route.current }) as never)
 vi.mock(
-  import('@/router'),
+  import('@/router/route-names.ts'),
   () => ({ routeNames: { controlPanel: 'controlPanel', review: 'review' } }) as never,
 )
 vi.mock(import('@/api/api-client.ts'), () => ({ sendUserTaskLatestRunGetRequest: vi.fn() }))
@@ -22,6 +23,17 @@ vi.mock(import('@/api/api-client.ts'), () => ({ sendUserTaskLatestRunGetRequest:
 const CHECK_MS = 30_000
 const SET_ID = 1
 const OTHER_SET_ID = 2
+
+const settingsOpen = ref(false)
+const uploadOpen = ref(false)
+
+// each modal is a component of its own, as in the app
+const modals = [settingsOpen, uploadOpen].map((open) =>
+  defineComponent(() => {
+    useOpenOverlay(() => open.value)
+    return () => null
+  }),
+)
 
 function loadSet(id: number) {
   useFlashcardStore().loadState({ id } as FlashcardSet, [])
@@ -40,6 +52,8 @@ describe('checking for launched flashcards', () => {
 
   beforeEach(async () => {
     vi.useFakeTimers()
+    settingsOpen.value = false
+    uploadOpen.value = false
     vi.spyOn(document, 'hasFocus').mockReturnValue(true)
     route.current = reactive({ name: 'controlPanel', meta: { requiresAuth: true } })
     const pinia = createPinia()
@@ -47,7 +61,7 @@ describe('checking for launched flashcards', () => {
     app = createApp({
       setup() {
         useLaunchedFlashcardsWatch()
-        return () => null
+        return () => modals.map((modal) => h(modal))
       },
     })
     app.use(pinia).mount(document.createElement('div'))
@@ -62,21 +76,21 @@ describe('checking for launched flashcards', () => {
 
   it('should offer a reload only for a launch newer than the loaded data', async () => {
     await checkFinds(5)
-    expect(useToggleStore().liftoffOpen).toBe(false)
+    expect(useGalleryToggleStore().liftoffOpen).toBe(false)
 
     await checkFinds(6)
-    expect(useToggleStore().liftoffOpen).toBe(true)
+    expect(useGalleryToggleStore().liftoffOpen).toBe(true)
   })
 
   it('should offer a reload for the first launch ever', async () => {
     await checkFinds(null)
     await checkFinds(1)
 
-    expect(useToggleStore().liftoffOpen).toBe(true)
+    expect(useGalleryToggleStore().liftoffOpen).toBe(true)
   })
 
   it('should ask again only for a later launch', async () => {
-    const toggleStore = useToggleStore()
+    const toggleStore = useGalleryToggleStore()
     await checkFinds(5)
     await checkFinds(6)
     toggleStore.liftoffOpen = false
@@ -92,11 +106,34 @@ describe('checking for launched flashcards', () => {
     route.current.name = 'review'
     await checkFinds(5)
     await checkFinds(6)
-    expect(useToggleStore().liftoffOpen).toBe(false)
+    expect(useGalleryToggleStore().liftoffOpen).toBe(false)
 
     route.current.name = 'controlPanel'
     await nextTick()
-    expect(useToggleStore().liftoffOpen).toBe(true)
+    expect(useGalleryToggleStore().liftoffOpen).toBe(true)
+  })
+
+  it('should wait for the open modal to close', async () => {
+    settingsOpen.value = true
+    await checkFinds(5)
+    await checkFinds(6)
+    expect(useGalleryToggleStore().liftoffOpen).toBe(false)
+
+    settingsOpen.value = false
+    await nextTick()
+    expect(useGalleryToggleStore().liftoffOpen).toBe(true)
+  })
+
+  it('should keep waiting when one modal is replaced by another', async () => {
+    settingsOpen.value = true
+    await checkFinds(5)
+    await checkFinds(6)
+
+    settingsOpen.value = false
+    uploadOpen.value = true
+    await nextTick()
+
+    expect(useGalleryToggleStore().liftoffOpen).toBe(false)
   })
 
   it('should start over once another set is loaded', async () => {
@@ -105,7 +142,7 @@ describe('checking for launched flashcards', () => {
 
     await checkFinds(20)
 
-    expect(useToggleStore().liftoffOpen).toBe(false)
+    expect(useGalleryToggleStore().liftoffOpen).toBe(false)
   })
 
   it('should start over once the same set is reloaded', async () => {
@@ -116,7 +153,7 @@ describe('checking for launched flashcards', () => {
 
     await checkFinds(6)
 
-    expect(useToggleStore().liftoffOpen).toBe(false)
+    expect(useGalleryToggleStore().liftoffOpen).toBe(false)
   })
 
   it('should ignore an answer for a set that was switched away', async () => {
@@ -131,6 +168,6 @@ describe('checking for launched flashcards', () => {
     answer()
     await checkFinds(20)
 
-    expect(useToggleStore().liftoffOpen).toBe(false)
+    expect(useGalleryToggleStore().liftoffOpen).toBe(false)
   })
 })

@@ -1,10 +1,11 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 import { sendUserTaskLatestRunGetRequest } from '@/api/api-client.ts'
 import { UserTaskRunStatus, UserTaskType } from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'
+import { useOverlayStore } from '@/shared/ui/overlays/overlay-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 const CHECK_MS = 30_000
@@ -17,7 +18,8 @@ const CHECK_MS = 30_000
 export function useLaunchedFlashcardsWatch() {
   const route = useRoute()
   const flashcardStore = useFlashcardStore()
-  const toggleStore = useToggleStore()
+  const toggleStore = useGalleryToggleStore()
+  const overlayStore = useOverlayStore()
 
   let timer: ReturnType<typeof setTimeout> | undefined
   let checking = false
@@ -73,13 +75,15 @@ export function useLaunchedFlashcardsWatch() {
   )
 
   watch(
-    [launched, () => route.name, () => toggleStore.isAnyModalOpen()],
+    [launched, () => route.name, () => overlayStore.isAnyOpen()],
     ([isLaunched, routeName, anyModalOpen]) => {
       if (isLaunched && routeName !== routeNames.review && !anyModalOpen) {
         launched.value = false
         toggleStore.liftoffOpen = true
       }
     },
+    // after the modals: when one replaces another, none is open for a moment
+    { flush: 'post' },
   )
 
   onMounted(() => {

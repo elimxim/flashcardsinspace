@@ -22,13 +22,13 @@
 <script setup lang="ts">
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import WidgetReviewBadge from '@/features/control-panel/widgets/WidgetReviewBadge.vue'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useReviewToggleStore } from '@/features/review/review-toggle-store.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
 import { reviewIcons, ReviewSessionType } from '@/features/review/review-session.ts'
 import { REVERSE_HOLD_TIME, useReverseMode } from '@/features/review/reverse-mode.ts'
 
-const toggleStore = useToggleStore()
+const toggleStore = useReviewToggleStore()
 const flashcardStore = useFlashcardStore()
 
 const { flashcardSet } = storeToRefs(flashcardStore)

@@ -115,7 +115,7 @@ import Starfield from '@/shared/ui/cosmos/Starfield.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { storeToRefs } from 'pinia'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 import { useRouter } from 'vue-router'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 

@@ -95,7 +95,7 @@ import { useVuelidate } from '@vuelidate/core'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { Language } from '@/shared/language/language.ts'
 import { useLanguageStore } from '@/shared/language/language-store.ts'
 import {
@@ -112,7 +112,7 @@ import { userApiErrors } from '@/api/user-api-error.ts'
 
 const emit = defineEmits<{ removed: [setId: number] }>()
 
-const toggleStore = useToggleStore()
+const toggleStore = useFlashcardToggleStore()
 const toaster = useSpaceToaster()
 const languageStore = useLanguageStore()
 const flashcardSetStore = useFlashcardSetStore()

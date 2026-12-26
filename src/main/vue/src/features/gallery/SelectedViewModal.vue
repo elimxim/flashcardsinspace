@@ -65,12 +65,12 @@ import Toggle from '@/shared/ui/inputs/Toggle.vue'
 import DealingDeck from '@/shared/ui/animations/DealingDeck.vue'
 import FlippingCard from '@/shared/ui/animations/FlippingCard.vue'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { storeToRefs } from 'pinia'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 import { ReviewSessionType } from '@/features/review/review-session.ts'
 
 
@@ -99,7 +99,7 @@ const props = defineProps<{
 
 const router = useRouter()
 const route = useRoute()
-const toggleStore = useToggleStore()
+const toggleStore = useGalleryToggleStore()
 const { selectedReviewOpen } = storeToRefs(toggleStore)
 const { currDay } = storeToRefs(useChronoStore())
 

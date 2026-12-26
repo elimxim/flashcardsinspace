@@ -10,7 +10,10 @@
       />
     </template>
     <DeferredLoading :wait-for="flashcardSetListAwaitCond">
-      <FlashcardSetList :on-flashcard-set-changed="onFlashcardSetChanged" />
+      <FlashcardSetList
+        :on-flashcard-set-changed="onFlashcardSetChanged"
+        @new-set-hovered="emit('newSetHovered', $event)"
+      />
       <template #fallback>
         <FlashcardSetListSkeleton />
       </template>
@@ -24,7 +27,7 @@ import DeferredLoading from '@/shared/ui/loading/DeferredLoading.vue'
 import FlashcardSetList from '@/features/control-panel/sidebar/FlashcardSetList.vue'
 import FlashcardSetListSkeleton from '@/features/control-panel/sidebar/FlashcardSetListSkeleton.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { useLanguageStore } from '@/shared/language/language-store.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { computed, ref } from 'vue'
@@ -35,7 +38,9 @@ defineProps<{
   onFlashcardSetChanged: (setId: number) => Promise<boolean>
 }>()
 
-const toggleStore = useToggleStore()
+const emit = defineEmits<{ newSetHovered: [hovered: boolean] }>()
+
+const toggleStore = useFlashcardToggleStore()
 const languageStore = useLanguageStore()
 const flashcardSetStore = useFlashcardSetStore()
 

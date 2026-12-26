@@ -52,7 +52,7 @@ import FlashcardInput from '@/features/flashcards/card-editor/FlashcardInput.vue
 import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
 import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
@@ -84,7 +84,7 @@ const removed = defineModel<boolean>('removed', { default: false })
 const audioChanged = defineModel<boolean>('audioChanged', { default: false })
 const pictureChanged = defineModel<boolean>('pictureChanged', { default: false })
 
-const toggleStore = useToggleStore()
+const toggleStore = useFlashcardToggleStore()
 const flashcardStore = useFlashcardStore()
 const audioStore = useAudioStore()
 const pictureStore = usePictureStore()

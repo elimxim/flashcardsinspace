@@ -25,7 +25,7 @@ import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { reviewIcons, ReviewSessionType } from '@/features/review/review-session.ts'
 import { storeToRefs } from 'pinia'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 import { useRouter } from 'vue-router'
 import { countFlashcards } from '@/features/flashcards/flashcard-due.ts'
 

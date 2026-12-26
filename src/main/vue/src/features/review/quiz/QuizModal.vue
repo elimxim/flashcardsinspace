@@ -95,9 +95,9 @@ import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import CounterButton from '@/shared/ui/buttons/CounterButton.vue'
 import Toggle from '@/shared/ui/inputs/Toggle.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useReviewToggleStore } from '@/features/review/review-toggle-store.ts'
 import { useRouter } from 'vue-router'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
@@ -110,7 +110,7 @@ import { QuizReviewSession } from '@/features/review/review-model.ts'
 import { countFlashcards } from '@/features/flashcards/flashcard-due.ts'
 
 const router = useRouter()
-const toggleStore = useToggleStore()
+const toggleStore = useReviewToggleStore()
 const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()
 

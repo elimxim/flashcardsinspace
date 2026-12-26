@@ -18,28 +18,10 @@ import ReviewRoutingPage from '@/features/review/ReviewRoutingPage.vue'
 import CodeVerificationPage from '@/features/auth/CodeVerificationPage.vue'
 import EmailChangePage from '@/features/auth/EmailChangePage.vue'
 import { toLearningStages } from '@/features/flashcards/flashcard-stages.ts'
+import { routeNames } from '@/router/route-names.ts'
 import { parseNumber, parseNumberList } from '@/router/query-params.ts'
 import { parseVerificationType } from '@/shared/auth/auth-logic.ts'
 import { loadUserSignedUpFromCookies } from '@/shared/auth/cookies.ts'
-
-export const routeNames = {
-  home: 'home',
-  controlPanel: 'controlPanel',
-  flashcardsGallery: 'flashcardsGallery',
-  waitingRoom: 'waitingRoom',
-  user: 'user',
-  getHelp: 'getHelp',
-  signup: 'signup',
-  login: 'login',
-  logout: 'logout',
-  emailConfirmation: 'emailConfirmation',
-  passwordReset: 'passwordReset',
-  review: 'review',
-  emotionalSupport: 'emotionalSupport',
-  websiteGuide: 'websiteGuide',
-  codeVerification: 'codeVerification',
-  emailChange: 'emailChange',
-}
 
 const routes: RouteRecordRaw[] = [
   {

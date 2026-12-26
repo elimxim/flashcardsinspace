@@ -4,6 +4,7 @@
       ref="sidebar"
       style="z-index: 200"
       :on-flashcard-set-changed="onFlashcardSetChanged"
+      @new-set-hovered="newSetHovered = $event"
     />
     <div class="control-panel-layout">
       <ControlBar :title="flashcardSetName" shadow>
@@ -39,7 +40,7 @@
           />
           <OrbitScene
             v-else
-            :lit="toggleStore.newFlashcardSetHovered"
+            :lit="newSetHovered"
             @launch="toggleStore.toggleFlashcardSetCreationInPlace()"
           />
         </template>
@@ -70,7 +71,7 @@ import QuizModal from '@/features/review/quiz/QuizModal.vue'
 import FlashcardSetUploadModal from '@/features/flashcards/file/FlashcardSetUploadModal.vue'
 import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 import {
@@ -86,7 +87,7 @@ import { controlPanelSidebarExpandedCookie } from '@/features/control-panel/cook
 
 const flashcardSetStore = useFlashcardSetStore()
 const flashcardStore = useFlashcardStore()
-const toggleStore = useToggleStore()
+const toggleStore = useFlashcardToggleStore()
 
 const { flashcardSet } = storeToRefs(flashcardStore)
 
@@ -94,6 +95,7 @@ const { loadingStarted, resolvedLoading, startLoading, stopLoading, resetLoading
   useDeferredLoading()
 
 const flashcardSetName = ref<string>()
+const newSetHovered = ref(false)
 
 const sidebar = ref<InstanceType<typeof FlashcardSetListSidebar>>()
 const isSidebarOverlay = computed(() => sidebar.value?.isOverlay ?? false)

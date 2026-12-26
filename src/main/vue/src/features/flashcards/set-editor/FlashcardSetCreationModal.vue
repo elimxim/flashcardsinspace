@@ -73,7 +73,7 @@ import { useVuelidate } from '@vuelidate/core'
 import type { Language } from '@/shared/language/language.ts'
 import { storeToRefs } from 'pinia'
 import { useLanguageStore } from '@/shared/language/language-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { createFlashcardSet } from '@/features/flashcards/flashcard-logic.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { sendChronoSyncRequest, sendFlashcardSetCreationRequest } from '@/api/api-client.ts'
@@ -83,7 +83,7 @@ import { userApiErrors } from '@/api/user-api-error.ts'
 
 import { selectedSetIdCookie } from '@/features/flashcards/cookies-ref.ts'
 
-const toggleStore = useToggleStore()
+const toggleStore = useFlashcardToggleStore()
 const toaster = useSpaceToaster()
 const flashcardSetStore = useFlashcardSetStore()
 const flashcardStore = useFlashcardStore()

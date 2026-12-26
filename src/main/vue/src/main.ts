@@ -1,12 +1,13 @@
 import '@/assets/css/index.css'
 
 import App from '@/App.vue'
-import router from '@/router'
+import router, { redirectToLoginPage } from '@/router'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { applyFaSolidIcons } from '@/fa-solid.ts'
 import { applyFaRegularIcons } from '@/fa-regular.ts'
+import { setSessionExpiredHandler } from '@/api/token-refresh.ts'
 import { whoAmI } from '@/shared/auth/auth-logic.ts'
 import { PiniaResetPlugin } from '@/shared/pinia/pinia-reset-plugin.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
@@ -24,6 +25,8 @@ async function bootstrap() {
 
   applyFaRegularIcons()
   applyFaSolidIcons()
+
+  setSessionExpiredHandler(redirectToLoginPage)
 
   const app = createApp(App)
   app.component('FontAwesomeIcon', FontAwesomeIcon)

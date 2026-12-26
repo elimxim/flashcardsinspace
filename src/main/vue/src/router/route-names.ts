@@ -1,0 +1,18 @@
+export const routeNames = {
+  home: 'home',
+  controlPanel: 'controlPanel',
+  flashcardsGallery: 'flashcardsGallery',
+  waitingRoom: 'waitingRoom',
+  user: 'user',
+  getHelp: 'getHelp',
+  signup: 'signup',
+  login: 'login',
+  logout: 'logout',
+  emailConfirmation: 'emailConfirmation',
+  passwordReset: 'passwordReset',
+  review: 'review',
+  emotionalSupport: 'emotionalSupport',
+  websiteGuide: 'websiteGuide',
+  codeVerification: 'codeVerification',
+  emailChange: 'emailChange',
+}

@@ -32,14 +32,14 @@ import { computed } from 'vue'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { storeToRefs } from 'pinia'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useCalendarToggleStore } from '@/features/calendar/calendar-toggle-store.ts'
 import { sendChronoSyncNextDay, sendChronoSyncPrevDay } from '@/api/api-client.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { useAuthStore, UserRole } from '@/shared/auth/auth-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 
-const toggleStore = useToggleStore()
+const toggleStore = useCalendarToggleStore()
 const toaster = useSpaceToaster()
 const chronoStore = useChronoStore()
 const flashcardStore = useFlashcardStore()

@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import LaunchButton from '@/features/control-panel/widgets/launch/LaunchButton.vue'
 import { useRouter } from 'vue-router'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'

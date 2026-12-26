@@ -36,7 +36,7 @@ import Modal from '@/shared/ui/overlays/Modal.vue'
 import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
 import SlideToConfirm from '@/shared/ui/buttons/SlideToConfirm.vue'
 import LaunchingCards from '@/shared/ui/animations/LaunchingCards.vue'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 
@@ -46,7 +46,7 @@ const props = defineProps<{
   onConfirm: () => Promise<boolean>
 }>()
 
-const toggleStore = useToggleStore()
+const toggleStore = useGalleryToggleStore()
 const { flashcardsLaunchOpen } = storeToRefs(toggleStore)
 
 const cancelButton = ref<InstanceType<typeof SmartButton>>()

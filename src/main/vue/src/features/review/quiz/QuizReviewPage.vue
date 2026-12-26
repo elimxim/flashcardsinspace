@@ -114,9 +114,9 @@ import { storeToRefs } from 'pinia'
 import { Stage } from '@/features/flashcards/flashcard-stages.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { reviewIcons, ReviewSessionType } from '@/features/review/review-session.ts'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useOverlayStore } from '@/shared/ui/overlays/overlay-store.ts'
 import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
 import { loadStoresForFlashcardSetId } from '@/features/flashcards/flashcard-stores-loading.ts'
 import { sendReviewSessionChildCreateRequest } from '@/api/api-client.ts'
@@ -157,7 +157,7 @@ const props = withDefaults(
 
 const router = useRouter()
 const toaster = useSpaceToaster()
-const toggleStore = useToggleStore()
+const overlayStore = useOverlayStore()
 const chronoStore = useChronoStore()
 const flashcardStore = useFlashcardStore()
 
@@ -432,7 +432,7 @@ onUnmounted(async () => {
 })
 
 async function handleKeydown(event: KeyboardEvent) {
-  if (toggleStore.isAnyModalOpen()) return
+  if (overlayStore.isAnyOpen()) return
 
   if (event.key === 'Escape') {
     event.stopPropagation()

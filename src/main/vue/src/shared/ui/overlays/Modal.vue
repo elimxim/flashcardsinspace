@@ -33,6 +33,7 @@ import ModalWindow, { type ModalSize } from '@/shared/ui/overlays/ModalWindow.vu
 import { computed, onUnmounted, onMounted, ref, watch } from 'vue'
 import { UXConfig } from '@/shared/ui/ux-config.ts'
 import { isTextField } from '@/shared/ui/overlays/text-field.ts'
+import { useOpenOverlay } from '@/shared/ui/overlays/overlay-store.ts'
 
 const props = withDefaults(
   defineProps<{
@@ -59,6 +60,8 @@ const props = withDefaults(
     size: 'M',
   },
 )
+
+useOpenOverlay(() => props.visible)
 
 // The frame is picked while the modal is closed and kept while it's open:
 // switching it on a rotation would rebuild the content and lose what's in it

@@ -44,7 +44,7 @@ import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 import {
@@ -123,7 +123,7 @@ const allActions = computed<SelectionAction[]>(() => [
     icon: 'fa-solid fa-circle-right',
     variant: 'space',
     unavailableReason: moveToS1UnavailableReason.value,
-    run: async () => useToggleStore().toggleFlashcardsLaunch(),
+    run: async () => useGalleryToggleStore().toggleFlashcardsLaunch(),
   },
   {
     key: 'review',
@@ -131,7 +131,7 @@ const allActions = computed<SelectionAction[]>(() => [
     icon: 'fa-solid fa-eye',
     variant: 'calm',
     unavailableReason: reviewUnavailableReason.value,
-    run: async () => useToggleStore().toggleSelectedReview(),
+    run: async () => useGalleryToggleStore().toggleSelectedReview(),
   },
   {
     key: 'remove',

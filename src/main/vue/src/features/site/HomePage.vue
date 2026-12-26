@@ -179,7 +179,7 @@
 import Starfield from '@/shared/ui/cosmos/Starfield.vue'
 import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
 import { useRouter } from 'vue-router'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 import { onUnmounted, ref } from 'vue'
 
 const router = useRouter()

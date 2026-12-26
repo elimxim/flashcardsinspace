@@ -201,7 +201,7 @@ import SwipeSplitButton from '@/shared/ui/buttons/SwipeSplitButton.vue'
 import TimePicker from '@/shared/ui/inputs/pickers/TimePicker.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import Toggle from '@/shared/ui/inputs/Toggle.vue'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'
 import { useLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-schedule-store.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
@@ -284,7 +284,7 @@ function sameLaunchOrder(a: FlashcardsLaunchOrder, b: FlashcardsLaunchOrder): bo
   return (a.direction ?? 'ASC') === (b.direction ?? 'ASC')
 }
 
-const toggleStore = useToggleStore()
+const toggleStore = useGalleryToggleStore()
 const toaster = useSpaceToaster()
 const launchScheduleStore = useLaunchScheduleStore()
 const { launchScheduleOpen } = storeToRefs(toggleStore)

@@ -65,7 +65,8 @@ import FlashcardsLaunchModal from '@/features/gallery/waiting-room/launch-schedu
 import LaunchScheduleModal from '@/features/gallery/waiting-room/launch-schedule/LaunchScheduleModal.vue'
 import { type SelectionActionKey } from '@/features/gallery/GallerySelectionActions.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'
+import { useOverlayStore } from '@/shared/ui/overlays/overlay-store.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { moveFlashcardsToS1 } from '@/features/flashcards/flashcard-operations.ts'
 import { errorResponseData } from '@/api/api-error.ts'
@@ -74,7 +75,7 @@ import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import { type GallerySort, type GallerySortKey } from '@/features/gallery/sort/gallery-sort.ts'
@@ -98,7 +99,8 @@ const SELECTION_ACTIONS: SelectionActionKey[] = ['move-to-s1', 'review', 'remove
 
 const router = useRouter()
 const toaster = useSpaceToaster()
-const toggleStore = useToggleStore()
+const toggleStore = useGalleryToggleStore()
+const overlayStore = useOverlayStore()
 
 const { flashcardSet, flashcards, flashcardMap } = storeToRefs(useFlashcardStore())
 
@@ -188,7 +190,7 @@ async function exit() {
 const exitButton = ref<InstanceType<typeof AwesomeButton>>()
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || toggleStore.isAnyModalOpen()) return
+  if (event.key !== 'Escape' || overlayStore.isAnyOpen()) return
   event.stopPropagation()
   exitButton.value?.press()
 }

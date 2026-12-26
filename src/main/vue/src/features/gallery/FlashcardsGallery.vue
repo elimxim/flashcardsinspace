@@ -49,11 +49,11 @@ import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import GalleryFilterSidebar from '@/features/gallery/sidebar/GalleryFilterSidebar.vue'
 import FlashcardsViewer from '@/features/gallery/FlashcardsViewer.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useOverlayStore } from '@/shared/ui/overlays/overlay-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 import {
   type GalleryFilter,
   countGalleryFilter,
@@ -97,10 +97,10 @@ async function exit() {
 }
 
 const exitButton = ref<InstanceType<typeof AwesomeButton>>()
-const toggleStore = useToggleStore()
+const overlayStore = useOverlayStore()
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || toggleStore.isAnyModalOpen()) return
+  if (event.key !== 'Escape' || overlayStore.isAnyOpen()) return
   event.stopPropagation()
   exitButton.value?.press()
 }

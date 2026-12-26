@@ -127,7 +127,7 @@ import { userApiErrors } from '@/api/user-api-error.ts'
 import { VerificationIntentResponse } from '@/api/communication.ts'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import { routeNames } from '@/router'
+import { routeNames } from '@/router/route-names.ts'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 
 const props = withDefaults(

@@ -55,7 +55,7 @@ import FlashcardInput from '@/features/flashcards/card-editor/FlashcardInput.vue
 import Modal from '@/shared/ui/overlays/Modal.vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
@@ -73,7 +73,7 @@ import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 
-const toggleStore = useToggleStore()
+const toggleStore = useFlashcardToggleStore()
 const chronoStore = useChronoStore()
 const flashcardSetStore = useFlashcardSetStore()
 const flashcardStore = useFlashcardStore()

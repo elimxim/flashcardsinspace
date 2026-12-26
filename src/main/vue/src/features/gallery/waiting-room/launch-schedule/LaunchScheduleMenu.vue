@@ -33,7 +33,7 @@ import SidebarAwesomeButton from '@/features/gallery/sidebar/SidebarAwesomeButto
 import SidebarDisplay from '@/features/gallery/sidebar/SidebarDisplay.vue'
 import { UserTaskStatus } from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
 import { useLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-schedule-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import SidebarPartition from '@/features/gallery/sidebar/SidebarPartition.vue'
@@ -45,7 +45,7 @@ const DAY_MS = 24 * HOUR_MS
 
 const flashcardStore = useFlashcardStore()
 const launchScheduleStore = useLaunchScheduleStore()
-const toggleStore = useToggleStore()
+const toggleStore = useGalleryToggleStore()
 
 const { isEmpty } = storeToRefs(flashcardStore)
 const { task, state, loaded } = storeToRefs(launchScheduleStore)

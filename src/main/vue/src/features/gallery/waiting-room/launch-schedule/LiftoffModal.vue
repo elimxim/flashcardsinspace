@@ -25,12 +25,12 @@ import Modal from '@/shared/ui/overlays/Modal.vue'
 import LaunchingCards from '@/shared/ui/animations/LaunchingCards.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'
 import { loadStoresForFlashcardSetId } from '@/features/flashcards/flashcard-stores-loading.ts'
 import { storeToRefs } from 'pinia'
 import { ref, watch } from 'vue'
 
-const toggleStore = useToggleStore()
+const toggleStore = useGalleryToggleStore()
 const flashcardStore = useFlashcardStore()
 const { liftoffOpen } = storeToRefs(toggleStore)
 

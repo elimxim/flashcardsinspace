@@ -72,7 +72,7 @@ import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import CounterButton from '@/shared/ui/buttons/CounterButton.vue'
 import KineticRingSpinner from '@/shared/ui/loading/KineticRingSpinner.vue'
 import { computed, onUnmounted, ref } from 'vue'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { useEventStore } from '@/features/flashcards/file/event-store.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
@@ -89,7 +89,7 @@ import { sleep } from '@/shared/sleep.ts'
 
 type UploadState = 'parsing' | 'success' | 'error'
 
-const toggleStore = useToggleStore()
+const toggleStore = useFlashcardToggleStore()
 const eventStore = useEventStore()
 const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()

@@ -17,11 +17,11 @@
 
 <script setup lang="ts">
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
-import { useToggleStore } from '@/stores/toggle-store.ts'
+import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
 
-const toggleStore = useToggleStore()
+const toggleStore = useFlashcardToggleStore()
 const flashcardStore = useFlashcardStore()
 
 const { flashcardSet } = storeToRefs(flashcardStore)
