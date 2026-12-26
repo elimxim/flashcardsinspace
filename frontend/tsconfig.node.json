@@ -1,6 +1,7 @@
 {
   "extends": "@tsconfig/node24/tsconfig.json",
   "include": [
+    "eslint.config.ts",
     "vite.config.ts",
     "vitest.config.ts",
     "cypress.config.ts",
