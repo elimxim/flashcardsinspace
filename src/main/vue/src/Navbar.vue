@@ -111,7 +111,7 @@
 
 <script setup lang="ts">
 import SvgImage from '@/components/common/SvgImage.vue'
-import Starfield from '@/components/common/Starfield.vue'
+import Starfield from '@/shared/ui/cosmos/Starfield.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { storeToRefs } from 'pinia'

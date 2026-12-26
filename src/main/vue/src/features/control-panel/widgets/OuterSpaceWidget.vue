@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import Starfield from '@/components/common/Starfield.vue'
+import Starfield from '@/shared/ui/cosmos/Starfield.vue'
 import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
 import WidgetReviewBadge from '@/features/control-panel/widgets/WidgetReviewBadge.vue'
 import { computed } from 'vue'

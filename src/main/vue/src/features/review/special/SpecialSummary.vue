@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import CometBorder from '@/components/common/CometBorder.vue'
+import CometBorder from '@/shared/ui/cosmos/CometBorder.vue'
 import DoughnutChart, { type DoughnutPiece } from '@/shared/ui/gauges/DoughnutChart.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import Clock from '@/shared/ui/gauges/Clock.vue'

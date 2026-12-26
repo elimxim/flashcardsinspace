@@ -34,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import Starfield from '@/components/common/Starfield.vue'
+import Starfield from '@/shared/ui/cosmos/Starfield.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import { REVERSE_HOLD_TIME, useReverseMode } from '@/features/review/reverse-mode.ts'
 import { ReviewSessionType } from '@/features/review/review-session.ts'

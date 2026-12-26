@@ -46,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import AuroraWaves from '@/components/common/AuroraWaves.vue'
+import AuroraWaves from '@/shared/ui/cosmos/AuroraWaves.vue'
 import GlassCard from '@/components/common/GlassCard.vue'
 import { routeNames } from '@/router'
 import { useRouter } from 'vue-router'

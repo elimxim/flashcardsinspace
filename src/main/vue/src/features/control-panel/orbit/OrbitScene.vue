@@ -261,7 +261,7 @@
 </template>
 
 <script setup lang="ts">
-import Starfield from '@/components/common/Starfield.vue'
+import Starfield from '@/shared/ui/cosmos/Starfield.vue'
 import OrbitScenePlanet from '@/features/control-panel/orbit/OrbitScenePlanet.vue'
 import OrbitSceneStacy from '@/features/control-panel/orbit/OrbitSceneStacy.vue'
 import {

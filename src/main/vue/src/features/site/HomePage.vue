@@ -176,7 +176,7 @@
 </template>
 
 <script setup lang="ts">
-import Starfield from '@/components/common/Starfield.vue'
+import Starfield from '@/shared/ui/cosmos/Starfield.vue'
 import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
 import { useRouter } from 'vue-router'
 import { routeNames } from '@/router'

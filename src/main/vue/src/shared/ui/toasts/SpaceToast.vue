@@ -54,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import Starfield from '../../../components/common/Starfield.vue'
+import Starfield from '../cosmos/Starfield.vue'
 import Progressbar from '@/shared/ui/gauges/Progressbar.vue'
 import { onUnmounted } from 'vue'
 import { storeToRefs } from 'pinia'
