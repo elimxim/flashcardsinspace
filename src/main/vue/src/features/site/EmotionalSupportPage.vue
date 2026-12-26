@@ -73,7 +73,7 @@ import SwipeTape from '@/components/common/SwipeTape.vue'
 import { computed, nextTick, ref } from 'vue'
 import { shuffle } from '@/shared/random.ts'
 import { ComponentExposed } from 'vue-component-type-helpers'
-import { UXConfig } from '@/shared/ux/ux-config.ts'
+import { UXConfig } from '@/shared/ui/ux-config.ts'
 
 const mascotPhrases = [
   `I really like your shoes!`,

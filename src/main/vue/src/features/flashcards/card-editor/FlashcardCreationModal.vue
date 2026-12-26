@@ -58,7 +58,7 @@ import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import {
   findExactDuplicateFlashcard,
   flashcardSides,

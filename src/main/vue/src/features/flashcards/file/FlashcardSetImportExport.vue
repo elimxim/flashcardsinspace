@@ -84,7 +84,7 @@ import {
   downloadFlashcardsAsCsv,
   downloadFlashcardsAsXlsx,
 } from '@/features/flashcards/file/flashcard-file-logic.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { useEventStore } from '@/features/flashcards/file/event-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'

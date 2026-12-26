@@ -54,11 +54,11 @@
 </template>
 
 <script setup lang="ts">
-import Starfield from './Starfield.vue'
+import Starfield from '../../../components/common/Starfield.vue'
 import Progressbar from '@/components/common/Progressbar.vue'
 import { onUnmounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import { ToastType, useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { ToastType, useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 
 const toaster = useSpaceToaster()
 const { toast, show, paused } = storeToRefs(toaster)

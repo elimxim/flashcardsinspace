@@ -63,7 +63,7 @@ import GridPicker, { type GridPickerItem } from '@/components/common/GridPicker.
 import ScrollRoller from '@/components/common/ScrollRoller.vue'
 import SplitButton from '@/components/common/SplitButton.vue'
 import TossButton, { type TossButtonFace } from '@/components/common/TossButton.vue'
-import { UXConfig } from '@/shared/ux/ux-config.ts'
+import { UXConfig } from '@/shared/ui/ux-config.ts'
 import { computed, onMounted, ref } from 'vue'
 
 const time = defineModel<string>({ required: true })

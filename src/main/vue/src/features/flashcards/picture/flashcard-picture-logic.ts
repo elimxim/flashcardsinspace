@@ -2,7 +2,7 @@ import type { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { usePictureCache } from '@/features/flashcards/picture/picture-cache.ts'
 import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import {
   sendFlashcardPictureGetRequest,
   sendFlashcardPictureRemovalRequest,

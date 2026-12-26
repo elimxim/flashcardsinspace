@@ -64,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-import SpaceToast from '@/components/common/SpaceToast.vue'
+import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import SmartInput from '@/components/common/SmartInput.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import ErrorText from '@/components/common/ErrorText.vue'
@@ -75,7 +75,7 @@ import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { sendPasswordResetRequest } from '@/api/auth-client.ts'
 import router, { routeNames } from '@/router'
 import { userApiErrors } from '@/api/user-api-error.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 
 const toaster = useSpaceToaster()
 

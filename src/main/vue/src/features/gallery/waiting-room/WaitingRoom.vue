@@ -66,7 +66,7 @@ import LaunchScheduleModal from '@/features/gallery/waiting-room/launch-schedule
 import { type SelectionActionKey } from '@/features/gallery/GallerySelectionActions.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { moveFlashcardsToS1 } from '@/features/flashcards/flashcard-operations.ts'
 import { errorResponseData } from '@/api/api-error.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'

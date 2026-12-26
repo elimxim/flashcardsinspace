@@ -1,7 +1,7 @@
 import type { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
 import { useAudioCache } from '@/features/flashcards/audio/audio-cache.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import {
   sendFlashcardAudioGetRequest,
   sendFlashcardAudioRemovalRequest,

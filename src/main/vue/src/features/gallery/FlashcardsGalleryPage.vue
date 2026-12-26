@@ -7,7 +7,7 @@
 
 <script setup lang="ts">
 import FlashcardsGallery from '@/features/gallery/FlashcardsGallery.vue'
-import SpaceToast from '@/components/common/SpaceToast.vue'
+import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import { onMounted } from 'vue'
 import { useFlashcardSetLoading } from '@/features/gallery/flashcard-set-loading.ts'
 

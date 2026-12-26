@@ -43,7 +43,7 @@ import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import { routeNames } from '@/router'
 import { useRouter } from 'vue-router'
 import { REVERSE_HOLD_TIME, useReverseMode } from '@/features/review/reverse-mode.ts'
-import { useLongPress } from '@/shared/ux/long-press.ts'
+import { useLongPress } from '@/shared/ui/long-press.ts'
 import { countFlashcards } from '@/features/flashcards/flashcard-due.ts'
 
 const router = useRouter()

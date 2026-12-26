@@ -47,7 +47,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, computed, nextTick } from 'vue'
-import { UXConfig } from '@/shared/ux/ux-config.ts'
+import { UXConfig } from '@/shared/ui/ux-config.ts'
 
 const props = withDefaults(
   defineProps<{

@@ -104,7 +104,7 @@
 </template>
 
 <script setup lang="ts">
-import SpaceToast from '@/components/common/SpaceToast.vue'
+import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import CodeVerificationDevice from '@/features/auth/CodeVerificationDevice.vue'
 import ControlBar from '@/components/ControlBar.vue'
 import { computed, onMounted, ref } from 'vue'
@@ -122,7 +122,7 @@ import {
   VerificationType,
   whoAmI,
 } from '@/shared/auth/auth-logic.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { VerificationIntentResponse } from '@/api/communication.ts'
 import { storeToRefs } from 'pinia'

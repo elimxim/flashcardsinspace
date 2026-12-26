@@ -40,7 +40,7 @@
 
 <script setup lang="ts">
 import SmartInput from '@/components/common/SmartInput.vue'
-import SpaceToast from '@/components/common/SpaceToast.vue'
+import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
 import ErrorText from '@/components/common/ErrorText.vue'
 import { computed, ref } from 'vue'
@@ -49,7 +49,7 @@ import { email, required } from '@vuelidate/validators'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { sendVerificationRequestWithBody } from '@/api/auth-client.ts'
 import { VerificationResult, VerificationType } from '@/shared/auth/auth-logic.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { useRouter } from 'vue-router'
 import { routeNames } from '@/router'

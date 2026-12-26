@@ -80,7 +80,7 @@ import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.
 import { storeToRefs } from 'pinia'
 import { findDuplicates, newFlashcard } from '@/features/flashcards/flashcard-logic.ts'
 import { sendFlashcardBulkCreationRequest } from '@/api/api-client.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { parseFlashcardsFromFile } from '@/features/flashcards/file/flashcard-file-logic.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'

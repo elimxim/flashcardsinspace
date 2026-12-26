@@ -68,7 +68,7 @@ import FlashcardCreationModal from '@/features/flashcards/card-editor/FlashcardC
 import CalendarModal from '@/features/calendar/CalendarModal.vue'
 import QuizModal from '@/features/review/quiz/QuizModal.vue'
 import FlashcardSetUploadModal from '@/features/flashcards/file/FlashcardSetUploadModal.vue'
-import SpaceToast from '@/components/common/SpaceToast.vue'
+import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
@@ -78,7 +78,7 @@ import {
   loadStoresForCurrFlashcardSet,
   loadStoresForFlashcardSet,
 } from '@/features/flashcards/flashcard-stores-loading.ts'
-import { useDeferredLoading } from '@/shared/ux/deferred-loading.ts'
+import { useDeferredLoading } from '@/shared/ui/deferred-loading.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { removeReversedReviewsCookie } from '@/features/review/cookies.ts'

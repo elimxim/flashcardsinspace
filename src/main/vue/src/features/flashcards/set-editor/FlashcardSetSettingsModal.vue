@@ -103,7 +103,7 @@ import {
   sendFlashcardSetSuspendRequest,
   sendFlashcardSetUpdateRequest,
 } from '@/api/api-client.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { loadStoresForCurrFlashcardSet } from '@/features/flashcards/flashcard-stores-loading.ts'
 import { copyFlashcardSet, flashcardSetStatuses } from '@/features/flashcards/flashcard-logic.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'

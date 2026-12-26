@@ -1,5 +1,5 @@
 import { useLanguageStore } from '@/shared/language/language-store.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { sendLanguagesGetRequest } from '@/api/public-api-client.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'

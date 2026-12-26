@@ -77,7 +77,7 @@ import { useToggleStore } from '@/stores/toggle-store.ts'
 import { createFlashcardSet } from '@/features/flashcards/flashcard-logic.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { sendChronoSyncRequest, sendFlashcardSetCreationRequest } from '@/api/api-client.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 

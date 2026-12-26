@@ -8,7 +8,7 @@ import {
   FlashcardMediaPrefetcher,
   NO_MEDIA,
 } from '@/features/flashcards/flashcard-media-prefetch.ts'
-import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { errorResponseData } from '@/api/api-error.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
