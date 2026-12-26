@@ -21,25 +21,33 @@ import {
 import router from '@/router'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
-vi.mock('@/api/api-client.ts', () => ({
+vi.mock(import('@/api/api-client.ts'), () => ({
   sendFlashcardSessionBulkUpdateRequest: vi.fn(),
   sendReviewSessionCreateRequest: vi.fn(),
   sendReviewSessionGetRequest: vi.fn(),
   sendReviewSessionUpdateRequest: vi.fn(),
 }))
 
-vi.mock('@/router', () => ({
-  default: {
-    replace: vi.fn(),
-    currentRoute: { value: { query: {} } },
-  },
-}))
+vi.mock(
+  import('@/router'),
+  () =>
+    ({
+      default: {
+        replace: vi.fn(),
+        currentRoute: { value: { query: {} } },
+      },
+    }) as never,
+)
 
 const { bakeError } = vi.hoisted(() => ({ bakeError: vi.fn() }))
 
-vi.mock('@/shared/toasts/toast-store.ts', () => ({
-  useSpaceToaster: () => ({ bakeError: bakeError }),
-}))
+vi.mock(
+  import('@/shared/ui/toasts/toast-store.ts'),
+  () =>
+    ({
+      useSpaceToaster: () => ({ bakeError: bakeError }),
+    }) as never,
+)
 
 const SET_ID = 40
 const CHRONODAY_ID = 42

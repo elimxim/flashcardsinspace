@@ -11,12 +11,15 @@ import { loadLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-
 
 const { bakeError } = vi.hoisted(() => ({ bakeError: vi.fn() }))
 
-vi.mock('@/api/api-client.ts', () => ({
+vi.mock(import('@/api/api-client.ts'), () => ({
   sendUserTaskLimitsGetRequest: vi.fn(),
   sendUserTasksGetRequest: vi.fn(),
   sendUserTaskStateGetRequest: vi.fn(),
 }))
-vi.mock('@/shared/toasts/toast-store.ts', () => ({ useSpaceToaster: () => ({ bakeError }) }))
+vi.mock(
+  import('@/shared/ui/toasts/toast-store.ts'),
+  () => ({ useSpaceToaster: () => ({ bakeError }) }) as never,
+)
 
 const OLD_SET = 1
 const NEW_SET = 2

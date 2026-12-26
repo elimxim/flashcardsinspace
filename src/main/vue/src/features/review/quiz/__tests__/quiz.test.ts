@@ -3,7 +3,7 @@ import { QuizMetadata, ReviewSession } from '@/features/review/review-model.ts'
 import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { readQuizSession } from '@/features/review/quiz/quiz.ts'
 
-vi.mock('@/api/api-client.ts', () => ({
+vi.mock(import('@/api/api-client.ts'), () => ({
   sendLatestUncompletedQuizGetRequest: vi.fn(),
 }))
 

@@ -6,7 +6,7 @@ import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-
 import { sendFlashcardPictureThumbnailsRequest } from '@/api/api-client.ts'
 import { requestFlashcardPictureThumbnails } from '@/features/flashcards/picture/flashcard-picture-thumbnails-logic.ts'
 
-vi.mock('@/api/api-client.ts', () => ({
+vi.mock(import('@/api/api-client.ts'), () => ({
   sendFlashcardPictureThumbnailsRequest: vi.fn(),
 }))
 

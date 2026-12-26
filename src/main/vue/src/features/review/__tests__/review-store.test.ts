@@ -13,7 +13,7 @@ import { ref } from 'vue'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 import { MonoStageReviewQueue } from '@/features/review/review-queue.ts'
 
-vi.mock('@/api/api-client.ts', () => ({
+vi.mock(import('@/api/api-client.ts'), () => ({
   sendFlashcardAudioGetRequest: vi.fn(),
   sendFlashcardPictureGetRequest: vi.fn(),
 }))

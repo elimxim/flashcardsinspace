@@ -12,9 +12,12 @@ const { route } = vi.hoisted(() => ({
   route: { current: { name: '', meta: { requiresAuth: true } } },
 }))
 
-vi.mock('vue-router', () => ({ useRoute: () => route.current }))
-vi.mock('@/router', () => ({ routeNames: { controlPanel: 'controlPanel', review: 'review' } }))
-vi.mock('@/api/api-client.ts', () => ({ sendUserTaskLatestRunGetRequest: vi.fn() }))
+vi.mock(import('vue-router'), () => ({ useRoute: () => route.current }) as never)
+vi.mock(
+  import('@/router'),
+  () => ({ routeNames: { controlPanel: 'controlPanel', review: 'review' } }) as never,
+)
+vi.mock(import('@/api/api-client.ts'), () => ({ sendUserTaskLatestRunGetRequest: vi.fn() }))
 
 const CHECK_MS = 30_000
 const SET_ID = 1

@@ -13,7 +13,7 @@ import {
 } from '@/features/flashcards/flashcard-media-prefetch.ts'
 import { sendFlashcardAudioGetRequest, sendFlashcardPictureGetRequest } from '@/api/api-client.ts'
 
-vi.mock('@/api/api-client.ts', () => ({
+vi.mock(import('@/api/api-client.ts'), () => ({
   sendFlashcardAudioGetRequest: vi.fn(),
   sendFlashcardPictureGetRequest: vi.fn(),
 }))
