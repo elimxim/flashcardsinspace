@@ -1,8 +1,8 @@
 import { useLanguageStore } from '@/shared/language/language-store.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { sendLanguagesGetRequest } from '@/api/public-api-client.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
+import { sendLanguagesGetRequest } from '@/shared/language/language-api.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
 
 export async function loadLanguageStore(): Promise<boolean> {
   const languageStore = useLanguageStore()

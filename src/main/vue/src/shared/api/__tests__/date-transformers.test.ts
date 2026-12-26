@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import axios from 'axios'
-import { configureDateTransformers } from '@/api/date-transformers.ts'
+import { configureDateTransformers } from '@/shared/api/date-transformers.ts'
 
 async function receive(data: unknown): Promise<unknown> {
   const client = axios.create({

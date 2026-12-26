@@ -82,10 +82,10 @@ import { email, maxLength, required } from '@vuelidate/validators'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { routeNames } from '@/router/route-names.ts'
-import { sendLoginRequest } from '@/api/auth-client.ts'
+import { sendLoginRequest } from '@/features/auth/auth-api.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import { saveUserSignedUpToCookies } from '@/shared/auth/cookies.ts'
 
 const router = useRouter()

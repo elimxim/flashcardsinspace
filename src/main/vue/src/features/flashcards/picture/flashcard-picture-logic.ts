@@ -7,9 +7,9 @@ import {
   sendFlashcardPictureGetRequest,
   sendFlashcardPictureRemovalRequest,
   sendFlashcardPictureUploadRequest,
-} from '@/api/api-client.ts'
+} from '@/features/flashcards/picture/picture-api.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 export async function requestFlashcardPictureBlob(

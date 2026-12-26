@@ -7,13 +7,6 @@ export interface ReviewInfo {
   reviewDate: string // "yyyy-MM-dd"
 }
 
-export interface FlashcardReview {
-  flashcardId: number
-  reviewDate: string // "yyyy-MM-dd"
-  fromStage: string
-  toStage: string
-}
-
 export interface Flashcard {
   id: number
   frontSide: string | null

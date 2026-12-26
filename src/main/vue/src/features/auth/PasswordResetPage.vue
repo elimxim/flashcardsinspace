@@ -72,10 +72,10 @@ import { computed, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { helpers, maxLength, minLength, required } from '@vuelidate/validators'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { sendPasswordResetRequest } from '@/api/auth-client.ts'
+import { sendPasswordResetRequest } from '@/features/auth/auth-api.ts'
 import { useRouter } from 'vue-router'
 import { routeNames } from '@/router/route-names.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 
 const router = useRouter()

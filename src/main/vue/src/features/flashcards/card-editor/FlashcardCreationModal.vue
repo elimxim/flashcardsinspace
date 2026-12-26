@@ -68,10 +68,10 @@ import { specialStages, stageNameMap } from '@/features/flashcards/flashcard-sta
 import { uploadFlashcardAudioBlob } from '@/features/flashcards/audio/flashcard-audio-logic.ts'
 import { uploadFlashcardPictureBlob } from '@/features/flashcards/picture/flashcard-picture-logic.ts'
 import { storeToRefs } from 'pinia'
-import { sendFlashcardCreationRequest } from '@/api/api-client.ts'
+import { sendFlashcardCreationRequest } from '@/features/flashcards/flashcard-api.ts'
 import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
 
 const toggleStore = useFlashcardToggleStore()
 const chronoStore = useChronoStore()

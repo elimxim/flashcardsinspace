@@ -78,7 +78,7 @@ import ZoomOverlay from '@/shared/ui/overlays/ZoomOverlay.vue'
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { decodeAndResize, encodeToWebp } from '@/features/flashcards/picture/image-processing.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 const MAX_RAW_SIZE_BYTES = 30 * 1024 * 1024 // 30 MB

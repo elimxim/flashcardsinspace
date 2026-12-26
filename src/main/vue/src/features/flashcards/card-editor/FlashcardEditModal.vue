@@ -63,10 +63,10 @@ import {
   copyFlashcard,
 } from '@/features/flashcards/flashcard-logic.ts'
 import { storeToRefs } from 'pinia'
-import { sendFlashcardContentUpdateRequest } from '@/api/api-client.ts'
+import { sendFlashcardContentUpdateRequest } from '@/features/flashcards/flashcard-api.ts'
 import { removeFlashcard as removeFlashcardEverywhere } from '@/features/flashcards/flashcard-operations.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import {
   removeFlashcardAudioBlob,
   requestFlashcardAudioBlob,
@@ -77,7 +77,7 @@ import {
   requestFlashcardPictureBlob,
   uploadFlashcardPictureBlob,
 } from '@/features/flashcards/picture/flashcard-picture-logic.ts'
-import { errorResponseData } from '@/api/api-error.ts'
+import { errorResponseData } from '@/shared/api/api-error.ts'
 
 const flashcard = defineModel<Flashcard | undefined>('flashcard', { default: undefined })
 const removed = defineModel<boolean>('removed', { default: false })

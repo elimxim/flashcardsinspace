@@ -11,10 +11,13 @@ import {
   createMediaPrefetcher,
   FlashcardMediaPrefetcher,
 } from '@/features/flashcards/flashcard-media-prefetch.ts'
-import { sendFlashcardAudioGetRequest, sendFlashcardPictureGetRequest } from '@/api/api-client.ts'
+import { sendFlashcardAudioGetRequest } from '@/features/flashcards/audio/audio-api.ts'
+import { sendFlashcardPictureGetRequest } from '@/features/flashcards/picture/picture-api.ts'
 
-vi.mock(import('@/api/api-client.ts'), () => ({
+vi.mock(import('@/features/flashcards/audio/audio-api.ts'), () => ({
   sendFlashcardAudioGetRequest: vi.fn(),
+}))
+vi.mock(import('@/features/flashcards/picture/picture-api.ts'), () => ({
   sendFlashcardPictureGetRequest: vi.fn(),
 }))
 

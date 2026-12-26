@@ -1,17 +1,19 @@
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import {
   sendChronoBulkUpdateRequest,
   sendChronoSyncRequest,
-  sendFlashcardAudioMetadataGetRequest,
-  sendFlashcardPictureMetadataRequest,
+} from '@/features/flashcards/chrono/chrono-api.ts'
+import { sendFlashcardAudioMetadataGetRequest } from '@/features/flashcards/audio/audio-api.ts'
+import { sendFlashcardPictureMetadataRequest } from '@/features/flashcards/picture/picture-api.ts'
+import {
   sendFlashcardSetExtraRequest,
   sendFlashcardSetGetRequest,
   sendFlashcardSetsGetRequest,
-  sendFlashcardsGetRequest,
-} from '@/api/api-client.ts'
+} from '@/features/flashcards/flashcard-set-api.ts'
+import { sendFlashcardsGetRequest } from '@/features/flashcards/flashcard-api.ts'
 import { sortFlashcardSets } from '@/features/flashcards/flashcard-logic.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'

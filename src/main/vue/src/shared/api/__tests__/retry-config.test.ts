@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { AxiosError, AxiosHeaders } from 'axios'
-import { isRetryableRequestError } from '@/api/retry-config.ts'
+import { isRetryableRequestError } from '@/shared/api/retry-config.ts'
 
 function requestError(method: string, code: string | undefined, status?: number): AxiosError {
   const config = { method: method, headers: new AxiosHeaders() }

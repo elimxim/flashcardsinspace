@@ -76,10 +76,11 @@ import { useLanguageStore } from '@/shared/language/language-store.ts'
 import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { createFlashcardSet } from '@/features/flashcards/flashcard-logic.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
-import { sendChronoSyncRequest, sendFlashcardSetCreationRequest } from '@/api/api-client.ts'
+import { sendChronoSyncRequest } from '@/features/flashcards/chrono/chrono-api.ts'
+import { sendFlashcardSetCreationRequest } from '@/features/flashcards/flashcard-set-api.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
 
 import { selectedSetIdCookie } from '@/features/flashcards/cookies-ref.ts'
 

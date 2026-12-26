@@ -1,20 +1,13 @@
-import axios from 'axios'
-import { User } from '@/shared/auth/user.ts'
-import apiClient from '@/api/api-client.ts'
-import { configureDateTransformers } from './date-transformers.ts'
-import { configureRetry, DEFAULT_TIMEOUT_MS } from '@/api/retry-config.ts'
+import authClient from '@/shared/api/clients/auth-client.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { VerificationIntentResponse } from '@/api/communication.ts'
-import { VerificationType } from '@/shared/auth/auth-logic.ts'
+import type { VerificationType } from '@/shared/auth/auth-logic.ts'
+import type { User } from '@/shared/auth/user.ts'
 
-const authClient = axios.create({
-  baseURL: '/auth',
-  withCredentials: true,
-  timeout: DEFAULT_TIMEOUT_MS,
-})
-
-configureDateTransformers(authClient)
-configureRetry(authClient)
+export interface VerificationIntentResponse {
+  result: string
+  type: string | null
+  attempts: number | null
+}
 
 export async function sendSignupRequest(
   name: string,
@@ -46,18 +39,6 @@ export async function sendLoginRequest(email: string, password: string) {
 export async function sendLogoutRequest() {
   Log.log(LogTag.POST, '/logout')
   return await authClient.post('/logout')
-}
-
-export async function sendRefreshTokenRequest() {
-  Log.log(LogTag.POST, '/refresh')
-  return await authClient.post<User>('/refresh')
-}
-
-export async function sendUserGetRequest() {
-  Log.log(LogTag.GET, '/users/me')
-  return await apiClient.get<User>('/users/me', {
-    validateStatus: () => true,
-  })
 }
 
 export async function sendPasswordResetRequest(secret: string) {

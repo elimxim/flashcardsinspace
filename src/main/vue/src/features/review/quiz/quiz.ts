@@ -1,7 +1,7 @@
 import { QuizReviewSession, ReviewSession } from '@/features/review/review-model.ts'
 import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
-import { sendLatestUncompletedQuizGetRequest } from '@/api/api-client.ts'
+import { sendLatestUncompletedQuizGetRequest } from '@/features/review/review-api.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 export function readQuizSession(session: ReviewSession, flashcards: Flashcard[]) {

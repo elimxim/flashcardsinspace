@@ -52,8 +52,8 @@ import {
   specialStageSet,
 } from '@/features/flashcards/flashcard-stages.ts'
 import { moveFlashcardsBack, removeFlashcards } from '@/features/flashcards/flashcard-operations.ts'
-import { errorResponseData } from '@/api/api-error.ts'
-import { type UserApiError, userApiErrors } from '@/api/user-api-error.ts'
+import { errorResponseData } from '@/shared/api/api-error.ts'
+import { type UserApiError, userApiErrors } from '@/shared/api/user-api-error.ts'
 import { flashcardStageOn } from '@/features/flashcards/flashcard-due.ts'
 
 interface SelectionAction {

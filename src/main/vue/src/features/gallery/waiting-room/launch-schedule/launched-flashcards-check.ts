@@ -1,7 +1,7 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { routeNames } from '@/router/route-names.ts'
-import { sendUserTaskLatestRunGetRequest } from '@/api/api-client.ts'
+import { sendUserTaskLatestRunGetRequest } from '@/features/gallery/waiting-room/launch-schedule/user-task-api.ts'
 import { UserTaskRunStatus, UserTaskType } from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'

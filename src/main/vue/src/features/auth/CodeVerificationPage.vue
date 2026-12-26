@@ -109,10 +109,11 @@ import CodeVerificationDevice from '@/features/auth/CodeVerificationDevice.vue'
 import ControlBar from '@/shared/ui/layout/ControlBar.vue'
 import { computed, onMounted, ref } from 'vue'
 import {
-  sendVerificationRequest,
-  sendVerificationContextRequest,
   sendVerificationCodeRequest,
-} from '@/api/auth-client.ts'
+  sendVerificationContextRequest,
+  sendVerificationRequest,
+  VerificationIntentResponse,
+} from '@/features/auth/auth-api.ts'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import {
@@ -123,8 +124,7 @@ import {
   whoAmI,
 } from '@/shared/auth/auth-logic.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
-import { VerificationIntentResponse } from '@/api/communication.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { routeNames } from '@/router/route-names.ts'

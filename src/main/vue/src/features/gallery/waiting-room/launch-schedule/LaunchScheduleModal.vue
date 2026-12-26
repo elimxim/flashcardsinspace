@@ -204,15 +204,15 @@ import Toggle from '@/shared/ui/inputs/Toggle.vue'
 import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'
 import { useLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-schedule-store.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
-import { errorResponseData } from '@/api/api-error.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
+import { errorResponseData } from '@/shared/api/api-error.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import {
   sendUserTaskCreateRequest,
   sendUserTaskRemovalRequest,
   sendUserTaskStateGetRequest,
   sendUserTaskUpdateRequest,
-} from '@/api/api-client.ts'
+} from '@/features/gallery/waiting-room/launch-schedule/user-task-api.ts'
 import {
   type FlashcardsLaunchOrder,
   type FlashcardsLaunchTask,

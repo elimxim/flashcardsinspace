@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AxiosError, AxiosHeaders } from 'axios'
-import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
+import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
+import { FlashcardReview } from '@/features/review/review-model.ts'
 import {
   createProgressSync,
   ProgressSync,

@@ -1,5 +1,12 @@
 import { ReviewSessionType } from '@/features/review/review-session.ts'
 
+export interface FlashcardReview {
+  flashcardId: number
+  reviewDate: string // "yyyy-MM-dd"
+  fromStage: string
+  toStage: string
+}
+
 interface ReviewSessionFields {
   id: number
   flashcardIds: number[]

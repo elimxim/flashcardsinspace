@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
-import { ErrorResponseBody } from '@/api/communication.ts'
-import { UserApiError } from '@/api/user-api-error.ts'
+import { ErrorResponseBody } from '@/shared/api/api-error.ts'
+import { UserApiError } from '@/shared/api/user-api-error.ts'
 
 export enum ToastType {
   SUCCESS = 'success',

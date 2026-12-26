@@ -3,10 +3,10 @@ import { setActivePinia, createPinia } from 'pinia'
 import { AxiosHeaders, AxiosResponse } from 'axios'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
 import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'
-import { sendFlashcardPictureThumbnailsRequest } from '@/api/api-client.ts'
+import { sendFlashcardPictureThumbnailsRequest } from '@/features/flashcards/picture/picture-api.ts'
 import { requestFlashcardPictureThumbnails } from '@/features/flashcards/picture/flashcard-picture-thumbnails-logic.ts'
 
-vi.mock(import('@/api/api-client.ts'), () => ({
+vi.mock(import('@/features/flashcards/picture/picture-api.ts'), () => ({
   sendFlashcardPictureThumbnailsRequest: vi.fn(),
 }))
 

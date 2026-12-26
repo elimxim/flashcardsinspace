@@ -4,7 +4,7 @@ import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { requestFlashcardAudioBlob } from '@/features/flashcards/audio/flashcard-audio-logic.ts'
 import { requestFlashcardPictureBlob } from '@/features/flashcards/picture/flashcard-picture-logic.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
-import { isCanceledError } from '@/api/api-error.ts'
+import { isCanceledError } from '@/shared/api/api-error.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 /**

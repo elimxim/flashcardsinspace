@@ -135,11 +135,11 @@ import {
   fetchFlashcardMedia,
   NO_MEDIA,
 } from '@/features/flashcards/flashcard-media-prefetch.ts'
-import { errorResponseData } from '@/api/api-error.ts'
+import { errorResponseData } from '@/shared/api/api-error.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
 import { usePictureCache } from '@/features/flashcards/picture/picture-cache.ts'
 import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import { flashcardStageOn } from '@/features/flashcards/flashcard-due.ts'
 import { GallerySortSettings } from '@/features/gallery/sort/gallery-sort-settings.ts'
 

@@ -8,13 +8,16 @@ import { learningStages } from '@/features/flashcards/flashcard-stages.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
 import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
 import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
-import { sendFlashcardAudioGetRequest, sendFlashcardPictureGetRequest } from '@/api/api-client.ts'
+import { sendFlashcardAudioGetRequest } from '@/features/flashcards/audio/audio-api.ts'
+import { sendFlashcardPictureGetRequest } from '@/features/flashcards/picture/picture-api.ts'
 import { ref } from 'vue'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 import { MonoStageReviewQueue } from '@/features/review/review-queue.ts'
 
-vi.mock(import('@/api/api-client.ts'), () => ({
+vi.mock(import('@/features/flashcards/audio/audio-api.ts'), () => ({
   sendFlashcardAudioGetRequest: vi.fn(),
+}))
+vi.mock(import('@/features/flashcards/picture/picture-api.ts'), () => ({
   sendFlashcardPictureGetRequest: vi.fn(),
 }))
 

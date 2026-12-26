@@ -4,11 +4,8 @@ import {
   sendFlashcardLaunchRequest,
   sendFlashcardMoveBackRequest,
   sendFlashcardRemovalRequest,
-  sendFlashcardSessionUpdateRequest,
-} from '@/api/api-client.ts'
-import type { SessionAttachment } from '@/api/communication.ts'
+} from '@/features/flashcards/flashcard-api.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
-import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
@@ -47,27 +44,6 @@ function forgetFlashcards(setId: number, flashcardIds: number[]) {
       thumbnailStore.deleteThumbnail(flashcardId, side)
     }
   }
-}
-
-export async function moveFlashcardBack(
-  setId: number,
-  flashcardId: number,
-  chronodate: string,
-  session: SessionAttachment,
-): Promise<Flashcard> {
-  const response = await sendFlashcardSessionUpdateRequest(
-    setId,
-    {
-      flashcardId,
-      reviewDate: chronodate,
-      fromStage: specialStages.OUTER_SPACE.name,
-      toStage: specialStages.WAITING_ROOM.name,
-    },
-    session,
-  )
-
-  useFlashcardStore().changeFlashcard(response.data)
-  return response.data
 }
 
 export async function moveFlashcardsBack(

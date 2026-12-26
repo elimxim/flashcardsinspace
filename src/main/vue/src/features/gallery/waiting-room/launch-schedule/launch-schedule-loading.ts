@@ -4,11 +4,11 @@ import {
   sendUserTaskLimitsGetRequest,
   sendUserTasksGetRequest,
   sendUserTaskStateGetRequest,
-} from '@/api/api-client.ts'
+} from '@/features/gallery/waiting-room/launch-schedule/user-task-api.ts'
 import { UserTaskType } from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
-import { errorResponseData } from '@/api/api-error.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
+import { errorResponseData } from '@/shared/api/api-error.ts'
 
 export async function loadLaunchScheduleStore(setId: number): Promise<boolean> {
   const toaster = useSpaceToaster()

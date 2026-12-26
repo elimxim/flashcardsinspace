@@ -6,7 +6,7 @@ import { useLaunchedFlashcardsWatch } from '@/features/gallery/waiting-room/laun
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'
 import { useOpenOverlay } from '@/shared/ui/overlays/overlay-store.ts'
-import { sendUserTaskLatestRunGetRequest } from '@/api/api-client.ts'
+import { sendUserTaskLatestRunGetRequest } from '@/features/gallery/waiting-room/launch-schedule/user-task-api.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 const { route } = vi.hoisted(() => ({
@@ -18,7 +18,9 @@ vi.mock(
   import('@/router/route-names.ts'),
   () => ({ routeNames: { controlPanel: 'controlPanel', review: 'review' } }) as never,
 )
-vi.mock(import('@/api/api-client.ts'), () => ({ sendUserTaskLatestRunGetRequest: vi.fn() }))
+vi.mock(import('@/features/gallery/waiting-room/launch-schedule/user-task-api.ts'), () => ({
+  sendUserTaskLatestRunGetRequest: vi.fn(),
+}))
 
 const CHECK_MS = 30_000
 const SET_ID = 1

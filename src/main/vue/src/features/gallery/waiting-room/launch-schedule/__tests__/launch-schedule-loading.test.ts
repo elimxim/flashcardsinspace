@@ -6,12 +6,12 @@ import {
   sendUserTaskLimitsGetRequest,
   sendUserTasksGetRequest,
   sendUserTaskStateGetRequest,
-} from '@/api/api-client.ts'
+} from '@/features/gallery/waiting-room/launch-schedule/user-task-api.ts'
 import { loadLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-schedule-loading.ts'
 
 const { bakeError } = vi.hoisted(() => ({ bakeError: vi.fn() }))
 
-vi.mock(import('@/api/api-client.ts'), () => ({
+vi.mock(import('@/features/gallery/waiting-room/launch-schedule/user-task-api.ts'), () => ({
   sendUserTaskLimitsGetRequest: vi.fn(),
   sendUserTasksGetRequest: vi.fn(),
   sendUserTaskStateGetRequest: vi.fn(),

@@ -4,7 +4,8 @@ import {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from 'axios'
-import { sendRefreshTokenRequest } from '@/api/auth-client.ts'
+import authClient from '@/shared/api/clients/auth-client.ts'
+import type { User } from '@/shared/auth/user.ts'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { loadUserSignedUpFromCookies } from '@/shared/auth/cookies.ts'
@@ -54,6 +55,11 @@ function processQueuedRequests(axiosInstance: AxiosInstance) {
   })
 
   failedQueue = []
+}
+
+async function sendRefreshTokenRequest() {
+  Log.log(LogTag.POST, '/refresh')
+  return await authClient.post<User>('/refresh')
 }
 
 export async function attemptTokenRefresh(): Promise<boolean> {

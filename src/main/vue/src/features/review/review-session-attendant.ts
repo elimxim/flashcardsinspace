@@ -2,25 +2,28 @@ import {
   ReviewSessionCreateRequest,
   ReviewSessionMetadataRequest,
   ReviewSessionUpdateRequest,
-  SessionAttachment,
-} from '@/api/communication.ts'
-import {
   sendFlashcardSessionBulkUpdateRequest,
   sendReviewSessionCreateRequest,
   sendReviewSessionGetRequest,
   sendReviewSessionUpdateRequest,
-} from '@/api/api-client.ts'
+  SessionAttachment,
+} from '@/features/review/review-api.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
-import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
+import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { useRouter } from 'vue-router'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { ref, Ref } from 'vue'
 import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
-import { errorResponseData } from '@/api/api-error.ts'
+import { errorResponseData } from '@/shared/api/api-error.ts'
 import { useStopWatch } from '@/features/review/stop-watch.ts'
-import { QuizMetadata, ReviewSession, SelectedMetadata } from '@/features/review/review-model.ts'
+import {
+  FlashcardReview,
+  QuizMetadata,
+  ReviewSession,
+  SelectedMetadata,
+} from '@/features/review/review-model.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 export interface CreateOptions {

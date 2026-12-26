@@ -1,13 +1,18 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { AxiosHeaders, AxiosResponse } from 'axios'
 import { ref, Ref } from 'vue'
-import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
+import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
-import { PlainReviewSession, QuizMetadata, QuizReviewSession } from '@/features/review/review-model.ts'
+import {
+  FlashcardReview,
+  PlainReviewSession,
+  QuizMetadata,
+  QuizReviewSession,
+} from '@/features/review/review-model.ts'
 import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
 import { flashcardSetStatuses } from '@/features/flashcards/flashcard-logic.ts'
-import { userApiErrors } from '@/api/user-api-error.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import {
   createReviewSessionAttendant,
   ReviewSessionAttendant,
@@ -17,10 +22,10 @@ import {
   sendReviewSessionCreateRequest,
   sendReviewSessionGetRequest,
   sendReviewSessionUpdateRequest,
-} from '@/api/api-client.ts'
+} from '@/features/review/review-api.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
-vi.mock(import('@/api/api-client.ts'), () => ({
+vi.mock(import('@/features/review/review-api.ts'), () => ({
   sendFlashcardSessionBulkUpdateRequest: vi.fn(),
   sendReviewSessionCreateRequest: vi.fn(),
   sendReviewSessionGetRequest: vi.fn(),
