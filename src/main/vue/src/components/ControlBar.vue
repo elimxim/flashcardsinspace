@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
-import { useDeferredLoading } from '@/utils/deferred-loading.ts'
+import { useDeferredLoading } from '@/shared/ux/deferred-loading.ts'
 
 const props = withDefaults(
   defineProps<{

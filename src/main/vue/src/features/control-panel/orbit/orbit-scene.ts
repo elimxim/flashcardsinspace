@@ -1,4 +1,4 @@
-import { mulberry32 } from '@/utils/utils.ts'
+import { mulberry32 } from '@/shared/random.ts'
 
 /** All colors are hex: #rgb or #rrggbb */
 export interface OrbitScenePalette {

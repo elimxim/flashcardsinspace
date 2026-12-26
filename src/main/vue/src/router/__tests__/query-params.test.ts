@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseNumberList } from '@/utils/utils.ts'
+import { parseNumberList } from '@/router/query-params.ts'
 
 describe('parseNumberList', () => {
   it('should read comma-separated ids', () => {

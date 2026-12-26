@@ -1,7 +1,7 @@
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { defineStore } from 'pinia'
 import { flashcardSetStatuses } from '@/features/flashcards/flashcard-logic.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 
 export interface FlashcardSetState {

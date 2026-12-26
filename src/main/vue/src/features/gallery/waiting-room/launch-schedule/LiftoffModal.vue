@@ -9,7 +9,7 @@
   >
     <div class="modal-main-area">
       <p class="liftoff-text">
-        Your launch schedule moved <strong>{{ countText }}</strong> to Stage 1. Reload to see them.
+        Your launch schedule moved flashcards to Stage 1. Reload to see them.
       </p>
       <LaunchingCards class="liftoff-animation" playing />
     </div>
@@ -24,34 +24,31 @@
 import Modal from '@/components/common/Modal.vue'
 import LaunchingCards from '@/components/common/animations/LaunchingCards.vue'
 import ThemedButton from '@/components/common/ThemedButton.vue'
-import { useLaunchedFlashcardsStore } from '@/features/gallery/waiting-room/launch-schedule/launched-flashcards-store.ts'
+import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { loadStoresForFlashcardSetId } from '@/utils/store-loading.ts'
+import { loadStoresForFlashcardSetId } from '@/features/flashcards/flashcard-stores-loading.ts'
 import { storeToRefs } from 'pinia'
-import { computed, ref } from 'vue'
+import { ref, watch } from 'vue'
 
 const toggleStore = useToggleStore()
-const launchedStore = useLaunchedFlashcardsStore()
+const flashcardStore = useFlashcardStore()
 const { liftoffOpen } = storeToRefs(toggleStore)
 
-const countText = computed(() => {
-  const count = launchedStore.launchedCount
-  if (!count) return 'flashcards'
-  return count === 1 ? '1 flashcard' : `${count} flashcards`
+// kept for another try: a reload that fails halfway leaves the store without a set
+let setId: number | undefined
+
+watch(liftoffOpen, (open) => {
+  if (open) setId = flashcardStore.flashcardSet?.id
 })
 
 const notNowButton = ref<InstanceType<typeof ThemedButton>>()
 const reloadButton = ref<InstanceType<typeof ThemedButton>>()
 
-// asks again only for a later launch
 function dismiss() {
-  launchedStore.dismiss()
   liftoffOpen.value = false
 }
 
-// the reload starts the check again from the fresh data
 async function reload() {
-  const setId = launchedStore.setId
   if (setId !== undefined) {
     const success = await loadStoresForFlashcardSetId(setId, true)
     if (!success) return

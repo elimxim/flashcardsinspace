@@ -16,7 +16,7 @@ import { useAudioCache } from '@/features/flashcards/audio/audio-cache.ts'
 import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { usePictureCache } from '@/features/flashcards/picture/picture-cache.ts'
 import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'
-import { reloadInitializedFlashcardSet } from '@/utils/store-loading.ts'
+import { reloadInitializedFlashcardSet } from '@/features/flashcards/flashcard-stores-loading.ts'
 
 export async function removeFlashcard(setId: number, flashcardId: number): Promise<void> {
   await sendFlashcardRemovalRequest(setId, flashcardId)

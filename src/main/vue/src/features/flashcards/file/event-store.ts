@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 export type AppEvents = {
   'flashcard-file:selected': File

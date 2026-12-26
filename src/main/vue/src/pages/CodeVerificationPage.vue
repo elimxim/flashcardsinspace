@@ -114,7 +114,7 @@ import {
   sendVerificationCodeRequest,
 } from '@/api/auth-client.ts'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import {
   parseVerificationType,
   toVerificationCodeResult,
@@ -122,7 +122,7 @@ import {
   VerificationType,
   whoAmI,
 } from '@/shared/auth/auth-logic.ts'
-import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { VerificationIntentResponse } from '@/api/communication.ts'
 import { storeToRefs } from 'pinia'

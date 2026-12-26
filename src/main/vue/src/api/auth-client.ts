@@ -3,7 +3,7 @@ import { User } from '@/shared/auth/user.ts'
 import apiClient from '@/api/api-client.ts'
 import { configureDateTransformers } from './date-transformers.ts'
 import { configureRetry, DEFAULT_TIMEOUT_MS } from '@/api/retry-config.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { VerificationIntentResponse } from '@/api/communication.ts'
 import { VerificationType } from '@/shared/auth/auth-logic.ts'
 

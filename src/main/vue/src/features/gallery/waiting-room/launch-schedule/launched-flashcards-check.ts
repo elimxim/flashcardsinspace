@@ -1,12 +1,11 @@
-import { onMounted, onUnmounted, watch } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { routeNames } from '@/router'
 import { sendUserTaskLatestRunGetRequest } from '@/api/api-client.ts'
 import { UserTaskRunStatus, UserTaskType } from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
-import { useLaunchedFlashcardsStore } from '@/features/gallery/waiting-room/launch-schedule/launched-flashcards-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 const CHECK_MS = 30_000
 
@@ -17,12 +16,14 @@ const CHECK_MS = 30_000
  */
 export function useLaunchedFlashcardsWatch() {
   const route = useRoute()
-  const launchedStore = useLaunchedFlashcardsStore()
   const flashcardStore = useFlashcardStore()
   const toggleStore = useToggleStore()
 
   let timer: ReturnType<typeof setTimeout> | undefined
   let checking = false
+
+  const launched = ref(false)
+  let latestRunId: number | null | undefined
 
   async function check() {
     const setId = flashcardStore.flashcardSet?.id
@@ -38,7 +39,10 @@ export function useLaunchedFlashcardsWatch() {
         UserTaskRunStatus.SUCCEEDED,
       )
 
-      launchedStore.consume(setId, run?.id ?? null, run?.result?.flashcardIds.length ?? 0)
+      if (flashcardStore.flashcardSet?.id !== setId) return
+      const runId = run?.id ?? null
+      if (latestRunId !== undefined && latestRunId !== runId) launched.value = true
+      latestRunId = runId
     } catch (error) {
       Log.error(LogTag.STORE, `Failed to get the latest launch of FlashcardSet.id=${setId}`, error)
     } finally {
@@ -61,9 +65,18 @@ export function useLaunchedFlashcardsWatch() {
   }
 
   watch(
-    [() => launchedStore.launched, () => route.name, () => toggleStore.isAnyModalOpen()],
-    ([launched, routeName, anyModalOpen]) => {
-      if (launched && routeName !== routeNames.review && !anyModalOpen) {
+    () => flashcardStore.flashcardSet?.id,
+    () => {
+      launched.value = false
+      latestRunId = undefined
+    },
+  )
+
+  watch(
+    [launched, () => route.name, () => toggleStore.isAnyModalOpen()],
+    ([isLaunched, routeName, anyModalOpen]) => {
+      if (isLaunched && routeName !== routeNames.review && !anyModalOpen) {
+        launched.value = false
         toggleStore.liftoffOpen = true
       }
     },

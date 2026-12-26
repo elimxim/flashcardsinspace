@@ -1,5 +1,5 @@
 import { readonly, Ref, ref } from 'vue'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 export interface ProgressSyncOptions<T> {
   send: (batch: T[]) => Promise<void>

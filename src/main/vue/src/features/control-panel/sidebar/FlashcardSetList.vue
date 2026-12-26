@@ -21,9 +21,9 @@ import FlashcardSetCard from '@/features/control-panel/sidebar/FlashcardSetCard.
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
-import { loadFlashcardSetExtras } from '@/utils/store-loading.ts'
+import { loadFlashcardSetExtras } from '@/features/flashcards/flashcard-stores-loading.ts'
 import { onMounted } from 'vue'
-import { useDeferredLoading } from '@/utils/deferred-loading.ts'
+import { useDeferredLoading } from '@/shared/ux/deferred-loading.ts'
 
 import { selectedSetIdCookie } from '@/features/flashcards/cookies-ref.ts'
 

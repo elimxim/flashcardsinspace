@@ -9,8 +9,8 @@ import {
 
 } from '@/features/flashcards/picture/flashcard-picture-logic.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
-import { isCanceledError } from '@/core-logic/media-error.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { isCanceledError } from '@/api/api-error.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { type GalleryGridTileTracker } from '@/features/gallery/grid/gallery-grid-tile-tracker.ts'
 import { requestFlashcardPictureThumbnails } from '@/features/flashcards/picture/flashcard-picture-thumbnails-logic.ts'
 

@@ -33,7 +33,7 @@ import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { useLanguageStore } from '@/shared/language/language-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
-import { waitUntilStoreLoaded } from '@/utils/store-loading.ts'
+import { waitUntilStoreLoaded } from '@/shared/pinia/wait-until-store-loaded.ts'
 
 const authStore = useAuthStore()
 const languageStore = useLanguageStore()

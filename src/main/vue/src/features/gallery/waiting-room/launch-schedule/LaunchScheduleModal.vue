@@ -203,10 +203,10 @@ import ThemedButton from '@/components/common/ThemedButton.vue'
 import Toggle from '@/components/common/Toggle.vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { useLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-schedule-store.ts'
-import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
-import { errorResponseData } from '@/core-logic/media-error.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { errorResponseData } from '@/api/api-error.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import {
   sendUserTaskCreateRequest,
   sendUserTaskRemovalRequest,

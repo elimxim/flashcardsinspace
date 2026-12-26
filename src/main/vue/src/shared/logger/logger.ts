@@ -1,4 +1,4 @@
-import { loggingEnabledCookie } from '@/shared/log/logger-cookies.ts'
+import { loggingEnabledCookie } from '@/shared/logger/logger-cookies.ts'
 
 declare global {
   interface Window {

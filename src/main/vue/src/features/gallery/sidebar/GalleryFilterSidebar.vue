@@ -65,7 +65,7 @@ import DueFilter from '@/features/gallery/sidebar/DueFilter.vue'
 import SpecialStageFilter from '@/features/gallery/sidebar/SpecialStageFilter.vue'
 import LearningStagesFilter from '@/features/gallery/sidebar/LearningStagesFilter.vue'
 import MediaFilter from '@/features/gallery/sidebar/MediaFilter.vue'
-import { UXConfig } from '@/utils/ux-config.ts'
+import { UXConfig } from '@/shared/ux/ux-config.ts'
 import { computed, ref } from 'vue'
 import { specialStages } from '@/features/flashcards/flashcard-stages.ts'
 import {

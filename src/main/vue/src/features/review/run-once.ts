@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 /**
  * Ensures task runs exactly once.

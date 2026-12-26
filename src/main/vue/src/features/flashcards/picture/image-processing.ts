@@ -1,4 +1,4 @@
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 const DEFAULT_MAX_DIM = 1600
 const DEFAULT_QUALITY = 85

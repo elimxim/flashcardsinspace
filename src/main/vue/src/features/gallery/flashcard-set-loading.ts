@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { useDeferredLoading } from '@/utils/deferred-loading.ts'
-import { loadFlashcardSetStore, loadStoresForCurrFlashcardSet } from '@/utils/store-loading.ts'
+import { useDeferredLoading } from '@/shared/ux/deferred-loading.ts'
+import { loadFlashcardSetStore, loadStoresForCurrFlashcardSet } from '@/features/flashcards/flashcard-stores-loading.ts'
 
 export const useFlashcardSetLoading = defineStore('flashcard-set-loading', () => {
   const { loadingStarted, resolvedLoading, startLoading, stopLoading, resetLoading } =

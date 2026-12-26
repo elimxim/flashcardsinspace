@@ -103,11 +103,11 @@ import {
   sendFlashcardSetSuspendRequest,
   sendFlashcardSetUpdateRequest,
 } from '@/api/api-client.ts'
-import { useSpaceToaster } from '@/stores/toast-store.ts'
-import { loadStoresForCurrFlashcardSet } from '@/utils/store-loading.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { loadStoresForCurrFlashcardSet } from '@/features/flashcards/flashcard-stores-loading.ts'
 import { copyFlashcardSet, flashcardSetStatuses } from '@/features/flashcards/flashcard-logic.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 
 const emit = defineEmits<{ removed: [setId: number] }>()

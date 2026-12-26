@@ -2,13 +2,13 @@ import type { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { usePictureCache } from '@/features/flashcards/picture/picture-cache.ts'
 import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'
-import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
 import {
   sendFlashcardPictureGetRequest,
   sendFlashcardPictureRemovalRequest,
   sendFlashcardPictureUploadRequest,
 } from '@/api/api-client.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 

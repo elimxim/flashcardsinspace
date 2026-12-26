@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
 
 const MAX_PICTURE_STORAGE_BYTES = 80 * 1024 * 1024 // 80 MB

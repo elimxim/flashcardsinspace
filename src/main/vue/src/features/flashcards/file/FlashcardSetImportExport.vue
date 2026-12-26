@@ -84,11 +84,11 @@ import {
   downloadFlashcardsAsCsv,
   downloadFlashcardsAsXlsx,
 } from '@/features/flashcards/file/flashcard-file-logic.ts'
-import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { useEventStore } from '@/features/flashcards/file/event-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 type Panel = 'main' | 'io' | 'download'
 

@@ -8,8 +8,8 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { applyFaSolidIcons } from '@/fa-solid.ts'
 import { applyFaRegularIcons } from '@/fa-regular.ts'
 import { whoAmI } from '@/shared/auth/auth-logic.ts'
-import { PiniaResetPlugin } from '@/utils/pinia-reset-plugin.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { PiniaResetPlugin } from '@/shared/pinia/pinia-reset-plugin.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 declare global {
   interface Window {

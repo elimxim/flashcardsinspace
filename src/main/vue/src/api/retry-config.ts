@@ -1,6 +1,6 @@
 import { AxiosError, AxiosInstance } from 'axios'
 import axiosRetry, { exponentialDelay, isNetworkOrIdempotentRequestError } from 'axios-retry'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 export const DEFAULT_TIMEOUT_MS = 4_000
 export const LONG_TIMEOUT_MS = 30_000

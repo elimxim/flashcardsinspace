@@ -59,9 +59,9 @@
 <script setup lang="ts">
 import Tooltip from '@/components/common/Tooltip.vue'
 import { computed, ref, watch } from 'vue'
-import { useDeferredLoading } from '@/utils/deferred-loading.ts'
-import { UXConfig } from '@/utils/ux-config.ts'
-import { useLongPress } from '@/utils/long-press.ts'
+import { useDeferredLoading } from '@/shared/ux/deferred-loading.ts'
+import { UXConfig } from '@/shared/ux/ux-config.ts'
+import { useLongPress } from '@/shared/ux/long-press.ts'
 
 const props = withDefaults(
   defineProps<{

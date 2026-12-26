@@ -111,7 +111,7 @@ import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
 import { useFlashcardSetLoading } from '@/features/gallery/flashcard-set-loading.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onUnmounted, ref, watch } from 'vue'
@@ -135,7 +135,7 @@ import {
   fetchFlashcardMedia,
   NO_MEDIA,
 } from '@/features/flashcards/flashcard-media-prefetch.ts'
-import { errorResponseData } from '@/core-logic/media-error.ts'
+import { errorResponseData } from '@/api/api-error.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
 import { usePictureCache } from '@/features/flashcards/picture/picture-cache.ts'
 import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'

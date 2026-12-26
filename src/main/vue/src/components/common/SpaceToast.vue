@@ -58,7 +58,7 @@ import Starfield from './Starfield.vue'
 import Progressbar from '@/components/common/Progressbar.vue'
 import { onUnmounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import { ToastType, useSpaceToaster } from '@/stores/toast-store.ts'
+import { ToastType, useSpaceToaster } from '@/shared/toasts/toast-store.ts'
 
 const toaster = useSpaceToaster()
 const { toast, show, paused } = storeToRefs(toaster)

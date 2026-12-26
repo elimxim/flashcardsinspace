@@ -1,5 +1,5 @@
 import { sendUserGetRequest } from '@/api/auth-client.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { attemptTokenRefresh } from '@/api/token-refresh.ts'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { sendUserTimezoneUpdateRequest } from '@/api/api-client.ts'

@@ -18,7 +18,7 @@ import ReviewRoutingPage from '@/features/review/ReviewRoutingPage.vue'
 import CodeVerificationPage from '@/pages/CodeVerificationPage.vue'
 import EmailChangePage from '@/pages/auth/EmailChangePage.vue'
 import { toLearningStages } from '@/features/flashcards/flashcard-stages.ts'
-import { parseNumber, parseNumberList } from '@/utils/utils.ts'
+import { parseNumber, parseNumberList } from '@/router/query-params.ts'
 import { parseVerificationType } from '@/shared/auth/auth-logic.ts'
 import { loadUserSignedUpFromCookies } from '@/shared/auth/cookies.ts'
 

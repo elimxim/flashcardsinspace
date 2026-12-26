@@ -58,7 +58,7 @@ import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
-import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
 import {
   findExactDuplicateFlashcard,
   flashcardSides,
@@ -70,7 +70,7 @@ import { uploadFlashcardPictureBlob } from '@/features/flashcards/picture/flashc
 import { storeToRefs } from 'pinia'
 import { sendFlashcardCreationRequest } from '@/api/api-client.ts'
 import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 
 const toggleStore = useToggleStore()

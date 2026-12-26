@@ -43,7 +43,7 @@ import SelectedViewModal from '@/features/gallery/SelectedViewModal.vue'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
-import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
@@ -52,7 +52,7 @@ import {
   specialStageSet,
 } from '@/features/flashcards/flashcard-stages.ts'
 import { moveFlashcardsBack, removeFlashcards } from '@/features/flashcards/flashcard-operations.ts'
-import { errorResponseData } from '@/core-logic/media-error.ts'
+import { errorResponseData } from '@/api/api-error.ts'
 import { type UserApiError, userApiErrors } from '@/api/user-api-error.ts'
 import { flashcardStageOn } from '@/features/flashcards/flashcard-due.ts'
 

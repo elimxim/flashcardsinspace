@@ -7,8 +7,8 @@ import {
   stageOrderMap,
 } from '@/features/flashcards/flashcard-stages.ts'
 import type { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
-import { shuffle } from '@/utils/utils.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { shuffle } from '@/shared/random.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { chronodayStatusesToStartReview } from '@/features/flashcards/chrono/chrono-logic.ts'
 
 import { flashcardStageOn, isFlashcardDue } from '@/features/flashcards/flashcard-due.ts'

@@ -1,9 +1,6 @@
-import { toRef, watch } from 'vue'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
-import { useLanguageStore } from '@/shared/language/language-store.ts'
-import { useSpaceToaster } from '@/stores/toast-store.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
-import { sendLanguagesGetRequest } from '@/api/public-api-client.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import {
   sendChronoBulkUpdateRequest,
@@ -15,8 +12,6 @@ import {
   sendFlashcardSetsGetRequest,
   sendFlashcardsGetRequest,
 } from '@/api/api-client.ts'
-import { useLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-schedule-store.ts'
-import { useLaunchedFlashcardsStore } from '@/features/gallery/waiting-room/launch-schedule/launched-flashcards-store.ts'
 import { sortFlashcardSets } from '@/features/flashcards/flashcard-logic.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
@@ -25,7 +20,7 @@ import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
 import { chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
-import { createReviewQueue } from '@/features/review/review-queue.ts'
+import { isFlashcardDue } from '@/features/flashcards/flashcard-due.ts'
 import { selectedSetIdCookie } from '@/features/flashcards/cookies-ref.ts'
 
 export function getCurrFlashcardSet(): FlashcardSet | undefined {
@@ -41,61 +36,6 @@ export function getCurrFlashcardSet(): FlashcardSet | undefined {
     selectedSetIdCookie.value = firstSet.id
     return firstSet
   }
-}
-
-/**
- * Waits for a specific property on a Pinia store to become truthy.
- * @param store The Pinia store instance
- * @param property The boolean property to watch (defaults to 'loaded')
- * @param timeout The timeout in milliseconds (defaults to 10000)
- */
-export function waitUntilStoreLoaded<T extends object>(
-  store: T,
-  property: keyof T = 'loaded' as keyof T,
-  timeout: number = 10000,
-): Promise<void> {
-  const propRef = toRef(store, property)
-  if (propRef.value) return Promise.resolve()
-
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      unwatch()
-      reject(new Error(`Store property ${String(property)} timed out after ${timeout}ms`))
-    }, timeout)
-
-    const unwatch = watch(
-      propRef,
-      (value) => {
-        if (value) {
-          if (timer) clearTimeout(timer)
-          unwatch()
-          resolve()
-        }
-      },
-      { immediate: true },
-    )
-  })
-}
-
-export async function loadLanguageStore(): Promise<boolean> {
-  const languageStore = useLanguageStore()
-  const toaster = useSpaceToaster()
-
-  if (languageStore.loaded) {
-    Log.log(LogTag.STORE, 'language store is already loaded')
-    return true
-  }
-
-  return await sendLanguagesGetRequest()
-    .then((response) => {
-      languageStore.loadState(response.data)
-      return true
-    })
-    .catch((error) => {
-      Log.error(LogTag.STORE, 'Failed to load language store', error)
-      toaster.bakeError(userApiErrors.DATA_LOADING, error.response?.data)
-      return false
-    })
 }
 
 export async function loadFlashcardSetStore(): Promise<boolean> {
@@ -144,8 +84,6 @@ export async function loadStoresForFlashcardSet(
   const chronoStore = useChronoStore()
   const audioStore = useAudioStore()
   const pictureStore = usePictureStore()
-  const launchedFlashcardsStore = useLaunchedFlashcardsStore()
-  const launchScheduleStore = useLaunchScheduleStore()
 
   const currSetId = flashcardStore.flashcardSet?.id
   if (flashcardStore.loaded && flashcardSet.id === currSetId && !forced) {
@@ -157,10 +95,6 @@ export async function loadStoresForFlashcardSet(
   chronoStore.$reset()
   audioStore.$reset()
   pictureStore.$reset()
-  launchedFlashcardsStore.$reset()
-  launchScheduleStore.$reset()
-
-  launchedFlashcardsStore.loadState(flashcardSet.id)
 
   return await sendFlashcardsGetRequest(flashcardSet.id)
     .then(async (flashcards) => {
@@ -193,8 +127,6 @@ export async function loadStoresForFlashcardSet(
 
 export async function loadStoresForCurrFlashcardSet(forced: boolean = false): Promise<boolean> {
   const flashcardStore = useFlashcardStore()
-  const launchedFlashcardsStore = useLaunchedFlashcardsStore()
-  const launchScheduleStore = useLaunchScheduleStore()
 
   const currFlashcardSet = getCurrFlashcardSet()
   Log.log(LogTag.STORE, `Current FlashcardSet.id=${currFlashcardSet?.id}`)
@@ -202,8 +134,6 @@ export async function loadStoresForCurrFlashcardSet(forced: boolean = false): Pr
     return await loadStoresForFlashcardSet(currFlashcardSet, forced)
   } else {
     flashcardStore.$reset()
-    launchedFlashcardsStore.$reset()
-    launchScheduleStore.$reset()
     return true
   }
 }
@@ -258,9 +188,9 @@ export async function markCurrDayAsCompleted(
   const flashcardStore = useFlashcardStore()
   const chronoStore = useChronoStore()
 
-  const flashcardsToReview = createReviewQueue(flashcardStore.flashcards, currDay).remaining()
+  const anyDue = flashcardStore.flashcards.some((f) => isFlashcardDue(f, currDay))
 
-  if (currDay.status === chronodayStatuses.NOT_STARTED && flashcardsToReview === 0) {
+  if (currDay.status === chronodayStatuses.NOT_STARTED && !anyDue) {
     try {
       const response = await sendChronoBulkUpdateRequest(
         flashcardSetId,

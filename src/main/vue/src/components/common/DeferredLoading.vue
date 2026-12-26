@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import { useDeferredLoading } from '@/utils/deferred-loading.ts'
+import { useDeferredLoading } from '@/shared/ux/deferred-loading.ts'
 import { onMounted } from 'vue'
 
 const props = withDefaults(

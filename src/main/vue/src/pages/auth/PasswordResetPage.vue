@@ -71,11 +71,11 @@ import ErrorText from '@/components/common/ErrorText.vue'
 import { computed, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { helpers, maxLength, minLength, required } from '@vuelidate/validators'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { sendPasswordResetRequest } from '@/api/auth-client.ts'
 import router, { routeNames } from '@/router'
 import { userApiErrors } from '@/api/user-api-error.ts'
-import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
 
 const toaster = useSpaceToaster()
 

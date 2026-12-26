@@ -1,5 +1,5 @@
 import Cookies from 'js-cookie'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 function saveCookie(name: string, value: string, expires: number) {
   Log.log(LogTag.COOKIES, `${value} => ${name}`)

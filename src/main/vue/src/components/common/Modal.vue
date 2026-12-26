@@ -31,8 +31,8 @@ import SmartButton from '@/components/common/SmartButton.vue'
 import ModalSheet from '@/components/common/ModalSheet.vue'
 import ModalWindow, { type ModalSize } from '@/components/common/ModalWindow.vue'
 import { computed, onUnmounted, onMounted, ref, watch } from 'vue'
-import { UXConfig } from '@/utils/ux-config.ts'
-import { isTextField } from '@/utils/text-field.ts'
+import { UXConfig } from '@/shared/ux/ux-config.ts'
+import { isTextField } from '@/components/common/text-field.ts'
 
 const props = withDefaults(
   defineProps<{

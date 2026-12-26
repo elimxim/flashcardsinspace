@@ -4,8 +4,8 @@ import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { requestFlashcardAudioBlob } from '@/features/flashcards/audio/flashcard-audio-logic.ts'
 import { requestFlashcardPictureBlob } from '@/features/flashcards/picture/flashcard-picture-logic.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
-import { isCanceledError } from '@/core-logic/media-error.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { isCanceledError } from '@/api/api-error.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 /**
  * How many upcoming flashcards are kept warm while the user reads the current one.

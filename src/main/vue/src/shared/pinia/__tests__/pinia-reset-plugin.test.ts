@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createPinia, defineStore, setActivePinia } from 'pinia'
 import { createApp, ref } from 'vue'
-import { PiniaResetPlugin, resetAllPiniaStores } from '@/utils/pinia-reset-plugin.ts'
+import { PiniaResetPlugin, resetAllPiniaStores } from '@/shared/pinia/pinia-reset-plugin.ts'
 
 // a setup store that never returns its own $reset, so it keeps Pinia's throwing stub
 const useStubbedStore = defineStore('stubbed', () => {

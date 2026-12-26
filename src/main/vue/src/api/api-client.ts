@@ -47,7 +47,7 @@ import {
   type UserTaskState,
   type UserTaskType,
 } from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { FlashcardSet, FlashcardSetExtra } from '@/features/flashcards/flashcard-set-model.ts'
 
 const apiClient = axios.create({

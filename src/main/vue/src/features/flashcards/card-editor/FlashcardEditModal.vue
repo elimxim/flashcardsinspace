@@ -53,7 +53,7 @@ import SpaceToast from '@/components/common/SpaceToast.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'
-import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
 import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
 import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
@@ -65,7 +65,7 @@ import {
 import { storeToRefs } from 'pinia'
 import { sendFlashcardContentUpdateRequest } from '@/api/api-client.ts'
 import { removeFlashcard as removeFlashcardEverywhere } from '@/features/flashcards/flashcard-operations.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import {
   removeFlashcardAudioBlob,
@@ -77,7 +77,7 @@ import {
   requestFlashcardPictureBlob,
   uploadFlashcardPictureBlob,
 } from '@/features/flashcards/picture/flashcard-picture-logic.ts'
-import { errorResponseData } from '@/core-logic/media-error.ts'
+import { errorResponseData } from '@/api/api-error.ts'
 
 const flashcard = defineModel<Flashcard | undefined>('flashcard', { default: undefined })
 const removed = defineModel<boolean>('removed', { default: false })

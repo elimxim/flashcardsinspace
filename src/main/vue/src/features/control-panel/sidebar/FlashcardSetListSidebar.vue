@@ -28,7 +28,7 @@ import { useToggleStore } from '@/stores/toggle-store.ts'
 import { useLanguageStore } from '@/shared/language/language-store.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { computed, ref } from 'vue'
-import { waitUntilStoreLoaded } from '@/utils/store-loading.ts'
+import { waitUntilStoreLoaded } from '@/shared/pinia/wait-until-store-loaded.ts'
 import { controlPanelSidebarExpandedCookie } from '@/features/control-panel/cookies-ref.ts'
 
 defineProps<{

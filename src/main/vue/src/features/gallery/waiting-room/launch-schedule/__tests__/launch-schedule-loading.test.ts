@@ -1,30 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { loadStoresForFlashcardSet } from '@/utils/store-loading.ts'
 import { useLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-schedule-store.ts'
 import { UserTaskType } from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
 import {
-  sendFlashcardsGetRequest,
   sendUserTaskLimitsGetRequest,
   sendUserTasksGetRequest,
   sendUserTaskStateGetRequest,
 } from '@/api/api-client.ts'
-import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'
 import { loadLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-schedule-loading.ts'
 
 const { bakeError } = vi.hoisted(() => ({ bakeError: vi.fn() }))
 
 vi.mock('@/api/api-client.ts', () => ({
-  sendFlashcardsGetRequest: vi.fn(),
   sendUserTaskLimitsGetRequest: vi.fn(),
   sendUserTasksGetRequest: vi.fn(),
   sendUserTaskStateGetRequest: vi.fn(),
 }))
-vi.mock('@/api/public-api-client.ts', () => ({ sendLanguagesGetRequest: vi.fn() }))
-vi.mock('@/stores/toast-store.ts', () => ({ useSpaceToaster: () => ({ bakeError }) }))
-vi.mock('@/features/flashcards/cookies-ref.ts', () => ({
-  selectedSetIdCookie: { value: undefined },
-}))
+vi.mock('@/shared/toasts/toast-store.ts', () => ({ useSpaceToaster: () => ({ bakeError }) }))
 
 const OLD_SET = 1
 const NEW_SET = 2
@@ -46,7 +38,6 @@ describe('loading the launch schedule', () => {
     vi.mocked(sendUserTaskStateGetRequest).mockResolvedValue({
       data: { failedAttempts: 0 },
     } as never)
-    vi.mocked(sendFlashcardsGetRequest).mockRejectedValue(new Error('not needed here'))
   })
 
   it('should load the schedule of the set', async () => {
@@ -59,11 +50,11 @@ describe('loading the launch schedule', () => {
     expect(store.task?.id).toBe(10)
   })
 
-  it('should drop the schedule once another set is loaded', async () => {
+  it('should drop the schedule once another set starts loading', async () => {
     const store = useLaunchScheduleStore()
     await loadLaunchScheduleStore(OLD_SET)
 
-    const loading = loadStoresForFlashcardSet({ id: NEW_SET } as FlashcardSet)
+    const loading = loadLaunchScheduleStore(NEW_SET)
 
     expect(store.loaded).toBe(false)
     expect(store.task).toBeUndefined()
@@ -73,7 +64,6 @@ describe('loading the launch schedule', () => {
   it('should not show the previous schedule when the new one fails to load', async () => {
     const store = useLaunchScheduleStore()
     await loadLaunchScheduleStore(OLD_SET)
-    await loadStoresForFlashcardSet({ id: NEW_SET } as FlashcardSet)
     vi.mocked(sendUserTasksGetRequest).mockRejectedValue(new Error('offline'))
 
     expect(await loadLaunchScheduleStore(NEW_SET)).toBe(false)

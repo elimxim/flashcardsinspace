@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { FlashcardPictureMetadata } from '@/features/flashcards/flashcard-model.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
 
 export interface PictureState {

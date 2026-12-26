@@ -13,7 +13,7 @@ import MainPanel from '@/features/control-panel/MainPanel.vue'
 import LearningStagesWidget from '@/features/control-panel/widgets/LearningStagesWidget.vue'
 import OuterSpaceWidget from '@/features/control-panel/widgets/OuterSpaceWidget.vue'
 import { nextTick, onMounted, ref } from 'vue'
-import { UXConfig } from '@/utils/ux-config.ts'
+import { UXConfig } from '@/shared/ux/ux-config.ts'
 
 defineProps<{
   showInfoBar: boolean

@@ -1,4 +1,4 @@
-import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
 import { useLaunchScheduleStore } from '@/features/gallery/waiting-room/launch-schedule/launch-schedule-store.ts'
 import {
   sendUserTaskLimitsGetRequest,
@@ -6,13 +6,16 @@ import {
   sendUserTaskStateGetRequest,
 } from '@/api/api-client.ts'
 import { UserTaskType } from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
-import { errorResponseData } from '@/core-logic/media-error.ts'
+import { errorResponseData } from '@/api/api-error.ts'
 
 export async function loadLaunchScheduleStore(setId: number): Promise<boolean> {
   const toaster = useSpaceToaster()
   const launchScheduleStore = useLaunchScheduleStore()
+
+  // the schedule of another set must not show while this one loads
+  if (launchScheduleStore.setId !== setId) launchScheduleStore.$reset()
 
   launchScheduleStore.startLoading(setId)
   // the set can be switched while the requests are on their way

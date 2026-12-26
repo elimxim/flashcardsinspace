@@ -99,7 +99,7 @@ import TotemScroll from '@/components/common/TotemScroll.vue'
 import ZoomOverlay from '@/components/common/ZoomOverlay.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { specialStages, stageNameMap } from '@/features/flashcards/flashcard-stages.ts'
-import { UXConfig } from '@/utils/ux-config.ts'
+import { UXConfig } from '@/shared/ux/ux-config.ts'
 
 const autoPlayVoice = defineModel<boolean>('autoPlayVoice', { default: false })
 const autoRepeatVoice = defineModel<boolean>('autoRepeatVoice', { default: false })

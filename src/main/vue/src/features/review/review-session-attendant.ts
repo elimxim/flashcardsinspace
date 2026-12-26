@@ -10,15 +10,15 @@ import {
   sendReviewSessionGetRequest,
   sendReviewSessionUpdateRequest,
 } from '@/api/api-client.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/api/user-api-error.ts'
 import { Flashcard, FlashcardReview } from '@/features/flashcards/flashcard-model.ts'
 import router from '@/router'
-import { useSpaceToaster } from '@/stores/toast-store.ts'
+import { useSpaceToaster } from '@/shared/toasts/toast-store.ts'
 import { ref, Ref } from 'vue'
 import { ReviewSessionType } from '@/features/review/review-session.ts'
 import { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
-import { errorResponseData } from '@/core-logic/media-error.ts'
+import { errorResponseData } from '@/api/api-error.ts'
 import { useStopWatch } from '@/features/review/stop-watch.ts'
 import { QuizMetadata, ReviewSession, SelectedMetadata } from '@/features/review/review-model.ts'
 import { FlashcardSet } from '@/features/flashcards/flashcard-set-model.ts'

@@ -1,5 +1,5 @@
 import type { Chronoday, DayStreak } from '@/features/flashcards/chrono/chrono.ts'
-import { asIsoDateStr, dateMinusDays, parseIsoDate } from '@/utils/utils.ts'
+import { asIsoDateStr, dateMinusDays, parseIsoDate } from '@/shared/dates.ts'
 import { toSortedOrderNumbers } from '@/features/flashcards/flashcard-stages.ts'
 import { CalendarDay, chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isTextField } from '@/utils/text-field.ts'
+import { isTextField } from '@/components/common/text-field.ts'
 
 function element(properties: Partial<HTMLInputElement>): EventTarget {
   return properties as EventTarget

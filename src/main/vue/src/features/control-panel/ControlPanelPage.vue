@@ -77,9 +77,9 @@ import {
   loadFlashcardSetStore,
   loadStoresForCurrFlashcardSet,
   loadStoresForFlashcardSet,
-} from '@/utils/store-loading.ts'
-import { useDeferredLoading } from '@/utils/deferred-loading.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+} from '@/features/flashcards/flashcard-stores-loading.ts'
+import { useDeferredLoading } from '@/shared/ux/deferred-loading.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { removeReversedReviewsCookie } from '@/features/review/cookies.ts'
 import { controlPanelSidebarExpandedCookie } from '@/features/control-panel/cookies-ref.ts'

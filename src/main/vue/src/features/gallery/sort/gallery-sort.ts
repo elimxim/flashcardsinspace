@@ -1,6 +1,6 @@
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { type Stage } from '@/features/flashcards/flashcard-stages.ts'
-import { toUtcDay } from '@/utils/utils.ts'
+import { toUtcDay } from '@/shared/dates.ts'
 
 export type GallerySortKey =
   'alphabetical' | 'timesReviewed' | 'timesAttempted' | 'created' | 'lastReviewed'

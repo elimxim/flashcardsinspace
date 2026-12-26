@@ -61,7 +61,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { type CalendarDay, chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
-import { dateNextMonth, datePrevMonth, parseIsoDate } from '@/utils/utils.ts'
+import { dateNextMonth, datePrevMonth, parseIsoDate } from '@/shared/dates.ts'
 import { ComponentExposed } from 'vue-component-type-helpers'
 import { calcCalendarPage } from '@/features/calendar/calendar-page.ts'
 

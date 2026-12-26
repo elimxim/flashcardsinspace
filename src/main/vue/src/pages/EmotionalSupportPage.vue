@@ -71,9 +71,9 @@
 import SvgImage from '@/components/common/SvgImage.vue'
 import SwipeTape from '@/components/common/SwipeTape.vue'
 import { computed, nextTick, ref } from 'vue'
-import { shuffle } from '@/utils/utils.ts'
+import { shuffle } from '@/shared/random.ts'
 import { ComponentExposed } from 'vue-component-type-helpers'
-import { UXConfig } from '@/utils/ux-config.ts'
+import { UXConfig } from '@/shared/ux/ux-config.ts'
 
 const mascotPhrases = [
   `I really like your shoes!`,

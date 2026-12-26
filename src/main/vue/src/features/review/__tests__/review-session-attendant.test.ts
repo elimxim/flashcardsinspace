@@ -37,7 +37,7 @@ vi.mock('@/router', () => ({
 
 const { bakeError } = vi.hoisted(() => ({ bakeError: vi.fn() }))
 
-vi.mock('@/stores/toast-store.ts', () => ({
+vi.mock('@/shared/toasts/toast-store.ts', () => ({
   useSpaceToaster: () => ({ bakeError: bakeError }),
 }))
 

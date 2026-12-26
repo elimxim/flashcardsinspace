@@ -1,6 +1,6 @@
 import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'
 import { sendFlashcardPictureThumbnailsRequest } from '@/api/api-client.ts'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 export async function requestFlashcardPictureThumbnails(
   flashcardSetId: number,

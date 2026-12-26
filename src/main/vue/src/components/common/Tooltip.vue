@@ -14,7 +14,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { UXConfig } from '@/utils/ux-config.ts'
+import { UXConfig } from '@/shared/ux/ux-config.ts'
 
 const props = withDefaults(
   defineProps<{

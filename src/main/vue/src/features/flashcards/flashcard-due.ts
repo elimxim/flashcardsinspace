@@ -7,7 +7,7 @@ import {
   Stage,
 } from '@/features/flashcards/flashcard-stages.ts'
 import { chronodayStatusesToStartReview } from '@/features/flashcards/chrono/chrono-logic.ts'
-import { toUtcDay } from '@/utils/utils.ts'
+import { toUtcDay } from '@/shared/dates.ts'
 
 /**
  * Days a flashcard rests in its stage before a Lightspeed day reviews it: about ¾ of the time

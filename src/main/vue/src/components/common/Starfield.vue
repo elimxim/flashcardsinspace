@@ -7,7 +7,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { mulberry32 } from '@/utils/utils.ts'
+import { mulberry32 } from '@/shared/random.ts'
 
 const props = withDefaults(
   defineProps<{

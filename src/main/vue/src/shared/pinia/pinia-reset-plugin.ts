@@ -1,5 +1,5 @@
 import { type Store } from 'pinia'
-import { Log, LogTag } from '@/shared/log/logger.ts'
+import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 /** Stores holding static reference data, which must survive a reset. */
 const KEPT_STORE_IDS = new Set<string>(['language'])

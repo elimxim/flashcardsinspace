@@ -12,7 +12,7 @@ import Navbar from '@/components/Navbar.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
 import LiftoffModal from '@/features/gallery/waiting-room/launch-schedule/LiftoffModal.vue'
 import { onMounted } from 'vue'
-import { loadLanguageStore } from '@/utils/store-loading.ts'
+import { loadLanguageStore } from '@/shared/language/language-store-loading.ts'
 import { useLaunchedFlashcardsWatch } from '@/features/gallery/waiting-room/launch-schedule/launched-flashcards-check.ts'
 
 useLaunchedFlashcardsWatch()
