@@ -26,10 +26,7 @@ class FlashcardSetService(
     private val flashcardPictureThumbnailRepository: FlashcardPictureThumbnailRepository,
     private val languageService: LanguageService,
     private val requestValidator: RequestValidator,
-    private val reviewSessionRepository: ReviewSessionRepository,
-    private val userTaskRepository: UserTaskRepository,
-    private val userTaskRunRepository: UserTaskRunRepository,
-    private val userTaskStateRepository: UserTaskStateRepository,
+    private val flashcardSetCleanups: List<FlashcardSetCleanup>,
 ) {
     @Transactional(readOnly = true)
     fun getAll(user: User): List<FlashcardSetDto> {
@@ -140,17 +137,16 @@ class FlashcardSetService(
         val flashcardCount = flashcardRepository.countByFlashcardSet(flashcardSet)
         if (flashcardCount >= SOFT_DELETE_THRESHOLD) {
             flashcardSet.status = FlashcardSetStatus.DELETED
-            userTaskRepository.archiveByFlashcardSet(flashcardSet, ZonedDateTime.now())
+            // a repeated request keeps the first time
+            flashcardSet.archivedAt = flashcardSet.archivedAt ?: ZonedDateTime.now()
+            flashcardSetCleanups.forEach { it.onArchive(flashcardSet) }
             flashcardSetRepository.save(flashcardSet)
         } else {
             flashcardSet.dayStreak = null
             flashcardAudioRepository.deleteByFlashcardSetId(id)
             flashcardPictureThumbnailRepository.deleteByFlashcardSetId(id)
             flashcardPictureRepository.deleteByFlashcardSetId(id)
-            reviewSessionRepository.deleteByFlashcardSet(flashcardSet)
-            userTaskRunRepository.deleteByFlashcardSet(flashcardSet)
-            userTaskStateRepository.deleteByFlashcardSet(flashcardSet)
-            userTaskRepository.deleteByFlashcardSet(flashcardSet)
+            flashcardSetCleanups.forEach { it.onDelete(flashcardSet) }
             flashcardSetRepository.delete(flashcardSet)
         }
     }

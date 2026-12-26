@@ -502,6 +502,7 @@ class UserTaskServiceTest {
         service.remove(user, SET_ID, TASK_ID)
 
         assertThat(task.status).isEqualTo(UserTaskStatus.ARCHIVED)
+        assertThat(task.archivedAt).isNotNull()
         verify(exactly = 0) { userTaskRepository.delete(any()) }
     }
 

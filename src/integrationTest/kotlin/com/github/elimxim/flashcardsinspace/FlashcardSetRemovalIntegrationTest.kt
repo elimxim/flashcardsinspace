@@ -40,7 +40,22 @@ class FlashcardSetRemovalIntegrationTest @Autowired constructor(
 
         assertThat(rowsOf(setId)).isEqualTo(rows)
         assertThat(setStatus(setId)).isEqualTo("DELETED")
+        assertThat(setArchivedAt(setId)).isNotNull()
         assertThat(taskStatus(setId)).isEqualTo("ARCHIVED")
+        assertThat(taskArchivedAt(setId)).isNotNull()
+    }
+
+    @Test
+    fun `should keep the archive time when a large set is removed again`() {
+        val setId = usedSet(flashcards = 30)
+        remove(setId, owner).andExpect { status { isOk() } }
+        val setArchivedAt = setArchivedAt(setId)
+        val taskArchivedAt = taskArchivedAt(setId)
+
+        remove(setId, owner).andExpect { status { isOk() } }
+
+        assertThat(setArchivedAt(setId)).isEqualTo(setArchivedAt)
+        assertThat(taskArchivedAt(setId)).isEqualTo(taskArchivedAt)
     }
 
     @Test
@@ -61,7 +76,9 @@ class FlashcardSetRemovalIntegrationTest @Autowired constructor(
 
         assertThat(rowsOf(setId)).isEqualTo(rows)
         assertThat(setStatus(setId)).isEqualTo("ACTIVE")
+        assertThat(setArchivedAt(setId)).isNull()
         assertThat(taskStatus(setId)).isEqualTo("ACTIVE")
+        assertThat(taskArchivedAt(setId)).isNull()
     }
 
     private fun remove(setId: Long, by: User): ResultActionsDsl =
@@ -101,5 +118,11 @@ class FlashcardSetRemovalIntegrationTest @Autowired constructor(
 
     private fun setStatus(setId: Long) = testData.text("SELECT status FROM flashcard_set WHERE id = ?", setId)
 
+    private fun setArchivedAt(setId: Long) =
+        testData.text("SELECT archived_at FROM flashcard_set WHERE id = ?", setId)
+
     private fun taskStatus(setId: Long) = testData.text("SELECT status FROM user_task WHERE flashcard_set_id = ?", setId)
+
+    private fun taskArchivedAt(setId: Long) =
+        testData.text("SELECT archived_at FROM user_task WHERE flashcard_set_id = ?", setId)
 }

@@ -23,7 +23,7 @@ interface UserTaskRepository : JpaRepository<UserTask, Long> {
     @Modifying
     @Query("""
         UPDATE VERSIONED UserTask t
-        SET t.status = UserTaskStatus.ARCHIVED, t.lastUpdatedAt = :now
+        SET t.status = UserTaskStatus.ARCHIVED, t.archivedAt = :now, t.lastUpdatedAt = :now
         WHERE t.flashcardSet = :flashcardSet AND t.status <> UserTaskStatus.ARCHIVED
     """)
     fun archiveByFlashcardSet(flashcardSet: FlashcardSet, now: ZonedDateTime)

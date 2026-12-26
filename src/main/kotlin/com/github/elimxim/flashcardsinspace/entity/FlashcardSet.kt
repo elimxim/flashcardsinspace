@@ -28,6 +28,9 @@ open class FlashcardSet(
     @Column(nullable = true)
     open var lastUpdatedAt: ZonedDateTime? = null,
 
+    @Column(nullable = true)
+    open var archivedAt: ZonedDateTime? = null,
+
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "language_id", referencedColumnName = "id")
     open var language: Language,

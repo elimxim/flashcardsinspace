@@ -161,8 +161,11 @@ class UserTaskService(
 
             if (userTaskRunRepository.existsByUserTask(task)) {
                 log.info("Archiving task $id for set $setId")
+                val now = ZonedDateTime.now()
                 task.status = UserTaskStatus.ARCHIVED
-                task.lastUpdatedAt = ZonedDateTime.now()
+                // a repeated request keeps the first time
+                task.archivedAt = task.archivedAt ?: now
+                task.lastUpdatedAt = now
             } else {
                 log.info("Removing task $id for set $setId")
                 userTaskStateRepository.deleteById(id)

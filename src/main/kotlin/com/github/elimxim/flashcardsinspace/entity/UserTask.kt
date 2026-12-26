@@ -49,6 +49,9 @@ abstract class UserTask(
     @Column(nullable = true)
     open var lastUpdatedAt: ZonedDateTime? = null,
 
+    @Column(nullable = true)
+    open var archivedAt: ZonedDateTime? = null,
+
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "flashcard_set_id", referencedColumnName = "id")
     open var flashcardSet: FlashcardSet,
