@@ -77,32 +77,32 @@ node {
     version = "26.8.1"
     npmVersion = "11.19.0"
     download = true
-    nodeProjectDir = file("src/main/vue")
+    nodeProjectDir = file("frontend")
 }
 
 tasks.register<NpmTask>("npmRunBuild") {
     dependsOn("npmInstall")
     npmCommand.set(listOf("run", "build"))
-    inputs.dir("src/main/vue")
+    inputs.dir("frontend")
     outputs.dir(project.layout.buildDirectory.dir("resources/main/static/").get().asFile.toString())
 }
 
 tasks.register<NpmTask>("npmRunTest") {
     dependsOn("npmInstall")
     npmCommand.set(listOf("run", "test", "--", "--run"))
-    inputs.dir("src/main/vue/src")
+    inputs.dir("frontend/src")
 }
 
 tasks.register<NpmTask>("npmRunLint") {
     dependsOn("npmInstall")
     npmCommand.set(listOf("run", "lint"))
-    inputs.dir("src/main/vue/src")
+    inputs.dir("frontend/src")
 }
 
 tasks.register<NpmTask>("npmRunTypeCheck") {
     dependsOn("npmInstall")
     npmCommand.set(listOf("run", "type-check"))
-    inputs.dir("src/main/vue/src")
+    inputs.dir("frontend/src")
 }
 
 tasks.named("processResources") {

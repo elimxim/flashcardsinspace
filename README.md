@@ -156,7 +156,7 @@ docker compose up -d
 
 4. Frontend.
    ```bash
-   cd src/main/vue
+   cd frontend
    npm install
    npm run dev
    ```

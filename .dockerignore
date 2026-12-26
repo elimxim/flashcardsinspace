@@ -2,8 +2,8 @@
 .gradle
 build
 out
-src/main/vue/node_modules
-src/main/vue/dist
+frontend/node_modules
+frontend/dist
 .idea
 *.md
 .env

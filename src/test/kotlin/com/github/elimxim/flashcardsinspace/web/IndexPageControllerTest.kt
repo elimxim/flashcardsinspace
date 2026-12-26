@@ -59,7 +59,7 @@ class IndexPageControllerTest {
         @JvmStatic
         fun routerPaths(): List<String> =
             Regex("""path: '([^']+)'""")
-                .findAll(File("src/main/vue/src/router/index.ts").readText())
+                .findAll(File("frontend/src/router/index.ts").readText())
                 .map { it.groupValues[1] }
                 .toList()
     }

@@ -1,11 +1,11 @@
 ---
 name: update-screenshot
-description: Retakes the website's public screenshot (src/main/vue/public/screenshot.png) - the control panel filled with made-up demo data. Use when the user asks to update, retake, refresh or change the screenshot, or the set names and numbers shown on it. Not for screenshots taken while testing.
+description: Retakes the website's public screenshot (frontend/public/screenshot.png) - the control panel filled with made-up demo data. Use when the user asks to update, retake, refresh or change the screenshot, or the set names and numbers shown on it. Not for screenshots taken while testing.
 ---
 
 # Update the website screenshot
 
-`src/main/vue/public/screenshot.png` shows the control panel with the learning stages expanded. Only the structured data for search engines in `src/main/vue/index.html` links to it, so keep the file name.
+`frontend/public/screenshot.png` shows the control panel with the learning stages expanded. Only the structured data for search engines in `frontend/index.html` links to it, so keep the file name.
 
 `scripts/screenshot.mjs` opens the dev site in a separate headless Chrome with an empty profile and answers every backend request with `scripts/demo-data.mjs`. Nothing is read from or written to the database, and the user's login and selected set stay as they are.
 
@@ -26,7 +26,7 @@ description: Retakes the website's public screenshot (src/main/vue/public/screen
    It needs macOS with Chrome and Node 22+, and takes about 10 seconds.
 3. Fix everything it lists under `problems`, and run it again.
 4. **Look at the picture** with Read, next to the current one. Check that nothing is cut off, empty, still loading or covered by a toast, and that no set name is shortened.
-5. Copy it over `src/main/vue/public/screenshot.png`.
+5. Copy it over `frontend/public/screenshot.png`.
 6. Tell the user what changed on it, and that the file isn't staged.
 
 If the user only asks for ideas, suggest them and wait for their choice.

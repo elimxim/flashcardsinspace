@@ -82,7 +82,7 @@ export default defineConfig(({ mode }) => {
       format: 'es',
     },
     build: {
-      outDir: '../../../build/resources/main/static',
+      outDir: '../build/resources/main/static',
       emptyOutDir: true,
     },
     server: {
