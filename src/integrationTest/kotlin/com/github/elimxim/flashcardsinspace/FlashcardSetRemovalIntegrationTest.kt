@@ -4,10 +4,13 @@ import com.github.elimxim.flashcardsinspace.entity.User
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.MediaType
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.delete
+import org.springframework.test.web.servlet.post
+import org.springframework.test.web.servlet.put
 
 @IntegrationTest
 class FlashcardSetRemovalIntegrationTest @Autowired constructor(
@@ -31,7 +34,7 @@ class FlashcardSetRemovalIntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `should hide a large set, keep its data and archive its tasks`() {
+    fun `should archive a large set with its tasks and keep its data`() {
         val setId = usedSet(flashcards = 30)
         val rows = rowsOf(setId)
         assertThat(rows).doesNotContainValue(0)
@@ -39,7 +42,7 @@ class FlashcardSetRemovalIntegrationTest @Autowired constructor(
         remove(setId, owner).andExpect { status { isOk() } }
 
         assertThat(rowsOf(setId)).isEqualTo(rows)
-        assertThat(setStatus(setId)).isEqualTo("DELETED")
+        assertThat(setStatus(setId)).isEqualTo("ARCHIVED")
         assertThat(setArchivedAt(setId)).isNotNull()
         assertThat(taskStatus(setId)).isEqualTo("ARCHIVED")
         assertThat(taskArchivedAt(setId)).isNotNull()
@@ -56,6 +59,25 @@ class FlashcardSetRemovalIntegrationTest @Autowired constructor(
 
         assertThat(setArchivedAt(setId)).isEqualTo(setArchivedAt)
         assertThat(taskArchivedAt(setId)).isEqualTo(taskArchivedAt)
+    }
+
+    @Test
+    fun `should not bring back an archived set`() {
+        val setId = usedSet(flashcards = 30)
+        remove(setId, owner).andExpect { status { isOk() } }
+
+        mockMvc.put("/api/flashcard-sets/$setId") {
+            with(user(owner))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"status": "ACTIVE"}"""
+        }.andExpect { status { isNotFound() } }
+        mockMvc.post("/api/flashcard-sets/$setId/suspend") {
+            with(user(owner))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"status": "SUSPENDED"}"""
+        }.andExpect { status { isNotFound() } }
+
+        assertThat(setStatus(setId)).isEqualTo("ARCHIVED")
     }
 
     @Test

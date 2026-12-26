@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 033-rename-deleted-flashcard-set-status
+      author: elimxim
+      comment: A set removed with 30 flashcards or more was never deleted, it is archived
+      changes:
+        - update:
+            tableName: flashcard_set
+            columns:
+              - column:
+                  name: status
+                  value: ARCHIVED
+            where: status = 'DELETED'

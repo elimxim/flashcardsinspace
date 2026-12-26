@@ -3,11 +3,13 @@ package com.github.elimxim.flashcardsinspace.util
 import com.github.elimxim.flashcardsinspace.entity.Flashcard
 import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.User
+import com.github.elimxim.flashcardsinspace.entity.isArchived
 import com.github.elimxim.flashcardsinspace.entity.isSuspended
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpForbiddenException
+import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 
 fun FlashcardSet.verifyUserHasAccess(user: User) {
     if (this.user.id != user.id) {
@@ -24,6 +26,12 @@ fun FlashcardSet.verifyNotSuspended() {
             ApiErrorCode.FSS400,
             "Flashcard set $${this.id} is suspended"
         )
+    }
+}
+
+fun FlashcardSet.verifyNotArchived() {
+    if (this.isArchived()) {
+        throw HttpNotFoundException(ApiErrorCode.FSE404, "Flashcard set ${this.id} is archived")
     }
 }
 

@@ -5,8 +5,8 @@ import { FlashcardSet, FlashcardSetExtra } from '@/features/flashcards/flashcard
 
 export const flashcardSetStatuses = {
   ACTIVE: 'ACTIVE',
-  DELETED: 'DELETED',
   SUSPENDED: 'SUSPENDED',
+  ARCHIVED: 'ARCHIVED',
 }
 
 export const flashcardSides = {

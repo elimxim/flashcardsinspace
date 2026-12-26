@@ -65,7 +65,7 @@ open class FlashcardSet(
 )
 
 enum class FlashcardSetStatus {
-    ACTIVE, DELETED, SUSPENDED
+    ACTIVE, SUSPENDED, ARCHIVED
 }
 
 interface FlashcardCount {
@@ -74,5 +74,6 @@ interface FlashcardCount {
 }
 
 fun FlashcardSet.isSuspended(): Boolean = status == FlashcardSetStatus.SUSPENDED
+fun FlashcardSet.isArchived(): Boolean = status == FlashcardSetStatus.ARCHIVED
 fun FlashcardSet.isStarted(): Boolean = startedAt != null
 fun FlashcardSet.isNotStarted(): Boolean = startedAt == null

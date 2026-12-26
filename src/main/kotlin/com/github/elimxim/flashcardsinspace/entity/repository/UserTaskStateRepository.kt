@@ -19,7 +19,7 @@ interface UserTaskStateRepository : JpaRepository<UserTaskState, Long> {
             JOIN flashcard_set fs ON fs.id = t.flashcard_set_id
             WHERE s.next_run_at <= :now
               AND t.status = 'ACTIVE'
-              AND fs.status <> 'DELETED'
+              AND fs.status <> 'ARCHIVED'
             ORDER BY s.next_run_at
         """
     )

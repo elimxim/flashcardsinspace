@@ -123,16 +123,24 @@ class ScheduleTimeValidator : ConstraintValidator<ValidScheduleTime, String> {
 @Constraint(validatedBy = [EnumValidator::class])
 annotation class ValidEnum(
     val value: KClass<out Enum<*>>,
+    val exclude: Array<KClass<out EnumExclusion>> = [],
     val message: String = "{jakarta.validation.constraints.enum.invalid.message}",
     val groups: Array<KClass<*>> = [],
     val payload: Array<KClass<out Payload>> = [],
 )
 
+abstract class EnumExclusion(vararg val values: Enum<*>)
+
 class EnumValidator : ConstraintValidator<ValidEnum, String> {
     private lateinit var names: Set<String>
 
     override fun initialize(annotation: ValidEnum) {
-        names = annotation.value.java.enumConstants.map { it.name }.toSet()
+        val constants = annotation.value.java.enumConstants.toSet()
+        val excluded = annotation.exclude.flatMap {
+            requireNotNull(it.objectInstance) { "${it.simpleName} must be an object" }.values.toList()
+        }.toSet()
+        require(constants.containsAll(excluded)) { "$excluded are not all values of ${annotation.value.simpleName}" }
+        names = (constants - excluded).map { it.name }.toSet()
     }
 
     override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
