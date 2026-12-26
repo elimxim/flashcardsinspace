@@ -3,6 +3,9 @@ package com.github.elimxim.flashcardsinspace
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.LanguageRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
+import com.github.elimxim.flashcardsinspace.service.ChronoService
+import com.github.elimxim.flashcardsinspace.service.FlashcardAudioService
+import com.github.elimxim.flashcardsinspace.service.FlashcardPictureService
 import com.github.elimxim.flashcardsinspace.service.FlashcardService
 import com.github.elimxim.flashcardsinspace.service.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.service.ReviewSessionService
@@ -10,8 +13,12 @@ import com.github.elimxim.flashcardsinspace.service.task.UserTaskService
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import org.springframework.boot.test.context.TestComponent
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.mock.web.MockMultipartFile
+import java.awt.image.BufferedImage
+import java.io.ByteArrayOutputStream
 import java.time.ZonedDateTime
 import java.util.UUID
+import javax.imageio.ImageIO
 
 @TestComponent
 class TestData(
@@ -19,6 +26,9 @@ class TestData(
     private val languageRepository: LanguageRepository,
     private val flashcardSetService: FlashcardSetService,
     private val flashcardService: FlashcardService,
+    private val flashcardAudioService: FlashcardAudioService,
+    private val flashcardPictureService: FlashcardPictureService,
+    private val chronoService: ChronoService,
     private val reviewSessionService: ReviewSessionService,
     private val userTaskService: UserTaskService,
     private val jdbcTemplate: JdbcTemplate,
@@ -42,6 +52,23 @@ class TestData(
     fun flashcards(user: User, setId: Long, count: Int): List<Long> {
         val requests = (1..count).map { FlashcardCreationRequest("front $it", "back $it", "WR", "2026-12-01") }
         return flashcardService.addBulk(user, setId, FlashcardBulkCreationRequest(requests)).flashcards.map { it.id }
+    }
+
+    fun audio(user: User, setId: Long, flashcardId: Long): Long {
+        val file = MockMultipartFile("file", "audio.webm", "audio/webm", byteArrayOf(1, 2, 3))
+        return flashcardAudioService.saveOrUpdateAudio(user, setId, flashcardId, "FRONT", file).id
+    }
+
+    /** Its thumbnail is made too */
+    fun picture(user: User, setId: Long, flashcardId: Long): Long {
+        val file = MockMultipartFile("file", "picture.webp", "image/webp", webp())
+        return flashcardPictureService.saveOrUpdatePicture(user, setId, flashcardId, "FRONT", file).id
+    }
+
+    private fun webp(): ByteArray {
+        val bytes = ByteArrayOutputStream()
+        check(ImageIO.write(BufferedImage(8, 6, BufferedImage.TYPE_INT_RGB), "webp", bytes)) { "No WebP writer" }
+        return bytes.toByteArray()
     }
 
     fun launch(user: User, setId: Long, ids: List<Long>) {
@@ -72,11 +99,28 @@ class TestData(
         ),
     )
 
+    /** The task engine is off in the tests, so nothing else adds runs */
+    fun taskRun(taskId: Long) {
+        jdbcTemplate.update(
+            """
+            INSERT INTO user_task_run (status, attempt, scheduled_at, started_at, finished_at, user_task_id)
+            VALUES ('SUCCEEDED', 1, now(), now(), now(), ?)
+            """,
+            taskId,
+        )
+    }
+
     fun lastChronodayId(setId: Long): Long =
         number("SELECT id FROM chronoday WHERE flashcard_set_id = ? ORDER BY chronodate DESC, id DESC LIMIT 1", setId)
 
     fun moveToPast(setId: Long, days: Int) {
         jdbcTemplate.update("UPDATE chronoday SET chronodate = chronodate - ? WHERE flashcard_set_id = ?", days, setId)
+    }
+
+    /** The day streak appears with the first day after INITIAL, so the set must be launched */
+    fun dayStreak(user: User, setId: Long) {
+        moveToPast(setId, days = 1)
+        chronoService.sync(user, setId)
     }
 
     fun number(sql: String, vararg args: Any): Long =

@@ -9,6 +9,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
     id("com.github.node-gradle.node") version "7.1.0"
     id("application")
+    id("idea")
 }
 
 kotlin {
@@ -33,6 +34,13 @@ val integrationTestImplementation = configurations.named("integrationTestImpleme
 
 val integrationTestRuntimeOnly = configurations.named("integrationTestRuntimeOnly") {
     extendsFrom(configurations.runtimeOnly.get())
+}
+
+idea {
+    module {
+        testSources.from(integrationTest.kotlin.srcDirs)
+        testResources.from(integrationTest.resources.srcDirs)
+    }
 }
 
 dependencies {
