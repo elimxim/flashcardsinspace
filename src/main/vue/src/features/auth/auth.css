@@ -1,5 +1,3 @@
-@import '@/assets/css/base/themes.css';
-
 .auth-container {
   position: relative;
   width: clamp(20rem, 20vw, 40rem);
