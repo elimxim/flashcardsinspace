@@ -65,7 +65,7 @@ class FlashcardServiceTest {
     private val reviewSessionService = mockk<ReviewSessionService>()
     private val flashcardLaunchService = mockk<FlashcardLaunchService>()
     // real checks on the flashcards; the set lookup is stubbed below
-    private val verificationService = spyk(VerificationService(mockk(), flashcardRepository, mockk()))
+    private val verificationService = spyk(VerificationService(mockk(), flashcardRepository))
 
     private val service = FlashcardService(
         flashcardRepository = flashcardRepository,

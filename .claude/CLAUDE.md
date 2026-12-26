@@ -19,6 +19,7 @@ Flashcards in Space is a spaced repetition flashcard web app with a space theme.
 ./gradlew build          # frontend + backend
 ./gradlew compileKotlin  # backend only
 ./gradlew test           # backend JUnit + frontend Vitest
+./gradlew integrationTest  # src/integrationTest: @IntegrationTest, real PostgreSQL, needs Docker (build runs it too)
 ./gradlew test --tests "com.github.elimxim.flashcardsinspace.service.LightspeedServiceTest"
 
 # frontend via Gradle: npmRunBuild, npmRunTest, npmRunLint, npmRunTypeCheck
@@ -42,7 +43,7 @@ URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth.
 
 **Chronodays**: Days in a set's timeline, from its creation: a CREATED day, PRELAUNCH days, then INITIAL on the first move to S1. Only the server sets these three, and the Lightspeed Schedule (stages, sequence numbers) starts at INITIAL. Later days are NOT_STARTED, IN_PROGRESS, COMPLETED or OFF (suspended). A set started on its creation day has CREATED and INITIAL on one date, so never order or look up chronodays by date alone: use `sortedChronologically()` / `lastChronoday()` on the backend, and the last day on a date on the frontend.
 
-**Due flashcards**: a stage on today's chronoday isn't enough — S3+ flashcards are due only after resting `minDaysInStage` days since `lastReviewDate` (`review-logic.ts`). Get due flashcards and counts from `createReviewQueue` / `calcStageReviews` (or `isFlashcardDue` for one flashcard on a given day), never by filtering on `currDay.stages` alone.
+**Due flashcards**: a stage on today's chronoday isn't enough — S3+ flashcards are due only after resting `minDaysInStage` days since `lastReviewDate` (`review-session.ts`). Get due flashcards and counts from `createReviewQueue` / `calcStageReviews` (or `isFlashcardDue` for one flashcard on a given day), never by filtering on `currDay.stages` alone.
 
 **Day Streak**: Consecutive learning days. OFF days don't break it; IN_PROGRESS days do.
 

@@ -3,6 +3,7 @@ package com.github.elimxim.flashcardsinspace.service
 import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.entity.repository.*
 import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.util.verifyNotArchived
 import com.github.elimxim.flashcardsinspace.util.verifyUserHasAccess
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
@@ -15,7 +16,7 @@ import java.time.ZonedDateTime
 
 private val log = LoggerFactory.getLogger(FlashcardSetService::class.java)
 
-private const val SOFT_DELETE_THRESHOLD = 30
+private const val ARCHIVE_THRESHOLD = 30
 
 @Service
 class FlashcardSetService(
@@ -26,10 +27,7 @@ class FlashcardSetService(
     private val flashcardPictureThumbnailRepository: FlashcardPictureThumbnailRepository,
     private val languageService: LanguageService,
     private val requestValidator: RequestValidator,
-    private val reviewSessionRepository: ReviewSessionRepository,
-    private val userTaskRepository: UserTaskRepository,
-    private val userTaskRunRepository: UserTaskRunRepository,
-    private val userTaskStateRepository: UserTaskStateRepository,
+    private val flashcardSetCleanups: List<FlashcardSetCleanup>,
 ) {
     @Transactional(readOnly = true)
     fun getAll(user: User): List<FlashcardSetDto> {
@@ -98,6 +96,7 @@ class FlashcardSetService(
         user.checkVerified()
         val flashcardSet = getEntity(id)
         flashcardSet.verifyUserHasAccess(user)
+        flashcardSet.verifyNotArchived()
         val validRequest = requestValidator.validate(request, FlashcardSetUpdateRequest::toValid)
         val changed = mergeFlashcardSet(flashcardSet, validRequest)
 
@@ -138,19 +137,18 @@ class FlashcardSetService(
         val flashcardSet = getEntity(id)
         flashcardSet.verifyUserHasAccess(user)
         val flashcardCount = flashcardRepository.countByFlashcardSet(flashcardSet)
-        if (flashcardCount >= SOFT_DELETE_THRESHOLD) {
-            flashcardSet.status = FlashcardSetStatus.DELETED
-            userTaskRepository.archiveByFlashcardSet(flashcardSet, ZonedDateTime.now())
+        if (flashcardCount >= ARCHIVE_THRESHOLD) {
+            flashcardSet.status = FlashcardSetStatus.ARCHIVED
+            // a repeated request keeps the first time
+            flashcardSet.archivedAt = flashcardSet.archivedAt ?: ZonedDateTime.now()
+            flashcardSetCleanups.forEach { it.onArchive(flashcardSet) }
             flashcardSetRepository.save(flashcardSet)
         } else {
             flashcardSet.dayStreak = null
             flashcardAudioRepository.deleteByFlashcardSetId(id)
             flashcardPictureThumbnailRepository.deleteByFlashcardSetId(id)
             flashcardPictureRepository.deleteByFlashcardSetId(id)
-            reviewSessionRepository.deleteByFlashcardSet(flashcardSet)
-            userTaskRunRepository.deleteByFlashcardSet(flashcardSet)
-            userTaskStateRepository.deleteByFlashcardSet(flashcardSet)
-            userTaskRepository.deleteByFlashcardSet(flashcardSet)
+            flashcardSetCleanups.forEach { it.onDelete(flashcardSet) }
             flashcardSetRepository.delete(flashcardSet)
         }
     }

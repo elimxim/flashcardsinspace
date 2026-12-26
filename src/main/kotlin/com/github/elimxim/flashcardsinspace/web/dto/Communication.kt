@@ -302,11 +302,13 @@ data class ValidFlashcardSetCreationRequest(
     val languageId: Long,
 )
 
+object ArchivedSet : EnumExclusion(FlashcardSetStatus.ARCHIVED)
+
 class FlashcardSetUpdateRequest(
     @field:Size(max = 64)
     @field:Pattern(regexp = "^[A-Za-z0-9 _-]+$")
     var name: String? = null,
-    @field:ValidEnum(FlashcardSetStatus::class)
+    @field:ValidEnum(FlashcardSetStatus::class, exclude = [ArchivedSet::class])
     var status: String? = null,
     @field:Pattern(regexp = "^\\d+$")
     var languageId: String? = null,
@@ -512,6 +514,9 @@ class ValidPasswordResetRequest(
     val secret: Password,
 )
 
+/** A task is archived only by removing it or its set */
+object ArchivedTask : EnumExclusion(UserTaskStatus.ARCHIVED)
+
 class UserTaskRequest(
     @field:NotNull
     @field:ValidEnum(UserTaskType::class)
@@ -519,7 +524,7 @@ class UserTaskRequest(
     @field:Size(max = 64)
     @field:Pattern(regexp = "^(?=.*[A-Za-z0-9_-])[A-Za-z0-9 _-]+$")
     var name: String? = null,
-    @field:Pattern(regexp = "^(ACTIVE|FROZEN)$")
+    @field:ValidEnum(UserTaskStatus::class, exclude = [ArchivedTask::class])
     var status: String? = null,
     @field:NotNull
     @field:Valid

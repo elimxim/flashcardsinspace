@@ -76,6 +76,18 @@ class FlashcardSetUpdateRequestValidatorTest {
     }
 
     @Test
+    fun `should fail validation if status is ARCHIVED`() {
+        val request = validRequest().apply {
+            status = FlashcardSetStatus.ARCHIVED.name
+        }
+
+        val exception = assertThrows<HttpInvalidRequestFieldsException> {
+            validator.validate(request, FlashcardSetUpdateRequest::toValid) }
+
+        assertThat(exception.fields).containsExactly("status")
+    }
+
+    @Test
     fun `should fail validation if languageId is not a number`() {
         val request = validRequest().apply {
             languageId = "abc"

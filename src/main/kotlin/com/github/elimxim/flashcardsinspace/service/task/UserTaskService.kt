@@ -15,6 +15,7 @@ import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
+import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Limit
 import org.springframework.data.domain.Page
@@ -60,7 +61,7 @@ class UserTaskService(
 
     @Transactional(readOnly = true)
     fun getState(user: User, setId: Long, id: Long): UserTaskStateDto {
-        val task = verificationService.getVerifiedUserTask(user, setId, id)
+        val task = getVerifiedUserTask(user, setId, id)
         val state = userTaskStateRepository.findById(id).getOrNull() ?: initialTaskState(task)
         return healedStateCopy(state, task, ZonedDateTime.now()).toDto()
     }
@@ -103,7 +104,7 @@ class UserTaskService(
         log.info("Updating task $id for set $setId")
 
         val validRequest = requestValidator.validate(request, UserTaskRequest::toValid)
-        val task = verificationService.getVerifiedUserTask(user, setId, id)
+        val task = getVerifiedUserTask(user, setId, id)
 
         verifyNotArchived(task)
 
@@ -157,12 +158,15 @@ class UserTaskService(
 
     fun remove(user: User, setId: Long, id: Long) = withUserTaskLock(id) {
         transactionTemplate.executeWithoutResult {
-            val task = verificationService.getVerifiedUserTask(user, setId, id)
+            val task = getVerifiedUserTask(user, setId, id)
 
             if (userTaskRunRepository.existsByUserTask(task)) {
                 log.info("Archiving task $id for set $setId")
+                val now = ZonedDateTime.now()
                 task.status = UserTaskStatus.ARCHIVED
-                task.lastUpdatedAt = ZonedDateTime.now()
+                // a repeated request keeps the first time
+                task.archivedAt = task.archivedAt ?: now
+                task.lastUpdatedAt = now
             } else {
                 log.info("Removing task $id for set $setId")
                 userTaskStateRepository.deleteById(id)
@@ -183,8 +187,17 @@ class UserTaskService(
 
     @Transactional(readOnly = true)
     fun getRuns(user: User, setId: Long, id: Long, pageable: Pageable): Page<UserTaskRunDto> {
-        val task = verificationService.getVerifiedUserTask(user, setId, id)
+        val task = getVerifiedUserTask(user, setId, id)
         return userTaskRunRepository.findAllByUserTaskOrderByStartedAtDescIdDesc(task, pageable).map { it.toDto() }
+    }
+
+    private fun getVerifiedUserTask(user: User, setId: Long, id: Long): UserTask {
+        val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
+        val task = userTaskRepository.findById(id).getOrNull()
+        if (task == null || task.flashcardSet.id != flashcardSet.id) {
+            throw HttpNotFoundException(ApiErrorCode.UTN404, "Task $id not found in set $setId")
+        }
+        return task
     }
 
     private fun checkIfTaskExists(flashcardSet: FlashcardSet, req: ValidUserTaskRequest) {

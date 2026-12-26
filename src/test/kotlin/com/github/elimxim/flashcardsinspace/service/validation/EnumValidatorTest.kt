@@ -1,9 +1,12 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.entity.UserTaskRunStatus
+import com.github.elimxim.flashcardsinspace.entity.UserTaskStatus
 import jakarta.validation.Validation
+import jakarta.validation.ValidationException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 
 class EnumValidatorTest {
     private class Request(
@@ -13,6 +16,20 @@ class EnumValidatorTest {
 
     private class ListRequest(
         val statuses: List<@ValidEnum(UserTaskRunStatus::class) String>?,
+    )
+
+    object FailedRun : EnumExclusion(UserTaskRunStatus.FAILED)
+
+    private class ExcludingRequest(
+        @field:ValidEnum(UserTaskRunStatus::class, exclude = [FailedRun::class])
+        val status: String?,
+    )
+
+    object ValueOfAnotherEnum : EnumExclusion(UserTaskStatus.ARCHIVED)
+
+    private class WrongRequest(
+        @field:ValidEnum(UserTaskRunStatus::class, exclude = [ValueOfAnotherEnum::class])
+        val status: String?,
     )
 
     private val validator = Validation.buildDefaultValidatorFactory().validator
@@ -28,6 +45,23 @@ class EnumValidatorTest {
         val violations = validator.validate(Request("DONE"))
 
         assertThat(violations.map { it.message }).containsExactly("DONE is not one of SUCCEEDED, SKIPPED, FAILED")
+    }
+
+    @Test
+    fun `should refuse an excluded value and not name it as allowed`() {
+        val violations = validator.validate(ExcludingRequest(UserTaskRunStatus.FAILED.name))
+
+        assertThat(violations.map { it.message }).containsExactly("FAILED is not one of SUCCEEDED, SKIPPED")
+        assertThat(validator.validate(ExcludingRequest(UserTaskRunStatus.SKIPPED.name))).isEmpty()
+    }
+
+    @Test
+    fun `should not allow to exclude a value of another enum`() {
+        val exception = assertThrows<ValidationException> {
+            validator.validate(WrongRequest(UserTaskRunStatus.SKIPPED.name))
+        }
+
+        assertThat(exception).hasRootCauseInstanceOf(IllegalArgumentException::class.java)
     }
 
     @Test

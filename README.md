@@ -1,5 +1,5 @@
 <h1>
-  <img src="src/main/vue/public/logo.svg" alt="Flashcards in Space Logo" width="30"/>
+  <img src="design/logo/logo.svg" alt="Flashcards in Space Logo" width="30"/>
   Flashcards in Space
 </h1>
 
@@ -23,7 +23,7 @@ interface designed to keep you curious and consistent.
 <a href="https://flashcardsinspace.com"><img src="https://img.shields.io/badge/Visit-flashcardsinspace.com-033270?style=flat&labelColor=4091c9" alt="Website" height="40"/></a>
 
 <p align="center">
-  <a href="https://flashcardsinspace.com"><img src="src/main/vue/public/images/rockets/original.svg" alt="Visit flashcardsinspace.com" width="150"/></a>
+  <a href="https://flashcardsinspace.com"><img src="design/rockets/original.svg" alt="Visit flashcardsinspace.com" width="150"/></a>
 </p>
 
 ## 🎯 The Story Behind the Mission
@@ -156,7 +156,7 @@ docker compose up -d
 
 4. Frontend.
    ```bash
-   cd src/main/vue
+   cd frontend
    npm install
    npm run dev
    ```

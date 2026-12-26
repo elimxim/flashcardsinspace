@@ -31,3 +31,11 @@ jobs:
       - name: Build and Test
         run: ./gradlew clean build --console=plain
 
+  docker-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Docker Image
+        run: docker build .

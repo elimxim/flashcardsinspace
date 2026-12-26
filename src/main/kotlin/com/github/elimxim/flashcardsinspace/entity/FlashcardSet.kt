@@ -28,6 +28,9 @@ open class FlashcardSet(
     @Column(nullable = true)
     open var lastUpdatedAt: ZonedDateTime? = null,
 
+    @Column(nullable = true)
+    open var archivedAt: ZonedDateTime? = null,
+
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "language_id", referencedColumnName = "id")
     open var language: Language,
@@ -62,7 +65,7 @@ open class FlashcardSet(
 )
 
 enum class FlashcardSetStatus {
-    ACTIVE, DELETED, SUSPENDED
+    ACTIVE, SUSPENDED, ARCHIVED
 }
 
 interface FlashcardCount {
@@ -71,5 +74,6 @@ interface FlashcardCount {
 }
 
 fun FlashcardSet.isSuspended(): Boolean = status == FlashcardSetStatus.SUSPENDED
+fun FlashcardSet.isArchived(): Boolean = status == FlashcardSetStatus.ARCHIVED
 fun FlashcardSet.isStarted(): Boolean = startedAt != null
 fun FlashcardSet.isNotStarted(): Boolean = startedAt == null

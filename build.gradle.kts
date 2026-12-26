@@ -9,6 +9,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
     id("com.github.node-gradle.node") version "7.1.0"
     id("application")
+    id("idea")
 }
 
 kotlin {
@@ -20,6 +21,26 @@ kotlin {
 
 repositories {
     mavenCentral()
+}
+
+val integrationTest: SourceSet = sourceSets.create("integrationTest") {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+}
+
+val integrationTestImplementation = configurations.named("integrationTestImplementation") {
+    extendsFrom(configurations.implementation.get())
+}
+
+val integrationTestRuntimeOnly = configurations.named("integrationTestRuntimeOnly") {
+    extendsFrom(configurations.runtimeOnly.get())
+}
+
+idea {
+    module {
+        testSources.from(integrationTest.kotlin.srcDirs)
+        testResources.from(integrationTest.resources.srcDirs)
+    }
 }
 
 dependencies {
@@ -52,6 +73,14 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-security-test")
 
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    integrationTestImplementation("org.springframework.boot:spring-boot-starter-test")
+    integrationTestImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    integrationTestImplementation("org.springframework.boot:spring-boot-starter-security-test")
+    integrationTestImplementation("org.springframework.boot:spring-boot-testcontainers")
+    integrationTestImplementation("org.testcontainers:testcontainers-postgresql")
+
+    integrationTestRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 application {
@@ -77,32 +106,36 @@ node {
     version = "26.8.1"
     npmVersion = "11.19.0"
     download = true
-    nodeProjectDir = file("src/main/vue")
+    nodeProjectDir = file("frontend")
 }
 
 tasks.register<NpmTask>("npmRunBuild") {
+    description = "Builds the frontend into the static resources of the app"
     dependsOn("npmInstall")
     npmCommand.set(listOf("run", "build"))
-    inputs.dir("src/main/vue")
+    inputs.dir("frontend")
     outputs.dir(project.layout.buildDirectory.dir("resources/main/static/").get().asFile.toString())
 }
 
 tasks.register<NpmTask>("npmRunTest") {
+    description = "Runs the frontend tests"
     dependsOn("npmInstall")
     npmCommand.set(listOf("run", "test", "--", "--run"))
-    inputs.dir("src/main/vue/src")
+    inputs.dir("frontend/src")
 }
 
 tasks.register<NpmTask>("npmRunLint") {
+    description = "Checks the frontend code with ESLint"
     dependsOn("npmInstall")
     npmCommand.set(listOf("run", "lint"))
-    inputs.dir("src/main/vue/src")
+    inputs.dir("frontend/src")
 }
 
 tasks.register<NpmTask>("npmRunTypeCheck") {
+    description = "Checks the types of the frontend code"
     dependsOn("npmInstall")
     npmCommand.set(listOf("run", "type-check"))
-    inputs.dir("src/main/vue/src")
+    inputs.dir("frontend/src")
 }
 
 tasks.named("processResources") {
@@ -110,7 +143,22 @@ tasks.named("processResources") {
 }
 
 tasks.withType<Test> {
-    dependsOn("npmRunTest")
     useJUnitPlatform()
     jvmArgs("--enable-native-access=ALL-UNNAMED")
+}
+
+tasks.test {
+    dependsOn("npmRunTest")
+}
+
+tasks.register<Test>("integrationTest") {
+    description = "Runs the tests with a real database, needs Docker"
+    group = "verification"
+    testClassesDirs = integrationTest.output.classesDirs
+    classpath = integrationTest.runtimeClasspath
+    shouldRunAfter(tasks.test)
+}
+
+tasks.check {
+    dependsOn("integrationTest")
 }

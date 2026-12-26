@@ -7,8 +7,8 @@ import java.io.File
 import kotlin.test.Test
 
 class IndexPageRendererTest {
-    private val renderer = IndexPageRenderer(FileSystemResource(File("src/main/vue/index.html")))
-    private val source = File("src/main/vue/index.html").readText()
+    private val renderer = IndexPageRenderer(FileSystemResource(File("frontend/index.html")))
+    private val source = File("frontend/index.html").readText()
 
     @Test
     fun `website guide gets its own canonical, description and video structured data`() {
@@ -64,7 +64,7 @@ class IndexPageRendererTest {
     @Test
     fun `sitemap lists exactly the indexable pages`() {
         val sitemap = Regex("<loc>$SITE_URL(/[^<]*)</loc>")
-            .findAll(File("src/main/vue/public/sitemap.xml").readText())
+            .findAll(File("frontend/public/sitemap.xml").readText())
             .map { it.groupValues[1] }
             .toSet()
         val indexable = pageHeads.filterValues { !it.noindex }.keys + "/"
@@ -74,7 +74,7 @@ class IndexPageRendererTest {
 
     @Test
     fun `titles match the vue router`() {
-        val router = File("src/main/vue/src/router/index.ts").readText()
+        val router = File("frontend/src/router/index.ts").readText()
 
         pageHeads.forEach { (path, head) ->
             val route = Regex("path: '${Regex.escape(path)}'.*?title: '([^']+)'", RegexOption.DOT_MATCHES_ALL)
