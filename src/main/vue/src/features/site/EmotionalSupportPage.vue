@@ -68,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import SvgImage from '@/components/common/SvgImage.vue'
+import SvgImage from '@/shared/ui/images/SvgImage.vue'
 import SwipeTape from '@/shared/ui/layout/SwipeTape.vue'
 import { computed, nextTick, ref } from 'vue'
 import { shuffle } from '@/shared/random.ts'

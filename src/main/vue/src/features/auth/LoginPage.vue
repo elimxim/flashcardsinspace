@@ -74,7 +74,7 @@
 import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
-import SmartPicture from '@/components/common/SmartPicture.vue'
+import SmartPicture from '@/shared/ui/images/SmartPicture.vue'
 import ErrorText from '@/shared/ui/hints/ErrorText.vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
