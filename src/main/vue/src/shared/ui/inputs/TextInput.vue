@@ -21,7 +21,7 @@
 
 <script setup lang="ts">
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
-import FloatingPlaceholder from '@/components/common/FloatingPlaceholder.vue'
+import FloatingPlaceholder from '@/shared/ui/inputs/FloatingPlaceholder.vue'
 import { computed, ref } from 'vue'
 
 const model = defineModel<string | undefined>()

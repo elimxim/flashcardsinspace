@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import SmartInput from '@/components/common/SmartInput.vue'
+import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
 import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import ErrorText from '@/components/common/ErrorText.vue'

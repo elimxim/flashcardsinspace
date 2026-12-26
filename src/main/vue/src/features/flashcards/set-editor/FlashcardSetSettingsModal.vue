@@ -82,10 +82,10 @@
 
 <script setup lang="ts">
 import Modal from '@/components/common/Modal.vue'
-import SmartInput from '@/components/common/SmartInput.vue'
+import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
-import Toggle from '@/components/common/Toggle.vue'
-import FuzzySelect from '@/components/common/FuzzySelect.vue'
+import Toggle from '@/shared/ui/inputs/Toggle.vue'
+import FuzzySelect from '@/shared/ui/inputs/FuzzySelect.vue'
 import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
 import ErrorText from '@/components/common/ErrorText.vue'
 import FlashcardSetImportExport from '@/features/flashcards/file/FlashcardSetImportExport.vue'

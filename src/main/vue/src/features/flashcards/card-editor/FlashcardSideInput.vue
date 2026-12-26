@@ -45,7 +45,7 @@
 </template>
 
 <script setup lang="ts">
-import TextInput from '@/components/common/TextInput.vue'
+import TextInput from '@/shared/ui/inputs/TextInput.vue'
 import ErrorText from '@/components/common/ErrorText.vue'
 import VoiceRecorder from '@/features/flashcards/audio/VoiceRecorder.vue'
 import PictureUploader from '@/features/flashcards/picture/PictureUploader.vue'

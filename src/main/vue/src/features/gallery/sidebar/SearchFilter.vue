@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import SmartInput from '@/components/common/SmartInput.vue'
+import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
 import { onUnmounted, ref, watch } from 'vue'
 import { type GalleryFilter } from '@/features/gallery/gallery-filter.ts'
 

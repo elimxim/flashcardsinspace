@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-import SliderLine from '@/components/common/SliderLine.vue'
+import SliderLine from '@/shared/ui/inputs/SliderLine.vue'
 import { computed } from 'vue'
 
 const zoom = defineModel<number | undefined>('zoom', { required: true })

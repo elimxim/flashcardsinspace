@@ -96,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import Toggle from '@/components/common/Toggle.vue'
+import Toggle from '@/shared/ui/inputs/Toggle.vue'
 import SplitButton from '@/shared/ui/buttons/SplitButton.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {

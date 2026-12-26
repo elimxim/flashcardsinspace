@@ -30,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import FloatingPlaceholder from '@/components/common/FloatingPlaceholder.vue'
+import FloatingPlaceholder from '@/shared/ui/inputs/FloatingPlaceholder.vue'
 import { computed, ref } from 'vue'
 
 type Type = 'text' | 'password' | 'email'

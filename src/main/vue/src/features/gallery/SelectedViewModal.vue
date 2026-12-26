@@ -61,7 +61,7 @@
 import Modal from '@/components/common/Modal.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import CounterButton from '@/shared/ui/buttons/CounterButton.vue'
-import Toggle from '@/components/common/Toggle.vue'
+import Toggle from '@/shared/ui/inputs/Toggle.vue'
 import DealingDeck from '@/components/common/animations/DealingDeck.vue'
 import FlippingCard from '@/components/common/animations/FlippingCard.vue'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'

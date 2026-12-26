@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-import Toggle from '@/components/common/Toggle.vue'
+import Toggle from '@/shared/ui/inputs/Toggle.vue'
 import FilterCount from '@/features/gallery/sidebar/FilterCount.vue'
 
 const checked = defineModel<boolean>({ required: true })

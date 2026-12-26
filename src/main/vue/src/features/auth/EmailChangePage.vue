@@ -56,7 +56,7 @@
 
 <script setup lang="ts">
 import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
-import SmartInput from '@/components/common/SmartInput.vue'
+import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import ErrorText from '@/components/common/ErrorText.vue'
 import { computed, ref } from 'vue'

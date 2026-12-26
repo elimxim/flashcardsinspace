@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import SmartCheckbox from '@/components/common/SmartCheckbox.vue'
+import SmartCheckbox from '@/shared/ui/inputs/SmartCheckbox.vue'
 import FilterCount from '@/features/gallery/sidebar/FilterCount.vue'
 import { type Stage, learningStageArray } from '@/features/flashcards/flashcard-stages.ts'
 import { type GalleryFilter, type GalleryFilterCounts } from '@/features/gallery/gallery-filter.ts'
