@@ -26,7 +26,7 @@ import org.springframework.transaction.PlatformTransactionManager
     ]
 )
 @EnableConfigurationProperties(SecurityProperties::class)
-class TestConfigurationContext {
+class UnitTestConfigurationContext {
     @Bean
     fun userRepository() = mockk<UserRepository>()
 

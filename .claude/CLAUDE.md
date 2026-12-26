@@ -19,6 +19,7 @@ Flashcards in Space is a spaced repetition flashcard web app with a space theme.
 ./gradlew build          # frontend + backend
 ./gradlew compileKotlin  # backend only
 ./gradlew test           # backend JUnit + frontend Vitest
+./gradlew integrationTest  # src/integrationTest: @IntegrationTest, real PostgreSQL, needs Docker (build runs it too)
 ./gradlew test --tests "com.github.elimxim.flashcardsinspace.service.LightspeedServiceTest"
 
 # frontend via Gradle: npmRunBuild, npmRunTest, npmRunLint, npmRunTypeCheck
