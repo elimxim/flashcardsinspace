@@ -8,7 +8,7 @@ import WaitingRoomPage from '@/features/gallery/waiting-room/WaitingRoomPage.vue
 import GetHelpPage from '@/pages/GetHelpPage.vue'
 import EmotionalSupportPage from '@/pages/EmotionalSupportPage.vue'
 import WebsiteGuidePage from '@/pages/WebsiteGuidePage.vue'
-import UserPage from '@/pages/UserPage.vue'
+import UserPage from '@/features/user/UserPage.vue'
 import SignupPage from '@/features/auth/SignupPage.vue'
 import LoginPage from '@/features/auth/LoginPage.vue'
 import LogoutPage from '@/features/auth/LogoutPage.vue'

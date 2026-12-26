@@ -26,8 +26,8 @@
 
 <script setup lang="ts">
 import DeferredLoading from '@/components/common/DeferredLoading.vue'
-import UserInfo from '@/components/UserInfo.vue'
-import UserInfoSkeleton from '@/components/UserInfoSkeleton.vue'
+import UserInfo from '@/features/user/UserInfo.vue'
+import UserInfoSkeleton from '@/features/user/UserInfoSkeleton.vue'
 import SpaceToast from '@/components/common/SpaceToast.vue'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { useLanguageStore } from '@/shared/language/language-store.ts'
