@@ -39,9 +39,9 @@
 
 <script setup lang="ts">
 import CometBorder from '@/components/common/CometBorder.vue'
-import DoughnutChart, { type DoughnutPiece } from '@/components/common/DoughnutChart.vue'
+import DoughnutChart, { type DoughnutPiece } from '@/shared/ui/gauges/DoughnutChart.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
-import Clock from '@/components/common/Clock.vue'
+import Clock from '@/shared/ui/gauges/Clock.vue'
 import ReviewSummary from '@/features/review/ReviewSummary.vue'
 import { deckEmptyMessage, deckNotEmptyMessage } from '@/features/review/review-session.ts'
 import { computed } from 'vue'

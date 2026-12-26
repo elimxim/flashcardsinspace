@@ -55,7 +55,7 @@
 
 <script setup lang="ts">
 import Starfield from '../../../components/common/Starfield.vue'
-import Progressbar from '@/components/common/Progressbar.vue'
+import Progressbar from '@/shared/ui/gauges/Progressbar.vue'
 import { onUnmounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { ToastType, useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'

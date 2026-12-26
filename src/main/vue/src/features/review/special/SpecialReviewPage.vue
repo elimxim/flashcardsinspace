@@ -139,7 +139,7 @@
 <script setup lang="ts">
 import ControlBar from '@/shared/ui/layout/ControlBar.vue'
 import KineticRingSpinner from '@/shared/ui/loading/KineticRingSpinner.vue'
-import Progressbar from '@/components/common/Progressbar.vue'
+import Progressbar from '@/shared/ui/gauges/Progressbar.vue'
 import ReviewUnavailable from '@/features/review/ReviewUnavailable.vue'
 import SpaceDeck from '@/features/review/SpaceDeck.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'

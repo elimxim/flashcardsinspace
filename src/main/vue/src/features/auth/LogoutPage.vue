@@ -26,7 +26,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { sendLogoutRequest } from '@/api/auth-client.ts'
-import Progressbar from '@/components/common/Progressbar.vue'
+import Progressbar from '@/shared/ui/gauges/Progressbar.vue'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { resetAllPiniaStores } from '@/shared/pinia/pinia-reset-plugin.ts'
 

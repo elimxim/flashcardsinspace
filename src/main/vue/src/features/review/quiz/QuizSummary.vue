@@ -60,13 +60,13 @@
 </template>
 
 <script setup lang="ts">
-import DoughnutChart, { type DoughnutPiece } from '@/components/common/DoughnutChart.vue'
+import DoughnutChart, { type DoughnutPiece } from '@/shared/ui/gauges/DoughnutChart.vue'
 import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
-import Clock from '@/components/common/Clock.vue'
+import Clock from '@/shared/ui/gauges/Clock.vue'
 import SplitProgressbar, {
   type SplitProgressbarSide,
-} from '@/components/common/SplitProgressbar.vue'
+} from '@/shared/ui/gauges/SplitProgressbar.vue'
 import ReviewSummary from '@/features/review/ReviewSummary.vue'
 import { computed } from 'vue'
 
