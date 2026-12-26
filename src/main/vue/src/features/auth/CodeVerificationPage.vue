@@ -105,7 +105,7 @@
 
 <script setup lang="ts">
 import SpaceToast from '@/components/common/SpaceToast.vue'
-import CodeVerificationDevice from '@/components/CodeVerificationDevice.vue'
+import CodeVerificationDevice from '@/features/auth/CodeVerificationDevice.vue'
 import ControlBar from '@/components/ControlBar.vue'
 import { computed, onMounted, ref } from 'vue'
 import {
