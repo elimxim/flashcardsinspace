@@ -2,17 +2,17 @@
   <nav class="navbar navbar--theme">
     <Starfield twinkle :density="40" :star-size="1.6" vertical-drift="2px" />
     <div class="nav-logo-container">
-      <SvgImage
+      <SmartPicture
         class="nav-logo"
-        path="images/rockets"
-        name="original.svg"
+        base="images/rockets/original"
         alt="🚀"
-        :width="iconSize"
-        :height="iconSize"
-        loading="eager"
-        decoding="async"
+        :formats="['webp']"
+        fallback-ext="png"
+        :dimensions="{ width: iconSize, height: iconSize }"
         fetch-priority="auto"
         non-interactive
+        hero
+        dpr
       />
       <div class="nav-text nav-text--title" @click="navigateToControlPanel">
         Flashcards in&nbsp;Space
@@ -110,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import SvgImage from '@/shared/ui/images/SvgImage.vue'
+import SmartPicture from '@/shared/ui/images/SmartPicture.vue'
 import Starfield from '@/shared/ui/cosmos/Starfield.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
@@ -128,7 +128,7 @@ const { isAuthenticated } = storeToRefs(authStore)
 
 const showIcons = ref(window.innerWidth <= ICONS_SWITCH_BREAKPOINT)
 
-const iconSize = computed(() => (showIcons.value ? '40px' : '60px'))
+const iconSize = computed(() => (showIcons.value ? 40 : 60))
 
 const controlPanelActive = computed(
   () => router.currentRoute.value.name === routeNames.controlPanel,
@@ -262,6 +262,7 @@ onUnmounted(() => {
 }
 
 .nav-logo {
+  display: flex;
   flex-shrink: 0;
 }
 
