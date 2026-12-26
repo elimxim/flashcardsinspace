@@ -69,7 +69,7 @@
 
 <script setup lang="ts">
 import SvgImage from '@/components/common/SvgImage.vue'
-import SwipeTape from '@/components/common/SwipeTape.vue'
+import SwipeTape from '@/shared/ui/layout/SwipeTape.vue'
 import { computed, nextTick, ref } from 'vue'
 import { shuffle } from '@/shared/random.ts'
 import { ComponentExposed } from 'vue-component-type-helpers'

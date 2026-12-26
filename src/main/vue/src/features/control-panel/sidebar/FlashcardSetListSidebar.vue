@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import Sidebar from '@/components/common/Sidebar.vue'
+import Sidebar from '@/shared/ui/layout/Sidebar.vue'
 import DeferredLoading from '@/components/common/DeferredLoading.vue'
 import FlashcardSetList from '@/features/control-panel/sidebar/FlashcardSetList.vue'
 import FlashcardSetListSkeleton from '@/features/control-panel/sidebar/FlashcardSetListSkeleton.vue'

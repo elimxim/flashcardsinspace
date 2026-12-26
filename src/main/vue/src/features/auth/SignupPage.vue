@@ -114,7 +114,7 @@
 
 <script setup lang="ts">
 import FuzzySelect from '@/shared/ui/inputs/FuzzySelect.vue'
-import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
+import AwesomeContainer from '@/shared/ui/layout/AwesomeContainer.vue'
 import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'

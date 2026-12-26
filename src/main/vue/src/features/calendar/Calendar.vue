@@ -56,7 +56,7 @@
 
 <script setup lang="ts">
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
-import SwipeTape from '@/components/common/SwipeTape.vue'
+import SwipeTape from '@/shared/ui/layout/SwipeTape.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'

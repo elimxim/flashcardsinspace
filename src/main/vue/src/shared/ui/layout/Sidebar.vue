@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import ControlBar from '@/components/ControlBar.vue'
+import ControlBar from '@/shared/ui/layout/ControlBar.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import { onMounted, onUnmounted, ref } from 'vue'
 

@@ -57,7 +57,7 @@
 
 <script setup lang="ts">
 import FlashcardSetListSidebar from '@/features/control-panel/sidebar/FlashcardSetListSidebar.vue'
-import ControlBar from '@/components/ControlBar.vue'
+import ControlBar from '@/shared/ui/layout/ControlBar.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import OrbitScene from '@/features/control-panel/orbit/OrbitScene.vue'
 import WidgetBoard from '@/features/control-panel/WidgetBoard.vue'

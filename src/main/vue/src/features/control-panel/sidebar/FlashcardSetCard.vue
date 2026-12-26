@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
+import AwesomeContainer from '@/shared/ui/layout/AwesomeContainer.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { useLanguageStore } from '@/shared/language/language-store.ts'

@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import Sidebar from '@/components/common/Sidebar.vue'
+import Sidebar from '@/shared/ui/layout/Sidebar.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import ZoomSlider from '@/features/gallery/sidebar/ZoomSlider.vue'
 import SidebarPartition from '@/features/gallery/sidebar/SidebarPartition.vue'

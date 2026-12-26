@@ -57,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import ControlBar from '@/components/ControlBar.vue'
+import ControlBar from '@/shared/ui/layout/ControlBar.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import WaitingRoomSidebar from '@/features/gallery/waiting-room/WaitingRoomSidebar.vue'
 import FlashcardsViewer from '@/features/gallery/FlashcardsViewer.vue'

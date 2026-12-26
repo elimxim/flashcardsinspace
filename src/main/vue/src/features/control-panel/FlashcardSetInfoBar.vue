@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import AwesomeContainer from '@/components/common/AwesomeContainer.vue'
+import AwesomeContainer from '@/shared/ui/layout/AwesomeContainer.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
