@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-import CenteredOverlay from '@/components/common/CenteredOverlay.vue'
+import CenteredOverlay from '@/shared/ui/overlays/CenteredOverlay.vue'
 import { onBeforeUnmount, watch } from 'vue'
 import { useToggleStore } from '@/stores/toggle-store.ts'
 

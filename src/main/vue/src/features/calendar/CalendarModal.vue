@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import Modal from '@/components/common/Modal.vue'
+import Modal from '@/shared/ui/overlays/Modal.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import Calendar from '@/features/calendar/Calendar.vue'
 import { computed } from 'vue'

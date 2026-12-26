@@ -28,11 +28,11 @@
 <script setup lang="ts">
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
-import ModalSheet from '@/components/common/ModalSheet.vue'
-import ModalWindow, { type ModalSize } from '@/components/common/ModalWindow.vue'
+import ModalSheet from '@/shared/ui/overlays/ModalSheet.vue'
+import ModalWindow, { type ModalSize } from '@/shared/ui/overlays/ModalWindow.vue'
 import { computed, onUnmounted, onMounted, ref, watch } from 'vue'
 import { UXConfig } from '@/shared/ui/ux-config.ts'
-import { isTextField } from '@/components/common/text-field.ts'
+import { isTextField } from '@/shared/ui/overlays/text-field.ts'
 
 const props = withDefaults(
   defineProps<{

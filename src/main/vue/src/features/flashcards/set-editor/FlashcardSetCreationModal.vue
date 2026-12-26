@@ -59,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import Modal from '@/components/common/Modal.vue'
+import Modal from '@/shared/ui/overlays/Modal.vue'
 import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import FuzzySelect from '@/shared/ui/inputs/FuzzySelect.vue'

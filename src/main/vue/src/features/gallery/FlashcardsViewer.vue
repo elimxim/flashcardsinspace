@@ -105,7 +105,7 @@ import GallerySelectionActions, {
 } from '@/features/gallery/GallerySelectionActions.vue'
 import GallerySortMenu from '@/features/gallery/sort/GallerySortMenu.vue'
 import SpaceCard from '@/features/flashcards/space-card/SpaceCard.vue'
-import ZoomOverlay from '@/components/common/ZoomOverlay.vue'
+import ZoomOverlay from '@/shared/ui/overlays/ZoomOverlay.vue'
 import FlashcardEditModal from '@/features/flashcards/card-editor/FlashcardEditModal.vue'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'

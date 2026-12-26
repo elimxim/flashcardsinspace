@@ -14,7 +14,7 @@ export type ModalSize = 'S' | 'M' | 'L'
 </script>
 
 <script setup lang="ts">
-import CenteredOverlay from '@/components/common/CenteredOverlay.vue'
+import CenteredOverlay from '@/shared/ui/overlays/CenteredOverlay.vue'
 import { ref } from 'vue'
 
 withDefaults(

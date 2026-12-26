@@ -52,7 +52,7 @@
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import FlashcardInput from '@/features/flashcards/card-editor/FlashcardInput.vue'
-import Modal from '@/components/common/Modal.vue'
+import Modal from '@/shared/ui/overlays/Modal.vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useToggleStore } from '@/stores/toggle-store.ts'

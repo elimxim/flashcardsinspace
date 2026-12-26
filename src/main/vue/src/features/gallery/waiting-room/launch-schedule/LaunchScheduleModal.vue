@@ -191,7 +191,7 @@
 </template>
 
 <script setup lang="ts">
-import Modal from '@/components/common/Modal.vue'
+import Modal from '@/shared/ui/overlays/Modal.vue'
 import NoteParagraph from '@/components/common/NoteParagraph.vue'
 import NumericInput from '@/shared/ui/inputs/NumericInput.vue'
 import SliderLine from '@/shared/ui/inputs/SliderLine.vue'

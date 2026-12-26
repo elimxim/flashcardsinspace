@@ -32,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-import Modal from '@/components/common/Modal.vue'
+import Modal from '@/shared/ui/overlays/Modal.vue'
 import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
 import SlideToConfirm from '@/components/common/SlideToConfirm.vue'
 import LaunchingCards from '@/components/common/animations/LaunchingCards.vue'

@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import Modal from '@/components/common/Modal.vue'
+import Modal from '@/shared/ui/overlays/Modal.vue'
 import LaunchingCards from '@/components/common/animations/LaunchingCards.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'

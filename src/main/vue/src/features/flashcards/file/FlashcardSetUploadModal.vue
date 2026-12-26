@@ -67,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import Modal from '@/components/common/Modal.vue'
+import Modal from '@/shared/ui/overlays/Modal.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import CounterButton from '@/shared/ui/buttons/CounterButton.vue'
 import KineticRingSpinner from '@/components/common/spinners/KineticRingSpinner.vue'

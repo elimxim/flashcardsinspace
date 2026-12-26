@@ -46,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import Modal from '@/components/common/Modal.vue'
+import Modal from '@/shared/ui/overlays/Modal.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import FlashcardInput from '@/features/flashcards/card-editor/FlashcardInput.vue'
 import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'

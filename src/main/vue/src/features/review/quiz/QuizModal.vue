@@ -88,7 +88,7 @@
 </template>
 
 <script setup lang="ts">
-import Modal from '@/components/common/Modal.vue'
+import Modal from '@/shared/ui/overlays/Modal.vue'
 import NoteParagraph from '@/components/common/NoteParagraph.vue'
 import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
