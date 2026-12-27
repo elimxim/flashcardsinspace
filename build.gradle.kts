@@ -23,9 +23,26 @@ repositories {
     mavenCentral()
 }
 
+fun SourceSet.useTestFolder(name: String) {
+    java.setSrcDirs(emptyList<String>())
+    kotlin.setSrcDirs(listOf("src/test/$name/kotlin"))
+    resources.setSrcDirs(listOf("src/test/$name/resources"))
+}
+
+sourceSets.test {
+    useTestFolder("unit")
+}
+
 val integrationTest: SourceSet = sourceSets.create("integrationTest") {
+    useTestFolder("integration")
     compileClasspath += sourceSets.main.get().output
     runtimeClasspath += sourceSets.main.get().output
+}
+
+val boundariesTest: SourceSet = sourceSets.create("boundariesTest") {
+    useTestFolder("boundaries")
+    compileClasspath += sourceSets.main.get().output.classesDirs
+    runtimeClasspath += sourceSets.main.get().output.classesDirs
 }
 
 val integrationTestImplementation = configurations.named("integrationTestImplementation") {
@@ -36,15 +53,21 @@ val integrationTestRuntimeOnly = configurations.named("integrationTestRuntimeOnl
     extendsFrom(configurations.runtimeOnly.get())
 }
 
+val boundariesTestImplementation = configurations.named("boundariesTestImplementation") {
+    extendsFrom(configurations.implementation.get())
+}
+
+val boundariesTestRuntimeOnly = configurations.named("boundariesTestRuntimeOnly")
+
 idea {
     module {
-        testSources.from(integrationTest.kotlin.srcDirs)
+        testSources.from(integrationTest.kotlin.srcDirs, boundariesTest.kotlin.srcDirs)
         testResources.from(integrationTest.resources.srcDirs)
     }
 }
 
 dependencies {
-    implementation(kotlin("stdlib"))
+    implementation("org.jetbrains.kotlin:kotlin-stdlib")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
@@ -65,7 +88,7 @@ dependencies {
 
     runtimeOnly("org.postgresql:postgresql")
 
-    testImplementation(kotlin("test"))
+    testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("io.mockk:mockk:1.14.12")
     testImplementation("org.mockito.kotlin:mockito-kotlin:6.4.0")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
@@ -74,12 +97,14 @@ dependencies {
 
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
+    boundariesTestImplementation("org.springframework.boot:spring-boot-starter-test")
+    boundariesTestRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
     integrationTestImplementation("org.springframework.boot:spring-boot-starter-test")
     integrationTestImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     integrationTestImplementation("org.springframework.boot:spring-boot-starter-security-test")
     integrationTestImplementation("org.springframework.boot:spring-boot-testcontainers")
     integrationTestImplementation("org.testcontainers:testcontainers-postgresql")
-
     integrationTestRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -147,8 +172,17 @@ tasks.withType<Test> {
     jvmArgs("--enable-native-access=ALL-UNNAMED")
 }
 
+tasks.register<Test>("boundariesTest") {
+    description = "Checks domain boundaries and code structure"
+    group = "verification"
+    testClassesDirs = boundariesTest.output.classesDirs
+    classpath = boundariesTest.runtimeClasspath
+    inputs.dir("src/main/kotlin")
+}
+
 tasks.test {
     dependsOn("npmRunTest")
+    shouldRunAfter("boundariesTest")
 }
 
 tasks.register<Test>("integrationTest") {
@@ -160,5 +194,5 @@ tasks.register<Test>("integrationTest") {
 }
 
 tasks.check {
-    dependsOn("integrationTest")
+    dependsOn("boundariesTest", "integrationTest")
 }
