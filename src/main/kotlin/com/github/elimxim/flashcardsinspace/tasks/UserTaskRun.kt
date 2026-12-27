@@ -10,41 +10,41 @@ import java.time.ZonedDateTime
 /** One attempt of a [UserTask]: a failed run is retried as a new run with the next [attempt] */
 @Entity
 @Table(name = "user_task_run")
-open class UserTaskRun(
+class UserTaskRun(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    open val id: Long = 0,
+    val id: Long = 0,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    open var status: UserTaskRunStatus,
+    var status: UserTaskRunStatus,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = true)
-    open var reason: UserTaskRunReason? = null,
+    var reason: UserTaskRunReason? = null,
 
     @Column(nullable = true)
-    open var error: String? = null,
+    var error: String? = null,
 
     @Column(nullable = false)
-    open var attempt: Int,
+    var attempt: Int,
 
     @Column(nullable = false)
-    open var scheduledAt: ZonedDateTime,
+    var scheduledAt: ZonedDateTime,
 
     @Column(nullable = false)
-    open var startedAt: ZonedDateTime,
+    var startedAt: ZonedDateTime,
 
     @Column(nullable = false)
-    open var finishedAt: ZonedDateTime,
+    var finishedAt: ZonedDateTime,
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "JSONB", nullable = true)
-    open var result: UserTaskRunResult? = null,
+    var result: UserTaskRunResult? = null,
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "user_task_id", referencedColumnName = "id")
-    open var userTask: UserTask,
+    var userTask: UserTask,
 )
 
 enum class UserTaskRunStatus {

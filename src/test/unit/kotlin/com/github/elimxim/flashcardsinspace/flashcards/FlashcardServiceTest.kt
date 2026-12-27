@@ -32,6 +32,7 @@ class FlashcardServiceTest {
     private val flashcardPictureThumbnailRepository = mockk<FlashcardPictureThumbnailRepository>(relaxed = true)
     private val requestValidator = mockk<RequestValidator>()
     private val flashcardLaunchService = mockk<FlashcardLaunchService>()
+
     // real checks on the flashcards; the set lookup is stubbed below
     private val verificationService = spyk(VerificationService(mockk(), flashcardRepository))
 
@@ -66,7 +67,12 @@ class FlashcardServiceTest {
 
         @Test
         fun `should create the flashcard in the Waiting Room whatever stage is asked`() {
-            every { requestValidator.validate(any<FlashcardCreationRequest>(), FlashcardCreationRequest::toValid) } returns creation("front")
+            every {
+                requestValidator.validate(
+                    any<FlashcardCreationRequest>(),
+                    FlashcardCreationRequest::toValid
+                )
+            } returns creation("front")
 
             val response = service.add(user, SET_ID, FlashcardCreationRequest())
 
@@ -76,7 +82,12 @@ class FlashcardServiceTest {
 
         @Test
         fun `should create every flashcard of a bulk in the Waiting Room whatever stage is asked`() {
-            every { requestValidator.validate(any<FlashcardBulkCreationRequest>(), FlashcardBulkCreationRequest::toValid) } returns
+            every {
+                requestValidator.validate(
+                    any<FlashcardBulkCreationRequest>(),
+                    FlashcardBulkCreationRequest::toValid
+                )
+            } returns
                     ValidFlashcardBulkCreationRequest(listOf(creation("one"), creation("two")))
 
             val response = service.addBulk(user, SET_ID, FlashcardBulkCreationRequest())
@@ -98,18 +109,15 @@ class FlashcardServiceTest {
 
         @Test
         fun `should launch the requested flashcards`() {
-            val launched = FlashcardLaunchResponse(flashcards = emptyList(), launchedIds = emptyList(), initialized = true)
-            givenLaunch(10L, 11L)
+            val launched =
+                FlashcardLaunchResponse(flashcards = emptyList(), launchedIds = emptyList(), initialized = true)
+            every { requestValidator.validate(any<FlashcardLaunchRequest>(), FlashcardLaunchRequest::toValid) } returns
+                    ValidFlashcardLaunchRequest(listOf(10L, 11L))
             every { flashcardLaunchService.launch(user, flashcardSet, listOf(10L, 11L)) } returns launched
 
             val response = service.launch(user, SET_ID, FlashcardLaunchRequest())
 
             assertThat(response).isSameAs(launched)
-        }
-
-        private fun givenLaunch(vararg ids: Long) {
-            every { requestValidator.validate(any<FlashcardLaunchRequest>(), FlashcardLaunchRequest::toValid) } returns
-                    ValidFlashcardLaunchRequest(ids.toList())
         }
     }
 
@@ -164,7 +172,12 @@ class FlashcardServiceTest {
         }
 
         private fun givenContent(request: ValidFlashcardContentUpdateRequest) {
-            every { requestValidator.validate(any<FlashcardContentUpdateRequest>(), FlashcardContentUpdateRequest::toValid) } returns request
+            every {
+                requestValidator.validate(
+                    any<FlashcardContentUpdateRequest>(),
+                    FlashcardContentUpdateRequest::toValid
+                )
+            } returns request
         }
     }
 
@@ -196,10 +209,18 @@ class FlashcardServiceTest {
         }
 
         private fun givenContents(vararg contents: Pair<Long, String>) {
-            every { requestValidator.validate(any<FlashcardContentBulkUpdateRequest>(), FlashcardContentBulkUpdateRequest::toValid) } returns
+            every {
+                requestValidator.validate(
+                    any<FlashcardContentBulkUpdateRequest>(),
+                    FlashcardContentBulkUpdateRequest::toValid
+                )
+            } returns
                     ValidFlashcardContentBulkUpdateRequest(
                         contents.map { (id, frontSide) ->
-                            ValidFlashcardContentBulkUpdateRequest.Item(id, ValidFlashcardContentUpdateRequest(frontSide = frontSide))
+                            ValidFlashcardContentBulkUpdateRequest.Item(
+                                id,
+                                ValidFlashcardContentUpdateRequest(frontSide = frontSide)
+                            )
                         }
                     )
         }
@@ -245,7 +266,12 @@ class FlashcardServiceTest {
         }
 
         private fun givenMove(vararg ids: Long) {
-            every { requestValidator.validate(any<FlashcardMoveBackRequest>(), FlashcardMoveBackRequest::toValid) } returns
+            every {
+                requestValidator.validate(
+                    any<FlashcardMoveBackRequest>(),
+                    FlashcardMoveBackRequest::toValid
+                )
+            } returns
                     ValidFlashcardMoveBackRequest(ids.toList(), REVIEW_DATE)
         }
     }
@@ -263,7 +289,14 @@ class FlashcardServiceTest {
 
             verify { flashcardAudioRepository.deleteByFlashcardIdIn(match { it.toSet() == setOf(10L, 11L) }) }
             verify { flashcardPictureRepository.deleteByFlashcardIdIn(match { it.toSet() == setOf(10L, 11L) }) }
-            verify { flashcardPictureThumbnailRepository.deleteByFlashcardIdIn(match { it.toSet() == setOf(10L, 11L) }) }
+            verify {
+                flashcardPictureThumbnailRepository.deleteByFlashcardIdIn(match {
+                    it.toSet() == setOf(
+                        10L,
+                        11L
+                    )
+                })
+            }
             verify { flashcardRepository.deleteAll(match<Iterable<Flashcard>> { it.toSet() == flashcards.toSet() }) }
         }
 
@@ -292,7 +325,12 @@ class FlashcardServiceTest {
         }
 
         private fun givenRemovals(vararg ids: Long) {
-            every { requestValidator.validate(any<FlashcardBulkRemovalRequest>(), FlashcardBulkRemovalRequest::toValid) } returns
+            every {
+                requestValidator.validate(
+                    any<FlashcardBulkRemovalRequest>(),
+                    FlashcardBulkRemovalRequest::toValid
+                )
+            } returns
                     ValidFlashcardBulkRemovalRequest(ids.toList())
         }
 

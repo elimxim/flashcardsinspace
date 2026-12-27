@@ -57,8 +57,7 @@ class ReviewSessionService(
         }
     }
 
-    /** The caller holds the lock of the set, or simultaneous updates overwrite each other */
-    @Transactional
+    /** The caller holds the lock of the set, or simultaneous updates overwrite each other, and has a transaction */
     fun updateReviewSession(
         user: User,
         setId: Long,
@@ -179,7 +178,6 @@ class ReviewSessionService(
         return latestUncompletedSession.getOrNull()?.toDto()
     }
 
-    @Transactional(readOnly = true)
     fun getEntity(setId: Long, id: Long): ReviewSession {
         return reviewSessionRepository.findById(id).filter { it.flashcardSet.id == setId }.orElseThrow {
             HttpNotFoundException(ApiErrorCode.RES404, "Review session $id of flashcard set $setId not found")

@@ -17,7 +17,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     fun `should return the status and the code of the exception`() {
-        val response = handler.handleHttpException(HttpNotFoundException(ApiErrorCode.FSE404, "No set"), request)
+        val response = handler.handleHttpException(HttpNotFoundException(ApiErrorCode.FSE404, "No set"))
 
         assertError(response, HttpStatus.NOT_FOUND, ApiErrorCode.FSE404)
         assertThat(response.body?.statusError).isEqualTo("Not Found")
@@ -25,14 +25,14 @@ class GlobalExceptionHandlerTest {
 
     @Test
     fun `should return 409 when the data was changed by another request`() {
-        val response = handler.handleConcurrentModification(OptimisticLockingFailureException("Changed"), request)
+        val response = handler.handleConcurrentModification(OptimisticLockingFailureException("Changed"))
 
         assertError(response, HttpStatus.CONFLICT, ApiErrorCode.CMD409)
     }
 
     @Test
     fun `should return 413 when an upload is too large`() {
-        val response = handler.handleMaxUploadSizeExceeded(MaxUploadSizeExceededException(1), request)
+        val response = handler.handleMaxUploadSizeExceeded(MaxUploadSizeExceededException(1))
 
         assertError(response, HttpStatus.CONTENT_TOO_LARGE, ApiErrorCode.FPI413)
     }
@@ -47,7 +47,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     fun `should return 500 for any other exception`() {
-        val response = handler.handleUnexpectedException(IllegalStateException("Secret detail"), request)
+        val response = handler.handleUnexpectedException(IllegalStateException("Secret detail"))
 
         assertError(response, HttpStatus.INTERNAL_SERVER_ERROR, ApiErrorCode.UNE500)
         assertThat(response.body.toString()).doesNotContain("Secret detail")

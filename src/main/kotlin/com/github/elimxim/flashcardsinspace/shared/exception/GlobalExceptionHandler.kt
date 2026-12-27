@@ -2,7 +2,6 @@ package com.github.elimxim.flashcardsinspace.shared.exception
 
 import com.fasterxml.jackson.annotation.JsonFormat
 import com.fasterxml.jackson.annotation.JsonIgnore
-import com.github.elimxim.flashcardsinspace.shared.printApplicationStackTrace
 import com.github.elimxim.flashcardsinspace.shared.util.getHttpStatus
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import org.slf4j.LoggerFactory
@@ -70,7 +69,7 @@ class GlobalExceptionHandler {
         }
 
     @ExceptionHandler(Exception::class)
-    fun handleUnexpectedException(e: Exception, request: WebRequest): ResponseEntity<ErrorResponseBody> =
+    fun handleUnexpectedException(e: Exception): ResponseEntity<ErrorResponseBody> =
         withLoggingContext {
             log.error("UNEXPECTED exception occurred: ${e.message}", e)
             e.printStackTrace(System.err)
@@ -84,10 +83,7 @@ class GlobalExceptionHandler {
 
     // Thrown by Spring during multipart parsing when an upload exceeds spring.servlet.multipart.max-file-size
     @ExceptionHandler(MaxUploadSizeExceededException::class)
-    fun handleMaxUploadSizeExceeded(
-        e: MaxUploadSizeExceededException,
-        request: WebRequest
-    ): ResponseEntity<ErrorResponseBody> =
+    fun handleMaxUploadSizeExceeded(e: MaxUploadSizeExceededException): ResponseEntity<ErrorResponseBody> =
         withLoggingContext {
             log.info("Upload exceeded the multipart size limit: ${e.message}")
             val body = buildErrorBody(
@@ -102,10 +98,7 @@ class GlobalExceptionHandler {
         }
 
     @ExceptionHandler(OptimisticLockingFailureException::class)
-    fun handleConcurrentModification(
-        e: OptimisticLockingFailureException,
-        request: WebRequest
-    ): ResponseEntity<ErrorResponseBody> =
+    fun handleConcurrentModification(e: OptimisticLockingFailureException): ResponseEntity<ErrorResponseBody> =
         withLoggingContext {
             log.info("Concurrent modification: ${e.message}")
             val body = buildErrorBody(
@@ -117,7 +110,7 @@ class GlobalExceptionHandler {
         }
 
     @ExceptionHandler(HttpException::class)
-    fun handleHttpException(e: HttpException, request: WebRequest): ResponseEntity<ErrorResponseBody> =
+    fun handleHttpException(e: HttpException): ResponseEntity<ErrorResponseBody> =
         withLoggingContext {
             val httpStatus = getHttpStatus(e)
             log.info("${httpStatus.name} exception occurred: ${e.message}", e.cause)

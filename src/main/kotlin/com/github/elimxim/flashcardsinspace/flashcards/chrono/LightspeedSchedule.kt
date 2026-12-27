@@ -130,8 +130,8 @@ class PrintableSchedule(private val schedule: StudySchedule) : StudySchedule by 
     fun print(rows: Int, columns: Int) {
         for (i in 0..<rows) {
             var idx = i
-            for (j in 0..<columns) {
-                if (idx >= schedule.days().size) continue
+            repeat(columns) {
+                if (idx >= schedule.days().size) return@repeat
                 val day = schedule.days()[idx]
 
                 val fDay = day.number.toString()

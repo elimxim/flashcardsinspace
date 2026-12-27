@@ -4,14 +4,14 @@ import jakarta.persistence.*
 
 @Entity
 @Table(name = "language")
-open class Language(
+class Language(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    open val id: Long = 0,
+    val id: Long = 0,
 
     @Column(nullable = false, unique = true)
-    open val name: String,
+    val name: String,
 
     @Column(nullable = false, unique = true)
-    open val code: String,
+    val code: String,
 )

@@ -55,7 +55,7 @@ class FlashcardReviewControllerTest {
         @Test
         fun `should return the session alongside the flashcard fields`() {
             given(flashcardReviewService.updateInSession(any(), anyLong(), anyLong(), anyLong(), any()))
-                .willReturn(FlashcardSessionUpdateResponse(flashcardDto(10L), reviewSessionDto(7L)))
+                .willReturn(FlashcardSessionUpdateResponse(flashcardDto(10L), reviewSessionDto()))
 
             val result = mockMvc.put("/api/flashcard-sets/1/review-sessions/7/flashcards/10") {
                 with(user(mockUser))
@@ -88,7 +88,7 @@ class FlashcardReviewControllerTest {
         @Test
         fun `should pass the session along and return it with the flashcards`() {
             given(flashcardReviewService.updateInSessionBulk(any(), anyLong(), anyLong(), any()))
-                .willReturn(FlashcardSessionBulkUpdateResponse(listOf(flashcardDto(1L)), reviewSessionDto(7L)))
+                .willReturn(FlashcardSessionBulkUpdateResponse(listOf(flashcardDto(1L)), reviewSessionDto()))
 
             val result = mockMvc.put("/api/flashcard-sets/1/review-sessions/7/flashcards/bulk") {
                 with(user(mockUser))
@@ -126,8 +126,8 @@ private fun flashcardDto(id: Long) = FlashcardDto(
     lastUpdatedAt = null,
 )
 
-private fun reviewSessionDto(id: Long) = ReviewSessionDto(
-    id = id,
+private fun reviewSessionDto() = ReviewSessionDto(
+    id = 7L,
     type = "LIGHTSPEED",
     flashcardIds = listOf(1L),
     elapsedTime = 42,

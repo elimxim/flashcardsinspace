@@ -147,9 +147,11 @@ class TestData(
         chronoService.sync(user, setId)
     }
 
+    @Suppress("SqlSourceToSinkFlow")
     fun number(sql: String, vararg args: Any): Long =
         checkNotNull(jdbcTemplate.queryForObject(sql, Long::class.java, *args))
 
+    @Suppress("SqlSourceToSinkFlow")
     fun text(sql: String, vararg args: Any): String? =
         jdbcTemplate.queryForObject(sql, String::class.java, *args)
 }

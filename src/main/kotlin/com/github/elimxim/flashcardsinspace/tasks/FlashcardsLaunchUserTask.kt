@@ -10,7 +10,7 @@ import java.time.ZonedDateTime
 
 @Entity
 @DiscriminatorValue("FLASHCARDS_LAUNCH")
-open class FlashcardsLaunchUserTask(
+class FlashcardsLaunchUserTask(
     name: String,
     schedule: UserTaskSchedule,
     createdAt: ZonedDateTime,
@@ -18,7 +18,7 @@ open class FlashcardsLaunchUserTask(
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "settings", columnDefinition = "JSONB", nullable = false)
-    open var settings: FlashcardsLaunchSettings,
+    var settings: FlashcardsLaunchSettings,
 ) : UserTask(
     type = UserTaskType.FLASHCARDS_LAUNCH,
     name = name,

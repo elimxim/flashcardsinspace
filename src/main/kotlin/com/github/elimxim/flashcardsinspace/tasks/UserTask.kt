@@ -23,39 +23,39 @@ val SCHEDULE_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern(SCHEDU
 abstract class UserTask(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    open val id: Long = 0,
+    val id: Long = 0,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, updatable = false)
-    open val type: UserTaskType,
+    val type: UserTaskType,
 
     @Column(nullable = false)
-    open var name: String,
+    var name: String,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    open var status: UserTaskStatus = UserTaskStatus.ACTIVE,
+    var status: UserTaskStatus = UserTaskStatus.ACTIVE,
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "JSONB", nullable = false)
-    open var schedule: UserTaskSchedule,
+    var schedule: UserTaskSchedule,
 
     @Version
     @Column(nullable = false)
-    open var version: Long = 0,
+    var version: Long = 0,
 
     @Column(nullable = false)
-    open var createdAt: ZonedDateTime,
+    var createdAt: ZonedDateTime,
 
     @Column(nullable = true)
-    open var lastUpdatedAt: ZonedDateTime? = null,
+    var lastUpdatedAt: ZonedDateTime? = null,
 
     @Column(nullable = true)
-    open var archivedAt: ZonedDateTime? = null,
+    var archivedAt: ZonedDateTime? = null,
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "flashcard_set_id", referencedColumnName = "id")
-    open var flashcardSet: FlashcardSet,
+    var flashcardSet: FlashcardSet,
 )
 
 enum class UserTaskType {

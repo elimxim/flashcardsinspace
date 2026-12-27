@@ -5,29 +5,29 @@ import java.time.ZonedDateTime
 
 @Entity
 @Table(name = "user_task_state")
-open class UserTaskState(
+class UserTaskState(
     @Id
-    open val id: Long = 0,
+    val id: Long = 0,
 
     @MapsId
     @OneToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "user_task_id", referencedColumnName = "id")
-    open var userTask: UserTask,
+    var userTask: UserTask,
 
     @Column(nullable = true)
-    open var nextRunAt: ZonedDateTime? = null,
+    var nextRunAt: ZonedDateTime? = null,
 
     @Column(nullable = false)
-    open var failedAttempts: Int = 0,
+    var failedAttempts: Int = 0,
 
     @Column(nullable = true)
-    open var lastScheduledAt: ZonedDateTime? = null,
+    var lastScheduledAt: ZonedDateTime? = null,
 
     @Column(nullable = false)
-    open var taskVersion: Long,
+    var taskVersion: Long,
 
     @Column(nullable = false)
-    open var timezone: String,
+    var timezone: String,
 )
 
 fun UserTaskState.copy() = UserTaskState(

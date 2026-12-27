@@ -11,45 +11,46 @@ import java.time.ZonedDateTime
 
 @Entity
 @Table(name = "review_session")
-open class ReviewSession(
+class ReviewSession(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    open val id: Long = 0,
+    val id: Long = 0,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    open var type: ReviewSessionType,
+    var type: ReviewSessionType,
 
     @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(columnDefinition = "BIGINT[]", nullable = true)
-    open var flashcardIds: LongArray? = null,
+    var flashcardIds: LongArray? = null,
 
     @Column(nullable = false)
-    open var elapsedTime: Long = 0,
+    var elapsedTime: Long = 0,
 
     @Column(nullable = false)
-    open var startedAt: ZonedDateTime,
+    var startedAt: ZonedDateTime,
 
     @Column(nullable = true)
-    open var finishedAt: ZonedDateTime? = null,
+    var finishedAt: ZonedDateTime? = null,
 
     @Column(nullable = true)
-    open var lastUpdatedAt: ZonedDateTime? = null,
+    var lastUpdatedAt: ZonedDateTime? = null,
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "JSONB", nullable = true)
-    open var metadata: ReviewSessionMetadata? = null,
+    var metadata: ReviewSessionMetadata? = null,
 
     @Column(nullable = true)
-    open var parentSessionId: Long? = null,
+    var parentSessionId: Long? = null,
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "flashcard_set_id", referencedColumnName = "id")
-    open var flashcardSet: FlashcardSet,
+    var flashcardSet: FlashcardSet,
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "chronoday_id", referencedColumnName = "id")
-    open var reviewDay: Chronoday,
+    @Suppress("unused") // only the database reads it
+    var reviewDay: Chronoday,
 )
 
 enum class ReviewSessionType {

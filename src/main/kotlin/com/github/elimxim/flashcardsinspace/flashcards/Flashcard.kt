@@ -11,43 +11,43 @@ import java.time.ZonedDateTime
 @Entity
 @DynamicUpdate
 @Table(name = "flashcard")
-open class Flashcard(
+class Flashcard(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    open val id: Long = 0,
+    val id: Long = 0,
 
     @Column(nullable = true)
-    open var frontSide: String? = null,
+    var frontSide: String? = null,
 
     @Column(nullable = true)
-    open var backSide: String? = null,
+    var backSide: String? = null,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    open var stage: FlashcardStage,
+    var stage: FlashcardStage,
 
     @Column(nullable = false)
-    open var timesReviewed: Int,
+    var timesReviewed: Int,
 
     @Column(nullable = false)
-    open var timesAttempted: Int = 0,
+    var timesAttempted: Int = 0,
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = true)
-    open var reviewHistory: ReviewHistory = ReviewHistory(),
+    var reviewHistory: ReviewHistory = ReviewHistory(),
 
     @Column(nullable = false)
-    open var creationDate: LocalDate,
+    var creationDate: LocalDate,
 
     @Column(nullable = true)
-    open var lastReviewDate: LocalDate? = null,
+    var lastReviewDate: LocalDate? = null,
 
     @Column(nullable = true)
-    open var lastUpdatedAt: ZonedDateTime? = null,
+    var lastUpdatedAt: ZonedDateTime? = null,
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "flashcard_set_id", referencedColumnName = "id")
-    open var flashcardSet: FlashcardSet,
+    var flashcardSet: FlashcardSet,
 )
 
 enum class FlashcardStage {

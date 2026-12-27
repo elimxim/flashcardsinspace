@@ -11,37 +11,37 @@ import java.time.ZonedDateTime
 @Entity
 @DynamicUpdate
 @Table(name = "flashcard_set")
-open class FlashcardSet(
+class FlashcardSet(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    open val id: Long = 0,
+    val id: Long = 0,
 
     @Column(nullable = false)
-    open var name: String,
+    var name: String,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    open var status: FlashcardSetStatus = FlashcardSetStatus.ACTIVE,
+    var status: FlashcardSetStatus = FlashcardSetStatus.ACTIVE,
 
     @Column(nullable = false)
-    open var createdAt: ZonedDateTime,
+    var createdAt: ZonedDateTime,
 
     @Column(nullable = false)
-    open var startedAt: ZonedDateTime? = null,
+    var startedAt: ZonedDateTime? = null,
 
     @Column(nullable = true)
-    open var lastUpdatedAt: ZonedDateTime? = null,
+    var lastUpdatedAt: ZonedDateTime? = null,
 
     @Column(nullable = true)
-    open var archivedAt: ZonedDateTime? = null,
+    var archivedAt: ZonedDateTime? = null,
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "language_id", referencedColumnName = "id")
-    open var language: Language,
+    var language: Language,
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", referencedColumnName = "id")
-    open var user: User,
+    var user: User,
 
     @OneToMany(
         mappedBy = "flashcardSet",
@@ -49,7 +49,7 @@ open class FlashcardSet(
         orphanRemoval = true,
         fetch = FetchType.LAZY,
     )
-    open var flashcards: MutableList<Flashcard> = mutableListOf(),
+    var flashcards: MutableList<Flashcard> = mutableListOf(),
 
     @OneToMany(
         mappedBy = "flashcardSet",
@@ -57,7 +57,7 @@ open class FlashcardSet(
         orphanRemoval = true,
         fetch = FetchType.LAZY,
     )
-    open var chronodays: MutableList<Chronoday> = mutableListOf(),
+    var chronodays: MutableList<Chronoday> = mutableListOf(),
 
     @OneToOne(
         mappedBy = "flashcardSet",
@@ -65,7 +65,7 @@ open class FlashcardSet(
         orphanRemoval = true,
         fetch = FetchType.LAZY,
     )
-    open var dayStreak: DayStreak? = null,
+    var dayStreak: DayStreak? = null,
 )
 
 enum class FlashcardSetStatus {

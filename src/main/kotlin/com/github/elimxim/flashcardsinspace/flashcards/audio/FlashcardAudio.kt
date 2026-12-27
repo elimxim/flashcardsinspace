@@ -10,34 +10,34 @@ import kotlin.math.roundToInt
 
 @Entity
 @Table(name = "flashcard_audio")
-open class FlashcardAudio(
+class FlashcardAudio(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    open val id: Long = 0,
+    val id: Long = 0,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    open var side: FlashcardSide,
+    var side: FlashcardSide,
 
     @Column(nullable = true)
-    open var mimeType: String? = null,
+    var mimeType: String? = null,
 
     @JdbcTypeCode(SqlTypes.VARBINARY)
     @Column(nullable = false)
-    open var audioData: ByteArray,
+    var audioData: ByteArray,
 
     @Column(nullable = false)
-    open var audioSize: Long,
+    var audioSize: Long,
 
     @Column(nullable = false)
-    open var uploadedAt: ZonedDateTime,
+    var uploadedAt: ZonedDateTime,
 
     @Column(nullable = true)
-    open var lastUpdatedAt: ZonedDateTime? = null,
+    var lastUpdatedAt: ZonedDateTime? = null,
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "flashcard_id", referencedColumnName = "id")
-    open var flashcard: Flashcard,
+    var flashcard: Flashcard,
 )
 
 fun FlashcardAudio.sizeKB(): Int {
