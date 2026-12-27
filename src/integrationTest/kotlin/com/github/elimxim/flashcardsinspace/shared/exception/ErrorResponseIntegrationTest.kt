@@ -1,6 +1,7 @@
-package com.github.elimxim.flashcardsinspace
+package com.github.elimxim.flashcardsinspace.shared.exception
 
-import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.IntegrationTest
+import com.github.elimxim.flashcardsinspace.TestData
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource

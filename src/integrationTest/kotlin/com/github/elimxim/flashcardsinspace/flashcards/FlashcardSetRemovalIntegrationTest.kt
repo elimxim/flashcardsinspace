@@ -1,6 +1,8 @@
-package com.github.elimxim.flashcardsinspace
+package com.github.elimxim.flashcardsinspace.flashcards
 
 import com.github.elimxim.flashcardsinspace.entity.User
+import com.github.elimxim.flashcardsinspace.IntegrationTest
+import com.github.elimxim.flashcardsinspace.TestData
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired

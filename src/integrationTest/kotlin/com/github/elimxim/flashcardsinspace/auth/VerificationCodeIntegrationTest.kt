@@ -1,6 +1,8 @@
-package com.github.elimxim.flashcardsinspace
+package com.github.elimxim.flashcardsinspace.auth
 
 import com.github.elimxim.flashcardsinspace.entity.VerificationType
+import com.github.elimxim.flashcardsinspace.IntegrationTest
+import com.github.elimxim.flashcardsinspace.TestData
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
