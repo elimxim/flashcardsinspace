@@ -14,10 +14,10 @@ import com.github.elimxim.flashcardsinspace.language.LanguageRepository
 import com.github.elimxim.flashcardsinspace.review.ReviewSessionCreateRequest
 import com.github.elimxim.flashcardsinspace.review.ReviewSessionMetadataRequest
 import com.github.elimxim.flashcardsinspace.review.ReviewSessionService
-import com.github.elimxim.flashcardsinspace.service.task.UserTaskService
+import com.github.elimxim.flashcardsinspace.tasks.UserTaskRequest
+import com.github.elimxim.flashcardsinspace.tasks.UserTaskService
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.user.UserRepository
-import com.github.elimxim.flashcardsinspace.web.dto.*
 import org.springframework.boot.test.context.TestComponent
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.mock.web.MockMultipartFile

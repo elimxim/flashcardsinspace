@@ -20,7 +20,7 @@ private val DOMAINS = mapOf(
 )
 
 /** Not checked. A layer leaves this list when all its code has moved into the domains */
-private val OLD_LAYERS = setOf("config", "entity", "security", "service", "web")
+private val OLD_LAYERS = setOf("web")
 
 class DomainImportsTest {
     @Test

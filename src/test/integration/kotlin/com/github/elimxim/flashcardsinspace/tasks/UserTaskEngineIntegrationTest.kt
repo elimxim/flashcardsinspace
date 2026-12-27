@@ -1,17 +1,7 @@
 package com.github.elimxim.flashcardsinspace.tasks
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchUserTask
-import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRunRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskStateRepository
-import com.github.elimxim.flashcardsinspace.entity.UserTaskType
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.IntegrationTest
-import com.github.elimxim.flashcardsinspace.service.task.UserTaskEngine
-import com.github.elimxim.flashcardsinspace.service.task.UserTaskExecutor
-import com.github.elimxim.flashcardsinspace.service.task.UserTaskOutcome
-import com.github.elimxim.flashcardsinspace.service.task.UserTaskProperties
-import com.github.elimxim.flashcardsinspace.service.task.UserTaskService
 import com.github.elimxim.flashcardsinspace.TestData
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

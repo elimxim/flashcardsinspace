@@ -1,7 +1,6 @@
 package com.github.elimxim.flashcardsinspace.tasks
 
 import com.github.elimxim.flashcardsinspace.IntegrationTest
-import com.github.elimxim.flashcardsinspace.service.task.UserTaskService
 import com.github.elimxim.flashcardsinspace.simultaneously
 import com.github.elimxim.flashcardsinspace.TestData
 import com.github.elimxim.flashcardsinspace.user.User
