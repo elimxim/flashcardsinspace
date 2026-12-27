@@ -1,7 +1,9 @@
 package com.github.elimxim.flashcardsinspace.auth
 
+import com.github.elimxim.flashcardsinspace.auth.security.SecurityProperties
 import com.github.elimxim.flashcardsinspace.auth.token.JwtService
 import com.github.elimxim.flashcardsinspace.auth.token.TokenHelper
+import com.github.elimxim.flashcardsinspace.auth.token.clearPasswordResetTokenCookie
 import com.github.elimxim.flashcardsinspace.auth.verification.VerificationCodeService
 import com.github.elimxim.flashcardsinspace.auth.verification.VerificationType
 import com.github.elimxim.flashcardsinspace.auth.verification.isExpired
@@ -41,6 +43,7 @@ class AuthService(
     private val requestValidator: RequestValidator,
     private val emailService: EmailService,
     private val verificationCodeService: VerificationCodeService,
+    private val securityProperties: SecurityProperties,
 ) {
     @Transactional
     fun signUp(request: SignUpRequest, response: HttpServletResponse): User {
@@ -170,6 +173,7 @@ class AuthService(
             userRepository.save(user)
             log.info("User password changed")
             verificationCodeService.markAsUsed(intent)
+            clearPasswordResetTokenCookie(response, securityProperties.secureCookies)
         }
     }
 }

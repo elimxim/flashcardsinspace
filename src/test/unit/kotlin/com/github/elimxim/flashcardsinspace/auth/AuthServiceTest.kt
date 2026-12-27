@@ -1,5 +1,6 @@
 package com.github.elimxim.flashcardsinspace.auth
 
+import com.github.elimxim.flashcardsinspace.auth.security.SecurityProperties
 import com.github.elimxim.flashcardsinspace.auth.token.JwtService
 import com.github.elimxim.flashcardsinspace.auth.token.TokenHelper
 import com.github.elimxim.flashcardsinspace.auth.verification.VerificationCodeService
@@ -39,7 +40,8 @@ class AuthServiceTest {
     private val requestValidator = mockk<RequestValidator>()
     private val emailService = mockk<EmailService>(relaxed = true)
     private val verificationCodeService = mockk<VerificationCodeService>(relaxed = true)
-    private val response = mockk<HttpServletResponse>()
+    private val securityProperties = mockk<SecurityProperties> { every { secureCookies } returns true }
+    private val response = mockk<HttpServletResponse>(relaxed = true)
     private val service = AuthService(
         userRepository = userRepository,
         passwordEncoder = passwordEncoder,
@@ -49,6 +51,7 @@ class AuthServiceTest {
         requestValidator = requestValidator,
         emailService = emailService,
         verificationCodeService = verificationCodeService,
+        securityProperties = securityProperties,
     )
 
     private val english = Language(id = 1, name = "English", code = "en")

@@ -324,7 +324,6 @@ class VerificationCodeService(
         verificationIntentRepository.findByTokenHash(tokenHash)
             ?: throw HttpUnauthorizedException(ApiErrorCode.VIN401, "Verification intent not found")
 
-    @Transactional
     fun markAsUsed(intent: VerificationIntent) {
         val now = ZonedDateTime.now()
         intent.usedAt = now

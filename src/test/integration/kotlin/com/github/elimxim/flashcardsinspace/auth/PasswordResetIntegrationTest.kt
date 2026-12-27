@@ -48,6 +48,13 @@ class PasswordResetIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `should clear the reset cookie after a reset`() {
+        val response = sendReset(resetToken(), PASSWORD)
+
+        assertThat(response.getCookie(PASSWORD_RESET_TOKEN_COOKIE)?.maxAge).isEqualTo(0)
+    }
+
+    @Test
     fun `should not accept the old password after a reset`() {
         reset(resetToken(), PASSWORD)
         reset(resetToken(), OTHER_PASSWORD)
@@ -140,12 +147,14 @@ class PasswordResetIntegrationTest @Autowired constructor(
         return checkNotNull(response.getCookie(PASSWORD_RESET_TOKEN_COOKIE)).value
     }
 
-    private fun reset(resetToken: String, password: String): Int =
+    private fun reset(resetToken: String, password: String): Int = sendReset(resetToken, password).status
+
+    private fun sendReset(resetToken: String, password: String): MockHttpServletResponse =
         mockMvc.post("/auth/password-reset") {
             contentType = MediaType.APPLICATION_JSON
             content = """{"secret": "$password"}"""
             cookie(Cookie(PASSWORD_RESET_TOKEN_COOKIE, resetToken))
-        }.andReturn().response.status
+        }.andReturn().response
 
     private fun login(password: String): Int =
         mockMvc.post("/auth/login") {
