@@ -3,7 +3,7 @@ package com.github.elimxim.flashcardsinspace.review
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.Chronoday
-import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import jakarta.persistence.*
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes

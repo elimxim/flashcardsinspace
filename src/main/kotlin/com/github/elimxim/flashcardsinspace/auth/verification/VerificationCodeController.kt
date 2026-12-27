@@ -1,6 +1,6 @@
 package com.github.elimxim.flashcardsinspace.auth.verification
 
-import com.github.elimxim.flashcardsinspace.auth.VERIFICATION_TOKEN_COOKIE
+import com.github.elimxim.flashcardsinspace.auth.token.VERIFICATION_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.user.User
 import jakarta.servlet.http.HttpServletResponse

@@ -4,6 +4,11 @@ import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
 import com.github.elimxim.flashcardsinspace.shared.validation.*
+import com.github.elimxim.flashcardsinspace.tasks.engine.UserTaskRunStatus
+import com.github.elimxim.flashcardsinspace.tasks.launch.FlashcardsLaunchOrder
+import com.github.elimxim.flashcardsinspace.tasks.launch.FlashcardsLaunchOrderField
+import com.github.elimxim.flashcardsinspace.tasks.launch.FlashcardsLaunchSettings
+import com.github.elimxim.flashcardsinspace.tasks.launch.SortDirection
 import jakarta.validation.constraints.*
 import jakarta.validation.Valid
 import java.time.DayOfWeek

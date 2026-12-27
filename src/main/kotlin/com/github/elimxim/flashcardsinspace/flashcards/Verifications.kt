@@ -1,5 +1,8 @@
 package com.github.elimxim.flashcardsinspace.flashcards
 
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.set.isArchived
+import com.github.elimxim.flashcardsinspace.flashcards.set.isSuspended
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException

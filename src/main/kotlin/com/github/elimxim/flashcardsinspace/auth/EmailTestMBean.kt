@@ -1,5 +1,7 @@
 package com.github.elimxim.flashcardsinspace.auth
 
+import com.github.elimxim.flashcardsinspace.auth.security.SecurityProperties
+import com.github.elimxim.flashcardsinspace.auth.security.getSecurityTokenProperties
 import com.github.elimxim.flashcardsinspace.auth.verification.VerificationType
 import com.github.elimxim.flashcardsinspace.shared.mail.Recipient
 import com.github.elimxim.flashcardsinspace.shared.security.maskSecret

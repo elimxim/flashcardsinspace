@@ -1,19 +1,19 @@
 package com.github.elimxim.flashcardsinspace
 
-import com.github.elimxim.flashcardsinspace.auth.SecurityProperties
+import com.github.elimxim.flashcardsinspace.auth.security.SecurityProperties
 import com.github.elimxim.flashcardsinspace.auth.verification.VerificationIntentRepository
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.flashcards.audio.FlashcardAudioRepository
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronodayRepository
-import com.github.elimxim.flashcardsinspace.flashcards.chrono.DayStreakRepository
-import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
-import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetRepository
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.streak.DayStreakRepository
 import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureThumbnailRepository
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetRepository
 import com.github.elimxim.flashcardsinspace.language.LanguageRepository
 import com.github.elimxim.flashcardsinspace.review.ReviewSessionRepository
 import com.github.elimxim.flashcardsinspace.tasks.UserTaskRepository
-import com.github.elimxim.flashcardsinspace.tasks.UserTaskRunRepository
 import com.github.elimxim.flashcardsinspace.tasks.UserTaskStateRepository
+import com.github.elimxim.flashcardsinspace.tasks.engine.UserTaskRunRepository
 import com.github.elimxim.flashcardsinspace.user.UserRepository
 import io.mockk.mockk
 import jakarta.persistence.EntityManager

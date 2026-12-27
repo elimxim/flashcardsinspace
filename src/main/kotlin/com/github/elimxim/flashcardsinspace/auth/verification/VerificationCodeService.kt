@@ -1,15 +1,15 @@
 package com.github.elimxim.flashcardsinspace.auth.verification
 
-import com.github.elimxim.flashcardsinspace.auth.addPasswordResetTokenCookie
-import com.github.elimxim.flashcardsinspace.auth.addVerificationTokenCookie
-import com.github.elimxim.flashcardsinspace.auth.clearVerificationTokenCookie
 import com.github.elimxim.flashcardsinspace.auth.EmailService
-import com.github.elimxim.flashcardsinspace.auth.generateSecureCode
-import com.github.elimxim.flashcardsinspace.auth.getSecurityTokenProperties
-import com.github.elimxim.flashcardsinspace.auth.JwtService
-import com.github.elimxim.flashcardsinspace.auth.SecurityProperties
-import com.github.elimxim.flashcardsinspace.auth.TokenHelper
-import com.github.elimxim.flashcardsinspace.auth.VERIFICATION_TOKEN_COOKIE
+import com.github.elimxim.flashcardsinspace.auth.security.SecurityProperties
+import com.github.elimxim.flashcardsinspace.auth.security.getSecurityTokenProperties
+import com.github.elimxim.flashcardsinspace.auth.token.JwtService
+import com.github.elimxim.flashcardsinspace.auth.token.TokenHelper
+import com.github.elimxim.flashcardsinspace.auth.token.VERIFICATION_TOKEN_COOKIE
+import com.github.elimxim.flashcardsinspace.auth.token.addPasswordResetTokenCookie
+import com.github.elimxim.flashcardsinspace.auth.token.addVerificationTokenCookie
+import com.github.elimxim.flashcardsinspace.auth.token.clearVerificationTokenCookie
+import com.github.elimxim.flashcardsinspace.auth.token.generateSecureCode
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
@@ -17,9 +17,9 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpUnauthorizedExc
 import com.github.elimxim.flashcardsinspace.shared.exception.TooManyRequestsException
 import com.github.elimxim.flashcardsinspace.shared.mail.MailProperties
 import com.github.elimxim.flashcardsinspace.shared.mail.Recipient
+import com.github.elimxim.flashcardsinspace.shared.security.Secret
 import com.github.elimxim.flashcardsinspace.shared.security.escapeJava
 import com.github.elimxim.flashcardsinspace.shared.security.maskSecret
-import com.github.elimxim.flashcardsinspace.shared.security.Secret
 import com.github.elimxim.flashcardsinspace.shared.util.trimOneLine
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext

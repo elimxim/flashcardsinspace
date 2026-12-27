@@ -1,5 +1,7 @@
 package com.github.elimxim.flashcardsinspace.auth
 
+import com.github.elimxim.flashcardsinspace.auth.token.JwtService
+import com.github.elimxim.flashcardsinspace.auth.token.TokenHelper
 import com.github.elimxim.flashcardsinspace.auth.verification.VerificationCodeService
 import com.github.elimxim.flashcardsinspace.auth.verification.VerificationIntent
 import com.github.elimxim.flashcardsinspace.auth.verification.VerificationType

@@ -1,9 +1,11 @@
 package com.github.elimxim.flashcardsinspace.auth
 
-import com.github.elimxim.flashcardsinspace.auth.verification.isExpired
-import com.github.elimxim.flashcardsinspace.auth.verification.isUsed
+import com.github.elimxim.flashcardsinspace.auth.token.JwtService
+import com.github.elimxim.flashcardsinspace.auth.token.TokenHelper
 import com.github.elimxim.flashcardsinspace.auth.verification.VerificationCodeService
 import com.github.elimxim.flashcardsinspace.auth.verification.VerificationType
+import com.github.elimxim.flashcardsinspace.auth.verification.isExpired
+import com.github.elimxim.flashcardsinspace.auth.verification.isUsed
 import com.github.elimxim.flashcardsinspace.language.LanguageService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
@@ -14,9 +16,9 @@ import com.github.elimxim.flashcardsinspace.shared.security.escapeJava
 import com.github.elimxim.flashcardsinspace.shared.security.maskSecret
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
-import com.github.elimxim.flashcardsinspace.user.changeTimezone
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.user.UserRepository
+import com.github.elimxim.flashcardsinspace.user.changeTimezone
 import io.jsonwebtoken.JwtException
 import jakarta.servlet.http.HttpServletResponse
 import org.slf4j.LoggerFactory

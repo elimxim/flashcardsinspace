@@ -1,7 +1,7 @@
 package com.github.elimxim.flashcardsinspace.tasks
 
 import com.fasterxml.jackson.annotation.JsonFormat
-import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import jakarta.persistence.*
 import org.hibernate.annotations.DiscriminatorOptions
 import org.hibernate.annotations.JdbcTypeCode

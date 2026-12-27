@@ -1,5 +1,6 @@
 package com.github.elimxim.flashcardsinspace.flashcards
 
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.EntityGraph

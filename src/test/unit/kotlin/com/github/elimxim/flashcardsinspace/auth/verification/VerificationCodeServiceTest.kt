@@ -1,13 +1,13 @@
 package com.github.elimxim.flashcardsinspace.auth.verification
 
 import com.github.elimxim.flashcardsinspace.auth.EmailService
-import com.github.elimxim.flashcardsinspace.auth.JwtService
-import com.github.elimxim.flashcardsinspace.auth.PASSWORD_RESET_TOKEN_COOKIE
-import com.github.elimxim.flashcardsinspace.auth.SecurityProperties
-import com.github.elimxim.flashcardsinspace.auth.SecurityTokenProperties
-import com.github.elimxim.flashcardsinspace.auth.TokenHelper
-import com.github.elimxim.flashcardsinspace.auth.VERIFICATION_TOKEN_COOKIE
-import com.github.elimxim.flashcardsinspace.auth.VerificationTokenProperties
+import com.github.elimxim.flashcardsinspace.auth.security.SecurityProperties
+import com.github.elimxim.flashcardsinspace.auth.security.SecurityTokenProperties
+import com.github.elimxim.flashcardsinspace.auth.security.VerificationTokenProperties
+import com.github.elimxim.flashcardsinspace.auth.token.JwtService
+import com.github.elimxim.flashcardsinspace.auth.token.PASSWORD_RESET_TOKEN_COOKIE
+import com.github.elimxim.flashcardsinspace.auth.token.TokenHelper
+import com.github.elimxim.flashcardsinspace.auth.token.VERIFICATION_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.language.Language
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException

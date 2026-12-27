@@ -1,13 +1,13 @@
 package com.github.elimxim.flashcardsinspace.flashcards.picture
 
+import com.github.elimxim.flashcardsinspace.TestImageSamples
 import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
-import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage
 import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
-import com.github.elimxim.flashcardsinspace.TestImageSamples
 import com.github.elimxim.flashcardsinspace.user.User
 import io.mockk.every
 import io.mockk.mockk

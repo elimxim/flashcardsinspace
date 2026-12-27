@@ -1,7 +1,7 @@
 package com.github.elimxim.flashcardsinspace.tasks
 
-import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
@@ -13,6 +13,10 @@ import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.shared.validation.verifyOffset
 import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
 import com.github.elimxim.flashcardsinspace.shared.withUserTaskLock
+import com.github.elimxim.flashcardsinspace.tasks.config.UserTaskProperties
+import com.github.elimxim.flashcardsinspace.tasks.config.limitsOf
+import com.github.elimxim.flashcardsinspace.tasks.engine.UserTaskRunRepository
+import com.github.elimxim.flashcardsinspace.tasks.launch.FlashcardsLaunchUserTask
 import com.github.elimxim.flashcardsinspace.user.User
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Limit

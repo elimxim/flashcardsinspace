@@ -1,9 +1,9 @@
 package com.github.elimxim.flashcardsinspace.review
 
-import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronoService
 import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
-import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
-import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronoService
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator

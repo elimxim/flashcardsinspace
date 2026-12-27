@@ -1,7 +1,7 @@
 package com.github.elimxim.flashcardsinspace.site
 
-import com.github.elimxim.flashcardsinspace.auth.ACCESS_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.IntegrationTest
+import com.github.elimxim.flashcardsinspace.auth.token.ACCESS_TOKEN_COOKIE
 import jakarta.servlet.http.Cookie
 import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.Test

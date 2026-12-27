@@ -3,9 +3,9 @@ package com.github.elimxim.flashcardsinspace.review
 import com.fasterxml.jackson.annotation.JsonUnwrapped
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardDto
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardReviewUpdateRequest
+import com.github.elimxim.flashcardsinspace.flashcards.ValidFlashcardReviewUpdateRequest
 import com.github.elimxim.flashcardsinspace.flashcards.normalize
 import com.github.elimxim.flashcardsinspace.flashcards.toValid
-import com.github.elimxim.flashcardsinspace.flashcards.ValidFlashcardReviewUpdateRequest
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
 import com.github.elimxim.flashcardsinspace.shared.validation.NUMBER_PATTERN
 import jakarta.validation.constraints.NotNull

@@ -2,6 +2,9 @@ package com.github.elimxim.flashcardsinspace.auth
 
 import com.github.elimxim.flashcardsinspace.IntegrationTest
 import com.github.elimxim.flashcardsinspace.TestData
+import com.github.elimxim.flashcardsinspace.auth.token.ACCESS_TOKEN_COOKIE
+import com.github.elimxim.flashcardsinspace.auth.token.REFRESH_TOKEN_COOKIE
+import com.github.elimxim.flashcardsinspace.auth.token.VERIFICATION_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.shared.mail.Mail
 import com.github.elimxim.flashcardsinspace.shared.mail.MailClient
 import com.github.elimxim.flashcardsinspace.shared.mail.Recipient

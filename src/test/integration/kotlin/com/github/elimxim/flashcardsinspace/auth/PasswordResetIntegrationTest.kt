@@ -1,9 +1,11 @@
 package com.github.elimxim.flashcardsinspace.auth
 
-import com.github.elimxim.flashcardsinspace.auth.verification.VerificationType
 import com.github.elimxim.flashcardsinspace.IntegrationTest
-import com.github.elimxim.flashcardsinspace.shared.mail.MailClient
 import com.github.elimxim.flashcardsinspace.TestData
+import com.github.elimxim.flashcardsinspace.auth.token.PASSWORD_RESET_TOKEN_COOKIE
+import com.github.elimxim.flashcardsinspace.auth.token.VERIFICATION_TOKEN_COOKIE
+import com.github.elimxim.flashcardsinspace.auth.verification.VerificationType
+import com.github.elimxim.flashcardsinspace.shared.mail.MailClient
 import com.github.elimxim.flashcardsinspace.user.User
 import jakarta.servlet.http.Cookie
 import org.assertj.core.api.Assertions.assertThat

@@ -1,6 +1,8 @@
 package com.github.elimxim.flashcardsinspace.tasks
 
-import com.github.elimxim.flashcardsinspace.auth.JwtService
+import com.github.elimxim.flashcardsinspace.auth.token.JwtService
+import com.github.elimxim.flashcardsinspace.tasks.launch.FlashcardsLaunchOrderField
+import com.github.elimxim.flashcardsinspace.tasks.launch.FlashcardsLaunchSettings
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.user.UserRepository
 import io.mockk.every

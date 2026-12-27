@@ -1,7 +1,7 @@
 package com.github.elimxim.flashcardsinspace.shared.validation
 
-import com.github.elimxim.flashcardsinspace.tasks.UserTaskRunStatus
 import com.github.elimxim.flashcardsinspace.tasks.UserTaskStatus
+import com.github.elimxim.flashcardsinspace.tasks.engine.UserTaskRunStatus
 import jakarta.validation.Validation
 import jakarta.validation.ValidationException
 import org.assertj.core.api.Assertions.assertThat

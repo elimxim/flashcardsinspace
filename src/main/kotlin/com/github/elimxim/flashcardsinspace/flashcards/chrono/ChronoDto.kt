@@ -1,5 +1,6 @@
 package com.github.elimxim.flashcardsinspace.flashcards.chrono
 
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.streak.DayStreak
 import java.time.LocalDate
 
 data class ChronodayDto(

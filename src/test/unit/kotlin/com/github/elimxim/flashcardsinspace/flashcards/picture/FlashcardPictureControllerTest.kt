@@ -1,6 +1,6 @@
 package com.github.elimxim.flashcardsinspace.flashcards.picture
 
-import com.github.elimxim.flashcardsinspace.auth.JwtService
+import com.github.elimxim.flashcardsinspace.auth.token.JwtService
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.user.UserRepository
 import io.mockk.every

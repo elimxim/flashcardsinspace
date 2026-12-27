@@ -1,9 +1,9 @@
 package com.github.elimxim.flashcardsinspace.review
 
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardService
+import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.flashcards.toDto
 import com.github.elimxim.flashcardsinspace.flashcards.toEntity
-import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.flashcards.verifyNoDuplicates
 import com.github.elimxim.flashcardsinspace.flashcards.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException

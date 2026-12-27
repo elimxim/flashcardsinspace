@@ -1,6 +1,6 @@
 package com.github.elimxim.flashcardsinspace.review
 
-import com.github.elimxim.flashcardsinspace.auth.JwtService
+import com.github.elimxim.flashcardsinspace.auth.token.JwtService
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardDto
 import com.github.elimxim.flashcardsinspace.flashcards.ReviewHistoryDto
 import com.github.elimxim.flashcardsinspace.user.User
