@@ -52,3 +52,6 @@ enum class VerificationType {
     PASSWORD_RESET_ACCESS,
 }
 
+fun VerificationIntent.isUsed(): Boolean = usedAt != null
+
+fun VerificationIntent.isExpired(): Boolean = expiresAt.isBefore(ZonedDateTime.now())

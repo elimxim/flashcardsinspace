@@ -459,6 +459,8 @@ data class ValidSelectedMetadata(
     val selectedFlashcardIds: Set<Long> = emptySet(),
 ) : ValidReviewSessionMetadata
 
+object PasswordResetAccess : EnumExclusion(VerificationType.PASSWORD_RESET_ACCESS)
+
 class VerificationIntentRequest(
     @field:NotNull
     @field:NotBlank
@@ -466,7 +468,7 @@ class VerificationIntentRequest(
     var email: String? = null,
     @field:NotNull
     @field:NotBlank
-    @field:ValidEnum(VerificationType::class)
+    @field:ValidEnum(VerificationType::class, exclude = [PasswordResetAccess::class])
     var type: String? = null,
 )
 
@@ -514,7 +516,6 @@ class ValidPasswordResetRequest(
     val secret: Password,
 )
 
-/** A task is archived only by removing it or its set */
 object ArchivedTask : EnumExclusion(UserTaskStatus.ARCHIVED)
 
 class UserTaskRequest(

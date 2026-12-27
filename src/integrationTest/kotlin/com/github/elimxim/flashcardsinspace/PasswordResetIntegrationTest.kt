@@ -1,0 +1,127 @@
+package com.github.elimxim.flashcardsinspace
+
+import com.github.elimxim.flashcardsinspace.entity.User
+import com.github.elimxim.flashcardsinspace.entity.VerificationType
+import com.github.elimxim.flashcardsinspace.service.mail.client.MailClient
+import com.github.elimxim.flashcardsinspace.util.PASSWORD_RESET_TOKEN_COOKIE
+import com.github.elimxim.flashcardsinspace.util.VERIFICATION_TOKEN_COOKIE
+import jakarta.servlet.http.Cookie
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.mock.web.MockHttpServletResponse
+import org.springframework.test.context.TestPropertySource
+import org.springframework.test.context.bean.override.mockito.MockitoBean
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.post
+
+private const val PASSWORD = "Password-1"
+private const val OTHER_PASSWORD = "Password-2"
+
+@IntegrationTest
+@TestPropertySource(properties = ["app.mail.enabled=true"])
+class PasswordResetIntegrationTest @Autowired constructor(
+    private val mockMvc: MockMvc,
+    private val testData: TestData,
+    private val jdbcTemplate: JdbcTemplate,
+) {
+    @MockitoBean
+    private lateinit var mailClient: MailClient
+
+    private lateinit var user: User
+
+    @BeforeEach
+    fun setUp() {
+        user = testData.user()
+    }
+
+    @Test
+    fun `should reset the password with the code from the email`() {
+        assertThat(reset(resetToken(), PASSWORD)).isEqualTo(200)
+
+        assertThat(login(PASSWORD)).isEqualTo(200)
+    }
+
+    @Test
+    fun `should not give access without a code`() {
+        val response = requestCode(VerificationType.PASSWORD_RESET_ACCESS)
+
+        assertThat(response.status).isEqualTo(400)
+        assertThat(response.getCookie(VERIFICATION_TOKEN_COOKIE)).isNull()
+        assertThat(testData.number("SELECT count(*) FROM verification_intent WHERE user_id = ?", user.id)).isZero()
+    }
+
+    @Test
+    fun `should not reset the password before the code is entered`() {
+        val verificationToken = verificationToken(requestCode(VerificationType.PASSWORD_RESET_REQUEST))
+
+        assertThat(reset(verificationToken, PASSWORD)).isEqualTo(401)
+        assertThat(login(PASSWORD)).isNotEqualTo(200)
+    }
+
+    @Test
+    fun `should not reset the password twice with one token`() {
+        val resetToken = resetToken()
+        reset(resetToken, PASSWORD)
+
+        assertThat(reset(resetToken, OTHER_PASSWORD)).isEqualTo(401)
+        assertThat(login(PASSWORD)).isEqualTo(200)
+    }
+
+    @Test
+    fun `should not reset the password with an expired token`() {
+        val resetToken = resetToken()
+        jdbcTemplate.update("UPDATE verification_intent SET expires_at = now() - interval '1 second' WHERE user_id = ?", user.id)
+
+        assertThat(reset(resetToken, PASSWORD)).isEqualTo(401)
+        assertThat(login(PASSWORD)).isNotEqualTo(200)
+    }
+
+    @Test
+    fun `should not exchange a reset token for a new one`() {
+        val resetToken = resetToken()
+
+        val response = mockMvc.post("/auth/verification/request") {
+            cookie(Cookie(VERIFICATION_TOKEN_COOKIE, resetToken))
+        }.andReturn().response
+
+        assertThat(response.status).isEqualTo(401)
+        assertThat(response.getCookie(VERIFICATION_TOKEN_COOKIE)).isNull()
+    }
+
+    private fun requestCode(type: VerificationType): MockHttpServletResponse =
+        mockMvc.post("/auth/verification/request") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email": "${user.email}", "type": "$type"}"""
+        }.andReturn().response
+
+    private fun verificationToken(response: MockHttpServletResponse): String =
+        checkNotNull(response.getCookie(VERIFICATION_TOKEN_COOKIE)).value
+
+    private fun resetToken(): String {
+        val verificationToken = verificationToken(requestCode(VerificationType.PASSWORD_RESET_REQUEST))
+        val code = testData.text("SELECT code FROM verification_intent WHERE user_id = ?", user.id)
+        val response = mockMvc.post("/auth/verification/code") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"code": "$code"}"""
+            cookie(Cookie(VERIFICATION_TOKEN_COOKIE, verificationToken))
+        }.andReturn().response
+        return checkNotNull(response.getCookie(PASSWORD_RESET_TOKEN_COOKIE)).value
+    }
+
+    private fun reset(resetToken: String, password: String): Int =
+        mockMvc.post("/auth/password-reset") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"secret": "$password"}"""
+            cookie(Cookie(PASSWORD_RESET_TOKEN_COOKIE, resetToken))
+        }.andReturn().response.status
+
+    private fun login(password: String): Int =
+        mockMvc.post("/auth/login") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email": "${user.email}", "secret": "$password", "timezone": "UTC"}"""
+        }.andReturn().response.status
+}

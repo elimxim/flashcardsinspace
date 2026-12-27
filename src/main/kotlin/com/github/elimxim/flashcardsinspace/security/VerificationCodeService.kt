@@ -4,6 +4,8 @@ import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.VerificationIntent
 import com.github.elimxim.flashcardsinspace.entity.VerificationType
 import com.github.elimxim.flashcardsinspace.entity.repository.VerificationIntentRepository
+import com.github.elimxim.flashcardsinspace.entity.isExpired
+import com.github.elimxim.flashcardsinspace.entity.isUsed
 import com.github.elimxim.flashcardsinspace.service.UserService
 import com.github.elimxim.flashcardsinspace.service.mail.EmailService
 import com.github.elimxim.flashcardsinspace.service.mail.MailProperties
@@ -93,6 +95,10 @@ class VerificationCodeService(
             } else {
                 val tokenHash = TokenHelper.hashToken(verificationToken)
                 val intent = findIntent(tokenHash)
+                // a password reset token can't be used to get a new one: that takes a new code
+                if (intent.type == VerificationType.PASSWORD_RESET_ACCESS) {
+                    throw HttpUnauthorizedException(ApiErrorCode.VIT401, "Intent ${intent.id} has wrong type: ${intent.type}")
+                }
                 // the user is lazy, and the rest of the work happens in another transaction
                 VerificationTarget(Hibernate.unproxy(intent.user) as User, intent.email, intent.type)
             }
@@ -325,7 +331,7 @@ class VerificationCodeService(
 
         val secretEmail = Secret(intent.email)
 
-        if (intent.usedAt != null) {
+        if (intent.isUsed()) {
             log.info("Verification intent already used, token hash: $tokenHash")
             return LookupResult.Failure(VerificationResult.USED, intent.type)
         }
@@ -334,7 +340,7 @@ class VerificationCodeService(
             return LookupResult.Failure(VerificationResult.LIMITED, intent.type)
         }
 
-        if (intent.expiresAt.isBefore(ZonedDateTime.now())) {
+        if (intent.isExpired()) {
             log.info("Verification intent expired, email: $secretEmail, type: ${intent.type}")
             return LookupResult.Failure(VerificationResult.EXPIRED, intent.type)
         }

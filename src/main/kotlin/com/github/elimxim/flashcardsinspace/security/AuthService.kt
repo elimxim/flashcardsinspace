@@ -3,6 +3,8 @@ package com.github.elimxim.flashcardsinspace.security
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.VerificationType
 import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
+import com.github.elimxim.flashcardsinspace.entity.isExpired
+import com.github.elimxim.flashcardsinspace.entity.isUsed
 import com.github.elimxim.flashcardsinspace.service.LanguageService
 import com.github.elimxim.flashcardsinspace.service.changeTimezone
 import com.github.elimxim.flashcardsinspace.service.mail.EmailService
@@ -147,6 +149,10 @@ class AuthService(
             if (intent.type != VerificationType.PASSWORD_RESET_ACCESS) {
                 log.error("Intent ${intent.id} has wrong type, type: ${intent.type}, expected: ${VerificationType.PASSWORD_RESET_ACCESS}")
                 throw HttpUnauthorizedException(ApiErrorCode.VIT401, "intent")
+            }
+
+            if (intent.isUsed() || intent.isExpired()) {
+                throw HttpUnauthorizedException(ApiErrorCode.RTE401, "Reset token is used or expired, intent: ${intent.id}")
             }
 
             user.secret = passwordEncoder.encode(validRequest.secret.unmasked())!!
