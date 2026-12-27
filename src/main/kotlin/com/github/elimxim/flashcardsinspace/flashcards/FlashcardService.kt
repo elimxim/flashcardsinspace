@@ -1,8 +1,8 @@
 package com.github.elimxim.flashcardsinspace.flashcards
 
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardAudioRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
+import com.github.elimxim.flashcardsinspace.flashcards.audio.FlashcardAudioRepository
+import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureRepository
+import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.User
 import org.slf4j.LoggerFactory

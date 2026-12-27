@@ -1,10 +1,6 @@
-package com.github.elimxim.flashcardsinspace.service
+package com.github.elimxim.flashcardsinspace.flashcards.picture
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardPicture
-import com.github.elimxim.flashcardsinspace.entity.FlashcardPictureThumbnail
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
-import com.github.elimxim.flashcardsinspace.entity.sizeKB
+import com.github.elimxim.flashcardsinspace.flashcards.parseSideOrThrow
 import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
@@ -13,11 +9,6 @@ import com.github.elimxim.flashcardsinspace.shared.util.executeNotNull
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.util.parseSideOrThrow
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureDto
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureMetadataDto
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureThumbnailsRequest
-import com.github.elimxim.flashcardsinspace.web.dto.toDto
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
@@ -25,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
 import org.springframework.web.multipart.MultipartFile
 import java.time.ZonedDateTime
-import com.github.elimxim.flashcardsinspace.web.dto.toValid
 
 private val log = LoggerFactory.getLogger(FlashcardPictureService::class.java)
 

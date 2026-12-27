@@ -1,5 +1,6 @@
 package com.github.elimxim.flashcardsinspace
 
+import com.github.elimxim.flashcardsinspace.flashcards.audio.FlashcardAudioService
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronoService
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardBulkCreationRequest
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardCreationRequest
@@ -8,9 +9,8 @@ import com.github.elimxim.flashcardsinspace.flashcards.FlashcardLaunchRequest
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardService
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetCreationRequest
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureService
 import com.github.elimxim.flashcardsinspace.language.LanguageRepository
-import com.github.elimxim.flashcardsinspace.service.FlashcardAudioService
-import com.github.elimxim.flashcardsinspace.service.FlashcardPictureService
 import com.github.elimxim.flashcardsinspace.service.ReviewSessionService
 import com.github.elimxim.flashcardsinspace.service.task.UserTaskService
 import com.github.elimxim.flashcardsinspace.user.User

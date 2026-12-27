@@ -3,26 +3,6 @@ package com.github.elimxim.flashcardsinspace.web.dto
 import com.github.elimxim.flashcardsinspace.entity.*
 import java.time.Duration
 
-fun FlashcardAudio.toDto() = FlashcardAudioDto(
-    id = id,
-    side = side.name,
-    mimeType = mimeType,
-    audioSize = audioSize,
-    flashcardId = flashcard.id,
-    uploadedAt = uploadedAt,
-)
-
-fun FlashcardPicture.toDto() = FlashcardPictureDto(
-    id = id,
-    side = side.name,
-    mimeType = mimeType,
-    pictureSize = pictureSize,
-    width = width,
-    height = height,
-    flashcardId = flashcard.id,
-    uploadedAt = uploadedAt,
-)
-
 fun ReviewSession.toDto() = ReviewSessionDto(
     id = id,
     type = type.name,

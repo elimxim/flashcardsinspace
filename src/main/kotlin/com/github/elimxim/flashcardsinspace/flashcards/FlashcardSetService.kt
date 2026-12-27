@@ -1,8 +1,10 @@
 package com.github.elimxim.flashcardsinspace.flashcards
 
-import com.github.elimxim.flashcardsinspace.entity.repository.*
+import com.github.elimxim.flashcardsinspace.flashcards.audio.FlashcardAudioRepository
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.Chronoday
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronodayStatus
+import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureRepository
+import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.language.LanguageService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException

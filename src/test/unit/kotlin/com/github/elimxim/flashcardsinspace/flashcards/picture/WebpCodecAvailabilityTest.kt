@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.service
+package com.github.elimxim.flashcardsinspace.flashcards.picture
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

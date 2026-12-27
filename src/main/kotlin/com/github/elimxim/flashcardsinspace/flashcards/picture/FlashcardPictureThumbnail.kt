@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.entity
+package com.github.elimxim.flashcardsinspace.flashcards.picture
 
 import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide

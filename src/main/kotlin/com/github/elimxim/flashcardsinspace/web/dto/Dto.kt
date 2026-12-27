@@ -16,26 +16,6 @@ data class FlashcardSessionUpdateResponse(
     val session: ReviewSessionDto,
 )
 
-data class FlashcardAudioDto(
-    val id: Long,
-    val side: String,
-    val mimeType: String?,
-    val audioSize: Long,
-    val flashcardId: Long,
-    val uploadedAt: ZonedDateTime?,
-)
-
-data class FlashcardPictureDto(
-    val id: Long,
-    val side: String,
-    val mimeType: String?,
-    val pictureSize: Long,
-    val width: Int,
-    val height: Int,
-    val flashcardId: Long,
-    val uploadedAt: ZonedDateTime?,
-)
-
 data class ReviewSessionDto(
     val id: Long,
     val type: String,
@@ -62,20 +42,6 @@ data class QuizMetadataDto(
 data class SelectedMetadataDto(
     val selectedFlashcardIds: Set<Long>,
 ) : ReviewSessionMetadataDto
-
-data class FlashcardAudioMetadataDto(
-    val audioId: Long,
-    val flashcardSide: String,
-    val flashcardId: Long,
-)
-
-data class FlashcardPictureMetadataDto(
-    val pictureId: Long,
-    val flashcardSide: String,
-    val flashcardId: Long,
-    val width: Int,
-    val height: Int,
-)
 
 data class UserTaskDto(
     val id: Long,

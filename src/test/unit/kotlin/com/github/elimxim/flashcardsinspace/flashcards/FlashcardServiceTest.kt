@@ -1,8 +1,8 @@
 package com.github.elimxim.flashcardsinspace.flashcards
 
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardAudioRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
+import com.github.elimxim.flashcardsinspace.flashcards.audio.FlashcardAudioRepository
+import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureRepository
+import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException

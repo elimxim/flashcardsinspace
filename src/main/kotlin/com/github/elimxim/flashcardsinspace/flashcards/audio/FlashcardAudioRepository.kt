@@ -1,7 +1,5 @@
-package com.github.elimxim.flashcardsinspace.entity.repository
+package com.github.elimxim.flashcardsinspace.flashcards.audio
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardAudio
-import com.github.elimxim.flashcardsinspace.entity.FlashcardAudioMetadata
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying

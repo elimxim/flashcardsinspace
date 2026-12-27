@@ -1,8 +1,6 @@
-package com.github.elimxim.flashcardsinspace.service
+package com.github.elimxim.flashcardsinspace.flashcards.audio
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardAudio
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardAudioRepository
-import com.github.elimxim.flashcardsinspace.entity.sizeKB
+import com.github.elimxim.flashcardsinspace.flashcards.parseSideOrThrow
 import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
@@ -10,10 +8,6 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundExcepti
 import com.github.elimxim.flashcardsinspace.shared.util.executeNotNull
 import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.util.parseSideOrThrow
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardAudioDto
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardAudioMetadataDto
-import com.github.elimxim.flashcardsinspace.web.dto.toDto
 import org.slf4j.LoggerFactory
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Service

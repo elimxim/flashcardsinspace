@@ -1,6 +1,5 @@
-package com.github.elimxim.flashcardsinspace.util
+package com.github.elimxim.flashcardsinspace.flashcards
 
-import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide
 
 
 fun String.parseSide(): FlashcardSide? = when {

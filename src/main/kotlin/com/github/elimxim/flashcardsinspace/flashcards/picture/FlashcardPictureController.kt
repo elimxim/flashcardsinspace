@@ -1,16 +1,10 @@
-package com.github.elimxim.flashcardsinspace.web
+package com.github.elimxim.flashcardsinspace.flashcards.picture
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardPicture
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardId
-import com.github.elimxim.flashcardsinspace.security.normalize
-import com.github.elimxim.flashcardsinspace.service.FlashcardPictureService
 import com.github.elimxim.flashcardsinspace.shared.security.escapeJava
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureDto
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureMetadataDto
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureThumbnailsRequest
 import org.springframework.core.io.ByteArrayResource
 import org.springframework.http.ContentDisposition
 import org.springframework.http.HttpEntity

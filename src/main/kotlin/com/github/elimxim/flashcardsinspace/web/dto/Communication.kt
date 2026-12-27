@@ -56,18 +56,6 @@ data class FlashcardSessionBulkUpdateResponse(
     val session: ReviewSessionDto,
 )
 
-class FlashcardPictureThumbnailsRequest(
-    @field:NotNull
-    @field:Size(min = 1, max = MAX_THUMBNAILS_PER_REQUEST)
-    var ids: List<@Valid FlashcardId>? = null,
-)
-
-const val MAX_THUMBNAILS_PER_REQUEST = 100
-
-data class ValidFlashcardPictureThumbnailsRequest(
-    val ids: List<Long>,
-)
-
 data class ReviewSessionCreateRequest(
     @field:NotNull
     @field:NotBlank

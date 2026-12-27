@@ -1,11 +1,8 @@
-package com.github.elimxim.flashcardsinspace.service.validation
+package com.github.elimxim.flashcardsinspace.flashcards.picture
 
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardId
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureThumbnailsRequest
-import com.github.elimxim.flashcardsinspace.web.dto.MAX_THUMBNAILS_PER_REQUEST
-import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows

@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.entity
+package com.github.elimxim.flashcardsinspace.flashcards.audio
 
 import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide
@@ -9,8 +9,8 @@ import java.time.ZonedDateTime
 import kotlin.math.roundToInt
 
 @Entity
-@Table(name = "flashcard_picture")
-open class FlashcardPicture(
+@Table(name = "flashcard_audio")
+open class FlashcardAudio(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     open val id: Long = 0,
@@ -19,21 +19,15 @@ open class FlashcardPicture(
     @Column(nullable = false)
     open var side: FlashcardSide,
 
-    @Column(nullable = false)
-    open var mimeType: String,
+    @Column(nullable = true)
+    open var mimeType: String? = null,
 
     @JdbcTypeCode(SqlTypes.VARBINARY)
     @Column(nullable = false)
-    open var pictureData: ByteArray,
+    open var audioData: ByteArray,
 
     @Column(nullable = false)
-    open var pictureSize: Long,
-
-    @Column(nullable = false)
-    open var width: Int,
-
-    @Column(nullable = false)
-    open var height: Int,
+    open var audioSize: Long,
 
     @Column(nullable = false)
     open var uploadedAt: ZonedDateTime,
@@ -46,14 +40,12 @@ open class FlashcardPicture(
     open var flashcard: Flashcard,
 )
 
-fun FlashcardPicture.sizeKB(): Int {
-    return (pictureSize / 1024.0).roundToInt()
+fun FlashcardAudio.sizeKB(): Int {
+    return (audioSize / 1024.0).roundToInt()
 }
 
-interface FlashcardPictureMetadata {
-    fun getPictureId(): Long
+interface FlashcardAudioMetadata {
+    fun getAudioId(): Long
     fun getSide(): FlashcardSide
     fun getFlashcardId(): Long
-    fun getWidth(): Int
-    fun getHeight(): Int
 }

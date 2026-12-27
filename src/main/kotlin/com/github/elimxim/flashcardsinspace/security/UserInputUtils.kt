@@ -20,10 +20,6 @@ fun FlashcardSessionBulkUpdateRequest.normalize() = FlashcardSessionBulkUpdateRe
     sessionRequest = sessionRequest?.normalize(),
 )
 
-fun FlashcardPictureThumbnailsRequest.normalize() = FlashcardPictureThumbnailsRequest(
-    ids = ids?.map { FlashcardId(it.id?.normalize()) },
-)
-
 fun ReviewSessionCreateRequest.normalize() = ReviewSessionCreateRequest(
     type = type?.normalize(),
     chronodayId = chronodayId?.normalize(),

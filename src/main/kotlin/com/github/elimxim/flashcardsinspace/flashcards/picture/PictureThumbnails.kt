@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.service
+package com.github.elimxim.flashcardsinspace.flashcards.picture
 
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage

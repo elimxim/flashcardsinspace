@@ -20,10 +20,6 @@ fun FlashcardSessionBulkUpdateRequest.toValid() = ValidFlashcardSessionBulkUpdat
     sessionRequest = sessionRequest!!.toValid(),
 )
 
-fun FlashcardPictureThumbnailsRequest.toValid() = ValidFlashcardPictureThumbnailsRequest(
-    ids = ids!!.map { it.id!!.toLong() }.distinct(),
-)
-
 fun ReviewSessionCreateRequest.toValid() = ValidReviewSessionCreateRequest(
     type = ReviewSessionType.valueOf(type!!),
     chronodayId = chronodayId!!.toLong(),
