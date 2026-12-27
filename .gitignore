@@ -8,4 +8,5 @@ build
 out
 logs
 certs
-**/*-dev*.yaml
+props/*-dev*.yaml
+.DS_Store

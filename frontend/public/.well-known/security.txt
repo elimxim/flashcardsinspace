@@ -1,0 +1,8 @@
+Contact: mailto:flashcardsinspace@gmail.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://flashcardsinspace.com/.well-known/security.txt
+
+# Security Policy
+# If you discover a security vulnerability, please report it responsibly.
+# We appreciate your efforts to improve the security of our platform.

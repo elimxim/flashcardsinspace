@@ -6,7 +6,66 @@ on:
       - main
 
 jobs:
-  build-and-test:
+  boundaries:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set Up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Set Up Gradle
+        run: chmod +x ./gradlew
+
+      - name: Boundary Tests
+        run: ./gradlew boundariesTest --console=plain
+
+  unit:
+    needs: boundaries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set Up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Set Up Gradle
+        run: chmod +x ./gradlew
+
+      - name: Unit Tests
+        run: ./gradlew test -x npmRunBuild -x npmRunTest --console=plain
+
+  integration:
+    needs: boundaries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set Up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Set Up Gradle
+        run: chmod +x ./gradlew
+
+      - name: Integration Tests
+        run: ./gradlew integrationTest -x npmRunBuild -x npmRunTest --console=plain
+
+  frontend:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -28,6 +87,17 @@ jobs:
       - name: Type Check
         run: ./gradlew npmRunTypeCheck --console=plain
 
-      - name: Build and Test
-        run: ./gradlew clean build --console=plain
+      - name: Test
+        run: ./gradlew npmRunTest --console=plain
 
+      - name: Build
+        run: ./gradlew npmRunBuild --console=plain
+
+  docker-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Docker Image
+        run: docker build .

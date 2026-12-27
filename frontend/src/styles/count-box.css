@@ -1,0 +1,30 @@
+.cp-count-box {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cp--count-box--color);
+  background: var(--cp--count-box--bg);
+  border-radius: 3px;
+  padding: 2px;
+  width: 40px;
+  text-align: center;
+}
+
+.cp-count-box--pulsing {
+  color: var(--cp--count-box--bg);
+  animation: box-pulse 1s infinite ease-in-out;
+}
+
+@keyframes box-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.cp-count-box--big {
+  font-size: 0.9rem;
+  width: 50px;
+}

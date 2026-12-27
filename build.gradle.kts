@@ -9,6 +9,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
     id("com.github.node-gradle.node") version "7.1.0"
     id("application")
+    id("idea")
 }
 
 kotlin {
@@ -22,8 +23,51 @@ repositories {
     mavenCentral()
 }
 
+fun SourceSet.useTestFolder(name: String) {
+    java.setSrcDirs(emptyList<String>())
+    kotlin.setSrcDirs(listOf("src/test/$name/kotlin"))
+    resources.setSrcDirs(listOf("src/test/$name/resources"))
+}
+
+sourceSets.test {
+    useTestFolder("unit")
+}
+
+val integrationTest: SourceSet = sourceSets.create("integrationTest") {
+    useTestFolder("integration")
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+}
+
+val boundariesTest: SourceSet = sourceSets.create("boundariesTest") {
+    useTestFolder("boundaries")
+    compileClasspath += sourceSets.main.get().output.classesDirs
+    runtimeClasspath += sourceSets.main.get().output.classesDirs
+}
+
+val integrationTestImplementation = configurations.named("integrationTestImplementation") {
+    extendsFrom(configurations.implementation.get())
+}
+
+val integrationTestRuntimeOnly = configurations.named("integrationTestRuntimeOnly") {
+    extendsFrom(configurations.runtimeOnly.get())
+}
+
+val boundariesTestImplementation = configurations.named("boundariesTestImplementation") {
+    extendsFrom(configurations.implementation.get())
+}
+
+val boundariesTestRuntimeOnly = configurations.named("boundariesTestRuntimeOnly")
+
+idea {
+    module {
+        testSources.from(integrationTest.kotlin.srcDirs, boundariesTest.kotlin.srcDirs)
+        testResources.from(integrationTest.resources.srcDirs)
+    }
+}
+
 dependencies {
-    implementation(kotlin("stdlib"))
+    implementation("org.jetbrains.kotlin:kotlin-stdlib")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
@@ -44,7 +88,7 @@ dependencies {
 
     runtimeOnly("org.postgresql:postgresql")
 
-    testImplementation(kotlin("test"))
+    testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("io.mockk:mockk:1.14.12")
     testImplementation("org.mockito.kotlin:mockito-kotlin:6.4.0")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
@@ -52,6 +96,16 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-security-test")
 
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    boundariesTestImplementation("org.springframework.boot:spring-boot-starter-test")
+    boundariesTestRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    integrationTestImplementation("org.springframework.boot:spring-boot-starter-test")
+    integrationTestImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    integrationTestImplementation("org.springframework.boot:spring-boot-starter-security-test")
+    integrationTestImplementation("org.springframework.boot:spring-boot-testcontainers")
+    integrationTestImplementation("org.testcontainers:testcontainers-postgresql")
+    integrationTestRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 application {
@@ -77,32 +131,36 @@ node {
     version = "26.8.1"
     npmVersion = "11.19.0"
     download = true
-    nodeProjectDir = file("src/main/vue")
+    nodeProjectDir = file("frontend")
 }
 
 tasks.register<NpmTask>("npmRunBuild") {
+    description = "Builds the frontend into the static resources of the app"
     dependsOn("npmInstall")
     npmCommand.set(listOf("run", "build"))
-    inputs.dir("src/main/vue")
+    inputs.dir("frontend")
     outputs.dir(project.layout.buildDirectory.dir("resources/main/static/").get().asFile.toString())
 }
 
 tasks.register<NpmTask>("npmRunTest") {
+    description = "Runs the frontend tests"
     dependsOn("npmInstall")
     npmCommand.set(listOf("run", "test", "--", "--run"))
-    inputs.dir("src/main/vue/src")
+    inputs.dir("frontend/src")
 }
 
 tasks.register<NpmTask>("npmRunLint") {
+    description = "Checks the frontend code with ESLint"
     dependsOn("npmInstall")
     npmCommand.set(listOf("run", "lint"))
-    inputs.dir("src/main/vue/src")
+    inputs.dir("frontend/src")
 }
 
 tasks.register<NpmTask>("npmRunTypeCheck") {
+    description = "Checks the types of the frontend code"
     dependsOn("npmInstall")
     npmCommand.set(listOf("run", "type-check"))
-    inputs.dir("src/main/vue/src")
+    inputs.dir("frontend/src")
 }
 
 tasks.named("processResources") {
@@ -110,7 +168,31 @@ tasks.named("processResources") {
 }
 
 tasks.withType<Test> {
-    dependsOn("npmRunTest")
     useJUnitPlatform()
     jvmArgs("--enable-native-access=ALL-UNNAMED")
+}
+
+tasks.register<Test>("boundariesTest") {
+    description = "Checks domain boundaries and code structure"
+    group = "verification"
+    testClassesDirs = boundariesTest.output.classesDirs
+    classpath = boundariesTest.runtimeClasspath
+    inputs.dir("src/main/kotlin")
+}
+
+tasks.test {
+    dependsOn("npmRunTest")
+    shouldRunAfter("boundariesTest")
+}
+
+tasks.register<Test>("integrationTest") {
+    description = "Runs the tests with a real database, needs Docker"
+    group = "verification"
+    testClassesDirs = integrationTest.output.classesDirs
+    classpath = integrationTest.runtimeClasspath
+    shouldRunAfter(tasks.test)
+}
+
+tasks.check {
+    dependsOn("boundariesTest", "integrationTest")
 }

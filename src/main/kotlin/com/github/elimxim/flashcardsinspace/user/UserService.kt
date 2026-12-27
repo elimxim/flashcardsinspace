@@ -1,0 +1,103 @@
+package com.github.elimxim.flashcardsinspace.user
+
+import com.github.elimxim.flashcardsinspace.language.LanguageService
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
+import com.github.elimxim.flashcardsinspace.shared.security.maskSecret
+import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.ZonedDateTime
+
+private val log = LoggerFactory.getLogger(UserService::class.java)
+
+@Service
+class UserService(
+    private val userRepository: UserRepository,
+    private val requestValidator: RequestValidator,
+    private val languageService: LanguageService,
+) {
+    @Transactional(readOnly = true)
+    fun getEntity(email: String): User {
+        return userRepository.findByEmail(email).orElseThrow {
+            HttpNotFoundException(
+                ApiErrorCode.USR404,
+                "User not found: ${maskSecret(email)}"
+            )
+        }
+    }
+
+    @Transactional(readOnly = true)
+    fun findByEmail(email: String): UserDto {
+        return getEntity(email).toDto()
+    }
+
+    @Transactional
+    fun update(user: User, request: UserUpdateRequest): UserDto {
+        log.info("Updating user info")
+        val validRequest = requestValidator.validate(request, UserUpdateRequest::toValid)
+        val updatedUser = if (mergeUser(user, validRequest)) {
+            userRepository.save(user)
+        } else user
+        return updatedUser.toDto()
+    }
+
+    @Transactional
+    fun updateTimezone(user: User, request: UserTimezoneUpdateRequest): UserDto {
+        val validRequest = requestValidator.validate(request, UserTimezoneUpdateRequest::toValid)
+        val updatedUser = if (user.changeTimezone(validRequest.timezone)) {
+            userRepository.save(user)
+        } else user
+        return updatedUser.toDto()
+    }
+
+    private fun mergeUser(user: User, request: ValidUserUpdateRequest): Boolean {
+        var changed = false
+        if (request.name != user.name) {
+            user.name = request.name
+            changed = true
+        }
+        if (request.languageId != user.language.id) {
+            user.language = languageService.getEntity(request.languageId)
+            changed = true
+        }
+
+        if (changed) {
+            user.lastUpdatedAt = ZonedDateTime.now()
+        }
+
+        return changed
+    }
+
+    @Transactional
+    fun verify(user: User) {
+        user.emailVerified = true
+        user.lastUpdatedAt = ZonedDateTime.now()
+        userRepository.save(user)
+        log.info("User verified")
+    }
+
+    @Transactional
+    fun changeEmail(user: User, email: String): User {
+        if (userRepository.findByEmail(email).isPresent) {
+            throw HttpConflictException(ApiErrorCode.EAT409, "Email ${maskSecret(email)} is already taken")
+        }
+
+        log.info("Changing email ${maskSecret(user.email)} -> ${maskSecret(email)}")
+        user.email = email
+        user.lastUpdatedAt = ZonedDateTime.now()
+        return userRepository.save(user)
+    }
+}
+
+fun User.changeTimezone(timezone: String): Boolean {
+    val timezoneChanged = this.timezone != timezone
+    if (timezoneChanged) {
+        log.info("Updating timezone for user $id: ${this.timezone} -> $timezone")
+        this.timezone = timezone
+        lastUpdatedAt = ZonedDateTime.now()
+    }
+    return timezoneChanged
+}

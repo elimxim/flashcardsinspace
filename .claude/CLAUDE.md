@@ -18,23 +18,56 @@ Flashcards in Space is a spaced repetition flashcard web app with a space theme.
 ```bash
 ./gradlew build          # frontend + backend
 ./gradlew compileKotlin  # backend only
-./gradlew test           # backend JUnit + frontend Vitest
-./gradlew test --tests "com.github.elimxim.flashcardsinspace.service.LightspeedServiceTest"
+./gradlew boundariesTest  # src/test/boundaries: which domain may import which
+./gradlew test           # src/test/unit: backend JUnit + frontend Vitest
+./gradlew integrationTest  # src/test/integration: @IntegrationTest, real PostgreSQL, needs Docker (build runs all three)
+./gradlew test --tests "com.github.elimxim.flashcardsinspace.flashcards.chrono.lightspeed.LightspeedServiceTest"
 
 # frontend via Gradle: npmRunBuild, npmRunTest, npmRunLint, npmRunTypeCheck
-# frontend directly (from src/main/vue/): npm run dev|build|test|lint|lint-fix|type-check
+# frontend directly (from frontend/): npm run dev|build|test|lint|lint-fix|type-check
 ```
 
 ## Architecture
 
-**Backend** (`src/main/kotlin/com/github/elimxim/flashcardsinspace/`) — standard Spring layering: `entity/`, `service/`, `web/` (with `dto/` and `exception/`, where errors carry `ApiErrorCode` enums), `security/` (`JwtService`, `JwtAuthFilter`, `SecurityConfig`, `VerificationCodeService`), and `schedule/`, which holds `LightspeedSchedule` — the spaced repetition algorithm deciding which stages are reviewed on a given day.
+The backend has a **domain** structure, the frontend a **feature-based** one. Both group code by topic, not by layer, so there are no `entity/`, `service/`, `components/` or `stores/` folders. Imports between the folders are checked, on both sides.
+
+### Backend: domains
+
+In `src/main/kotlin/com/github/elimxim/flashcardsinspace/`:
+
+- `language`, `user` (the account), `auth` (sign-up, login, JWT, `verification/` codes)
+- `flashcards` — the core: flashcards, `set/`, `chrono/` (timeline, Lightspeed Schedule, day streak, suspending), `audio/`, `picture/`
+- `review` — review sessions, saving answers, quizzes
+- `tasks` — user tasks (the launch schedule) and the `engine/` that runs them
+- `site` — the index page and its SEO tags
+- `db` — data migrations written in Kotlin
+- `shared` — the base without domain knowledge (errors, validation, locks, mail, web setup)
+
+Rules:
+- `review` and `tasks` use `flashcards`, never the other way round or each other; `shared` uses no domain. `DomainImportsTest` holds the full list, and a folder missing there may use only `shared`.
+- A domain keeps its entity, repository, service and controller side by side; split a crowded one by topic. Its tests are in the same folder under `src/test/unit` and `src/test/integration`.
+- Requests are in `…Requests.kt` with their `normalize()` and `toValid()`, DTOs in `…Dto.kt` with their `toDto()`.
+- When something in one domain must reach another that it can't import, it declares an interface and the others implement it: through `FlashcardSetCleanup`, `review` and `tasks` clean up when a set is archived or deleted.
 
 URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth. `IndexPageController` serves `index.html` (via `IndexPageRenderer`, which sets per-page SEO head tags from `PageHeads.kt`) only for the paths it lists explicitly — a new Vue route must be added there too, or it 404s on reload. `IndexPageControllerTest` checks the two lists match.
 
-**Frontend** (`src/main/vue/src/`) — `pages/`, `components/`, `modals/`, `model/`, `utils/`, plus:
-- `stores/` (Pinia) — shared state and the place components exchange data; a store never calls the API. A store is loaded by a function in `utils/store-loading.ts`, and components send their own create/update/delete requests, then put the result in the store.
-- `core-logic/` — pure domain logic shared across the app, unit-tested with Vitest. Helpers of one feature stay in its components.
-- `api/` — Axios clients: `api-client.ts` (authenticated), `auth-client.ts`, `public-api-client.ts`; `token-refresh.ts` refreshes the JWT.
+### Frontend: features
+
+In `frontend/src/features/`:
+
+- `flashcards` — the core: models, stages, due rules, stores, editors, `chrono/`, `audio/`, `picture/`
+- `review` — review pages (`lightspeed/`, `quiz/`, `special/`), sessions, saving answers
+- `gallery` — the flashcards gallery and the Waiting Room
+- `calendar`, `control-panel` (the main page, its sidebar and widgets)
+- `auth` (login pages), `user` (the account page), `site` (public pages)
+
+Next to it, `shared/` has what knows no feature (API clients, the logged-in user, languages, UI components, logger), and `router/` the routes.
+
+Rules:
+- `shared` imports neither features nor the router, and `flashcards` no other feature. ESLint checks this, with the full list in `featureImports` (`eslint.config.ts`).
+- A feature keeps its pages, components, stores, API calls and logic side by side. Domain logic goes into its own `.ts` file with tests in `__tests__/`; a helper that only one component needs stays in that component.
+- **Stores** (Pinia, `…-store.ts`) hold shared state and are the place components exchange data; a store never calls the API. It is loaded by a function in a `…-loading.ts` file, and components send their own create/update/delete requests, then put the result in the store.
+- **Requests** are functions in `…-api.ts` files, on top of the Axios clients in `shared/api/clients/`: `api-client.ts` (authenticated), `auth-client.ts`, `public-api-client.ts`. `shared/api/token-refresh.ts` refreshes the JWT.
 
 ## Key Domain Concepts
 
@@ -42,7 +75,7 @@ URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth.
 
 **Chronodays**: Days in a set's timeline, from its creation: a CREATED day, PRELAUNCH days, then INITIAL on the first move to S1. Only the server sets these three, and the Lightspeed Schedule (stages, sequence numbers) starts at INITIAL. Later days are NOT_STARTED, IN_PROGRESS, COMPLETED or OFF (suspended). A set started on its creation day has CREATED and INITIAL on one date, so never order or look up chronodays by date alone: use `sortedChronologically()` / `lastChronoday()` on the backend, and the last day on a date on the frontend.
 
-**Due flashcards**: a stage on today's chronoday isn't enough — S3+ flashcards are due only after resting `minDaysInStage` days since `lastReviewDate` (`review-logic.ts`). Get due flashcards and counts from `createReviewQueue` / `calcStageReviews` (or `isFlashcardDue` for one flashcard on a given day), never by filtering on `currDay.stages` alone.
+**Due flashcards**: a stage on today's chronoday isn't enough — S3+ flashcards are due only after resting `minDaysInStage` days since `lastReviewDate` (`flashcard-due.ts`). Get due flashcards and counts from `createReviewQueue` / `calcStageReviews` (or `isFlashcardDue` for one flashcard on a given day), never by filtering on `currDay.stages` alone.
 
 **Day Streak**: Consecutive learning days. OFF days don't break it; IN_PROGRESS days do.
 
@@ -53,23 +86,24 @@ URL patterns: `/api/**` authenticated, `/api-public/**` public, `/auth/**` auth.
 - Everything a review page needs is in its query (`sessionType`, `sessionId`, `stages`, `reversed`, `flashcardIds`, `returnTo`), so a reload restarts the same review. `returnTo` is the route name to leave to (default: the control panel).
 - No session, no review: when `create`/`loadOrCreate` leaves `sessionId` empty, the page shows `ReviewUnavailable` instead of starting.
 - A session is finished only by `finishReview()` (exit button, `onBeforeRouteLeave`, `onUnmounted`), and only once — the backend rejects a second finish with `SAF400`. `clear()` and `destroyReviewStore` go in `onUnmounted`, not the route guard.
-- Every review saves in the background through the one queue in `flashcard-progress-sync.ts`: the page's `send` saves a batch with `attendant.update` (flashcard reviews and session in one bulk request). Outside Lightspeed a bulk never changes stages (`toStage` equals `fromStage`): `FlashcardService` only adds to `timesReviewed` and the review history, once per session, and leaves `lastReviewDate` alone. `flush()` it before finishing the session or starting a quiz's next round.
-- Lightspeed answers never wait for the server: they go into a `createProgressSync` queue, which sends them in the background as bulk updates, one request at a time, latest answer per flashcard. The client sends only `reviewDate`, `fromStage` and `toStage`; the server fills the stage, review history (it keeps the stage reviewed at, `fromStage`), `timesReviewed`, `timesAttempted` and `lastReviewDate`, and ignores an exact repeat, as PUTs are retried. Text edits (`FlashcardContentUpdateRequest`) never carry progress. Each bulk carries the session update from `attendant.attach(ids)` (`?sessionId=` + `sessionRequest`, same transaction), which must name every flashcard of the bulk. The store and `attendant.track` are updated only after the bulk is saved, and `finishReview` must `flush()` it before finishing the session or completing the day.
+- Every review saves in the background through the one queue in `flashcard-progress-sync.ts`: the page's `send` saves a batch with `attendant.update` (flashcard reviews and session in one bulk request). Outside Lightspeed a bulk never changes stages (`toStage` equals `fromStage`): the server only adds to `timesReviewed` and the review history, once per session, and leaves `lastReviewDate` alone. `flush()` it before finishing the session or starting a quiz's next round.
+- Lightspeed answers never wait for the server: they go into a `createProgressSync` queue, which sends them in the background as bulk updates, one request at a time, latest answer per flashcard. The client sends only `reviewDate`, `fromStage` and `toStage`; the server fills the stage, review history (it keeps the stage reviewed at, `fromStage`), `timesReviewed`, `timesAttempted` and `lastReviewDate`, and ignores an exact repeat, as PUTs are retried. Text edits (`FlashcardContentUpdateRequest`) never carry progress. Each bulk carries the session update from `attendant.attach(ids)` (the session in the URL + `sessionRequest`, same transaction), which must name every flashcard of the bulk. The store and `attendant.track` are updated only after the bulk is saved, and `finishReview` must `flush()` it before finishing the session or completing the day.
 - In review, media (audio/pictures) is fetched only by the review store's `FlashcardMediaPrefetcher`. Elsewhere (e.g. the gallery) use `fetchFlashcardMedia`, which the prefetcher is built on.
 - Reverse mode (front/back swapped) reaches the review page only as the `?reversed=true` query param. The control panel saves it per flashcard set and session type in a cookie via `useReverseMode`; the gallery's Review Selected modal asks each time and saves nothing.
 
 ## Backend Notes
 
-- **Database**: PostgreSQL, schema `flashcardsinspace`, `ddl-auto: validate`. Liquibase changesets in `src/main/resources/db/changelog/changeset/`.
+- **Database**: PostgreSQL, `ddl-auto: validate`. Liquibase changesets in `src/main/resources/db/changelog/changeset/`; migrate data with Liquibase changes (`update`, `delete`) rather than raw SQL, or in Kotlin in `db/`.
 - **Timezone**: UTC enforced at app startup; user-facing conversion happens at the presentation layer only.
-- **Caching**: Caffeine in-memory cache (`CacheConfig.kt`).
-- **Input security**: OWASP HTML sanitizer for user-supplied content (`UserInputUtils`).
+- **Caching**: Caffeine in-memory cache (`shared/CacheConfig.kt`).
+- **User input**: a controller calls `normalize()` on every request before the service gets it. Text is stored as typed, not sanitized, and Vue escapes it on output, so never render it with `v-html`. Log raw input only through `escapeJava()`, and emails or tokens through `maskSecret()`.
+- **Access checks**: ids are guessable numbers, so look up everything by its id **and** its parent from the URL (`findByIdAndFlashcardId`), and get a set through `VerificationService`. An archived set returns 404 everywhere except on removal; `ArchivedFlashcardSetIntegrationTest` fails for a new endpoint without this check.
 - **Virtual threads**: enabled.
 - **Nested validation**: put `@Valid` on the type argument (`List<@Valid Item>`), not the list. This only works because of the `-Xemit-jvm-type-annotations` compiler flag; without it, list items silently stop being validated.
-- **Constraints check format only**: a request constraint checks what its `toValid()` mapping (`RequestMapping.kt`) needs to convert the raw request (required fields, patterns, enum names). Rules across values (duplicates, limits that depend on another field) go in the service layer.
+- **Constraints check format only**: a request constraint checks what its `toValid()` mapping needs to convert the raw request (required fields, patterns, enum names). Rules across values (duplicates, limits that depend on another field) go in the service layer.
 - **`HttpException` must stay unchecked** (extends `RuntimeException`): `@Transactional` rolls back only on unchecked exceptions, so a checked one would commit whatever a service wrote before throwing it.
-- **User tasks** (`service/task/`, e.g. the Waiting Room launch schedule): `UserTaskEngine` polls at each schedule mark (UTC) and runs the tasks whose `next_run_at` is due. Claiming a task moves `next_run_at` on before it runs, so a run cut short by a restart is lost, never repeated. Users write only `user_task` (`@Version` bumps on every change); only the engine writes `user_task_state`, under the task's lock (except a new task's state, saved already in sync), and each poll heals states whose `task_version` or `timezone` fell behind. Every decision about `next_run_at` and `failed_attempts` goes through `UserTaskUtils.kt`; never set `next_run_at` from a user action — show a stale state through `healedStateCopy`. Limits and timing come from `UserTaskProperties` (`app.tasks.*`, validated at startup), not from the task. Tests run with `app.tasks.enabled: false`.
-- **Locks are in-process** (`EntityLocks`, single app instance, no DB row locks). Take a lock outside the transaction it guards — `withLock { transactionTemplate.execute { … } }`, never inside a `@Transactional` method — or it's released before the commit. A lock not acquired within 10 s throws `LockTimeoutException` (a 500).
+- **User tasks** (`tasks/`, e.g. the Waiting Room launch schedule): `UserTaskEngine` polls at each schedule mark (UTC) and runs the tasks whose `next_run_at` is due. Claiming a task moves `next_run_at` on before it runs, so a run cut short by a restart is lost, never repeated. Users write only `user_task` (`@Version` bumps on every change); only the engine writes `user_task_state`, under the task's lock (except a new task's state, saved already in sync), and each poll heals states whose `task_version` or `timezone` fell behind. Every decision about `next_run_at` and `failed_attempts` goes through `UserTaskUtils.kt`; never set `next_run_at` from a user action — show a stale state through `healedStateCopy`. Limits and timing come from `UserTaskProperties` (`app.tasks.*`, validated at startup), not from the task. Tests run with `app.tasks.enabled: false`.
+- **Locks are in-process** (`EntityLocks.kt`, single app instance, no DB row locks). A change that two requests could make twice (a new day, a session update, an upload) takes `withFlashcardSetLock`. Take a lock outside the transaction it guards — `withFlashcardSetLock(setId) { transactionTemplate.execute { … } }`, never inside a `@Transactional` method — or it's released before the commit. A lock not acquired within 10 s throws `LockTimeoutException` (a 500).
 - **Jackson 3 only**: import from `tools.jackson.*` (annotations stay in `com.fasterxml.jackson.annotation`). Jackson 2 is on the runtime classpath only because jjwt needs it — Spring ignores Jackson 2 serializers, so a `com.fasterxml.jackson.databind` import silently does nothing.
 
 ## Testing

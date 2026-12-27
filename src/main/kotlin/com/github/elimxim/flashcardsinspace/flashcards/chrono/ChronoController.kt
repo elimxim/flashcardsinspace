@@ -1,0 +1,55 @@
+package com.github.elimxim.flashcardsinspace.flashcards.chrono
+
+import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
+import com.github.elimxim.flashcardsinspace.user.User
+import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.stereotype.Controller
+import org.springframework.web.bind.annotation.*
+
+@Controller
+@RequestMapping("/api/flashcard-sets/{setId:\\d+}/chrono")
+class ChronoController(
+    private val chronoService: ChronoService,
+) {
+    @PostMapping("/sync")
+    fun synchronizeChronodays(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+    ): ResponseEntity<ChronoSyncResponse> = withLoggingContext(user) {
+        val response = chronoService.sync(user, setId)
+        return ResponseEntity.ok(response)
+    }
+
+    @PreAuthorize("hasAuthority('COMMANDER')")
+    @PostMapping("/sync/next")
+    fun synchronizeNextDay(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+    ): ResponseEntity<Unit> = withLoggingContext(user) {
+        chronoService.syncDay(user, setId, day = ChronoSyncDay.NEXT)
+        return ResponseEntity.ok().build()
+    }
+
+    @PreAuthorize("hasAuthority('COMMANDER')")
+    @PostMapping("/sync/prev")
+    fun synchronizePrevDay(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+    ): ResponseEntity<Unit> = withLoggingContext(user) {
+        chronoService.syncDay(user, setId, day = ChronoSyncDay.PREV)
+        return ResponseEntity.ok().build()
+    }
+
+    @PutMapping("/bulk")
+    fun bulkUpdateChronodays(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+        @RequestBody request: ChronoBulkUpdateRequest,
+    ): ResponseEntity<ChronoUpdateResponse> = withLoggingContext(user) {
+        val response = chronoService.bulkUpdate(user, setId, request.normalize())
+        return ResponseEntity.ok(response)
+    }
+
+}

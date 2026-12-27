@@ -1,6 +1,6 @@
 package com.github.elimxim.flashcardsinspace.db
 
-import com.github.elimxim.flashcardsinspace.service.PictureThumbnails
+import com.github.elimxim.flashcardsinspace.flashcards.picture.PictureThumbnails
 import liquibase.change.custom.CustomTaskChange
 import liquibase.database.Database
 import liquibase.database.jvm.JdbcConnection
