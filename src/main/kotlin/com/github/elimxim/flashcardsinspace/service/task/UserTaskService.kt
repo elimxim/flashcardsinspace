@@ -14,6 +14,7 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundExcepti
 import com.github.elimxim.flashcardsinspace.shared.security.escapeJava
 import com.github.elimxim.flashcardsinspace.shared.util.executeNotNull
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.shared.validation.verifyOffset
 import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
 import com.github.elimxim.flashcardsinspace.shared.withUserTaskLock
 import com.github.elimxim.flashcardsinspace.user.User
@@ -189,6 +190,7 @@ class UserTaskService(
 
     @Transactional(readOnly = true)
     fun getRuns(user: User, setId: Long, id: Long, pageable: Pageable): Page<UserTaskRunDto> {
+        pageable.verifyOffset()
         val task = getVerifiedUserTask(user, setId, id)
         return userTaskRunRepository.findAllByUserTaskOrderByStartedAtDescIdDesc(task, pageable).map { it.toDto() }
     }

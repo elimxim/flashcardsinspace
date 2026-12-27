@@ -80,6 +80,23 @@ class ErrorResponseIntegrationTest @Autowired constructor(
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["sort=unknown", "page=2000000000&size=2000"])
+    fun `should return 400 for a page that can't be loaded`(query: String) {
+        val user = testData.user()
+        val setId = testData.flashcardSet(user)
+        val taskId = testData.launchTask(user, setId)
+
+        listOf("flashcards", "tasks/$taskId/runs").forEach { path ->
+            mockMvc.get("/api/flashcard-sets/$setId/$path?$query") {
+                with(user(user))
+            }.andExpect {
+                status { isBadRequest() }
+                jsonPath("$.errorCode") { value(ApiErrorCode.IRF400.name) }
+            }
+        }
+    }
+
     @Test
     fun `should return 400 when the file is missing`() {
         val user = testData.user()

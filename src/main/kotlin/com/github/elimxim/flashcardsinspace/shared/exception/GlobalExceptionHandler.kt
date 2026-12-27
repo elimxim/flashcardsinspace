@@ -7,6 +7,7 @@ import com.github.elimxim.flashcardsinspace.shared.util.getHttpStatus
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import org.slf4j.LoggerFactory
 import org.springframework.dao.OptimisticLockingFailureException
+import org.springframework.data.core.PropertyReferenceException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
@@ -40,6 +41,7 @@ class GlobalExceptionHandler {
         MissingServletRequestParameterException::class,
         MissingServletRequestPartException::class,
         MethodArgumentTypeMismatchException::class,
+        PropertyReferenceException::class,
     )
     fun handleUnreadableRequest(e: Exception, request: WebRequest): ResponseEntity<ErrorResponseBody> =
         withLoggingContext {

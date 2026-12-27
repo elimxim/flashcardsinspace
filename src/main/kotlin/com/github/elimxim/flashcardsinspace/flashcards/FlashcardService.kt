@@ -4,6 +4,7 @@ import com.github.elimxim.flashcardsinspace.flashcards.audio.FlashcardAudioRepos
 import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.shared.validation.verifyOffset
 import com.github.elimxim.flashcardsinspace.user.User
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
@@ -27,6 +28,7 @@ class FlashcardService(
     @Transactional(readOnly = true)
     fun getAll(user: User, setId: Long, pageable: Pageable): Page<FlashcardDto> {
         log.info("Retrieving flashcards from set $setId")
+        pageable.verifyOffset()
         verificationService.verifyFlashcardSet(user, setId)
         return flashcardRepository.findAllByFlashcardSetId(setId, pageable).map { it.toDto() }
     }
