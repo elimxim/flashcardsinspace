@@ -4,6 +4,7 @@ import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.slf4j.LoggerFactory
+import org.springframework.http.HttpHeaders
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Component
 import org.springframework.web.filter.OncePerRequestFilter
@@ -70,7 +71,7 @@ class RequestLoggingFilter(
     private fun headers(request: HttpServletRequest): Map<String, String> =
         buildMap {
             for (headerName in request.headerNames.asSequence()) {
-                if (headerName == "cookie") continue
+                if (headerName.equals(HttpHeaders.COOKIE, ignoreCase = true)) continue
                 put(headerName, request.getHeader(headerName))
             }
         }

@@ -1,18 +1,27 @@
 package com.github.elimxim.flashcardsinspace.shared.mail
 
-import brevo.Configuration
-import brevo.auth.ApiKeyAuth
-import brevoApi.TransactionalEmailsApi
-import brevoModel.SendSmtpEmail
-import brevoModel.SendSmtpEmailReplyTo
-import brevoModel.SendSmtpEmailSender
-import brevoModel.SendSmtpEmailTo
+import com.fasterxml.jackson.annotation.JsonInclude
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty
+import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
+import org.springframework.web.client.RestClient
 
+private const val BREVO_API_URL = "https://api.brevo.com/v3"
+
+/** Sends mail through the REST API of Brevo.
+ *
+ * See: [Brevo Dev Docs](https://developers.brevo.com/reference/sendtransacemail) */
 @Service
 @ConditionalOnBooleanProperty("app.mail.enabled")
-class BrevoMailClient(private val mailProperties: MailProperties): MailClient {
+class BrevoMailClient(
+    private val mailProperties: MailProperties,
+    restClientBuilder: RestClient.Builder,
+) : MailClient {
+
+    private val restClient = restClientBuilder
+        .baseUrl(BREVO_API_URL)
+        .defaultHeader("api-key", mailProperties.apiKey)
+        .build()
 
     private val welcomeEmail: String
         get() = "welcome@${mailProperties.senderDomain}"
@@ -21,27 +30,21 @@ class BrevoMailClient(private val mailProperties: MailProperties): MailClient {
         get() = "security@${mailProperties.senderDomain}"
 
     override fun send(recipient: Recipient, mail: Mail) {
-        val apiClient = Configuration.getDefaultApiClient()
-        val auth = apiClient.getAuthentication("api-key") as ApiKeyAuth
-        auth.apiKey = mailProperties.apiKey
+        val request = BrevoEmailRequest(
+            sender = BrevoContact(getSenderEmail(mail), mailProperties.senderName),
+            to = listOf(BrevoContact(recipient.email, recipient.name)),
+            replyTo = BrevoContact(mailProperties.replyToEmail),
+            subject = mail.subject,
+            htmlContent = mail.htmlContent,
+        )
 
-
-        val email = SendSmtpEmail().apply {
-            sender = SendSmtpEmailSender()
-                .email(getSenderEmail(mail))
-                .name(mailProperties.senderName)
-            to = listOf(
-                SendSmtpEmailTo()
-                    .email(recipient.email)
-                    .name(recipient.name)
-            )
-            replyTo = SendSmtpEmailReplyTo()
-                .email(mailProperties.replyToEmail)
-            subject = mail.subject
-            htmlContent = mail.htmlContent
-        }
-
-        TransactionalEmailsApi().sendTransacEmail(email)
+        restClient.post()
+            .uri("/smtp/email")
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON)
+            .body(request)
+            .retrieve()
+            .toBodilessEntity()
     }
 
     private fun getSenderEmail(mail: Mail) = when (mail) {
@@ -49,3 +52,14 @@ class BrevoMailClient(private val mailProperties: MailProperties): MailClient {
         is Mail.SecurityMail -> securityEmail
     }
 }
+
+private data class BrevoEmailRequest(
+    val sender: BrevoContact,
+    val to: List<BrevoContact>,
+    val replyTo: BrevoContact,
+    val subject: String,
+    val htmlContent: String,
+)
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+private data class BrevoContact(val email: String, val name: String? = null)

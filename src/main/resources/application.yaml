@@ -1,8 +1,11 @@
 server:
-  forward-headers-strategy: NATIVE
   tomcat:
     max-connections: 1000
     accept-count: 100
+  request:
+    header:
+      forwarded:
+        strategy: WEB_SERVER
 
 management:
   endpoints:
@@ -17,6 +20,10 @@ spring:
   threads:
     virtual:
       enabled: true
+  http:
+    clients:
+      connect-timeout: 10s
+      read-timeout: 10s
   servlet:
     multipart:
       max-file-size: 1MB
