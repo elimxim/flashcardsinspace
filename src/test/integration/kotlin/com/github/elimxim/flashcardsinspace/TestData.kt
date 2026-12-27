@@ -111,11 +111,11 @@ class TestData(
     fun launchTask(user: User, setId: Long, count: Int = 2): Long =
         userTaskService.create(user, setId, launchTaskRequest(count)).id
 
-    fun launchTaskRequest(count: Int = 2) = UserTaskRequest(
+    fun launchTaskRequest(count: Int = 2, time: String = "12:00") = UserTaskRequest(
         type = "FLASHCARDS_LAUNCH",
         schedule = UserTaskRequest.Schedule(
             listOf("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
-                .map { UserTaskRequest.Day(it, listOf("12:00")) }
+                .map { UserTaskRequest.Day(it, listOf(time)) }
         ),
         settings = UserTaskRequest.FlashcardsLaunchSettings(
             count = count.toString(),
