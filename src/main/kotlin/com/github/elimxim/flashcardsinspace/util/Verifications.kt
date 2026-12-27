@@ -22,18 +22,19 @@ fun FlashcardSet.verifyUserHasAccess(user: User) {
     }
 }
 
+fun FlashcardSet.verifyUserCanUse(user: User) {
+    verifyUserHasAccess(user)
+    if (this.isArchived()) {
+        throw HttpNotFoundException(ApiErrorCode.FSE404, "Flashcard set ${this.id} is archived")
+    }
+}
+
 fun FlashcardSet.verifyNotSuspended() {
     if (this.isSuspended()) {
         throw HttpBadRequestException(
             ApiErrorCode.FSS400,
             "Flashcard set $${this.id} is suspended"
         )
-    }
-}
-
-fun FlashcardSet.verifyNotArchived() {
-    if (this.isArchived()) {
-        throw HttpNotFoundException(ApiErrorCode.FSE404, "Flashcard set ${this.id} is archived")
     }
 }
 

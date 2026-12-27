@@ -5,15 +5,10 @@ import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardAudioRepo
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
-import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
-import com.github.elimxim.flashcardsinspace.user.checkVerified
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.util.verifyNoDuplicates
 import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
-import com.github.elimxim.flashcardsinspace.util.verifyRelation
-import com.github.elimxim.flashcardsinspace.util.verifyUserHasAccess
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
@@ -152,11 +147,7 @@ class FlashcardService(
     @Transactional
     fun remove(user: User, setId: Long, id: Long) {
         log.info("Removing flashcard $id from set $setId")
-        user.checkVerified()
-        val flashcard = getEntity(id)
-        flashcard.verifyRelation(setId)
-        flashcard.flashcardSet.verifyUserHasAccess(user)
-        removeAll(listOf(flashcard))
+        removeAll(listOf(verificationService.getVerifiedFlashcard(user, setId, id)))
     }
 
     @Transactional
@@ -174,12 +165,6 @@ class FlashcardService(
         flashcardPictureRepository.deleteByFlashcardIdIn(ids)
         flashcardRepository.deleteAll(flashcards)
     }
-
-    @Transactional(readOnly = true)
-    fun getEntity(id: Long): Flashcard =
-        flashcardRepository.findById(id).orElseThrow {
-            HttpNotFoundException(ApiErrorCode.FLA404, "Flashcard with id $id not found")
-        }
 
     @Transactional(readOnly = true)
     fun getEntities(setId: Long, ids: List<Long>): List<Flashcard> {

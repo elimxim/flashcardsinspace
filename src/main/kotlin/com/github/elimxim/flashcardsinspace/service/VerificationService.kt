@@ -9,7 +9,7 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundExcepti
 import com.github.elimxim.flashcardsinspace.user.checkVerified
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.util.verifyRelation
-import com.github.elimxim.flashcardsinspace.util.verifyUserHasAccess
+import com.github.elimxim.flashcardsinspace.util.verifyUserCanUse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -24,7 +24,7 @@ class VerificationService(
         val set = flashcardSetRepository.findById(id).orElseThrow {
             HttpNotFoundException(ApiErrorCode.FSE404, "Flashcard set with id $id not found")
         }
-        set.verifyUserHasAccess(user)
+        set.verifyUserCanUse(user)
         return set
     }
 
@@ -39,7 +39,7 @@ class VerificationService(
         val flashcard = flashcardRepository.findById(id).orElseThrow {
             HttpNotFoundException(ApiErrorCode.FLA404, "Flashcard with id $id not found")
         }
-        flashcard.flashcardSet.verifyUserHasAccess(user)
+        flashcard.flashcardSet.verifyUserCanUse(user)
         flashcard.verifyRelation(setId)
         return flashcard
     }

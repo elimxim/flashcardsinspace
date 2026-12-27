@@ -13,7 +13,7 @@ import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.checkVerified
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
-import com.github.elimxim.flashcardsinspace.util.verifyUserHasAccess
+import com.github.elimxim.flashcardsinspace.util.verifyUserCanUse
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -41,7 +41,7 @@ class ChronoService(
         log.info("Syncing chronodays for flashcard set $setId, timezone: ${user.timezone}")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSet.verifyUserHasAccess(user)
+        flashcardSet.verifyUserCanUse(user)
 
         val datetimeInUserZone = ZonedDateTime.now(ZoneId.of(user.timezone))
         val currDate = datetimeInUserZone.toLocalDate()
@@ -89,7 +89,7 @@ class ChronoService(
         log.info("Syncing day $day for flashcard set $setId")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSet.verifyUserHasAccess(user)
+        flashcardSet.verifyUserCanUse(user)
         flashcardSet.verifyNotSuspended()
 
         if (flashcardSet.isNotStarted()) {
@@ -163,7 +163,7 @@ class ChronoService(
         log.info("Bulk updating chronodays for flashcard set $setId")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSet.verifyUserHasAccess(user)
+        flashcardSet.verifyUserCanUse(user)
         flashcardSet.verifyNotSuspended()
         val validRequest = requestValidator.validate(request, ChronoBulkUpdateRequest::toValid)
 
