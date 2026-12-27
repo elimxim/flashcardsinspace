@@ -70,9 +70,9 @@ class TestData(
         return flashcardPictureService.saveOrUpdatePicture(user, setId, flashcardId, "FRONT", file).id
     }
 
-    private fun webp(): ByteArray {
+    fun webp(width: Int = 8, height: Int = 6): ByteArray {
         val bytes = ByteArrayOutputStream()
-        check(ImageIO.write(BufferedImage(8, 6, BufferedImage.TYPE_INT_RGB), "webp", bytes)) { "No WebP writer" }
+        check(ImageIO.write(BufferedImage(width, height, BufferedImage.TYPE_INT_RGB), "webp", bytes)) { "No WebP writer" }
         return bytes.toByteArray()
     }
 
