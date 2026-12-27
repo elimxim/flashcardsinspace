@@ -1,5 +1,6 @@
 package com.github.elimxim.flashcardsinspace.entity
 
+import com.github.elimxim.flashcardsinspace.util.UserIdentity
 import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpForbiddenException
 import jakarta.persistence.*
@@ -13,7 +14,7 @@ import java.time.ZonedDateTime
 open class User(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    open val id: Long = 0,
+    override val id: Long = 0,
 
     @Column(nullable = false, unique = true)
     open var email: String,
@@ -46,7 +47,7 @@ open class User(
     @JoinColumn(name = "language_id", referencedColumnName = "id")
     open var language: Language,
 
-    ) : UserDetails {
+    ) : UserIdentity, UserDetails {
     override fun getAuthorities(): Collection<GrantedAuthority> =
         roles.split(",").map { SimpleGrantedAuthority(it.trim()) }
 

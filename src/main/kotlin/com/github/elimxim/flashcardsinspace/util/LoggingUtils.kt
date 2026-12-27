@@ -1,6 +1,5 @@
 package com.github.elimxim.flashcardsinspace.util
 
-import com.github.elimxim.flashcardsinspace.entity.User
 import org.slf4j.MDC
 import java.io.PrintStream
 
@@ -12,7 +11,7 @@ inline fun <T> withLoggingContext(block: () -> T): T {
     return withLoggingContext(user?.id, block)
 }
 
-inline fun <T> withLoggingContext(user: User?, block: () -> T): T =
+inline fun <T> withLoggingContext(user: UserIdentity?, block: () -> T): T =
     withLoggingContext(user?.id, block)
 
 inline fun <T> withLoggingContext(userId: Long?, block: () -> T): T {

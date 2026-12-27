@@ -1,13 +1,12 @@
 package com.github.elimxim.flashcardsinspace.util
 
-import com.github.elimxim.flashcardsinspace.entity.User
 import org.springframework.security.core.context.SecurityContextHolder
 
-fun getCurrentUser(): User? {
+fun getCurrentUser(): UserIdentity? {
     return try {
         val authentication = SecurityContextHolder.getContext().authentication
-        if (authentication != null && authentication.isAuthenticated && authentication.principal is User) {
-            authentication.principal as User
+        if (authentication != null && authentication.isAuthenticated && authentication.principal is UserIdentity) {
+            authentication.principal as UserIdentity
         } else {
             null
         }
