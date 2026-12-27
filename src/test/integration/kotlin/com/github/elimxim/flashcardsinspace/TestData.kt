@@ -38,13 +38,13 @@ class TestData(
     private val userTaskService: UserTaskService,
     private val jdbcTemplate: JdbcTemplate,
 ) {
-    fun user(timezone: String = "UTC"): User = userRepository.save(
+    fun user(timezone: String = "UTC", roles: String = "ASTRONAUT"): User = userRepository.save(
         User(
             email = "${UUID.randomUUID()}@test.com",
             emailVerified = true,
             name = "Stacy",
             secret = "secret",
-            roles = "ASTRONAUT",
+            roles = roles,
             registeredAt = ZonedDateTime.now(),
             timezone = timezone,
             language = languageRepository.findAll().first(),
