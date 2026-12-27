@@ -3,70 +3,12 @@ package com.github.elimxim.flashcardsinspace.web.dto
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 import com.github.elimxim.flashcardsinspace.entity.*
-import com.github.elimxim.flashcardsinspace.shared.security.ConfidentialLength
-import com.github.elimxim.flashcardsinspace.shared.security.ConfidentialPattern
-import com.github.elimxim.flashcardsinspace.shared.security.Password
-import com.github.elimxim.flashcardsinspace.shared.security.PASSWORD_REGEX
-import com.github.elimxim.flashcardsinspace.shared.security.RequiredConfidential
 import com.github.elimxim.flashcardsinspace.shared.validation.*
 import jakarta.validation.Valid
 import jakarta.validation.constraints.*
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZonedDateTime
-
-class SignUpRequest(
-    @field:NotNull
-    @field:NotBlank
-    @field:Email
-    var email: String? = null,
-    @field:NotNull
-    @field:NotBlank
-    @field:Size(max = 64)
-    @field:Pattern(regexp = "^[A-Za-z0-9 _-]+$")
-    var name: String? = null,
-    @field:RequiredConfidential
-    @field:ConfidentialLength(min = 6, max = 64)
-    @field:ConfidentialPattern(regexp = PASSWORD_REGEX)
-    var secret: Password? = null,
-    @field:NotNull
-    @field:NotBlank
-    @field:Pattern(regexp = "^\\d+$")
-    var languageId: String? = null,
-    @field:NotNull
-    @field:NotBlank
-    @field:Size(max = 50)
-    @field:ValidTimezone
-    var timezone: String? = null,
-)
-
-data class ValidSignUpRequest(
-    val email: String,
-    val name: String,
-    val secret: Password,
-    val languageId: Long,
-    val timezone: String,
-)
-
-class LoginRequest(
-    @field:NotNull
-    @field:NotBlank
-    @field:Email
-    var email: String? = null,
-    @field:RequiredConfidential
-    var secret: Password? = null,
-    @field:NotNull
-    @field:NotBlank
-    @field:Size(max = 50)
-    @field:ValidTimezone
-    var timezone: String? = null,
-)
-
-data class ValidLoginRequest(
-    val email: String,
-    val secret: Password,
-    val timezone: String,
-)
 
 class FlashcardId(
     @field:NotNull
@@ -429,63 +371,6 @@ data class ValidQuizMetadata(
 data class ValidSelectedMetadata(
     val selectedFlashcardIds: Set<Long> = emptySet(),
 ) : ValidReviewSessionMetadata
-
-object PasswordResetAccess : EnumExclusion(VerificationType.PASSWORD_RESET_ACCESS)
-
-class VerificationIntentRequest(
-    @field:NotNull
-    @field:NotBlank
-    @field:Email
-    var email: String? = null,
-    @field:NotNull
-    @field:NotBlank
-    @field:ValidEnum(VerificationType::class, exclude = [PasswordResetAccess::class])
-    var type: String? = null,
-)
-
-data class ValidVerificationIntentRequest(
-    val email: String,
-    val type: VerificationType,
-)
-
-class EmailChangeRequest(
-    @field:NotNull
-    @field:NotBlank
-    @field:Email
-    var email: String? = null,
-)
-
-data class ValidEmailChangeRequest(
-    val email: String,
-)
-
-class VerificationCodeRequest(
-    @field:NotNull
-    @field:NotBlank
-    @field:Pattern(regexp = "^\\d+$")
-    var code: String? = null,
-)
-
-data class ValidVerificationCodeRequest(
-    val code: String,
-)
-
-data class VerificationIntentResponse(
-    val result: String,
-    val type: String? = null,
-    val attempts: Int? = null,
-)
-
-class PasswordResetRequest(
-    @field:RequiredConfidential
-    @field:ConfidentialLength(min = 6, max = 64)
-    @field:ConfidentialPattern(regexp = PASSWORD_REGEX)
-    var secret: Password? = null,
-)
-
-class ValidPasswordResetRequest(
-    val secret: Password,
-)
 
 object ArchivedTask : EnumExclusion(UserTaskStatus.ARCHIVED)
 

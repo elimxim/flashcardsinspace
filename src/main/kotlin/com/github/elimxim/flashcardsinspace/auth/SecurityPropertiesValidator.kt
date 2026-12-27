@@ -1,6 +1,5 @@
-package com.github.elimxim.flashcardsinspace.config
+package com.github.elimxim.flashcardsinspace.auth
 
-import com.github.elimxim.flashcardsinspace.security.SecurityProperties
 import org.springframework.core.env.Environment
 import org.springframework.validation.Errors
 import org.springframework.validation.Validator

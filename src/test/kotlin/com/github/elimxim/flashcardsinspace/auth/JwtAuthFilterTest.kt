@@ -1,6 +1,5 @@
-package com.github.elimxim.flashcardsinspace.security
+package com.github.elimxim.flashcardsinspace.auth
 
-import com.github.elimxim.flashcardsinspace.util.ACCESS_TOKEN_COOKIE
 import io.mockk.every
 import io.mockk.mockk
 import jakarta.servlet.http.Cookie

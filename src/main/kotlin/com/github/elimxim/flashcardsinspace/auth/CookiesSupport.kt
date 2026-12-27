@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.util
+package com.github.elimxim.flashcardsinspace.auth
 
 import jakarta.servlet.http.Cookie
 import jakarta.servlet.http.HttpServletResponse

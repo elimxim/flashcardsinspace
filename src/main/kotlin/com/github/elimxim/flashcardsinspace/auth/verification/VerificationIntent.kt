@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.entity
+package com.github.elimxim.flashcardsinspace.auth.verification
 
 import com.github.elimxim.flashcardsinspace.user.User
 import jakarta.persistence.*

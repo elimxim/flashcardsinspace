@@ -1,7 +1,6 @@
-package com.github.elimxim.flashcardsinspace.security
+package com.github.elimxim.flashcardsinspace.auth
 
 import com.github.elimxim.flashcardsinspace.AppConfig
-import com.github.elimxim.flashcardsinspace.config.SecurityPropertiesValidator
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.boot.context.properties.EnableConfigurationProperties

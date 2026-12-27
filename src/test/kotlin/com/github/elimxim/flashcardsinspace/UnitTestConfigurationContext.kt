@@ -1,8 +1,9 @@
 package com.github.elimxim.flashcardsinspace
 
+import com.github.elimxim.flashcardsinspace.auth.SecurityProperties
+import com.github.elimxim.flashcardsinspace.auth.verification.VerificationIntentRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.*
 import com.github.elimxim.flashcardsinspace.language.LanguageRepository
-import com.github.elimxim.flashcardsinspace.security.SecurityProperties
 import com.github.elimxim.flashcardsinspace.user.UserRepository
 import io.mockk.mockk
 import jakarta.persistence.EntityManager

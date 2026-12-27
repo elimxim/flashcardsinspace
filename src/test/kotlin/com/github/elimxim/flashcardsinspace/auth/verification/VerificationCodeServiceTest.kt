@@ -1,10 +1,14 @@
-package com.github.elimxim.flashcardsinspace.security
+package com.github.elimxim.flashcardsinspace.auth.verification
 
-import com.github.elimxim.flashcardsinspace.entity.VerificationIntent
-import com.github.elimxim.flashcardsinspace.entity.VerificationType
-import com.github.elimxim.flashcardsinspace.entity.repository.VerificationIntentRepository
+import com.github.elimxim.flashcardsinspace.auth.EmailService
+import com.github.elimxim.flashcardsinspace.auth.JwtService
+import com.github.elimxim.flashcardsinspace.auth.PASSWORD_RESET_TOKEN_COOKIE
+import com.github.elimxim.flashcardsinspace.auth.SecurityProperties
+import com.github.elimxim.flashcardsinspace.auth.SecurityTokenProperties
+import com.github.elimxim.flashcardsinspace.auth.TokenHelper
+import com.github.elimxim.flashcardsinspace.auth.VERIFICATION_TOKEN_COOKIE
+import com.github.elimxim.flashcardsinspace.auth.VerificationTokenProperties
 import com.github.elimxim.flashcardsinspace.language.Language
-import com.github.elimxim.flashcardsinspace.service.mail.EmailService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpUnauthorizedException
@@ -14,14 +18,6 @@ import com.github.elimxim.flashcardsinspace.shared.mail.Recipient
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.user.UserService
-import com.github.elimxim.flashcardsinspace.util.PASSWORD_RESET_TOKEN_COOKIE
-import com.github.elimxim.flashcardsinspace.util.TokenHelper
-import com.github.elimxim.flashcardsinspace.util.VERIFICATION_TOKEN_COOKIE
-import com.github.elimxim.flashcardsinspace.web.dto.EmailChangeRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidEmailChangeRequest
-import com.github.elimxim.flashcardsinspace.web.dto.VerificationCodeRequest
-import com.github.elimxim.flashcardsinspace.web.dto.VerificationIntentResponse
-import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

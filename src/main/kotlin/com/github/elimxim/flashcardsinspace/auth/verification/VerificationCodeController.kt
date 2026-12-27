@@ -1,12 +1,8 @@
-package com.github.elimxim.flashcardsinspace.security
+package com.github.elimxim.flashcardsinspace.auth.verification
 
+import com.github.elimxim.flashcardsinspace.auth.VERIFICATION_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.util.VERIFICATION_TOKEN_COOKIE
-import com.github.elimxim.flashcardsinspace.web.dto.EmailChangeRequest
-import com.github.elimxim.flashcardsinspace.web.dto.VerificationCodeRequest
-import com.github.elimxim.flashcardsinspace.web.dto.VerificationIntentRequest
-import com.github.elimxim.flashcardsinspace.web.dto.VerificationIntentResponse
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal

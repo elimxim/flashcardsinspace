@@ -1,11 +1,15 @@
-package com.github.elimxim.flashcardsinspace.security
+package com.github.elimxim.flashcardsinspace.auth.verification
 
-import com.github.elimxim.flashcardsinspace.entity.VerificationIntent
-import com.github.elimxim.flashcardsinspace.entity.VerificationType
-import com.github.elimxim.flashcardsinspace.entity.repository.VerificationIntentRepository
-import com.github.elimxim.flashcardsinspace.entity.isExpired
-import com.github.elimxim.flashcardsinspace.entity.isUsed
-import com.github.elimxim.flashcardsinspace.service.mail.EmailService
+import com.github.elimxim.flashcardsinspace.auth.addPasswordResetTokenCookie
+import com.github.elimxim.flashcardsinspace.auth.addVerificationTokenCookie
+import com.github.elimxim.flashcardsinspace.auth.clearVerificationTokenCookie
+import com.github.elimxim.flashcardsinspace.auth.EmailService
+import com.github.elimxim.flashcardsinspace.auth.generateSecureCode
+import com.github.elimxim.flashcardsinspace.auth.getSecurityTokenProperties
+import com.github.elimxim.flashcardsinspace.auth.JwtService
+import com.github.elimxim.flashcardsinspace.auth.SecurityProperties
+import com.github.elimxim.flashcardsinspace.auth.TokenHelper
+import com.github.elimxim.flashcardsinspace.auth.VERIFICATION_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
@@ -22,11 +26,6 @@ import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.shared.withUserLock
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.user.UserService
-import com.github.elimxim.flashcardsinspace.util.*
-import com.github.elimxim.flashcardsinspace.web.dto.EmailChangeRequest
-import com.github.elimxim.flashcardsinspace.web.dto.VerificationCodeRequest
-import com.github.elimxim.flashcardsinspace.web.dto.VerificationIntentRequest
-import com.github.elimxim.flashcardsinspace.web.dto.VerificationIntentResponse
 import jakarta.servlet.http.HttpServletResponse
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -37,7 +36,6 @@ import org.springframework.transaction.support.TransactionTemplate
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
-import com.github.elimxim.flashcardsinspace.web.dto.toValid
 
 private val log = LoggerFactory.getLogger(VerificationCodeService::class.java)
 

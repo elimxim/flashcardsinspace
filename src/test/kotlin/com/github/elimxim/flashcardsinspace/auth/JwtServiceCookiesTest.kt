@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.security
+package com.github.elimxim.flashcardsinspace.auth
 
 import io.mockk.every
 import io.mockk.mockk

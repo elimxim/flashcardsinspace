@@ -7,20 +7,6 @@ import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
-fun SignUpRequest.toValid() = ValidSignUpRequest(
-    email = email!!,
-    name = name!!,
-    secret = secret!!,
-    languageId = languageId!!.toLong(),
-    timezone = timezone!!,
-)
-
-fun LoginRequest.toValid() = ValidLoginRequest(
-    email = email!!,
-    secret = secret!!,
-    timezone = timezone!!,
-)
-
 fun FlashcardCreationRequest.toValid() = ValidFlashcardCreationRequest(
     frontSide = frontSide,
     backSide = backSide,
@@ -130,23 +116,6 @@ fun ReviewSessionMetadataRequest.toValid(): ValidReviewSessionMetadata = when (t
 }
 
 private fun List<String>?.toIds(): Set<Long> = orEmpty().map { it.toLong() }.toSet()
-
-fun VerificationIntentRequest.toValid() = ValidVerificationIntentRequest(
-    email = email!!,
-    type = VerificationType.valueOf(type!!),
-)
-
-fun EmailChangeRequest.toValid() = ValidEmailChangeRequest(
-    email = email!!,
-)
-
-fun VerificationCodeRequest.toValid() = ValidVerificationCodeRequest(
-    code = code!!,
-)
-
-fun PasswordResetRequest.toValid() = ValidPasswordResetRequest(
-    secret = secret!!,
-)
 
 fun UserTaskRequest.toValid() = ValidUserTaskRequest(
     type = UserTaskType.valueOf(type!!),

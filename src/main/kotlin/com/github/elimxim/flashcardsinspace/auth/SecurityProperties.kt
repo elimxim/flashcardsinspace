@@ -1,6 +1,6 @@
-package com.github.elimxim.flashcardsinspace.security
+package com.github.elimxim.flashcardsinspace.auth
 
-import com.github.elimxim.flashcardsinspace.entity.VerificationType
+import com.github.elimxim.flashcardsinspace.auth.verification.VerificationType
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.boot.context.properties.NestedConfigurationProperty
 

@@ -1,10 +1,10 @@
-package com.github.elimxim.flashcardsinspace.security
+package com.github.elimxim.flashcardsinspace.auth
 
-import com.github.elimxim.flashcardsinspace.entity.VerificationType
-import com.github.elimxim.flashcardsinspace.entity.isExpired
-import com.github.elimxim.flashcardsinspace.entity.isUsed
+import com.github.elimxim.flashcardsinspace.auth.verification.isExpired
+import com.github.elimxim.flashcardsinspace.auth.verification.isUsed
+import com.github.elimxim.flashcardsinspace.auth.verification.VerificationCodeService
+import com.github.elimxim.flashcardsinspace.auth.verification.VerificationType
 import com.github.elimxim.flashcardsinspace.language.LanguageService
-import com.github.elimxim.flashcardsinspace.service.mail.EmailService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
@@ -17,10 +17,6 @@ import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.user.changeTimezone
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.user.UserRepository
-import com.github.elimxim.flashcardsinspace.util.TokenHelper
-import com.github.elimxim.flashcardsinspace.web.dto.LoginRequest
-import com.github.elimxim.flashcardsinspace.web.dto.PasswordResetRequest
-import com.github.elimxim.flashcardsinspace.web.dto.SignUpRequest
 import io.jsonwebtoken.JwtException
 import jakarta.servlet.http.HttpServletResponse
 import org.slf4j.LoggerFactory
@@ -30,7 +26,6 @@ import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.ZonedDateTime
-import com.github.elimxim.flashcardsinspace.web.dto.toValid
 
 private val log = LoggerFactory.getLogger(AuthService::class.java)
 

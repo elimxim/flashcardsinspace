@@ -1,6 +1,5 @@
-package com.github.elimxim.flashcardsinspace.auth
+package com.github.elimxim.flashcardsinspace.auth.verification
 
-import com.github.elimxim.flashcardsinspace.entity.VerificationType
 import com.github.elimxim.flashcardsinspace.IntegrationTest
 import com.github.elimxim.flashcardsinspace.TestData
 import org.junit.jupiter.api.Test

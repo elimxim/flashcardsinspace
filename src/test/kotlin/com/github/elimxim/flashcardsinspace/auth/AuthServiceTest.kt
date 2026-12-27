@@ -1,10 +1,10 @@
-package com.github.elimxim.flashcardsinspace.security
+package com.github.elimxim.flashcardsinspace.auth
 
-import com.github.elimxim.flashcardsinspace.entity.VerificationIntent
-import com.github.elimxim.flashcardsinspace.entity.VerificationType
+import com.github.elimxim.flashcardsinspace.auth.verification.VerificationCodeService
+import com.github.elimxim.flashcardsinspace.auth.verification.VerificationIntent
+import com.github.elimxim.flashcardsinspace.auth.verification.VerificationType
 import com.github.elimxim.flashcardsinspace.language.Language
 import com.github.elimxim.flashcardsinspace.language.LanguageService
-import com.github.elimxim.flashcardsinspace.service.mail.EmailService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpUnauthorizedException
@@ -13,11 +13,6 @@ import com.github.elimxim.flashcardsinspace.shared.security.Password
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.user.UserRepository
-import com.github.elimxim.flashcardsinspace.util.TokenHelper
-import com.github.elimxim.flashcardsinspace.web.dto.LoginRequest
-import com.github.elimxim.flashcardsinspace.web.dto.PasswordResetRequest
-import com.github.elimxim.flashcardsinspace.web.dto.SignUpRequest
-import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import io.jsonwebtoken.MalformedJwtException
 import io.mockk.every
 import io.mockk.mockk

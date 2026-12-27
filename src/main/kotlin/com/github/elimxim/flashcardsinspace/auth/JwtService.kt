@@ -1,10 +1,6 @@
-package com.github.elimxim.flashcardsinspace.security
+package com.github.elimxim.flashcardsinspace.auth
 
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.util.addAccessTokenCookie
-import com.github.elimxim.flashcardsinspace.util.addRefreshTokenCookie
-import com.github.elimxim.flashcardsinspace.util.clearAccessTokenCookie
-import com.github.elimxim.flashcardsinspace.util.clearRefreshTokenCookie
 import io.jsonwebtoken.Claims
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys

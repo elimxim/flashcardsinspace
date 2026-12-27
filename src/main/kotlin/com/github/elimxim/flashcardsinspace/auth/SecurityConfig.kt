@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.security
+package com.github.elimxim.flashcardsinspace.auth
 
 import com.github.elimxim.flashcardsinspace.shared.web.RequestLoggingFilter
 import com.github.elimxim.flashcardsinspace.user.UserRepository

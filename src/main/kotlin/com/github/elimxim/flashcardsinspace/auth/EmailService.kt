@@ -1,6 +1,6 @@
-package com.github.elimxim.flashcardsinspace.service.mail
+package com.github.elimxim.flashcardsinspace.auth
 
-import com.github.elimxim.flashcardsinspace.entity.VerificationType
+import com.github.elimxim.flashcardsinspace.auth.verification.VerificationType
 import com.github.elimxim.flashcardsinspace.shared.mail.Mail
 import com.github.elimxim.flashcardsinspace.shared.mail.MailClient
 import com.github.elimxim.flashcardsinspace.shared.mail.Recipient

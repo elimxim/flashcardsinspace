@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.util
+package com.github.elimxim.flashcardsinspace.auth
 
 import java.security.MessageDigest
 import java.security.SecureRandom

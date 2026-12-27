@@ -5,9 +5,6 @@ import com.github.elimxim.flashcardsinspace.TestData
 import com.github.elimxim.flashcardsinspace.shared.mail.Mail
 import com.github.elimxim.flashcardsinspace.shared.mail.MailClient
 import com.github.elimxim.flashcardsinspace.shared.mail.Recipient
-import com.github.elimxim.flashcardsinspace.util.ACCESS_TOKEN_COOKIE
-import com.github.elimxim.flashcardsinspace.util.REFRESH_TOKEN_COOKIE
-import com.github.elimxim.flashcardsinspace.util.VERIFICATION_TOKEN_COOKIE
 import jakarta.servlet.http.Cookie
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

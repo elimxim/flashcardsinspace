@@ -1,7 +1,7 @@
 package com.github.elimxim.flashcardsinspace
 
+import com.github.elimxim.flashcardsinspace.auth.SecurityPropertiesValidator
 import com.github.elimxim.flashcardsinspace.service.task.UserTaskProperties
-import com.github.elimxim.flashcardsinspace.config.SecurityPropertiesValidator
 import com.github.elimxim.flashcardsinspace.config.UserTaskPropertiesValidator
 import com.github.elimxim.flashcardsinspace.shared.dev.DevProperties
 import com.github.elimxim.flashcardsinspace.shared.mail.MailProperties

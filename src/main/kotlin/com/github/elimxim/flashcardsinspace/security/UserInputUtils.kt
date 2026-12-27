@@ -3,20 +3,6 @@ package com.github.elimxim.flashcardsinspace.security
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
 import com.github.elimxim.flashcardsinspace.web.dto.*
 
-fun SignUpRequest.normalize() = SignUpRequest(
-    email = email?.normalize()?.lowercase(),
-    name = name?.normalize(),
-    secret = secret?.normalize(),
-    languageId = languageId?.normalize(),
-    timezone = timezone?.normalize(),
-)
-
-fun LoginRequest.normalize() = LoginRequest(
-    email = email?.normalize()?.lowercase(),
-    secret = secret?.normalize(),
-    timezone = timezone?.normalize(),
-)
-
 fun FlashcardCreationRequest.normalize() = FlashcardCreationRequest(
     frontSide = frontSide?.normalize(),
     backSide = backSide?.normalize(),
@@ -124,24 +110,6 @@ fun ReviewSessionMetadataRequest.normalize(): ReviewSessionMetadataRequest = whe
         selectedFlashcardIds = selectedFlashcardIds?.map { it.normalize() },
     )
 }
-
-fun VerificationIntentRequest.normalize() = VerificationIntentRequest(
-    email = email?.normalize()?.lowercase(),
-    type = type?.normalize(),
-)
-
-fun EmailChangeRequest.normalize() = EmailChangeRequest(
-    email = email?.normalize()?.lowercase(),
-)
-
-fun VerificationCodeRequest.normalize() = VerificationCodeRequest(
-    code = code?.normalize(),
-)
-
-fun PasswordResetRequest.normalize() = PasswordResetRequest(
-    secret = secret?.normalize(),
-)
-
 
 fun UserTaskRequest.normalize() = UserTaskRequest(
     type = type?.normalize(),

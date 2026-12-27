@@ -1,8 +1,6 @@
-package com.github.elimxim.flashcardsinspace.service.mail
+package com.github.elimxim.flashcardsinspace.auth
 
-import com.github.elimxim.flashcardsinspace.entity.VerificationType
-import com.github.elimxim.flashcardsinspace.security.SecurityProperties
-import com.github.elimxim.flashcardsinspace.security.getSecurityTokenProperties
+import com.github.elimxim.flashcardsinspace.auth.verification.VerificationType
 import com.github.elimxim.flashcardsinspace.shared.mail.Recipient
 import com.github.elimxim.flashcardsinspace.shared.security.maskSecret
 import org.slf4j.LoggerFactory
