@@ -118,7 +118,7 @@ class FlashcardPictureServiceTest {
 
         @Test
         fun `should remove the thumbnail of the picture's side`() {
-            every { flashcardPictureRepository.findById(5L) } returns java.util.Optional.of(picture(FlashcardSide.BACK))
+            every { flashcardPictureRepository.findByIdAndFlashcardId(5L, FLASHCARD_ID) } returns picture(FlashcardSide.BACK)
 
             service.removePicture(user, SET_ID, FLASHCARD_ID, 5L)
 

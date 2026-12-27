@@ -86,7 +86,7 @@ class FlashcardPictureService(
     fun fetchPicture(user: User, setId: Long, flashcardId: Long, pictureId: Long): FlashcardPicture {
         log.info("Fetching picture $pictureId for flashcard $flashcardId in set $setId")
         verificationService.verifyFlashcard(user, setId, flashcardId)
-        return getEntity(pictureId)
+        return getPicture(flashcardId, pictureId)
     }
 
     @Transactional
@@ -157,15 +157,13 @@ class FlashcardPictureService(
         log.info("Removing picture $pictureId for flashcard $flashcardId in set $setId")
         verificationService.verifyFlashcard(user, setId, flashcardId)
 
-        val picture = getEntity(pictureId)
+        val picture = getPicture(flashcardId, pictureId)
         flashcardPictureThumbnailRepository.deleteByFlashcardIdAndSide(flashcardId, picture.side.name)
         flashcardPictureRepository.delete(picture)
     }
 
-    @Transactional(readOnly = true)
-    fun getEntity(id: Long): FlashcardPicture =
-        flashcardPictureRepository.findById(id).orElseThrow {
-            HttpNotFoundException(ApiErrorCode.FPI404, "Picture with id $id not found")
-        }
+    private fun getPicture(flashcardId: Long, id: Long): FlashcardPicture =
+        flashcardPictureRepository.findByIdAndFlashcardId(id, flashcardId)
+            ?: throw HttpNotFoundException(ApiErrorCode.FPI404, "Picture $id of flashcard $flashcardId not found")
 
 }

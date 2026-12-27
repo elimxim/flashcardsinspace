@@ -11,6 +11,8 @@ import org.springframework.stereotype.Repository
 
 @Repository
 interface FlashcardAudioRepository : JpaRepository<FlashcardAudio, Long> {
+    fun findByIdAndFlashcardId(id: Long, flashcardId: Long): FlashcardAudio?
+
     fun findByFlashcardIdAndSide(flashcardId: Long, side: FlashcardSide): FlashcardAudio?
 
     @Query(

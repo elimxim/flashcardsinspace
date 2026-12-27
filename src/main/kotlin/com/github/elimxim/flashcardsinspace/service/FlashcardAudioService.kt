@@ -56,7 +56,7 @@ class FlashcardAudioService(
     fun fetchAudio(user: User, setId: Long, flashcardId: Long, audioId: Long): FlashcardAudio {
         log.info("Fetching audio $audioId for flashcard $flashcardId in set $setId")
         verificationService.verifyFlashcard(user, setId, flashcardId)
-        return getEntity(audioId)
+        return getAudio(flashcardId, audioId)
     }
 
     @Transactional
@@ -106,13 +106,12 @@ class FlashcardAudioService(
         log.info("Removing audio $audioId for flashcard $flashcardId in set $setId")
         verificationService.verifyFlashcard(user, setId, flashcardId)
 
-        val audio = getEntity(audioId)
+        val audio = getAudio(flashcardId, audioId)
         flashcardAudioRepository.delete(audio)
     }
 
-    @Transactional(readOnly = true)
-    fun getEntity(id: Long): FlashcardAudio =
-        flashcardAudioRepository.findById(id).orElseThrow {
-            HttpNotFoundException(ApiErrorCode.FAU404, "Audio with id $id not found")
-        }
+    /** The user's access is checked on the flashcard, so the audio must belong to it */
+    private fun getAudio(flashcardId: Long, id: Long): FlashcardAudio =
+        flashcardAudioRepository.findByIdAndFlashcardId(id, flashcardId)
+            ?: throw HttpNotFoundException(ApiErrorCode.FAU404, "Audio $id of flashcard $flashcardId not found")
 }
