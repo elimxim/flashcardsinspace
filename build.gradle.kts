@@ -5,7 +5,7 @@ plugins {
     kotlin("jvm") version kotlinVersion
     kotlin("plugin.spring") version kotlinVersion
     kotlin("plugin.jpa") version kotlinVersion
-    id("org.springframework.boot") version "4.1.2"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
     id("com.github.node-gradle.node") version "7.1.0"
     id("application")
@@ -66,6 +66,24 @@ idea {
     }
 }
 
+// Fixed versions that Spring Boot 4.2.1 doesn't have yet: remove them once it catches up
+extra["jackson-bom.version"] = "3.1.10" // CVE-2026-142546, CVE-2026-142547
+extra["jackson-2-bom.version"] = "2.21.10" // the same two, comes with jjwt-jackson
+extra["commons-lang3.version"] = "3.22.0" // CVE-2026-159126
+extra["commons-codec.version"] = "1.23.0" // CVE-2026-119078
+
+configurations.configureEach {
+    // CVE-2026-110974: brings android-json, which has no fix, and no test uses JSONassert
+    exclude(group = "org.skyscreamer", module = "jsonassert")
+}
+
+dependencyManagement {
+    dependencies {
+        // CVE-2026-116486: mockk and mockito still bring older versions
+        dependency("org.objenesis:objenesis:3.6")
+    }
+}
+
 dependencies {
     implementation("org.jetbrains.kotlin:kotlin-stdlib")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
@@ -79,6 +97,7 @@ dependencies {
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("io.jsonwebtoken:jjwt-api:0.13.0")
+    // CVE-2026-142242 has no fix yet, but needs a decryption key, and JwtService accepts only signed tokens
     runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.13.0")
     implementation("com.brevo:brevo:1.1.11")
@@ -89,7 +108,7 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test")
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("io.mockk:mockk:1.14.13")
     testImplementation("org.mockito.kotlin:mockito-kotlin:6.4.0")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
