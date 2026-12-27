@@ -36,7 +36,7 @@ class FlashcardSessionBulkUpdateRequest(
 ) {
     class Item(
         @field:NotNull
-        @field:Pattern(regexp = "^\\d+$")
+        @field:Pattern(regexp = NUMBER_PATTERN)
         var id: String? = null,
         @field:NotNull
         @field:Valid
@@ -63,7 +63,7 @@ data class ReviewSessionCreateRequest(
     var type: String? = null,
     @field:NotNull
     @field:NotBlank
-    @field:Pattern(regexp = "^\\d+$")
+    @field:Pattern(regexp = NUMBER_PATTERN)
     var chronodayId: String? = null,
     @field:Valid
     var metadata: ReviewSessionMetadataRequest? = null,
@@ -78,7 +78,7 @@ data class ValidReviewSessionCreateRequest(
 data class ReviewSessionUpdateRequest(
     @field:NotNull
     @field:NotBlank
-    @field:Pattern(regexp = "^\\d+$")
+    @field:Pattern(regexp = NUMBER_PATTERN)
     var elapsedTime: String? = null,
     var flashcardIds: List<@Valid FlashcardId>? = null,
     @field:Pattern(regexp = "^(true|false)$")
@@ -107,18 +107,18 @@ sealed interface ReviewSessionMetadataRequest
 
 class QuizMetadataRequest(
     var stages: List<String>? = null,
-    var currRoundFlashcardIds: List<@Pattern(regexp = "^\\d+$") String>? = null,
-    var nextRoundFlashcardIds: List<@Pattern(regexp = "^\\d+$") String>? = null,
+    var currRoundFlashcardIds: List<@Pattern(regexp = NUMBER_PATTERN) String>? = null,
+    var nextRoundFlashcardIds: List<@Pattern(regexp = NUMBER_PATTERN) String>? = null,
     @field:Pattern(regexp = "^\\d{1,9}$")
     var overallCorrectCount: String? = null,
     @field:Pattern(regexp = "^\\d{1,9}$")
     var overallIncorrectCount: String? = null,
-    @field:Pattern(regexp = "^\\d+$")
+    @field:Pattern(regexp = NUMBER_PATTERN)
     var elapsedTotalTime: String? = null,
 ) : ReviewSessionMetadataRequest
 
 class SelectedMetadataRequest(
-    var selectedFlashcardIds: List<@Pattern(regexp = "^\\d+$") String>? = null,
+    var selectedFlashcardIds: List<@Pattern(regexp = NUMBER_PATTERN) String>? = null,
 ) : ReviewSessionMetadataRequest
 
 sealed interface ValidReviewSessionMetadata

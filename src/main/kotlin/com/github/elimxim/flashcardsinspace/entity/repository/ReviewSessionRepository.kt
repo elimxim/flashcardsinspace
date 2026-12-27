@@ -30,5 +30,7 @@ interface ReviewSessionRepository : JpaRepository<ReviewSession, Long> {
     @EntityGraph(attributePaths = ["flashcardSet", "reviewDay"])
     override fun findById(id: Long): Optional<ReviewSession>
 
+    fun findFirstByParentSessionIdAndFinishedAtIsNullOrderByIdDesc(parentSessionId: Long): ReviewSession?
+
     fun deleteByFlashcardSet(flashcardSet: FlashcardSet)
 }

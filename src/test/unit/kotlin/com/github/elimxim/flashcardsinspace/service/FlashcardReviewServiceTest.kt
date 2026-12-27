@@ -61,6 +61,7 @@ class FlashcardReviewServiceTest {
         ),
         reviewSessionService = reviewSessionService,
         verificationService = verificationService,
+        transactionManager = mockk(relaxed = true),
     )
 
     private val user = mockk<User>(relaxed = true) {
@@ -329,7 +330,7 @@ class FlashcardReviewServiceTest {
     }
 
     private fun givenSession(type: ReviewSessionType, reviewedIds: LongArray? = null) {
-        every { reviewSessionService.getEntity(SESSION_ID) } returns mockk<ReviewSession> {
+        every { reviewSessionService.getEntity(SET_ID, SESSION_ID) } returns mockk<ReviewSession> {
             every { this@mockk.type } returns type
             every { flashcardIds } returns reviewedIds
         }

@@ -221,9 +221,9 @@ class ChronoService(
     }
 
     @Transactional(readOnly = true)
-    fun getEntity(id: Long): Chronoday {
-        return chronodayRepository.findById(id).orElseThrow {
-            throw HttpNotFoundException(ApiErrorCode.CHR404, "Chronoday $id not found")
+    fun getEntity(setId: Long, id: Long): Chronoday {
+        return chronodayRepository.findById(id).filter { it.flashcardSet.id == setId }.orElseThrow {
+            HttpNotFoundException(ApiErrorCode.CHR404, "Chronoday $id of flashcard set $setId not found")
         }
     }
 

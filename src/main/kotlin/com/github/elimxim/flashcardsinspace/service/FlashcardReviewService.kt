@@ -8,12 +8,15 @@ import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.flashcards.verifyNoDuplicates
 import com.github.elimxim.flashcardsinspace.flashcards.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
+import com.github.elimxim.flashcardsinspace.shared.util.executeNotNull
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
 
 private val log = LoggerFactory.getLogger(FlashcardReviewService::class.java)
 
@@ -23,9 +26,21 @@ class FlashcardReviewService(
     private val flashcardService: FlashcardService,
     private val reviewSessionService: ReviewSessionService,
     private val verificationService: VerificationService,
+    transactionManager: PlatformTransactionManager,
 ) {
-    @Transactional
+    private val transactionTemplate = TransactionTemplate(transactionManager)
+
     fun updateInSession(
+        user: User,
+        setId: Long,
+        id: Long,
+        sessionId: Long,
+        request: FlashcardSessionUpdateRequest,
+    ): FlashcardSessionUpdateResponse = withFlashcardSetLock(setId) {
+        transactionTemplate.executeNotNull { updateInTransaction(user, setId, id, sessionId, request) }
+    }
+
+    private fun updateInTransaction(
         user: User,
         setId: Long,
         id: Long,
@@ -44,8 +59,16 @@ class FlashcardReviewService(
         return FlashcardSessionUpdateResponse(updatedFlashcard.toDto(), session)
     }
 
-    @Transactional
     fun updateInSessionBulk(
+        user: User,
+        setId: Long,
+        sessionId: Long,
+        request: FlashcardSessionBulkUpdateRequest,
+    ): FlashcardSessionBulkUpdateResponse = withFlashcardSetLock(setId) {
+        transactionTemplate.executeNotNull { updateBulkInTransaction(user, setId, sessionId, request) }
+    }
+
+    private fun updateBulkInTransaction(
         user: User,
         setId: Long,
         sessionId: Long,
@@ -59,7 +82,7 @@ class FlashcardReviewService(
         verifyNoDuplicates(ids)
         verifySessionHasFlashcards(validRequest.sessionRequest, ids)
 
-        val reviewSession = reviewSessionService.getEntity(sessionId)
+        val reviewSession = reviewSessionService.getEntity(setId, sessionId)
         val isLightspeed = reviewSession.type == ReviewSessionType.LIGHTSPEED
 
         if (isLightspeed) flashcardSet.verifyNotSuspended()

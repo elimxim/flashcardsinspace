@@ -3,6 +3,7 @@ package com.github.elimxim.flashcardsinspace.flashcards
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
 import com.github.elimxim.flashcardsinspace.shared.validation.EnumExclusion
 import com.github.elimxim.flashcardsinspace.shared.validation.IsoZonedDateTime
+import com.github.elimxim.flashcardsinspace.shared.validation.NUMBER_PATTERN
 import com.github.elimxim.flashcardsinspace.shared.validation.ValidEnum
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
@@ -19,7 +20,7 @@ class FlashcardSetCreationRequest(
     var name: String? = null,
     @field:NotNull
     @field:NotBlank
-    @field:Pattern(regexp = "^\\d+$")
+    @field:Pattern(regexp = NUMBER_PATTERN)
     var languageId: String? = null,
 )
 
@@ -46,7 +47,7 @@ class FlashcardSetUpdateRequest(
     var name: String? = null,
     @field:ValidEnum(FlashcardSetStatus::class, exclude = [ArchivedSet::class])
     var status: String? = null,
-    @field:Pattern(regexp = "^\\d+$")
+    @field:Pattern(regexp = NUMBER_PATTERN)
     var languageId: String? = null,
     @field:IsoZonedDateTime
     var startedAt: String? = null,

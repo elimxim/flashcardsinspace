@@ -6,6 +6,7 @@ import com.github.elimxim.flashcardsinspace.shared.security.Password
 import com.github.elimxim.flashcardsinspace.shared.security.PASSWORD_REGEX
 import com.github.elimxim.flashcardsinspace.shared.security.RequiredConfidential
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
+import com.github.elimxim.flashcardsinspace.shared.validation.NUMBER_PATTERN
 import com.github.elimxim.flashcardsinspace.shared.validation.ValidTimezone
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
@@ -29,7 +30,7 @@ class SignUpRequest(
     var secret: Password? = null,
     @field:NotNull
     @field:NotBlank
-    @field:Pattern(regexp = "^\\d+$")
+    @field:Pattern(regexp = NUMBER_PATTERN)
     var languageId: String? = null,
     @field:NotNull
     @field:NotBlank

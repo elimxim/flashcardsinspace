@@ -47,6 +47,7 @@ class ReviewSessionServiceTest {
         flashcardSetService = flashcardSetService,
         chronoService = chronoService,
         reviewSessionRepository = reviewSessionRepository,
+        transactionManager = mockk(relaxed = true),
     )
 
     private val user = mockk<User>(relaxed = true) {
@@ -61,8 +62,9 @@ class ReviewSessionServiceTest {
     @BeforeEach
     fun setUp() {
         every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
-        every { chronoService.getEntity(CHRONODAY_ID) } returns mockk(relaxed = true)
+        every { chronoService.getEntity(SET_ID, CHRONODAY_ID) } returns mockk(relaxed = true)
         every { reviewSessionRepository.save(capture(savedSession)) } answers { firstArg() }
+        every { reviewSessionRepository.findFirstByParentSessionIdAndFinishedAtIsNullOrderByIdDesc(any()) } returns null
     }
 
     @Nested

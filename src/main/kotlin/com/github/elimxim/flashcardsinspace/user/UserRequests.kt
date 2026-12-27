@@ -1,6 +1,7 @@
 package com.github.elimxim.flashcardsinspace.user
 
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
+import com.github.elimxim.flashcardsinspace.shared.validation.NUMBER_PATTERN
 import com.github.elimxim.flashcardsinspace.shared.validation.ValidTimezone
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
@@ -15,7 +16,7 @@ data class UserUpdateRequest(
     var name: String? = null,
     @field:NotNull
     @field:NotBlank
-    @field:Pattern(regexp = "^\\d+$")
+    @field:Pattern(regexp = NUMBER_PATTERN)
     var languageId: String? = null,
 )
 

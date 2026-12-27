@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.auth.verification
 
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
 import com.github.elimxim.flashcardsinspace.shared.validation.EnumExclusion
+import com.github.elimxim.flashcardsinspace.shared.validation.NUMBER_PATTERN
 import com.github.elimxim.flashcardsinspace.shared.validation.ValidEnum
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
@@ -58,7 +59,7 @@ fun EmailChangeRequest.normalize() = EmailChangeRequest(
 class VerificationCodeRequest(
     @field:NotNull
     @field:NotBlank
-    @field:Pattern(regexp = "^\\d+$")
+    @field:Pattern(regexp = NUMBER_PATTERN)
     var code: String? = null,
 )
 

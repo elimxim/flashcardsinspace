@@ -1,8 +1,10 @@
 package com.github.elimxim.flashcardsinspace.review
 
 import com.github.elimxim.flashcardsinspace.IntegrationTest
+import com.github.elimxim.flashcardsinspace.simultaneously
 import com.github.elimxim.flashcardsinspace.TestData
 import com.github.elimxim.flashcardsinspace.web.dto.SelectedMetadataRequest
+import java.util.concurrent.ConcurrentLinkedQueue
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -66,6 +68,19 @@ class FlashcardReviewIntegrationTest @Autowired constructor(
 
         assertThat(reviewedIds()).containsExactlyElementsOf(ids)
         assertThat(ids.map { historySize(it) }).containsOnly(1)
+        assertThat(sessionFlashcards()).isEqualTo(2)
+    }
+
+    @Test
+    fun `should save all answers sent at the same moment`() {
+        val left = ConcurrentLinkedQueue(ids)
+
+        val statuses = simultaneously(times = 2) {
+            reviewBulk(listOf(left.remove()), finished = false).andReturn().response.status
+        }
+
+        assertThat(statuses).containsOnly(200)
+        assertThat(reviewedIds()).containsExactlyElementsOf(ids)
         assertThat(sessionFlashcards()).isEqualTo(2)
     }
 

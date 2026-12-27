@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.flashcards.chrono
 
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetDto
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
+import com.github.elimxim.flashcardsinspace.shared.validation.NUMBER_PATTERN
 import com.github.elimxim.flashcardsinspace.shared.validation.ValidEnum
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotNull
@@ -10,7 +11,7 @@ import jakarta.validation.constraints.Size
 
 class ChronodayId(
     @field:NotNull
-    @field:Pattern(regexp = "^\\d+$")
+    @field:Pattern(regexp = NUMBER_PATTERN)
     var id: String? = null,
 )
 

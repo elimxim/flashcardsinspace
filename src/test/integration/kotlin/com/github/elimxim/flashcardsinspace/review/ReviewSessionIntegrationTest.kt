@@ -1,9 +1,11 @@
 package com.github.elimxim.flashcardsinspace.review
 
 import com.github.elimxim.flashcardsinspace.IntegrationTest
+import com.github.elimxim.flashcardsinspace.simultaneously
 import com.github.elimxim.flashcardsinspace.TestData
 import com.github.elimxim.flashcardsinspace.user.User
 import com.jayway.jsonpath.JsonPath
+import java.util.concurrent.ConcurrentLinkedQueue
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -126,6 +128,72 @@ class ReviewSessionIntegrationTest @Autowired constructor(
         get("/$id").andExpect { jsonPath("$.elapsedTime") { value(0) } }
     }
 
+    @Test
+    fun `should refuse a session and a day of another set`() {
+        val id = createdId("LIGHTSPEED")
+        val anotherSetId = testData.flashcardSet(owner)
+        val flashcardId = testData.flashcards(owner, anotherSetId, count = 1).single()
+        val update = """{"elapsedTime": 1000, "flashcardIds": [{"id": "$flashcardId"}]}"""
+        val review = """{"reviewDate": "2026-12-02", "fromStage": "S1", "toStage": "S2"}"""
+
+        listOf(
+            send(HttpMethod.GET, "/$id", null, owner, anotherSetId),
+            send(HttpMethod.PUT, "/$id", update, owner, anotherSetId),
+            send(HttpMethod.POST, "/$id/children", createRequest("LIGHTSPEED"), owner, anotherSetId),
+            send(
+                HttpMethod.PUT, "/$id/flashcards/$flashcardId",
+                """{"reviewRequest": $review, "sessionRequest": $update}""", owner, anotherSetId,
+            ),
+            send(
+                HttpMethod.PUT, "/$id/flashcards/bulk",
+                """{"items": [{"id": "$flashcardId", "reviewRequest": $review}], "sessionRequest": $update}""",
+                owner, anotherSetId,
+            ),
+        ).forEach { assertRefused(it, 404, "RES404") }
+        assertRefused(send(HttpMethod.POST, "", createRequest("LIGHTSPEED"), owner, anotherSetId), 404, "CHR404")
+
+        assertThat(testData.number("SELECT times_reviewed FROM flashcard WHERE id = ?", flashcardId)).isZero()
+        get("/$id").andExpect { jsonPath("$.elapsedTime") { value(0) } }
+    }
+
+    @Test
+    fun `should keep every flashcard when a session is updated several times at the same moment`() {
+        val id = createdId("LIGHTSPEED")
+        val left = ConcurrentLinkedQueue(ids)
+
+        val statuses = simultaneously(times = 3) {
+            update(id, listOf(left.remove()), elapsedTime = 1000).andReturn().response.status
+        }
+
+        assertThat(statuses).containsOnly(200)
+        get("/$id").andExpect { jsonPath("$.flashcardIds.length()") { value(3) } }
+    }
+
+    @Test
+    fun `should finish a session once when it's finished several times at the same moment`() {
+        val id = createdId("LIGHTSPEED")
+
+        val statuses = simultaneously(times = 5) {
+            update(id, ids, elapsedTime = 1000, finished = true).andReturn().response.status
+        }
+
+        assertThat(statuses).containsOnlyOnce(200)
+        assertThat(statuses - 200).hasSize(4).containsOnly(400)
+    }
+
+    @Test
+    fun `should start one next round when it's requested several times`() {
+        val id = createdId("QUIZ")
+
+        val children = simultaneously(times = 5) { id(post("/$id/children", createRequest("QUIZ"))) }.toSet()
+
+        assertThat(children).hasSize(1)
+        assertThat(count()).isEqualTo(2)
+
+        update(children.single(), ids, elapsedTime = 1000, finished = true).andExpect { status { isOk() } }
+        assertThat(id(post("/$id/children", createRequest("QUIZ")))).isNotIn(children)
+    }
+
     private fun assertLatestQuiz(id: Long) {
         get("/latest-uncompleted-quiz").andExpect {
             status { isOk() }
@@ -174,7 +242,13 @@ class ReviewSessionIntegrationTest @Autowired constructor(
 
     private fun post(path: String, body: String, by: User = owner) = send(HttpMethod.POST, path, body, by)
 
-    private fun send(method: HttpMethod, path: String, body: String?, by: User): ResultActionsDsl =
+    private fun send(
+        method: HttpMethod,
+        path: String,
+        body: String?,
+        by: User,
+        setId: Long = this.setId,
+    ): ResultActionsDsl =
         mockMvc.request(method, "/api/flashcard-sets/$setId/review-sessions$path") {
             with(user(by))
             if (body != null) {

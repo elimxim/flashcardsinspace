@@ -13,6 +13,8 @@ import java.time.format.DateTimeParseException
 import java.time.zone.ZoneRulesException
 import kotlin.reflect.KClass
 
+const val NUMBER_PATTERN = "^\\d{1,18}$"
+
 @Target(
     AnnotationTarget.FIELD,
     AnnotationTarget.PROPERTY_GETTER,

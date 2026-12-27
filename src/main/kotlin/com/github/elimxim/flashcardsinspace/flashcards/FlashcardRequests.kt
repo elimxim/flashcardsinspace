@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.flashcards
 
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
 import com.github.elimxim.flashcardsinspace.shared.validation.IsoLocalDate
+import com.github.elimxim.flashcardsinspace.shared.validation.NUMBER_PATTERN
 import com.github.elimxim.flashcardsinspace.shared.validation.ValidEnum
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
@@ -13,7 +14,7 @@ import java.time.format.DateTimeFormatter
 
 class FlashcardId(
     @field:NotNull
-    @field:Pattern(regexp = "^\\d+$")
+    @field:Pattern(regexp = NUMBER_PATTERN)
     var id: String? = null,
 )
 
@@ -108,7 +109,7 @@ class FlashcardContentBulkUpdateRequest(
 ) {
     class Item(
         @field:NotNull
-        @field:Pattern(regexp = "^\\d+$")
+        @field:Pattern(regexp = NUMBER_PATTERN)
         var id: String? = null,
         @field:NotNull
         @field:Valid

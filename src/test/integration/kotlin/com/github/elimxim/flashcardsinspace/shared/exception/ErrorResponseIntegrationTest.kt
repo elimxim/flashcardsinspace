@@ -59,6 +59,28 @@ class ErrorResponseIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `should return 400 for a number that is too big`() {
+        val user = testData.user()
+        val setId = testData.flashcardSet(user)
+        val number = "9".repeat(19)
+
+        listOf(
+            "/api/flashcard-sets" to """{"name": "Planets", "languageId": "$number"}""",
+            "/api/flashcard-sets/$setId/review-sessions" to """{"type": "QUIZ", "chronodayId": "1",
+                "metadata": {"type": "QUIZ", "currRoundFlashcardIds": ["$number"]}}""",
+        ).forEach { (path, json) ->
+            mockMvc.post(path) {
+                with(user(user))
+                contentType = MediaType.APPLICATION_JSON
+                content = json
+            }.andExpect {
+                status { isBadRequest() }
+                jsonPath("$.errorCode") { value(ApiErrorCode.IRF400.name) }
+            }
+        }
+    }
+
+    @Test
     fun `should return 400 when the file is missing`() {
         val user = testData.user()
         val setId = testData.flashcardSet(user)
