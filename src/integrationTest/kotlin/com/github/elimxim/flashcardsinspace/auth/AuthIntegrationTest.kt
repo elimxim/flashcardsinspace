@@ -21,6 +21,8 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
 import java.util.UUID
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 
 private const val PASSWORD = "Password-1"
 
@@ -69,6 +71,21 @@ class AuthIntegrationTest @Autowired constructor(
         assertThat(response.contentAsString).contains("INVALID")
         assertThat(emailVerified(email)).isEqualTo("false")
         assertThat(testData.number("SELECT attempts FROM verification_intent WHERE email = ?", email)).isEqualTo(1)
+    }
+
+    @Test
+    fun `should check only three wrong codes when many come at the same moment`() {
+        val token = signUp(email).cookie(VERIFICATION_TOKEN_COOKIE)
+        val code = codeFor(email)
+        val wrongCodes = (1000..1050).map { it.toString() }.filter { it != code }
+
+        val responses = Executors.newFixedThreadPool(wrongCodes.size).use { pool ->
+            pool.invokeAll(wrongCodes.map { Callable { enterCode(it, token).contentAsString } }).map { it.get() }
+        }
+
+        // only a code that was checked is answered with the number of attempts
+        assertThat(responses.filterNot { it.contains(""""attempts":null""") }).hasSize(3)
+        assertThat(enterCode(code, token).contentAsString).contains("LOCKED")
     }
 
     @Test
@@ -123,6 +140,15 @@ class AuthIntegrationTest @Autowired constructor(
         assertThat(change.contentAsString).contains("EAT409")
         assertThat(currentUser(signUp.cookie(ACCESS_TOKEN_COOKIE)).contentAsString).contains(email)
         assertThat(mailsTo(takenEmail)).isEmpty()
+    }
+
+    @Test
+    fun `should refuse a refresh token that is broken or has the old email`() {
+        val signUp = signUp(email)
+        changeEmail(newEmail(), signUp.cookie(ACCESS_TOKEN_COOKIE))
+
+        assertThat(post("/auth/refresh", Cookie(REFRESH_TOKEN_COOKIE, "broken")).status).isEqualTo(401)
+        assertThat(post("/auth/refresh", signUp.cookie(REFRESH_TOKEN_COOKIE)).status).isEqualTo(401)
     }
 
     @Test

@@ -58,7 +58,7 @@ class AuthController(private val authService: AuthService) {
         @RequestBody request: PasswordResetRequest,
         response: HttpServletResponse,
     ): ResponseEntity<Unit> = withLoggingContext {
-        authService.resetPassword(resetToken, request, response)
+        authService.resetPassword(resetToken, request.normalize(), response)
         return ResponseEntity.ok().build()
     }
 }

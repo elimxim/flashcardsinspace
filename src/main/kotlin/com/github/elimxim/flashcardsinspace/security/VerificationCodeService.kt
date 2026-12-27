@@ -178,7 +178,6 @@ class VerificationCodeService(
         return VerificationIntentResponse(VerificationResult.SENT.name, type.name)
     }
 
-    @Transactional
     fun changeEmail(
         user: User?,
         request: EmailChangeRequest,
@@ -191,6 +190,16 @@ class VerificationCodeService(
 
         val (email) = requestValidator.validate(request, EmailChangeRequest::toValid)
 
+        return withUserLock(user) {
+            checkNotNull(transactionTemplate.execute { changeEmailInTransaction(user, email, response) })
+        }
+    }
+
+    private fun changeEmailInTransaction(
+        user: User,
+        email: String,
+        response: HttpServletResponse
+    ): VerificationIntentResponse {
         val type = VerificationType.REGISTRATION_REQUEST
         return withLoggingContext(user) {
             if (user.emailVerified) {
@@ -219,7 +228,6 @@ class VerificationCodeService(
         }
     }
 
-    @Transactional
     fun verify(
         verificationToken: String?,
         request: VerificationCodeRequest,
@@ -229,6 +237,26 @@ class VerificationCodeService(
 
         val (code) = requestValidator.validate(request, VerificationCodeRequest::toValid)
 
+        // codes sent at the same moment must wait for each other, or not all of them are counted
+        return withUserLock(findTokenUser(verificationToken)) {
+            checkNotNull(transactionTemplate.execute { verifyInTransaction(verificationToken, code, response) })
+        }
+    }
+
+    private fun findTokenUser(verificationToken: String?): User? {
+        if (verificationToken == null) return null
+
+        val tokenHash = TokenHelper.hashToken(verificationToken)
+        return transactionTemplate.execute {
+            verificationIntentRepository.findByTokenHash(tokenHash)?.let { Hibernate.unproxy(it.user) as User }
+        }
+    }
+
+    private fun verifyInTransaction(
+        verificationToken: String?,
+        code: String,
+        response: HttpServletResponse
+    ): VerificationIntentResponse {
         val intent = when (val result = lookupIntent(verificationToken)) {
             is LookupResult.Success -> result.verificationIntent
             is LookupResult.Failure -> {
@@ -342,22 +370,22 @@ class VerificationCodeService(
             return LookupResult.Failure(VerificationResult.USED, intent.type)
         }
 
-        if (intentsPerWindowExceeded(intent.email, intent.type)) {
-            return LookupResult.Failure(VerificationResult.LIMITED, intent.type)
-        }
-
         if (intent.isExpired()) {
             log.info("Verification intent expired, email: $secretEmail, type: ${intent.type}")
-            return LookupResult.Failure(VerificationResult.EXPIRED, intent.type)
+            return LookupResult.Failure(limitedOr(VerificationResult.EXPIRED, intent), intent.type)
         }
 
         if (intent.attempts >= MAX_ATTEMPTS) {
             log.info("Verification intent locked, email: $secretEmail, type: ${intent.type}")
-            return LookupResult.Failure(VerificationResult.LOCKED, intent.type)
+            return LookupResult.Failure(limitedOr(VerificationResult.LOCKED, intent), intent.type)
         }
 
         return LookupResult.Success(intent)
     }
+
+    /** LIMITED tells that a new code can't be requested either */
+    private fun limitedOr(result: VerificationResult, intent: VerificationIntent): VerificationResult =
+        if (intentsPerWindowExceeded(intent.email, intent.type)) VerificationResult.LIMITED else result
 
     private fun completeVerification(user: User, email: String, type: VerificationType, response: HttpServletResponse) {
         if (type == VerificationType.REGISTRATION_REQUEST) {

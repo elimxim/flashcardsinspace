@@ -18,6 +18,7 @@ import com.github.elimxim.flashcardsinspace.web.dto.LoginRequest
 import com.github.elimxim.flashcardsinspace.web.dto.PasswordResetRequest
 import com.github.elimxim.flashcardsinspace.web.dto.SignUpRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
+import io.jsonwebtoken.MalformedJwtException
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -162,8 +163,27 @@ class AuthServiceTest {
         }
 
         @Test
+        fun `should issue nothing for a token that can't be read`() {
+            every { jwtService.extractUsername("token") } throws MalformedJwtException("broken")
+
+            assertThat(service.refreshToken("token", response)).isNull()
+
+            verify(exactly = 0) { jwtService.setCookies(any(), any()) }
+        }
+
+        @Test
+        fun `should issue nothing when the user is gone`() {
+            every { userRepository.findByEmail(EMAIL) } returns Optional.empty()
+
+            assertThat(service.refreshToken("token", response)).isNull()
+
+            verify(exactly = 0) { jwtService.setCookies(any(), any()) }
+        }
+
+        @Test
         fun `should issue nothing without a token`() {
             assertThat(service.refreshToken(null, response)).isNull()
+            assertThat(service.refreshToken("", response)).isNull()
 
             verify(exactly = 0) { jwtService.setCookies(any(), any()) }
         }

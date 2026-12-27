@@ -248,6 +248,26 @@ class VerificationCodeServiceTest {
         }
 
         @Test
+        fun `should accept the last code that could be requested`() {
+            givenIntent(intent(user))
+            givenTooManyCodes()
+
+            assertThat(verifyCode("1234")).isEqualTo(VerificationIntentResponse("SUCCESS"))
+        }
+
+        @Test
+        fun `should tell when a new code can't be requested either`() {
+            givenTooManyCodes()
+
+            givenIntent(intent(user, attempts = 3))
+            assertThat(verifyCode("1234")).isEqualTo(refused("LIMITED"))
+
+            givenIntent(intent(user, expiresAt = ZonedDateTime.now().minusSeconds(1)))
+            assertThat(verifyCode("1234")).isEqualTo(refused("LIMITED"))
+            assertNotVerified()
+        }
+
+        @Test
         fun `should reject a missing or an unknown token`() {
             every { verificationIntentRepository.findByTokenHash(any()) } returns null
 
@@ -270,6 +290,10 @@ class VerificationCodeServiceTest {
             every { verificationIntentRepository.findByTokenHash(TokenHelper.hashToken("token")) } returns intent
             every { verificationIntentRepository.save(any()) } answers { firstArg() }
             return intent
+        }
+
+        private fun givenTooManyCodes() {
+            every { verificationIntentRepository.countByEmailAndTypeAndCreatedAtAfter(any(), any(), any()) } returns 5
         }
 
         private fun assertNotVerified() {

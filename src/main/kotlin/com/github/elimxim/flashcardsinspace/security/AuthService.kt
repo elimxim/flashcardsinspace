@@ -21,11 +21,11 @@ import com.github.elimxim.flashcardsinspace.util.TokenHelper
 import com.github.elimxim.flashcardsinspace.web.dto.LoginRequest
 import com.github.elimxim.flashcardsinspace.web.dto.PasswordResetRequest
 import com.github.elimxim.flashcardsinspace.web.dto.SignUpRequest
+import io.jsonwebtoken.JwtException
 import jakarta.servlet.http.HttpServletResponse
 import org.slf4j.LoggerFactory
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
-import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -112,25 +112,37 @@ class AuthService(
 
     @Transactional
     fun refreshToken(refreshToken: String?, response: HttpServletResponse): User? {
-        if (refreshToken == null) {
-            log.error("Refresh token is null, can't refresh")
+        if (refreshToken.isNullOrBlank()) {
+            log.info("No refresh token, can't refresh")
             return null
         }
 
-        val email = jwtService.extractUsername(refreshToken)
-        val user = userRepository.findByEmail(email).orElseThrow {
-            UsernameNotFoundException("User not found ${maskSecret(email.escapeJava())}")
-        }
+        val user = findTokenUser(refreshToken) ?: return null
 
         withLoggingContext {
             if (!jwtService.isTokenValid(refreshToken, user)) {
-                log.info("Invalid/Expired refresh token for user {}", email)
+                log.info("Invalid/Expired refresh token for user {}", user.email)
                 return null
             }
 
             jwtService.setCookies(user, response)
             return user
         }
+    }
+
+    private fun findTokenUser(token: String): User? {
+        val email = try {
+            jwtService.extractUsername(token)
+        } catch (e: JwtException) {
+            log.info("Broken or expired refresh token: ${e.javaClass.simpleName}")
+            return null
+        }
+
+        val user = userRepository.findByEmail(email).orElse(null)
+        if (user == null) {
+            log.info("No user for the refresh token: ${maskSecret(email.escapeJava())}")
+        }
+        return user
     }
 
     @Transactional

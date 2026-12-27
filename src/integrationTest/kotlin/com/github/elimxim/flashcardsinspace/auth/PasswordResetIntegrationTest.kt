@@ -57,6 +57,23 @@ class PasswordResetIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `should log in with the new password when it was typed with a space at the end`() {
+        reset(resetToken(), "$PASSWORD ")
+
+        assertThat(login("$PASSWORD ")).isEqualTo(200)
+        assertThat(login(PASSWORD)).isEqualTo(200)
+    }
+
+    @Test
+    fun `should accept the fifth code and refuse to send a sixth`() {
+        repeat(4) { requestCode(VerificationType.PASSWORD_RESET_REQUEST) }
+
+        assertThat(reset(resetToken(), PASSWORD)).isEqualTo(200)
+
+        assertThat(requestCode(VerificationType.PASSWORD_RESET_REQUEST).status).isEqualTo(429)
+    }
+
+    @Test
     fun `should not give access without a code`() {
         val response = requestCode(VerificationType.PASSWORD_RESET_ACCESS)
 
