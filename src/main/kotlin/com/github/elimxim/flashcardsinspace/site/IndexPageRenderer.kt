@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.web
+package com.github.elimxim.flashcardsinspace.site
 
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value

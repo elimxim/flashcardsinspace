@@ -19,14 +19,11 @@ private val DOMAINS = mapOf(
     "db" to setOf("flashcards"),
 )
 
-/** Not checked. A layer leaves this list when all its code has moved into the domains */
-private val OLD_LAYERS = setOf("web")
-
 class DomainImportsTest {
     @Test
     fun `should use only what is allowed`() {
         val root = File("src/main/kotlin", ROOT_PACKAGE.replace('.', '/'))
-        val domains = root.listFiles().orEmpty().filter { it.isDirectory && it.name !in OLD_LAYERS }
+        val domains = root.listFiles().orEmpty().filter { it.isDirectory }
         assertThat(domains).isNotEmpty()
 
         val forbidden = domains.flatMap { domain ->
@@ -57,8 +54,7 @@ class DomainImportsTest {
     }
 
     @Test
-    fun `should forbid the old layers and the classes outside the domains`() {
-        assertThat(forbiddenUses("user", "import $ROOT_PACKAGE.entity.User")).containsExactly("entity.User")
+    fun `should forbid the classes outside the domains`() {
         assertThat(forbiddenUses("user", "import $ROOT_PACKAGE.AppConfig")).containsExactly("AppConfig")
     }
 

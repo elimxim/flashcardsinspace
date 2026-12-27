@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.web
+package com.github.elimxim.flashcardsinspace.site
 
 const val SITE_URL = "https://flashcardsinspace.com"
 

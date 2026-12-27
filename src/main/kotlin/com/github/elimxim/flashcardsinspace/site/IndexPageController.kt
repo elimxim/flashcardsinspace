@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.web
+package com.github.elimxim.flashcardsinspace.site
 
 import jakarta.servlet.http.HttpServletRequest
 import org.slf4j.LoggerFactory
