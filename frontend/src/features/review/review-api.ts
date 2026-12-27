@@ -124,11 +124,10 @@ export async function sendFlashcardSessionUpdateRequest(
     reviewRequest: toReviewRequest(review),
     sessionRequest: session.request,
   }
-  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/${review.flashcardId}/review`)
+  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/review-sessions/${session.sessionId}/flashcards/${review.flashcardId}`)
   return apiClient.put<FlashcardSessionUpdateResponse>(
-    `/flashcard-sets/${setId}/flashcards/${review.flashcardId}/review`,
+    `/flashcard-sets/${setId}/review-sessions/${session.sessionId}/flashcards/${review.flashcardId}`,
     request,
-    { params: { sessionId: session.sessionId } },
   )
 }
 
@@ -144,11 +143,10 @@ export async function sendFlashcardSessionBulkUpdateRequest(
     })),
     sessionRequest: session.request,
   }
-  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/bulk/review`)
+  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/review-sessions/${session.sessionId}/flashcards/bulk`)
   return apiClient.put<FlashcardSessionBulkUpdateResponse>(
-    `/flashcard-sets/${setId}/flashcards/bulk/review`,
+    `/flashcard-sets/${setId}/review-sessions/${session.sessionId}/flashcards/bulk`,
     request,
-    { params: { sessionId: session.sessionId } },
   )
 }
 

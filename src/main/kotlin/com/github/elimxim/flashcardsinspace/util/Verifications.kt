@@ -9,6 +9,7 @@ import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpForbiddenException
+import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 
 fun FlashcardSet.verifyUserHasAccess(user: User) {
@@ -44,5 +45,11 @@ fun Flashcard.verifyRelation(setId: Long) {
             doesn't belong to the requested set $setId
             """.trimOneLine()
         )
+    }
+}
+
+fun verifyNoDuplicates(ids: List<Long>) {
+    if (ids.toSet().size != ids.size) {
+        throw HttpInvalidRequestFieldsException(listOf("id"), "A flashcard can be updated only once in a bulk")
     }
 }

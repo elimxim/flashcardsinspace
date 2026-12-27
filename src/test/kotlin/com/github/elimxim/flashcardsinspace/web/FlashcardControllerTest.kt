@@ -10,10 +10,7 @@ import com.github.elimxim.flashcardsinspace.web.dto.FlashcardCreationResponse
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchResponse
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardMoveBackResponse
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSessionBulkUpdateResponse
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSessionUpdateResponse
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewHistoryDto
-import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionDto
 import io.mockk.every
 import io.mockk.mockk
 import org.assertj.core.api.Assertions.assertThat
@@ -39,7 +36,6 @@ import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
 import org.springframework.test.web.servlet.put
 import java.time.LocalDate
-import java.time.ZonedDateTime
 import kotlin.test.Test
 
 @WebMvcTest(FlashcardController::class)
@@ -139,51 +135,6 @@ class FlashcardControllerTest {
                 eq(1L),
                 argThat { frontSide == "front" && backSide == "back" },
             )
-        }
-    }
-
-    @Nested
-    @DisplayName("PUT /api/flashcard-sets/{setId}/flashcards/{id}/review")
-    inner class UpdateFlashcardInSession {
-
-        @Test
-        fun `should return the session alongside the flashcard fields`() {
-            given(flashcardService.updateInSession(any(), anyLong(), anyLong(), anyLong(), any()))
-                .willReturn(FlashcardSessionUpdateResponse(flashcardDto(1L), reviewSessionDto(7L)))
-
-            val result = mockMvc.put("/api/flashcard-sets/1/flashcards/1/review?sessionId=7") {
-                with(user(mockUser))
-                with(csrf())
-                contentType = MediaType.APPLICATION_JSON
-                content = "{\"reviewRequest\":{\"reviewDate\":\"2025-01-01\",\"toStage\":\"S2\"}," +
-                        "\"sessionRequest\":{\"elapsedTime\":\"42\",\"flashcardIds\":[{\"id\":1}]}}"
-            }.andExpect {
-                status { isOk() }
-            }.andReturn()
-
-            assertThat(result.response.contentAsString)
-                .contains("\"id\":1")
-                .contains("\"session\":{\"id\":7")
-                .doesNotContain("\"flashcard\"")
-            then(flashcardService).should().updateInSession(
-                any(),
-                eq(1L),
-                eq(1L),
-                eq(7L),
-                argThat { reviewRequest?.toStage == "S2" && sessionRequest?.elapsedTime == "42" },
-            )
-        }
-
-        @Test
-        fun `should update nothing without a session id`() {
-            mockMvc.put("/api/flashcard-sets/1/flashcards/1/review") {
-                with(user(mockUser))
-                with(csrf())
-                contentType = MediaType.APPLICATION_JSON
-                content = "{}"
-            }
-
-            then(flashcardService).shouldHaveNoInteractions()
         }
     }
 
@@ -325,37 +276,6 @@ class FlashcardControllerTest {
     }
 
     @Nested
-    @DisplayName("PUT /api/flashcard-sets/{setId}/flashcards/bulk/review")
-    inner class UpdateFlashcardsInSessionBulk {
-
-        @Test
-        fun `should pass the session along and return it with the flashcards`() {
-            given(flashcardService.updateInSessionBulk(any(), anyLong(), anyLong(), any()))
-                .willReturn(FlashcardSessionBulkUpdateResponse(listOf(flashcardDto(1L)), reviewSessionDto(7L)))
-
-            val result = mockMvc.put("/api/flashcard-sets/1/flashcards/bulk/review?sessionId=7") {
-                with(user(mockUser))
-                with(csrf())
-                contentType = MediaType.APPLICATION_JSON
-                content = "{\"items\":[{\"id\":1,\"reviewRequest\":{\"reviewDate\":\"2025-01-01\",\"toStage\":\"S1\"}}]," +
-                        "\"sessionRequest\":{\"elapsedTime\":\"42\",\"flashcardIds\":[{\"id\":\"1\"}]}}"
-            }.andExpect {
-                status { isOk() }
-            }.andReturn()
-
-            assertThat(result.response.contentAsString)
-                .contains("\"flashcards\":[{\"id\":1")
-                .contains("\"session\":{\"id\":7")
-            then(flashcardService).should().updateInSessionBulk(
-                any(),
-                eq(1L),
-                eq(7L),
-                argThat { items?.map { it.reviewRequest?.toStage } == listOf("S1") && sessionRequest?.elapsedTime == "42" },
-            )
-        }
-    }
-
-    @Nested
     @DisplayName("DELETE /api/flashcard-sets/{setId}/flashcards/bulk")
     inner class RemoveFlashcardsBulk {
 
@@ -416,15 +336,4 @@ private fun flashcardDto(id: Long) = FlashcardDto(
     creationDate = LocalDate.of(2024, 1, 1),
     lastReviewDate = null,
     lastUpdatedAt = null,
-)
-
-private fun reviewSessionDto(id: Long) = ReviewSessionDto(
-    id = id,
-    type = "LIGHTSPEED",
-    flashcardIds = listOf(1L),
-    elapsedTime = 42,
-    startedAt = ZonedDateTime.parse("2024-01-01T00:00:00Z"),
-    finishedAt = null,
-    lastUpdatedAt = null,
-    metadata = null,
 )

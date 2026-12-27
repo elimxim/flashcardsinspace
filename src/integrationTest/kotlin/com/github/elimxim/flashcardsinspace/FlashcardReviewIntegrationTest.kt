@@ -56,14 +56,14 @@ class FlashcardReviewIntegrationTest @Autowired constructor(
     }
 
     private fun review(id: Long) = put(
-        "/flashcards/$id/review?sessionId=$sessionId",
+        "/review-sessions/$sessionId/flashcards/$id",
         """{"reviewRequest": $REVIEW, "sessionRequest": ${sessionRequest(listOf(id))}}""",
     )
 
     private fun reviewBulk(): ResultActionsDsl {
         val items = ids.joinToString { """{"id": "$it", "reviewRequest": $REVIEW}""" }
         return put(
-            "/flashcards/bulk/review?sessionId=$sessionId",
+            "/review-sessions/$sessionId/flashcards/bulk",
             """{"items": [$items], "sessionRequest": ${sessionRequest(ids)}}""",
         )
     }

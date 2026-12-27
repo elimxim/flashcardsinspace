@@ -46,17 +46,6 @@ class FlashcardController(
         return ResponseEntity.ok(flashcardService.updateContent(user, setId, id, request.normalize()))
     }
 
-    @PutMapping("/{id:\\d+}/review")
-    fun updateFlashcardInSession(
-        @AuthenticationPrincipal user: User,
-        @PathVariable setId: Long,
-        @PathVariable id: Long,
-        @RequestParam(name = "sessionId") sessionId: Long,
-        @RequestBody request: FlashcardSessionUpdateRequest,
-    ): ResponseEntity<FlashcardSessionUpdateResponse> = withLoggingContext(user) {
-        return ResponseEntity.ok(flashcardService.updateInSession(user, setId, id, sessionId, request.normalize()))
-    }
-
     @DeleteMapping("/{id:\\d+}")
     fun removeFlashcard(
         @AuthenticationPrincipal user: User,
@@ -84,16 +73,6 @@ class FlashcardController(
         @RequestBody request: FlashcardContentBulkUpdateRequest,
     ): ResponseEntity<FlashcardContentBulkUpdateResponse> = withLoggingContext(user) {
         return ResponseEntity.ok(flashcardService.updateContentBulk(user, setId, request.normalize()))
-    }
-
-    @PutMapping("/bulk/review")
-    fun updateFlashcardsInSessionBulk(
-        @AuthenticationPrincipal user: User,
-        @PathVariable setId: Long,
-        @RequestParam(name = "sessionId") sessionId: Long,
-        @RequestBody request: FlashcardSessionBulkUpdateRequest,
-    ): ResponseEntity<FlashcardSessionBulkUpdateResponse> = withLoggingContext(user) {
-        return ResponseEntity.ok(flashcardService.updateInSessionBulk(user, setId, sessionId, request.normalize()))
     }
 
     @DeleteMapping("/bulk")
