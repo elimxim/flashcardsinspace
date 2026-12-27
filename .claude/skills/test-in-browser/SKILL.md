@@ -9,7 +9,7 @@ Prove that a change works in the real app: do what a user would do, then compare
 
 ## Rules
 
-- **Restart the backend only through IntelliJ IDEA**, as described in step 2, so that it stays in the user's Run window. Never start it from the shell, and never touch the frontend dev server (port 5174): when that one is down, ask the user.
+- **Restart the backend and the frontend dev server only through IntelliJ IDEA**, as described in step 2, so that they stay in the user's IDE. Never start them from the shell.
 - **Change only the flashcard set "Claude Playground".** Create it if it doesn't exist. Check the set name on screen before every action that writes.
 - **The database is read-only for you.** Change data through the UI or the API, never with SQL.
 - Never print or type passwords, tokens or cookies. If the app isn't logged in, ask the user to log in.
@@ -26,8 +26,8 @@ curl -s localhost:5174/actuator/health   # UP: both servers run
 ps -o lstart= -p "$(lsof -ti tcp:8442 -sTCP:LISTEN)"   # when the backend started
 ```
 
-- **Frontend not running:** ask the user to start it.
-- **Backend older than the last backend change** (compare with the modification times of the changed files), or not running: restart it. The frontend picks up edits itself.
+- **Frontend not running, or started before the last change of `frontend/package-lock.json`:** restart it.
+- **Backend older than the last backend change** (compare with the modification times of the changed files), or not running: restart it. The frontend picks up code edits itself.
 - **New Liquibase changeset** that isn't in `databasechangelog` yet: it will change the dev database for good, so ask the user before the restart.
 
 To restart the backend (run configuration `App`):
@@ -36,7 +36,12 @@ To restart the backend (run configuration `App`):
 2. Start it with the tool `mcp__idea__execute_run_configuration` (`configurationName: App`, `waitForExit: false`). IDEA asks the user to click **Allow**, so say so before the call.
 3. Wait until the health check returns `UP`, and look for errors in `logs/app.log`.
 
-Without the `idea` tools (IDEA's MCP server is off, or the session started before it was added), ask the user to restart the backend and end your turn.
+To restart the frontend dev server (port 5174):
+
+1. If it runs, check that one of its parent processes is `idea`, then stop it with `kill -INT <pid>`.
+2. Start it with the tool `mcp__idea__execute_terminal_command` (`command: cd <repo>/frontend && npm run dev`, `executeInShell: true`, `timeout: 15000`). The call reports a timeout, but the server keeps running.
+
+Without the `idea` tools (IDEA's MCP server is off, or the session started before it was added), ask the user to restart them and end your turn.
 
 ## 3. Record the starting point
 
