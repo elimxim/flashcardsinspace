@@ -5,6 +5,7 @@ import com.github.elimxim.flashcardsinspace.language.Language
 import com.github.elimxim.flashcardsinspace.language.LanguageService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpForbiddenException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.User
@@ -161,6 +162,34 @@ class FlashcardSetServiceTest {
 
             assertThat(flashcardSet.name).isEqualTo("Planets")
             verify(exactly = 0) { flashcardSetRepository.save(any<FlashcardSet>()) }
+        }
+
+        @Test
+        fun `should not suspend a set`() {
+            requestUpdate(ValidFlashcardSetUpdateRequest(name = "Stars", status = FlashcardSetStatus.SUSPENDED))
+
+            val exception = assertThrows<HttpInvalidRequestFieldsException> {
+                service.update(owner, SET_ID, FlashcardSetUpdateRequest())
+            }
+
+            assertThat(exception.fields).containsExactly("status")
+            assertThat(flashcardSet.name).isEqualTo("Planets")
+            assertThat(flashcardSet.status).isEqualTo(FlashcardSetStatus.ACTIVE)
+            verify(exactly = 0) { flashcardSetRepository.save(any<FlashcardSet>()) }
+        }
+
+        @Test
+        fun `should rename a suspended set and resume it`() {
+            flashcardSet.status = FlashcardSetStatus.SUSPENDED
+
+            requestUpdate(ValidFlashcardSetUpdateRequest(name = "Stars", status = FlashcardSetStatus.SUSPENDED))
+            val renamed = service.update(owner, SET_ID, FlashcardSetUpdateRequest())
+            requestUpdate(ValidFlashcardSetUpdateRequest(status = FlashcardSetStatus.ACTIVE))
+            val resumed = service.update(owner, SET_ID, FlashcardSetUpdateRequest())
+
+            assertThat(renamed.name).isEqualTo("Stars")
+            assertThat(renamed.status).isEqualTo("SUSPENDED")
+            assertThat(resumed.status).isEqualTo("ACTIVE")
         }
 
         private fun requestUpdate(request: ValidFlashcardSetUpdateRequest) {

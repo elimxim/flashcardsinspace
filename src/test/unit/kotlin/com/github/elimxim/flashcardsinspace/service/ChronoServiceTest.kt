@@ -48,6 +48,7 @@ class ChronoServiceTest {
         dayStreakService = DayStreakService(),
         dayStreakRepository = dayStreakRepository,
         chronodayRepository = mockk<ChronodayRepository>(),
+        transactionManager = mockk(relaxed = true),
     )
 
     private val today = LocalDate.now(ZoneOffset.UTC)

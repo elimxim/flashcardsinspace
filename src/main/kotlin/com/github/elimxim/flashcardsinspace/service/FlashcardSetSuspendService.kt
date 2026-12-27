@@ -13,14 +13,17 @@ import com.github.elimxim.flashcardsinspace.flashcards.verifyUserCanUse
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
+import com.github.elimxim.flashcardsinspace.shared.util.executeNotNull
 import com.github.elimxim.flashcardsinspace.shared.util.trimOneLine
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
 import com.github.elimxim.flashcardsinspace.user.checkVerified
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetSuspendResponse
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
 
 private val log = LoggerFactory.getLogger(FlashcardSetSuspendService::class.java)
 
@@ -30,9 +33,20 @@ class FlashcardSetSuspendService(
     private val flashcardSetRepository: FlashcardSetRepository,
     private val requestValidator: RequestValidator,
     private val lightspeedService: LightspeedService,
+    transactionManager: PlatformTransactionManager,
 ) {
-    @Transactional
-    fun suspend(user: User, id: Long, request: FlashcardSetUpdateRequest): FlashcardSetSuspendResponse {
+    private val transactionTemplate = TransactionTemplate(transactionManager)
+
+    fun suspend(user: User, id: Long, request: FlashcardSetUpdateRequest): FlashcardSetSuspendResponse =
+        withFlashcardSetLock(id) {
+            transactionTemplate.executeNotNull { suspendInTransaction(user, id, request) }
+        }
+
+    private fun suspendInTransaction(
+        user: User,
+        id: Long,
+        request: FlashcardSetUpdateRequest,
+    ): FlashcardSetSuspendResponse {
         log.info("Suspending flashcard set $id")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(id)

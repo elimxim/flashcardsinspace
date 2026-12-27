@@ -46,6 +46,7 @@ class FlashcardSetSuspendServiceTest {
         flashcardSetRepository = flashcardSetRepository,
         requestValidator = requestValidator,
         lightspeedService = LightspeedService(),
+        transactionManager = mockk(relaxed = true),
     )
 
     private val today = LocalDate.of(2026, 12, 27)

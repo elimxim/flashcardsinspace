@@ -14,14 +14,18 @@ import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
+import com.github.elimxim.flashcardsinspace.shared.util.executeNotNull
 import com.github.elimxim.flashcardsinspace.shared.util.trimOneLine
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
 import com.github.elimxim.flashcardsinspace.user.checkVerified
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -39,9 +43,15 @@ class ChronoService(
     private val dayStreakService: DayStreakService,
     private val dayStreakRepository: DayStreakRepository,
     private val chronodayRepository: ChronodayRepository,
+    transactionManager: PlatformTransactionManager,
 ) {
-    @Transactional
-    fun sync(user: User, setId: Long): ChronoSyncResponse {
+    private val transactionTemplate = TransactionTemplate(transactionManager)
+
+    fun sync(user: User, setId: Long): ChronoSyncResponse = withFlashcardSetLock(setId) {
+        transactionTemplate.executeNotNull { syncInTransaction(user, setId) }
+    }
+
+    private fun syncInTransaction(user: User, setId: Long): ChronoSyncResponse {
         log.info("Syncing chronodays for flashcard set $setId, timezone: ${user.timezone}")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
@@ -88,8 +98,11 @@ class ChronoService(
         )
     }
 
-    @Transactional
-    fun syncDay(user: User, setId: Long, day: ChronoSyncDay) {
+    fun syncDay(user: User, setId: Long, day: ChronoSyncDay) = withFlashcardSetLock(setId) {
+        transactionTemplate.executeWithoutResult { syncDayInTransaction(user, setId, day) }
+    }
+
+    private fun syncDayInTransaction(user: User, setId: Long, day: ChronoSyncDay) {
         log.info("Syncing day $day for flashcard set $setId")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
@@ -162,8 +175,16 @@ class ChronoService(
         flashcardSetRepository.save(flashcardSet)
     }
 
-    @Transactional
-    fun bulkUpdate(user: User, setId: Long, request: ChronoBulkUpdateRequest): ChronoUpdateResponse {
+    fun bulkUpdate(user: User, setId: Long, request: ChronoBulkUpdateRequest): ChronoUpdateResponse =
+        withFlashcardSetLock(setId) {
+            transactionTemplate.executeNotNull { bulkUpdateInTransaction(user, setId, request) }
+        }
+
+    private fun bulkUpdateInTransaction(
+        user: User,
+        setId: Long,
+        request: ChronoBulkUpdateRequest,
+    ): ChronoUpdateResponse {
         log.info("Bulk updating chronodays for flashcard set $setId")
         user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)

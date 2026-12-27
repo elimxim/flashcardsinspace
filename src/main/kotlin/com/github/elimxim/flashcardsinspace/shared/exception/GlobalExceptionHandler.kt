@@ -10,6 +10,7 @@ import org.springframework.dao.OptimisticLockingFailureException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.security.access.AccessDeniedException
 import org.springframework.web.ErrorResponse
 import org.springframework.web.HttpMediaTypeNotSupportedException
 import org.springframework.web.HttpRequestMethodNotSupportedException
@@ -57,6 +58,13 @@ class GlobalExceptionHandler {
             log.debug("Unsupported request ${request.getDescription(false)}: ${e.message}")
             val response = e as ErrorResponse
             ResponseEntity.status(response.statusCode).headers(response.headers).build()
+        }
+
+    @ExceptionHandler(AccessDeniedException::class)
+    fun handleAccessDenied(e: AccessDeniedException, request: WebRequest): ResponseEntity<Any> =
+        withLoggingContext {
+            log.info("Access denied for request ${request.getDescription(false)}: ${e.message}")
+            ResponseEntity.status(HttpStatus.FORBIDDEN).build()
         }
 
     @ExceptionHandler(Exception::class)

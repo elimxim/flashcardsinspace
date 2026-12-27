@@ -4,6 +4,7 @@ import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.entity.repository.*
 import com.github.elimxim.flashcardsinspace.language.LanguageService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.checkVerified
@@ -97,6 +98,10 @@ class FlashcardSetService(
         val flashcardSet = getEntity(id)
         flashcardSet.verifyUserCanUse(user)
         val validRequest = requestValidator.validate(request, FlashcardSetUpdateRequest::toValid)
+
+        if (validRequest.status == FlashcardSetStatus.SUSPENDED && !flashcardSet.isSuspended()) {
+            throw HttpInvalidRequestFieldsException(listOf("status"), "An update can't suspend flashcard set $id")
+        }
         val changed = mergeFlashcardSet(flashcardSet, validRequest)
 
         return if (changed) {

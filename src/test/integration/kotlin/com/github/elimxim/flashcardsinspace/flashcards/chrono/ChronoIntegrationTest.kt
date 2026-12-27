@@ -14,6 +14,8 @@ import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.request
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 
 @IntegrationTest
 class ChronoIntegrationTest @Autowired constructor(
@@ -62,6 +64,37 @@ class ChronoIntegrationTest @Autowired constructor(
             .isEqualTo("CREATED INITIAL NOT_STARTED NOT_STARTED NOT_STARTED NOT_STARTED")
         assertThat(testData.text("SELECT max(chronodate) FROM chronoday WHERE flashcard_set_id = ?", setId))
             .isEqualTo(today.toString())
+    }
+
+    @Test
+    fun `should add a day once when it is synced several times at the same moment`() {
+        testData.launch(owner, setId, flashcardIds)
+        testData.moveToPast(setId, days = 1)
+
+        val start = CountDownLatch(1)
+        val statuses = Executors.newFixedThreadPool(5).use { executor ->
+            val syncs = (1..5).map {
+                executor.submit<Int> {
+                    start.await()
+                    sync().andReturn().response.status
+                }
+            }
+            start.countDown()
+            syncs.map { it.get() }
+        }
+
+        assertThat(statuses).containsOnly(200)
+        assertThat(timeline()).isEqualTo("CREATED INITIAL NOT_STARTED")
+        sync().andExpect { status { isOk() } }
+    }
+
+    @Test
+    fun `should not suspend a set through its settings`() {
+        send(HttpMethod.PUT, "", """{"status": "SUSPENDED"}""").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.errorCode") { value("IRF400") }
+        }
+        assertThat(testData.text("SELECT status FROM flashcard_set WHERE id = ?", setId)).isEqualTo("ACTIVE")
     }
 
     @Test
@@ -151,7 +184,10 @@ class ChronoIntegrationTest @Autowired constructor(
         startYesterday()
         val before = timeline()
         for (path in listOf("/chrono/sync/next", "/chrono/sync/prev")) {
-            send(HttpMethod.POST, path)
+            send(HttpMethod.POST, path).andExpect {
+                status { isForbidden() }
+                content { string("") }
+            }
             assertThat(timeline()).isEqualTo(before)
         }
 
