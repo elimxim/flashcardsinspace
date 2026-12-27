@@ -5,14 +5,13 @@ import com.github.elimxim.flashcardsinspace.entity.FlashcardPictureThumbnail
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.entity.sizeKB
+import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.util.parseSideOrThrow
-import com.github.elimxim.flashcardsinspace.util.verifyRelation
-import com.github.elimxim.flashcardsinspace.util.verifyUserHasAccess
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureMetadataDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureThumbnailsRequest

@@ -1,46 +1,13 @@
 package com.github.elimxim.flashcardsinspace.web.dto
 
 import com.github.elimxim.flashcardsinspace.entity.*
+import com.github.elimxim.flashcardsinspace.flashcards.toValid
 import java.time.DayOfWeek
-import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-
-fun FlashcardCreationRequest.toValid() = ValidFlashcardCreationRequest(
-    frontSide = frontSide,
-    backSide = backSide,
-    stage = FlashcardStage.valueOf(stage!!),
-    creationDate = LocalDate.parse(creationDate!!, DateTimeFormatter.ISO_LOCAL_DATE),
-)
-
-fun FlashcardContentUpdateRequest.toValid() = ValidFlashcardContentUpdateRequest(
-    frontSide = frontSide,
-    backSide = backSide,
-)
-
-fun FlashcardReviewUpdateRequest.toValid() = ValidFlashcardReviewUpdateRequest(
-    reviewDate = LocalDate.parse(reviewDate!!, DateTimeFormatter.ISO_LOCAL_DATE),
-    fromStage = FlashcardStage.valueOf(fromStage!!),
-    toStage = FlashcardStage.valueOf(toStage!!),
-)
 
 fun FlashcardSessionUpdateRequest.toValid() = ValidFlashcardSessionUpdateRequest(
     reviewRequest = reviewRequest!!.toValid(),
     sessionRequest = sessionRequest!!.toValid(),
-)
-
-fun FlashcardBulkCreationRequest.toValid() = ValidFlashcardBulkCreationRequest(
-    requests = requests!!.map { it.toValid() },
-)
-
-fun FlashcardContentBulkUpdateRequest.toValid() = ValidFlashcardContentBulkUpdateRequest(
-    items = items!!.map {
-        ValidFlashcardContentBulkUpdateRequest.Item(
-            id = it.id!!.toLong(),
-            contentRequest = it.contentRequest!!.toValid(),
-        )
-    },
 )
 
 fun FlashcardSessionBulkUpdateRequest.toValid() = ValidFlashcardSessionBulkUpdateRequest(
@@ -53,33 +20,8 @@ fun FlashcardSessionBulkUpdateRequest.toValid() = ValidFlashcardSessionBulkUpdat
     sessionRequest = sessionRequest!!.toValid(),
 )
 
-fun FlashcardMoveBackRequest.toValid() = ValidFlashcardMoveBackRequest(
-    ids = ids!!.map { it.id!!.toLong() }.distinct(),
-    reviewDate = LocalDate.parse(reviewDate!!, DateTimeFormatter.ISO_LOCAL_DATE),
-)
-
-fun FlashcardBulkRemovalRequest.toValid() = ValidFlashcardBulkRemovalRequest(
-    ids = ids!!.map { it.id!!.toLong() }.distinct(),
-)
-
-fun FlashcardLaunchRequest.toValid() = ValidFlashcardLaunchRequest(
-    ids = ids!!.map { it.id!!.toLong() }.distinct(),
-)
-
 fun FlashcardPictureThumbnailsRequest.toValid() = ValidFlashcardPictureThumbnailsRequest(
     ids = ids!!.map { it.id!!.toLong() }.distinct(),
-)
-
-fun FlashcardSetCreationRequest.toValid() = ValidFlashcardSetCreationRequest(
-    name = name!!,
-    languageId = languageId!!.toLong(),
-)
-
-fun FlashcardSetUpdateRequest.toValid() = ValidFlashcardSetUpdateRequest(
-    name = name,
-    status = status?.let { FlashcardSetStatus.valueOf(it) },
-    languageId = languageId?.toLong(),
-    startedAt = startedAt?.let { ZonedDateTime.parse(it, DateTimeFormatter.ISO_ZONED_DATE_TIME) },
 )
 
 fun ChronoBulkUpdateRequest.toValid() = ValidChronoBulkUpdateRequest(

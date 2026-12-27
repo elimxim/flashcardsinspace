@@ -1,8 +1,8 @@
 package com.github.elimxim.flashcardsinspace.service.validation
 
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardId
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardId
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureThumbnailsRequest
 import com.github.elimxim.flashcardsinspace.web.dto.MAX_THUMBNAILS_PER_REQUEST
 import com.github.elimxim.flashcardsinspace.web.dto.toValid

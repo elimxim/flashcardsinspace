@@ -1,7 +1,8 @@
 package com.github.elimxim.flashcardsinspace.service
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.repository.ReviewSessionRepository
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetCleanup
 import org.springframework.stereotype.Component
 
 @Component

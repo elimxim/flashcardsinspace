@@ -4,6 +4,7 @@ import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRunRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskStateRepository
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

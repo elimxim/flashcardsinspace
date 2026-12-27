@@ -1,5 +1,7 @@
 package com.github.elimxim.flashcardsinspace.entity
 
+import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide
 import jakarta.persistence.*
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes

@@ -1,5 +1,6 @@
 package com.github.elimxim.flashcardsinspace.entity
 
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
 import jakarta.persistence.*
 
 @Entity

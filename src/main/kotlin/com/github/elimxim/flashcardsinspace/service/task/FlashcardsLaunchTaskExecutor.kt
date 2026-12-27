@@ -1,6 +1,5 @@
 package com.github.elimxim.flashcardsinspace.service.task
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchOrder
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchOrderField
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchRunResult
@@ -8,11 +7,12 @@ import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchUserTask
 import com.github.elimxim.flashcardsinspace.entity.UserTaskType
 import com.github.elimxim.flashcardsinspace.entity.SortDirection
 import com.github.elimxim.flashcardsinspace.entity.UserTaskRunReason
-import com.github.elimxim.flashcardsinspace.entity.isSuspended
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSortKey
-import com.github.elimxim.flashcardsinspace.service.FlashcardLaunchService
-import com.github.elimxim.flashcardsinspace.service.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardLaunchService
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSortKey
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage
+import com.github.elimxim.flashcardsinspace.flashcards.isSuspended
 import org.springframework.stereotype.Component
 import java.text.Collator
 import java.util.*

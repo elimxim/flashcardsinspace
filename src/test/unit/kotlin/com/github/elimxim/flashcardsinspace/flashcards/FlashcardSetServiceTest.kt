@@ -1,10 +1,6 @@
-package com.github.elimxim.flashcardsinspace.service
+package com.github.elimxim.flashcardsinspace.flashcards
 
 import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSetStatus
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSetRepository
 import com.github.elimxim.flashcardsinspace.language.Language
 import com.github.elimxim.flashcardsinspace.language.LanguageService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
@@ -12,11 +8,6 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpForbiddenExcept
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetCreationRequest
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetUpdateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardSetCreationRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardSetUpdateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

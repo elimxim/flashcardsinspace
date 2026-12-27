@@ -1,11 +1,12 @@
 package com.github.elimxim.flashcardsinspace.service
 
-import com.github.elimxim.flashcardsinspace.entity.Flashcard
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.ReviewSession
 import com.github.elimxim.flashcardsinspace.entity.ReviewSessionType
 import com.github.elimxim.flashcardsinspace.entity.SelectedMetadata
 import com.github.elimxim.flashcardsinspace.entity.repository.ReviewSessionRepository
+import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator

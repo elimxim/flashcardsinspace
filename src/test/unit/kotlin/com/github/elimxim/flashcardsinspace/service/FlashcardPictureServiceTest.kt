@@ -1,14 +1,15 @@
 package com.github.elimxim.flashcardsinspace.service
 
+import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage
+import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.TestImageSamples
-import com.github.elimxim.flashcardsinspace.entity.Flashcard
 import com.github.elimxim.flashcardsinspace.entity.FlashcardPicture
 import com.github.elimxim.flashcardsinspace.entity.FlashcardPictureThumbnail
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSide
-import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.user.User

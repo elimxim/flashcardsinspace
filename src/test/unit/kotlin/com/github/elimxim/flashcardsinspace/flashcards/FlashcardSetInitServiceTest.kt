@@ -1,9 +1,7 @@
-package com.github.elimxim.flashcardsinspace.service
+package com.github.elimxim.flashcardsinspace.flashcards
 
 import com.github.elimxim.flashcardsinspace.entity.Chronoday
 import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSetRepository
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import io.mockk.every

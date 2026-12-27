@@ -1,42 +1,13 @@
 package com.github.elimxim.flashcardsinspace.security
 
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardId
+import com.github.elimxim.flashcardsinspace.flashcards.normalize
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
 import com.github.elimxim.flashcardsinspace.web.dto.*
-
-fun FlashcardCreationRequest.normalize() = FlashcardCreationRequest(
-    frontSide = frontSide?.normalize(),
-    backSide = backSide?.normalize(),
-    stage = stage?.normalize(),
-    creationDate = creationDate?.normalize(),
-)
-
-fun FlashcardBulkCreationRequest.normalize() = FlashcardBulkCreationRequest(
-    requests = requests?.map { it.normalize() },
-)
-
-fun FlashcardContentUpdateRequest.normalize() = FlashcardContentUpdateRequest(
-    frontSide = frontSide?.normalize(),
-    backSide = backSide?.normalize(),
-)
-
-fun FlashcardReviewUpdateRequest.normalize() = FlashcardReviewUpdateRequest(
-    reviewDate = reviewDate?.normalize(),
-    fromStage = fromStage?.normalize(),
-    toStage = toStage?.normalize(),
-)
 
 fun FlashcardSessionUpdateRequest.normalize() = FlashcardSessionUpdateRequest(
     reviewRequest = reviewRequest?.normalize(),
     sessionRequest = sessionRequest?.normalize(),
-)
-
-fun FlashcardContentBulkUpdateRequest.normalize() = FlashcardContentBulkUpdateRequest(
-    items = items?.map {
-        FlashcardContentBulkUpdateRequest.Item(
-            id = it.id?.normalize(),
-            contentRequest = it.contentRequest?.normalize(),
-        )
-    },
 )
 
 fun FlashcardSessionBulkUpdateRequest.normalize() = FlashcardSessionBulkUpdateRequest(
@@ -49,33 +20,8 @@ fun FlashcardSessionBulkUpdateRequest.normalize() = FlashcardSessionBulkUpdateRe
     sessionRequest = sessionRequest?.normalize(),
 )
 
-fun FlashcardMoveBackRequest.normalize() = FlashcardMoveBackRequest(
-    ids = ids?.map { FlashcardId(it.id?.normalize()) },
-    reviewDate = reviewDate?.normalize(),
-)
-
-fun FlashcardBulkRemovalRequest.normalize() = FlashcardBulkRemovalRequest(
-    ids = ids?.map { FlashcardId(it.id?.normalize()) },
-)
-
-fun FlashcardLaunchRequest.normalize() = FlashcardLaunchRequest(
-    ids = ids?.map { FlashcardId(it.id?.normalize()) },
-)
-
 fun FlashcardPictureThumbnailsRequest.normalize() = FlashcardPictureThumbnailsRequest(
     ids = ids?.map { FlashcardId(it.id?.normalize()) },
-)
-
-fun FlashcardSetCreationRequest.normalize() = FlashcardSetCreationRequest(
-    name = name?.normalize(),
-    languageId = languageId?.normalize(),
-)
-
-fun FlashcardSetUpdateRequest.normalize() = FlashcardSetUpdateRequest(
-    name = name?.normalize(),
-    status = status?.normalize(),
-    languageId = languageId?.normalize(),
-    startedAt = startedAt?.normalize(),
 )
 
 fun ChronoBulkUpdateRequest.normalize() = ChronoBulkUpdateRequest(

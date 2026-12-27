@@ -3,7 +3,12 @@ package com.github.elimxim.flashcardsinspace.service
 import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.entity.repository.ChronodayRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.DayStreakRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSetRepository
+import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetRepository
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetStatus
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage
 import com.github.elimxim.flashcardsinspace.language.Language
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException

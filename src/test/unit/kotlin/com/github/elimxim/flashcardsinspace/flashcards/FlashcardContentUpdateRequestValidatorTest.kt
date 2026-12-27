@@ -1,9 +1,7 @@
-package com.github.elimxim.flashcardsinspace.service.validation
+package com.github.elimxim.flashcardsinspace.flashcards
 
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardContentUpdateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows

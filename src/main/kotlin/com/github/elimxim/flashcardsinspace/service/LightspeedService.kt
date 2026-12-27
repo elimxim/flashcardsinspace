@@ -2,10 +2,10 @@ package com.github.elimxim.flashcardsinspace.service
 
 import com.github.elimxim.flashcardsinspace.entity.Chronoday
 import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.findTimelineProblem
 import com.github.elimxim.flashcardsinspace.entity.isInitial
 import com.github.elimxim.flashcardsinspace.entity.sortedChronologically
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
 import com.github.elimxim.flashcardsinspace.schedule.LightspeedSchedule
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException

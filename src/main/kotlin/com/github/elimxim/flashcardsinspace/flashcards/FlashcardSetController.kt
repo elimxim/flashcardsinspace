@@ -1,13 +1,7 @@
-package com.github.elimxim.flashcardsinspace.web
+package com.github.elimxim.flashcardsinspace.flashcards
 
-import com.github.elimxim.flashcardsinspace.security.normalize
-import com.github.elimxim.flashcardsinspace.service.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetCreationRequest
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetDto
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetExtraDto
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetUpdateRequest
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.stereotype.Controller

@@ -1,12 +1,12 @@
 package com.github.elimxim.flashcardsinspace.service.task
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchOrder
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchOrderField
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchSettings
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchUserTask
 import com.github.elimxim.flashcardsinspace.entity.SortDirection
 import com.github.elimxim.flashcardsinspace.entity.UserTaskSchedule
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
 import io.mockk.every
 import io.mockk.mockk
 import java.time.DayOfWeek

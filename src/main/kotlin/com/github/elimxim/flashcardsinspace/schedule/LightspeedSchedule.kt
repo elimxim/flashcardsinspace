@@ -12,8 +12,8 @@
 
 package com.github.elimxim.flashcardsinspace.schedule
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
-import com.github.elimxim.flashcardsinspace.entity.FlashcardStage.*
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage.*
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage
 
 val lightspeedCfg = mapOf(
     S1 to interval(delay = 0, gap = 1),

@@ -1,6 +1,4 @@
-package com.github.elimxim.flashcardsinspace.service
-
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
+package com.github.elimxim.flashcardsinspace.flashcards
 
 interface FlashcardSetCleanup {
     fun onArchive(flashcardSet: FlashcardSet)

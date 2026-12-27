@@ -1,7 +1,15 @@
 package com.github.elimxim.flashcardsinspace.service
 
 import com.github.elimxim.flashcardsinspace.entity.*
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSetRepository
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetRepository
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetStatus
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetUpdateRequest
+import com.github.elimxim.flashcardsinspace.flashcards.isNotStarted
+import com.github.elimxim.flashcardsinspace.flashcards.isSuspended
+import com.github.elimxim.flashcardsinspace.flashcards.toDto
+import com.github.elimxim.flashcardsinspace.flashcards.toValid
+import com.github.elimxim.flashcardsinspace.flashcards.verifyUserCanUse
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
@@ -9,14 +17,10 @@ import com.github.elimxim.flashcardsinspace.shared.util.trimOneLine
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.checkVerified
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.util.verifyUserCanUse
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetSuspendResponse
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetUpdateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.toDto
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import com.github.elimxim.flashcardsinspace.web.dto.toValid
 
 private val log = LoggerFactory.getLogger(FlashcardSetSuspendService::class.java)
 

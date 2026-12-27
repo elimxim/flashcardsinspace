@@ -1,6 +1,7 @@
 package com.github.elimxim.flashcardsinspace.service
 
 import com.github.elimxim.flashcardsinspace.entity.*
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
 import com.github.elimxim.flashcardsinspace.shared.util.trimOneLine

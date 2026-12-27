@@ -1,7 +1,7 @@
 package com.github.elimxim.flashcardsinspace.entity.repository
 
 import com.github.elimxim.flashcardsinspace.entity.FlashcardPictureThumbnail
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSide
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query

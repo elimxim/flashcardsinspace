@@ -5,38 +5,11 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchOrderField
 import com.github.elimxim.flashcardsinspace.entity.SCHEDULE_TIME_PATTERN
 import com.github.elimxim.flashcardsinspace.entity.SortDirection
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardDto
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
-
-data class FlashcardSetDto(
-    val id: Long,
-    val name: String,
-    val status: String,
-    val languageId: Long,
-    val createdAt: ZonedDateTime,
-    val startedAt: ZonedDateTime?,
-    val lastUpdatedAt: ZonedDateTime?,
-)
-
-data class FlashcardSetExtraDto(
-    val id: Long,
-    val flashcardsNumber: Int,
-)
-
-data class FlashcardDto(
-    val id: Long,
-    val frontSide: String? = null,
-    val backSide: String? = null,
-    val stage: String,
-    val timesReviewed: Int,
-    val timesAttempted: Int,
-    val reviewHistory: ReviewHistoryDto,
-    val creationDate: LocalDate,
-    val lastReviewDate: LocalDate?,
-    val lastUpdatedAt: ZonedDateTime?,
-)
 
 data class FlashcardSessionUpdateResponse(
     @field:JsonUnwrapped
@@ -62,21 +35,6 @@ data class FlashcardPictureDto(
     val height: Int,
     val flashcardId: Long,
     val uploadedAt: ZonedDateTime?,
-)
-
-data class PageDto<T>(
-    val content: List<T>,
-    val totalPages: Int,
-    val last: Boolean,
-)
-
-data class ReviewHistoryDto(
-    val history: List<ReviewInfoDto>
-)
-
-data class ReviewInfoDto(
-    val stage: String,
-    val reviewDate: LocalDate,
 )
 
 data class ChronodayDto(

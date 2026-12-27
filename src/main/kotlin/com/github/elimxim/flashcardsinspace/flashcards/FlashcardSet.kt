@@ -1,5 +1,8 @@
-package com.github.elimxim.flashcardsinspace.entity
+package com.github.elimxim.flashcardsinspace.flashcards
 
+import com.github.elimxim.flashcardsinspace.entity.Chronoday
+import com.github.elimxim.flashcardsinspace.entity.DayStreak
+import com.github.elimxim.flashcardsinspace.entity.isNotStarted
 import com.github.elimxim.flashcardsinspace.language.Language
 import com.github.elimxim.flashcardsinspace.user.User
 import jakarta.persistence.*

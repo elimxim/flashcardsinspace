@@ -4,7 +4,8 @@ import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRunRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskStateRepository
-import com.github.elimxim.flashcardsinspace.service.VerificationService
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException

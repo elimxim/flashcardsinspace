@@ -1,16 +1,8 @@
-package com.github.elimxim.flashcardsinspace.web
+package com.github.elimxim.flashcardsinspace.flashcards
 
 import com.github.elimxim.flashcardsinspace.auth.JwtService
-import com.github.elimxim.flashcardsinspace.service.FlashcardService
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.user.UserRepository
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkCreationResponse
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardContentBulkUpdateResponse
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardCreationResponse
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardDto
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchResponse
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardMoveBackResponse
-import com.github.elimxim.flashcardsinspace.web.dto.ReviewHistoryDto
 import io.mockk.every
 import io.mockk.mockk
 import org.assertj.core.api.Assertions.assertThat

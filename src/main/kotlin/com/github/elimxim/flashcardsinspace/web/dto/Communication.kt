@@ -3,78 +3,20 @@ package com.github.elimxim.flashcardsinspace.web.dto
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 import com.github.elimxim.flashcardsinspace.entity.*
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardDto
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardId
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardReviewUpdateRequest
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetDto
+import com.github.elimxim.flashcardsinspace.flashcards.ValidFlashcardReviewUpdateRequest
 import com.github.elimxim.flashcardsinspace.shared.validation.*
 import jakarta.validation.Valid
 import jakarta.validation.constraints.*
 import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.ZonedDateTime
-
-class FlashcardId(
-    @field:NotNull
-    @field:Pattern(regexp = "^\\d+$")
-    var id: String? = null,
-)
 
 class ChronodayId(
     @field:NotNull
     @field:Pattern(regexp = "^\\d+$")
     var id: String? = null,
-)
-
-class FlashcardCreationRequest(
-    @field:Size(max = 512)
-    var frontSide: String? = null,
-    @field:Size(max = 512)
-    var backSide: String? = null,
-    @field:NotNull
-    @field:NotBlank
-    @field:ValidEnum(FlashcardStage::class)
-    var stage: String? = null,
-    @field:NotNull
-    @field:NotBlank
-    @field:IsoLocalDate
-    var creationDate: String? = null,
-)
-
-data class ValidFlashcardCreationRequest(
-    val frontSide: String? = null,
-    val backSide: String? = null,
-    val stage: FlashcardStage,
-    val creationDate: LocalDate,
-)
-
-class FlashcardContentUpdateRequest(
-    @field:Size(max = 512)
-    var frontSide: String? = null,
-    @field:Size(max = 512)
-    var backSide: String? = null,
-)
-
-data class ValidFlashcardContentUpdateRequest(
-    val frontSide: String? = null,
-    val backSide: String? = null,
-)
-
-class FlashcardReviewUpdateRequest(
-    @field:NotNull
-    @field:NotBlank
-    @field:IsoLocalDate
-    var reviewDate: String? = null,
-    @field:NotNull
-    @field:NotBlank
-    @field:ValidEnum(FlashcardStage::class)
-    var fromStage: String? = null,
-    @field:NotNull
-    @field:NotBlank
-    @field:ValidEnum(FlashcardStage::class)
-    var toStage: String? = null,
-)
-
-data class ValidFlashcardReviewUpdateRequest(
-    val reviewDate: LocalDate,
-    val fromStage: FlashcardStage,
-    val toStage: FlashcardStage,
 )
 
 class FlashcardSessionUpdateRequest(
@@ -89,41 +31,6 @@ class FlashcardSessionUpdateRequest(
 data class ValidFlashcardSessionUpdateRequest(
     val reviewRequest: ValidFlashcardReviewUpdateRequest,
     val sessionRequest: ValidReviewSessionUpdateRequest,
-)
-
-class FlashcardBulkCreationRequest(
-    @field:NotNull
-    @field:Size(min = 1)
-    var requests: List<@Valid FlashcardCreationRequest>? = null,
-)
-
-class ValidFlashcardBulkCreationRequest(
-    val requests: List<ValidFlashcardCreationRequest>
-)
-
-class FlashcardContentBulkUpdateRequest(
-    @field:NotNull
-    @field:Size(min = 1)
-    var items: List<@Valid Item>? = null,
-) {
-    class Item(
-        @field:NotNull
-        @field:Pattern(regexp = "^\\d+$")
-        var id: String? = null,
-        @field:NotNull
-        @field:Valid
-        var contentRequest: FlashcardContentUpdateRequest? = null,
-    )
-}
-
-data class ValidFlashcardContentBulkUpdateRequest(
-    val items: List<Item>,
-) {
-    data class Item(val id: Long, val contentRequest: ValidFlashcardContentUpdateRequest)
-}
-
-data class FlashcardContentBulkUpdateResponse(
-    val flashcards: List<FlashcardDto>,
 )
 
 class FlashcardSessionBulkUpdateRequest(
@@ -156,53 +63,6 @@ data class FlashcardSessionBulkUpdateResponse(
     val session: ReviewSessionDto,
 )
 
-class FlashcardMoveBackRequest(
-    @field:NotNull
-    @field:Size(min = 1)
-    var ids: List<@Valid FlashcardId>? = null,
-    @field:NotNull
-    @field:NotBlank
-    @field:IsoLocalDate
-    var reviewDate: String? = null,
-)
-
-data class ValidFlashcardMoveBackRequest(
-    val ids: List<Long>,
-    val reviewDate: LocalDate,
-)
-
-data class FlashcardMoveBackResponse(
-    val flashcards: List<FlashcardDto>,
-)
-
-class FlashcardBulkRemovalRequest(
-    @field:NotNull
-    @field:Size(min = 1)
-    var ids: List<@Valid FlashcardId>? = null,
-)
-
-data class ValidFlashcardBulkRemovalRequest(
-    val ids: List<Long>,
-)
-
-class FlashcardLaunchRequest(
-    @field:NotNull
-    @field:Size(min = 1)
-    var ids: List<@Valid FlashcardId>? = null,
-)
-
-data class ValidFlashcardLaunchRequest(
-    val ids: List<Long>,
-)
-
-data class FlashcardLaunchResponse(
-    // every requested flashcard as it is now
-    val flashcards: List<FlashcardDto>,
-    // the ones this launch actually moved
-    val launchedIds: List<Long>,
-    val initialized: Boolean,
-)
-
 class FlashcardPictureThumbnailsRequest(
     @field:NotNull
     @field:Size(min = 1, max = MAX_THUMBNAILS_PER_REQUEST)
@@ -213,44 +73,6 @@ const val MAX_THUMBNAILS_PER_REQUEST = 100
 
 data class ValidFlashcardPictureThumbnailsRequest(
     val ids: List<Long>,
-)
-
-class FlashcardSetCreationRequest(
-    @field:NotNull
-    @field:NotBlank
-    @field:Size(max = 64)
-    @field:Pattern(regexp = "^[A-Za-z0-9 _-]+$")
-    var name: String? = null,
-    @field:NotNull
-    @field:NotBlank
-    @field:Pattern(regexp = "^\\d+$")
-    var languageId: String? = null,
-)
-
-data class ValidFlashcardSetCreationRequest(
-    val name: String,
-    val languageId: Long,
-)
-
-object ArchivedSet : EnumExclusion(FlashcardSetStatus.ARCHIVED)
-
-class FlashcardSetUpdateRequest(
-    @field:Size(max = 64)
-    @field:Pattern(regexp = "^[A-Za-z0-9 _-]+$")
-    var name: String? = null,
-    @field:ValidEnum(FlashcardSetStatus::class, exclude = [ArchivedSet::class])
-    var status: String? = null,
-    @field:Pattern(regexp = "^\\d+$")
-    var languageId: String? = null,
-    @field:IsoZonedDateTime
-    var startedAt: String? = null,
-)
-
-class ValidFlashcardSetUpdateRequest(
-    val name: String? = null,
-    val status: FlashcardSetStatus? = null,
-    val languageId: Long? = null,
-    val startedAt: ZonedDateTime? = null,
 )
 
 data class ChronoSyncResponse(
@@ -276,14 +98,6 @@ data class ValidChronoBulkUpdateRequest(
 data class ChronoUpdateResponse(
     val chronodays: List<ChronodayDto>,
     val dayStreak: DayStreakDto,
-)
-
-data class FlashcardCreationResponse(
-    val flashcard: FlashcardDto,
-)
-
-data class FlashcardBulkCreationResponse(
-    val flashcards: List<FlashcardDto>,
 )
 
 data class FlashcardSetSuspendResponse(

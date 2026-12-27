@@ -1,6 +1,7 @@
 package com.github.elimxim.flashcardsinspace.util
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSide
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide
+
 
 fun String.parseSide(): FlashcardSide? = when {
     FlashcardSide.FRONT.name.equals(this, ignoreCase = true) -> FlashcardSide.FRONT

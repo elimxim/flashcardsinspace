@@ -1,10 +1,10 @@
 package com.github.elimxim.flashcardsinspace.service.task
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRunRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskStateRepository
-import com.github.elimxim.flashcardsinspace.service.FlashcardSetCleanup
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetCleanup
 import org.springframework.stereotype.Component
 import java.time.ZonedDateTime
 

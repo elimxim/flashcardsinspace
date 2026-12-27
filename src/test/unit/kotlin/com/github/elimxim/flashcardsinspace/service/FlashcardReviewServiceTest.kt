@@ -1,11 +1,15 @@
 package com.github.elimxim.flashcardsinspace.service
 
-import com.github.elimxim.flashcardsinspace.entity.Flashcard
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
-import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
 import com.github.elimxim.flashcardsinspace.entity.ReviewSession
 import com.github.elimxim.flashcardsinspace.entity.ReviewSessionType
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
+import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardService
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage
+import com.github.elimxim.flashcardsinspace.flashcards.ValidFlashcardReviewUpdateRequest
+import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
+import com.github.elimxim.flashcardsinspace.flashcards.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
@@ -13,11 +17,9 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestF
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSessionBulkUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSessionUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionDto
-import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardReviewUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardSessionBulkUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardSessionUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionUpdateRequest

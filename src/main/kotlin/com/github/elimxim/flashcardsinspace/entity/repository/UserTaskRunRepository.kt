@@ -1,10 +1,10 @@
 package com.github.elimxim.flashcardsinspace.entity.repository
 
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.UserTask
 import com.github.elimxim.flashcardsinspace.entity.UserTaskRun
 import com.github.elimxim.flashcardsinspace.entity.UserTaskRunStatus
 import com.github.elimxim.flashcardsinspace.entity.UserTaskType
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
 import org.springframework.data.domain.Limit
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable

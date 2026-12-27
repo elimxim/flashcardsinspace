@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.entity
+package com.github.elimxim.flashcardsinspace.flashcards
 
 import com.fasterxml.jackson.annotation.JsonFormat
 import jakarta.persistence.*

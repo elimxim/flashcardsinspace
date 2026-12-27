@@ -1,12 +1,8 @@
-package com.github.elimxim.flashcardsinspace.service
+package com.github.elimxim.flashcardsinspace.flashcards
 
-import com.github.elimxim.flashcardsinspace.entity.Flashcard
-import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
-import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardAudioRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
@@ -14,23 +10,6 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestF
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkCreationRequest
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkRemovalRequest
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardContentBulkUpdateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardContentUpdateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardCreationRequest
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchRequest
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchResponse
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardMoveBackRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardBulkCreationRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardBulkRemovalRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardContentBulkUpdateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardContentUpdateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardCreationRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardLaunchRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardMoveBackRequest
-import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk

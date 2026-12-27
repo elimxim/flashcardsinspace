@@ -1,13 +1,16 @@
 package com.github.elimxim.flashcardsinspace.service.task
 
 import com.github.elimxim.flashcardsinspace.entity.*
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSortKey
-import com.github.elimxim.flashcardsinspace.service.FlashcardLaunchService
-import com.github.elimxim.flashcardsinspace.service.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardDto
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardLaunchResponse
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardLaunchService
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetStatus
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSortKey
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardDto
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchResponse
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
