@@ -17,12 +17,15 @@ import com.github.elimxim.flashcardsinspace.web.dto.SelectedMetadataDto
 import com.github.elimxim.flashcardsinspace.web.dto.ValidQuizMetadata
 import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionCreateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionMetadata
+import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidSelectedMetadata
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import java.time.ZonedDateTime
+import java.util.Optional
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -31,6 +34,7 @@ import org.junit.jupiter.api.assertThrows
 
 private const val SET_ID = 1L
 private const val CHRONODAY_ID = 7L
+private const val SESSION_ID = 5L
 
 class ReviewSessionServiceTest {
     private val requestValidator = mockk<RequestValidator>()
@@ -113,10 +117,102 @@ class ReviewSessionServiceTest {
         }
     }
 
-    private fun givenRequest(metadata: ValidReviewSessionMetadata?) {
+    @Nested
+    inner class Update {
+
+        @Test
+        fun `should add flashcards and keep the longest time`() {
+            val session = givenSession(flashcardIds = longArrayOf(10L), elapsedTime = 500)
+
+            service.updateReviewSession(user, SET_ID, SESSION_ID, update(elapsedTime = 900, 10L, 11L))
+            service.updateReviewSession(user, SET_ID, SESSION_ID, update(elapsedTime = 100, 12L))
+
+            assertThat(session.flashcardIds).containsExactly(10L, 11L, 12L)
+            assertThat(session.elapsedTime).isEqualTo(900)
+            assertThat(session.lastUpdatedAt).isNotNull()
+            assertThat(session.finishedAt).isNull()
+        }
+
+        @Test
+        fun `should save nothing when an update repeats what is known`() {
+            val session = givenSession(flashcardIds = longArrayOf(10L), elapsedTime = 500)
+
+            service.updateReviewSession(user, SET_ID, SESSION_ID, update(elapsedTime = 500, 10L))
+
+            assertThat(session.lastUpdatedAt).isNull()
+            verify(exactly = 0) { reviewSessionRepository.save(any()) }
+        }
+
+        @Test
+        fun `should finish a session only once`() {
+            val session = givenSession()
+
+            service.updateReviewSession(user, SET_ID, SESSION_ID, update(elapsedTime = 1, finished = true))
+            val finishedAt = session.finishedAt
+            val exception = assertThrows<HttpBadRequestException> {
+                service.updateReviewSession(user, SET_ID, SESSION_ID, update(elapsedTime = 2, finished = true))
+            }
+
+            assertThat(finishedAt).isNotNull()
+            assertThat(session.finishedAt).isEqualTo(finishedAt)
+            assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.SAF400)
+        }
+
+        private fun update(elapsedTime: Long, vararg flashcardIds: Long, finished: Boolean = false) =
+            ValidReviewSessionUpdateRequest(elapsedTime, flashcardIds.toSet(), finished, metadata = null)
+    }
+
+    @Nested
+    inner class CreateChild {
+
+        @Test
+        fun `should link the child to its parent and finish the parent`() {
+            val parent = givenSession()
+            givenRequest(null, ReviewSessionType.LIGHTSPEED)
+
+            service.createChildReviewSession(user, SET_ID, SESSION_ID, ReviewSessionCreateRequest())
+
+            assertThat(savedSession.captured.parentSessionId).isEqualTo(SESSION_ID)
+            assertThat(savedSession.captured.flashcardSet).isSameAs(flashcardSet)
+            assertThat(parent.finishedAt).isNotNull()
+        }
+
+        @Test
+        fun `should refuse a child of another type`() {
+            val parent = givenSession()
+            givenRequest(null, ReviewSessionType.QUIZ)
+
+            val exception = assertThrows<HttpBadRequestException> {
+                service.createChildReviewSession(user, SET_ID, SESSION_ID, ReviewSessionCreateRequest())
+            }
+
+            assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.STM400)
+            assertThat(parent.finishedAt).isNull()
+            verify(exactly = 0) { reviewSessionRepository.save(any()) }
+        }
+    }
+
+    private fun givenSession(flashcardIds: LongArray? = null, elapsedTime: Long = 0): ReviewSession {
+        val session = ReviewSession(
+            id = SESSION_ID,
+            type = ReviewSessionType.LIGHTSPEED,
+            flashcardIds = flashcardIds,
+            elapsedTime = elapsedTime,
+            startedAt = ZonedDateTime.now(),
+            flashcardSet = flashcardSet,
+            reviewDay = mockk(),
+        )
+        every { reviewSessionRepository.findById(SESSION_ID) } returns Optional.of(session)
+        return session
+    }
+
+    private fun givenRequest(
+        metadata: ValidReviewSessionMetadata?,
+        type: ReviewSessionType = ReviewSessionType.SELECTED,
+    ) {
         every { requestValidator.validate(any<ReviewSessionCreateRequest>(), ReviewSessionCreateRequest::toValid) } returns
             ValidReviewSessionCreateRequest(
-                type = ReviewSessionType.SELECTED,
+                type = type,
                 chronodayId = CHRONODAY_ID,
                 metadata = metadata,
             )
