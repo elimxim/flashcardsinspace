@@ -61,11 +61,27 @@ class RequestLoggingFilterTest {
         assertThat(message).contains(""""name":"Spanish"""")
     }
 
-    private fun logged(path: String, body: String, uri: String = path): String {
+    @ParameterizedTest
+    @ValueSource(strings = ["cookie", "Cookie", "COOKIE"])
+    fun `should not log cookies whatever the case of the header name`(headerName: String) {
+        val headers = mapOf(headerName to "accessToken=token-value", "Origin" to "https://example.com")
+
+        val message = logged("/api/flashcard-sets", "{}", headers = headers)
+
+        assertThat(message).contains("https://example.com").doesNotContain("token-value")
+    }
+
+    private fun logged(
+        path: String,
+        body: String,
+        uri: String = path,
+        headers: Map<String, String> = emptyMap(),
+    ): String {
         val request = MockHttpServletRequest("POST", uri).apply {
             servletPath = path
             contentType = "application/json"
             setContent(body.toByteArray())
+            headers.forEach { (name, value) -> addHeader(name, value) }
         }
         val readBody = FilterChain { req, _ -> req.inputStream.readAllBytes() }
 
