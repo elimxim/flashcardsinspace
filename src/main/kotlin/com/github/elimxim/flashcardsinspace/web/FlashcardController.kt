@@ -21,7 +21,7 @@ class FlashcardController(
     fun getFlashcards(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
-        @PageableDefault(size = 256) pageable: Pageable,
+        @PageableDefault(size = 256, sort = ["id"]) pageable: Pageable,
     ): ResponseEntity<PageDto<FlashcardDto>> = withLoggingContext(user) {
         return ResponseEntity.ok(flashcardService.getAll(user, setId, pageable).toDto())
     }

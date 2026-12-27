@@ -3,6 +3,7 @@ package com.github.elimxim.flashcardsinspace.flashcards
 import com.github.elimxim.flashcardsinspace.IntegrationTest
 import com.github.elimxim.flashcardsinspace.TestData
 import com.github.elimxim.flashcardsinspace.user.User
+import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -56,14 +57,24 @@ class FlashcardIntegrationTest @Autowired constructor(
     fun `should return every flashcard once over all pages`() {
         val ids = testData.flashcards(owner, setId, 5)
 
-        val pages = (0..2).map { page ->
-            JsonPath.parse(send(HttpMethod.GET, "?size=2&page=$page").andReturn().response.contentAsString)
-        }
+        val pages = (0..2).map { page("?size=2&page=$it") }
 
-        assertThat(pages.flatMap { it.read<List<Int>>("$.content[*].id") })
-            .containsExactlyInAnyOrderElementsOf(ids.map { it.toInt() })
+        assertThat(pages.flatMap { it.ids() }).containsExactlyElementsOf(ids)
         assertThat(pages.map { it.read<Boolean>("$.last") }).containsExactly(false, false, true)
         assertThat(pages.first().read<Int>("$.totalPages")).isEqualTo(3)
+    }
+
+    @Test
+    fun `should return every flashcard once when some change between the pages`() {
+        val ids = testData.flashcards(owner, setId, 600)
+
+        val firstPage = page("?page=0").ids()
+        ids.take(100).forEach {
+            send(HttpMethod.PUT, "/$it", """{"frontSide": "Mars"}""").andExpect { status { isOk() } }
+        }
+        val otherPages = (1..2).flatMap { page("?page=$it").ids() }
+
+        assertThat(firstPage + otherPages).containsExactlyElementsOf(ids)
     }
 
     @Test
@@ -209,6 +220,11 @@ class FlashcardIntegrationTest @Autowired constructor(
         assertThat(rows()).containsExactly("front 1|back 1|WR|0")
         assertThat(days()).containsExactly("CREATED")
     }
+
+    private fun page(query: String): DocumentContext =
+        JsonPath.parse(send(HttpMethod.GET, query).andReturn().response.contentAsString)
+
+    private fun DocumentContext.ids(): List<Long> = read<List<Int>>("$.content[*].id").map { it.toLong() }
 
     private fun launch(id: Long) = send(HttpMethod.POST, "/launch", """{"ids": [{"id": "$id"}]}""")
 
