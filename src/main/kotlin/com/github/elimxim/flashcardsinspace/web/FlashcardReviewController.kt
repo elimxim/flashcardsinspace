@@ -1,9 +1,9 @@
 package com.github.elimxim.flashcardsinspace.web
 
-import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.security.normalize
 import com.github.elimxim.flashcardsinspace.service.FlashcardReviewService
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal

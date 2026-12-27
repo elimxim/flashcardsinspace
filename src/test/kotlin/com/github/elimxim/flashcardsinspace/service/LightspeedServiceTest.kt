@@ -4,6 +4,7 @@ import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.language.Language
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
+import com.github.elimxim.flashcardsinspace.user.User
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.DisplayName

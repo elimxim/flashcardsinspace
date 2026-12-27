@@ -10,17 +10,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
-data class UserDto(
-    val id: Long,
-    val email: String,
-    val emailVerified: Boolean,
-    val name: String,
-    val roles: List<String>,
-    val registeredAt: ZonedDateTime,
-    val timezone: String,
-    val languageId: Long,
-)
-
 data class FlashcardSetDto(
     val id: Long,
     val name: String,

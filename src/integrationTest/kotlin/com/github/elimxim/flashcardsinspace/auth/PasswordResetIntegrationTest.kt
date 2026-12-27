@@ -1,10 +1,10 @@
 package com.github.elimxim.flashcardsinspace.auth
 
-import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.VerificationType
 import com.github.elimxim.flashcardsinspace.IntegrationTest
 import com.github.elimxim.flashcardsinspace.shared.mail.MailClient
 import com.github.elimxim.flashcardsinspace.TestData
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.util.PASSWORD_RESET_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.util.VERIFICATION_TOKEN_COOKIE
 import jakarta.servlet.http.Cookie

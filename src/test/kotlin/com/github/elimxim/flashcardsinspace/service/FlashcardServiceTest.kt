@@ -3,7 +3,6 @@ package com.github.elimxim.flashcardsinspace.service
 import com.github.elimxim.flashcardsinspace.entity.Flashcard
 import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
-import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardAudioRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
@@ -14,6 +13,7 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictExcepti
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkCreationRequest
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkRemovalRequest

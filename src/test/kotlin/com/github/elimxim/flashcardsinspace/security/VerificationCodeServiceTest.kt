@@ -1,17 +1,17 @@
 package com.github.elimxim.flashcardsinspace.security
 
-import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.VerificationIntent
 import com.github.elimxim.flashcardsinspace.entity.VerificationType
 import com.github.elimxim.flashcardsinspace.entity.repository.VerificationIntentRepository
 import com.github.elimxim.flashcardsinspace.language.Language
-import com.github.elimxim.flashcardsinspace.service.UserService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpUnauthorizedException
 import com.github.elimxim.flashcardsinspace.shared.exception.TooManyRequestsException
 import com.github.elimxim.flashcardsinspace.shared.mail.MailProperties
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.user.User
+import com.github.elimxim.flashcardsinspace.user.UserService
 import com.github.elimxim.flashcardsinspace.web.dto.EmailChangeRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidEmailChangeRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid

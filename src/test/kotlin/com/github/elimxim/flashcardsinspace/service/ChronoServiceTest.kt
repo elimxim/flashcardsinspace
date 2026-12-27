@@ -11,6 +11,7 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpForbiddenException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.web.dto.ChronoBulkUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ChronodayId
 import com.github.elimxim.flashcardsinspace.web.dto.toValid

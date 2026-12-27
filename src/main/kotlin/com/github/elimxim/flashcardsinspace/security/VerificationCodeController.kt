@@ -1,7 +1,7 @@
 package com.github.elimxim.flashcardsinspace.security
 
-import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.util.VERIFICATION_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.web.dto.EmailChangeRequest
 import com.github.elimxim.flashcardsinspace.web.dto.VerificationCodeRequest

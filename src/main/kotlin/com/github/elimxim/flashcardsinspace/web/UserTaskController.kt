@@ -1,10 +1,10 @@
 package com.github.elimxim.flashcardsinspace.web
 
-import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.security.normalize
 import com.github.elimxim.flashcardsinspace.service.task.UserTaskService
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import org.springframework.data.domain.Pageable
 import org.springframework.data.web.PageableDefault

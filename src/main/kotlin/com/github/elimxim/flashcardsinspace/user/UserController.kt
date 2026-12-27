@@ -1,12 +1,6 @@
-package com.github.elimxim.flashcardsinspace.web
+package com.github.elimxim.flashcardsinspace.user
 
-import com.github.elimxim.flashcardsinspace.entity.User
-import com.github.elimxim.flashcardsinspace.security.normalize
-import com.github.elimxim.flashcardsinspace.service.UserService
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
-import com.github.elimxim.flashcardsinspace.web.dto.UserDto
-import com.github.elimxim.flashcardsinspace.web.dto.UserTimezoneUpdateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.UserUpdateRequest
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.userdetails.UserDetails

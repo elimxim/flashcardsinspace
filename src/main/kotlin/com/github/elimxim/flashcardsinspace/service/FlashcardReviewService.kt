@@ -1,9 +1,9 @@
 package com.github.elimxim.flashcardsinspace.service
 
 import com.github.elimxim.flashcardsinspace.entity.ReviewSessionType
-import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.util.verifyNoDuplicates
 import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.web.dto.*

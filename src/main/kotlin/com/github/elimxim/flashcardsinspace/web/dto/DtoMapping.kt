@@ -4,17 +4,6 @@ import com.github.elimxim.flashcardsinspace.entity.*
 import org.springframework.data.domain.Page
 import java.time.Duration
 
-fun User.toDto() = UserDto(
-    id = id,
-    name = name,
-    email = email,
-    emailVerified = emailVerified,
-    roles = roles.split(",").toList(),
-    registeredAt = registeredAt,
-    timezone = timezone,
-    languageId = language.id,
-)
-
 fun FlashcardSet.toDto() = FlashcardSetDto(
     id = id,
     name = name,

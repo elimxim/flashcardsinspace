@@ -9,9 +9,9 @@ import com.github.elimxim.flashcardsinspace.entity.FlashcardPictureThumbnail
 import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.FlashcardSide
 import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
-import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureThumbnailsRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardPictureThumbnailsRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid

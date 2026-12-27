@@ -21,10 +21,6 @@ fun LoginRequest.toValid() = ValidLoginRequest(
     timezone = timezone!!,
 )
 
-fun UserTimezoneUpdateRequest.toValid() = ValidUserTimezoneUpdateRequest(
-    timezone = timezone!!,
-)
-
 fun FlashcardCreationRequest.toValid() = ValidFlashcardCreationRequest(
     frontSide = frontSide,
     backSide = backSide,
@@ -103,11 +99,6 @@ fun FlashcardSetUpdateRequest.toValid() = ValidFlashcardSetUpdateRequest(
 fun ChronoBulkUpdateRequest.toValid() = ValidChronoBulkUpdateRequest(
     ids = ids.map { it.id!!.toLong() },
     status = ChronodayStatus.valueOf(status!!),
-)
-
-fun UserUpdateRequest.toValid() = ValidUserUpdateRequest(
-    name = name!!,
-    languageId = languageId!!.toLong(),
 )
 
 fun ReviewSessionCreateRequest.toValid() = ValidReviewSessionCreateRequest(

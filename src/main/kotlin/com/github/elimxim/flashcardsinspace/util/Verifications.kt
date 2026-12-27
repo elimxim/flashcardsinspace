@@ -2,7 +2,6 @@ package com.github.elimxim.flashcardsinspace.util
 
 import com.github.elimxim.flashcardsinspace.entity.Flashcard
 import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
-import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.isArchived
 import com.github.elimxim.flashcardsinspace.entity.isSuspended
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
@@ -12,6 +11,7 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpForbiddenExcept
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.util.trimOneLine
+import com.github.elimxim.flashcardsinspace.user.User
 
 fun FlashcardSet.verifyUserHasAccess(user: User) {
     if (this.user.id != user.id) {

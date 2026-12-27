@@ -1,9 +1,9 @@
 package com.github.elimxim.flashcardsinspace.web
 
-import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.security.normalize
 import com.github.elimxim.flashcardsinspace.service.FlashcardSetSuspendService
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetSuspendResponse
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetUpdateRequest
 import org.springframework.http.ResponseEntity

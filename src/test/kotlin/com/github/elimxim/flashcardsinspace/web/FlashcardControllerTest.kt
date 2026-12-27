@@ -1,9 +1,9 @@
 package com.github.elimxim.flashcardsinspace.web
 
-import com.github.elimxim.flashcardsinspace.entity.User
-import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
 import com.github.elimxim.flashcardsinspace.security.JwtService
 import com.github.elimxim.flashcardsinspace.service.FlashcardService
+import com.github.elimxim.flashcardsinspace.user.User
+import com.github.elimxim.flashcardsinspace.user.UserRepository
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkCreationResponse
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardContentBulkUpdateResponse
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardCreationResponse

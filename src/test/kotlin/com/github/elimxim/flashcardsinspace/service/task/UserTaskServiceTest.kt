@@ -11,6 +11,7 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictExcepti
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardsLaunchOrderDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardsLaunchSettingsDto
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskLimitsDto

@@ -1,6 +1,8 @@
 package com.github.elimxim.flashcardsinspace.security
 
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
+import com.github.elimxim.flashcardsinspace.user.UserDto
+import com.github.elimxim.flashcardsinspace.user.toDto
 import com.github.elimxim.flashcardsinspace.util.PASSWORD_RESET_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.util.REFRESH_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.web.dto.*

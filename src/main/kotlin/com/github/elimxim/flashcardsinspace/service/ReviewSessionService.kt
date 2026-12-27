@@ -6,6 +6,8 @@ import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.user.checkVerified
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.util.addQuizMetadata
 import com.github.elimxim.flashcardsinspace.util.addSelectedMetadata
 import com.github.elimxim.flashcardsinspace.util.updateQuizMetadata

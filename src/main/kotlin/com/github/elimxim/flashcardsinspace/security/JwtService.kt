@@ -1,6 +1,6 @@
 package com.github.elimxim.flashcardsinspace.security
 
-import com.github.elimxim.flashcardsinspace.entity.User
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.util.addAccessTokenCookie
 import com.github.elimxim.flashcardsinspace.util.addRefreshTokenCookie
 import com.github.elimxim.flashcardsinspace.util.clearAccessTokenCookie

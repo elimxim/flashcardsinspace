@@ -5,6 +5,7 @@ import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepositor
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSortKey
 import com.github.elimxim.flashcardsinspace.service.FlashcardLaunchService
 import com.github.elimxim.flashcardsinspace.service.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardLaunchResponse
 import io.mockk.every

@@ -68,18 +68,6 @@ data class ValidLoginRequest(
     val timezone: String,
 )
 
-class UserTimezoneUpdateRequest(
-    @field:NotNull
-    @field:NotBlank
-    @field:Size(max = 50)
-    @field:ValidTimezone
-    var timezone: String? = null,
-)
-
-data class ValidUserTimezoneUpdateRequest(
-    val timezone: String,
-)
-
 class FlashcardId(
     @field:NotNull
     @field:Pattern(regexp = "^\\d+$")
@@ -360,23 +348,6 @@ data class FlashcardSetSuspendResponse(
     val flashcardSet: FlashcardSetDto,
     val currDay: ChronodayDto,
     val chronodays: List<ChronodayDto>,
-)
-
-data class UserUpdateRequest(
-    @field:NotNull
-    @field:NotBlank
-    @field:Size(max = 64)
-    @field:Pattern(regexp = "^[A-Za-z0-9 _-]+$")
-    var name: String? = null,
-    @field:NotNull
-    @field:NotBlank
-    @field:Pattern(regexp = "^\\d+$")
-    var languageId: String? = null,
-)
-
-data class ValidUserUpdateRequest(
-    val name: String,
-    val languageId: Long,
 )
 
 data class ReviewSessionCreateRequest(

@@ -1,7 +1,5 @@
 package com.github.elimxim.flashcardsinspace
 
-import com.github.elimxim.flashcardsinspace.entity.User
-import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
 import com.github.elimxim.flashcardsinspace.language.LanguageRepository
 import com.github.elimxim.flashcardsinspace.service.ChronoService
 import com.github.elimxim.flashcardsinspace.service.FlashcardAudioService
@@ -10,6 +8,8 @@ import com.github.elimxim.flashcardsinspace.service.FlashcardService
 import com.github.elimxim.flashcardsinspace.service.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.service.ReviewSessionService
 import com.github.elimxim.flashcardsinspace.service.task.UserTaskService
+import com.github.elimxim.flashcardsinspace.user.User
+import com.github.elimxim.flashcardsinspace.user.UserRepository
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import org.springframework.boot.test.context.TestComponent
 import org.springframework.jdbc.core.JdbcTemplate

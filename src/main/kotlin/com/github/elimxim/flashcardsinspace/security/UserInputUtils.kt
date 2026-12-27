@@ -97,15 +97,6 @@ fun ChronoBulkUpdateRequest.normalize() = ChronoBulkUpdateRequest(
     status = status?.normalize(),
 )
 
-fun UserTimezoneUpdateRequest.normalize() = UserTimezoneUpdateRequest(
-    timezone = timezone?.normalize(),
-)
-
-fun UserUpdateRequest.normalize() = UserUpdateRequest(
-    name = name?.normalize(),
-    languageId = languageId?.normalize(),
-)
-
 fun ReviewSessionCreateRequest.normalize() = ReviewSessionCreateRequest(
     type = type?.normalize(),
     chronodayId = chronodayId?.normalize(),
