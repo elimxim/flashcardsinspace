@@ -22,6 +22,8 @@ import org.junit.jupiter.api.assertThrows
 import org.springframework.data.domain.Limit
 import java.time.DayOfWeek
 import java.time.DayOfWeek.MONDAY
+import java.time.DayOfWeek.SUNDAY
+import java.time.DayOfWeek.TUESDAY
 import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -77,7 +79,7 @@ class UserTaskServiceTest {
             userTaskRunRepository.findSetRunsLatestFirst(
                 SET_ID, UserTaskType.FLASHCARDS_LAUNCH, UserTaskRunStatus.SUCCEEDED, Limit.of(1),
             )
-        } returns listOf(run(7L, ZonedDateTime.now()))
+        } returns listOf(run(ZonedDateTime.now()))
 
         val run = service.getLatestRun(user, SET_ID, request)
 
@@ -94,8 +96,8 @@ class UserTaskServiceTest {
         assertThat(run).isNull()
     }
 
-    private fun run(id: Long, finishedAt: ZonedDateTime) = UserTaskRun(
-        id = id,
+    private fun run(finishedAt: ZonedDateTime) = UserTaskRun(
+        id = 7L,
         status = UserTaskRunStatus.SUCCEEDED,
         attempt = 1,
         scheduledAt = finishedAt,
@@ -123,9 +125,9 @@ class UserTaskServiceTest {
         assertThat(state.captured.taskVersion).isEqualTo(0)
         assertThat(state.captured.timezone).isEqualTo("UTC")
         val nextRunAt = state.captured.nextRunAt?.withZoneSameInstant(ZoneOffset.UTC)
-        assertThat(nextRunAt?.dayOfWeek).isEqualTo(DayOfWeek.MONDAY)
+        assertThat(nextRunAt?.dayOfWeek).isEqualTo(MONDAY)
         assertThat(nextRunAt?.toLocalTime()).isEqualTo(LocalTime.of(9, 0))
-        assertThat(dto.schedule.days).containsExactly(UserTaskScheduleDayDto(DayOfWeek.MONDAY, listOf(LocalTime.of(9, 0))))
+        assertThat(dto.schedule.days).containsExactly(UserTaskScheduleDayDto(MONDAY, listOf(LocalTime.of(9, 0))))
     }
 
     @Test
@@ -136,7 +138,7 @@ class UserTaskServiceTest {
 
         val dto = service.getState(user, SET_ID, TASK_ID)
 
-        assertThat(dto.nextRunAt?.withZoneSameInstant(ZoneOffset.UTC)?.dayOfWeek).isEqualTo(DayOfWeek.MONDAY)
+        assertThat(dto.nextRunAt?.withZoneSameInstant(ZoneOffset.UTC)?.dayOfWeek).isEqualTo(MONDAY)
         assertThat(dto.failedAttempts).isEqualTo(0)
     }
 
@@ -283,7 +285,7 @@ class UserTaskServiceTest {
     fun `should refuse a weekday that appears twice`() {
         givenRequest(
             count = 5,
-            schedule = listOf(DayOfWeek.MONDAY to listOf("09:00"), DayOfWeek.MONDAY to listOf("10:00")),
+            schedule = listOf(MONDAY to listOf("09:00"), MONDAY to listOf("10:00")),
         )
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
@@ -296,7 +298,7 @@ class UserTaskServiceTest {
     @Test
     fun `should refuse times less than an hour apart`() {
         // a once-a-day task: only times on neighbouring days can be this close
-        givenRequest(count = 5, schedule = listOf(DayOfWeek.MONDAY to listOf("23:30"), DayOfWeek.TUESDAY to listOf("00:20")))
+        givenRequest(count = 5, schedule = listOf(MONDAY to listOf("23:30"), TUESDAY to listOf("00:20")))
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
             service.create(user, SET_ID, request)
@@ -309,7 +311,7 @@ class UserTaskServiceTest {
     fun `should refuse times less than an hour apart across the end of the week`() {
         givenRequest(
             count = 5,
-            schedule = listOf(DayOfWeek.MONDAY to listOf("00:10"), DayOfWeek.SUNDAY to listOf("23:30")),
+            schedule = listOf(MONDAY to listOf("00:10"), SUNDAY to listOf("23:30")),
         )
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
@@ -321,7 +323,7 @@ class UserTaskServiceTest {
 
     @Test
     fun `should refuse the same time twice on a weekday`() {
-        givenRequest(count = 5, schedule = listOf(DayOfWeek.MONDAY to listOf("09:00", "09:00")))
+        givenRequest(count = 5, schedule = listOf(MONDAY to listOf("09:00", "09:00")))
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
             service.create(user, SET_ID, request)
@@ -332,7 +334,7 @@ class UserTaskServiceTest {
 
     @Test
     fun `should refuse more than one time a day for a once-a-day task`() {
-        givenRequest(count = 5, schedule = listOf(DayOfWeek.MONDAY to listOf("09:00", "18:00")))
+        givenRequest(count = 5, schedule = listOf(MONDAY to listOf("09:00", "18:00")))
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
             service.create(user, SET_ID, request)
@@ -366,7 +368,7 @@ class UserTaskServiceTest {
     fun `should accept times exactly an hour apart`() {
         val days = listOf(
             UserTaskScheduleDayDto(MONDAY, listOf(LocalTime.parse("23:30"))),
-            UserTaskScheduleDayDto(DayOfWeek.TUESDAY, listOf(LocalTime.parse("00:30"))),
+            UserTaskScheduleDayDto(TUESDAY, listOf(LocalTime.parse("00:30"))),
         )
 
         assertThat(hasTimesTooClose(days, 60)).isFalse()
@@ -375,7 +377,7 @@ class UserTaskServiceTest {
     @Test
     fun `should find times too close on neighbouring weekdays`() {
         val days = listOf(
-            UserTaskScheduleDayDto(DayOfWeek.TUESDAY, listOf(LocalTime.parse("00:20"))),
+            UserTaskScheduleDayDto(TUESDAY, listOf(LocalTime.parse("00:20"))),
             UserTaskScheduleDayDto(MONDAY, listOf(LocalTime.parse("23:30"))),
         )
 
@@ -512,7 +514,7 @@ class UserTaskServiceTest {
 
     private fun givenRequest(
         count: Int,
-        schedule: List<Pair<DayOfWeek, List<String>>> = listOf(DayOfWeek.MONDAY to listOf("09:00")),
+        schedule: List<Pair<DayOfWeek, List<String>>> = listOf(MONDAY to listOf("09:00")),
         name: String? = "Autopilot",
         order: FlashcardsLaunchOrderDto = FlashcardsLaunchOrderDto(FlashcardsLaunchOrderField.CREATED, null),
         status: UserTaskStatus? = null,
@@ -532,7 +534,7 @@ class UserTaskServiceTest {
 
     private fun task(flashcardSet: FlashcardSet = this.flashcardSet) = FlashcardsLaunchUserTask(
         name = "Autopilot",
-        schedule = UserTaskSchedule(mapOf(DayOfWeek.MONDAY to listOf(LocalTime.parse("09:00")))),
+        schedule = UserTaskSchedule(mapOf(MONDAY to listOf(LocalTime.parse("09:00")))),
         createdAt = ZonedDateTime.now().minusDays(1),
         flashcardSet = flashcardSet,
         settings = FlashcardsLaunchSettings(

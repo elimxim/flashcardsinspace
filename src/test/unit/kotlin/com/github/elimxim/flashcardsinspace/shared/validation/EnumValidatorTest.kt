@@ -8,6 +8,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
+@Suppress("unused") // the validator reads the properties
 class EnumValidatorTest {
     private class Request(
         @field:ValidEnum(UserTaskRunStatus::class)
