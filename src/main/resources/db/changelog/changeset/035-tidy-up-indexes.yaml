@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 035-add-index-to-review-session-parent
+      author: elimxim
+      changes:
+        - createIndex:
+            tableName: review_session
+            indexName: idx_review_session_parent_session_id
+            columns:
+              - column:
+                  name: parent_session_id
+  - changeSet:
+      id: 035-drop-redundant-flashcard-media-indexes
+      author: elimxim
+      changes:
+        - dropIndex:
+            tableName: flashcard_audio
+            indexName: idx_flashcard_audio_flashcard_id
+        - dropIndex:
+            tableName: flashcard_picture
+            indexName: idx_flashcard_picture_flashcard_id
