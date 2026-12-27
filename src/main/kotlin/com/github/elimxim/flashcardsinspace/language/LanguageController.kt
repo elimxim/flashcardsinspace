@@ -1,8 +1,5 @@
-package com.github.elimxim.flashcardsinspace.web
+package com.github.elimxim.flashcardsinspace.language
 
-import com.github.elimxim.flashcardsinspace.service.LanguageService
-import com.github.elimxim.flashcardsinspace.web.dto.LanguageDto
-import com.github.elimxim.flashcardsinspace.web.dto.toDto
 import org.springframework.http.CacheControl
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -12,7 +9,7 @@ import java.util.concurrent.TimeUnit
 
 @RestController
 @RequestMapping("/api-public")
-class PublicApiController(
+class LanguageController(
     private val languageService: LanguageService,
 ) {
     @GetMapping("/languages")

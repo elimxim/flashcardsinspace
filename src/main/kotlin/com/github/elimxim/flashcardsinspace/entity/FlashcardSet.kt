@@ -1,5 +1,6 @@
 package com.github.elimxim.flashcardsinspace.entity
 
+import com.github.elimxim.flashcardsinspace.language.Language
 import jakarta.persistence.*
 import org.hibernate.annotations.DynamicUpdate
 import java.time.ZonedDateTime

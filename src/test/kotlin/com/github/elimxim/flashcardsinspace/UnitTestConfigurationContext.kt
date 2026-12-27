@@ -1,6 +1,7 @@
 package com.github.elimxim.flashcardsinspace
 
 import com.github.elimxim.flashcardsinspace.entity.repository.*
+import com.github.elimxim.flashcardsinspace.language.LanguageRepository
 import com.github.elimxim.flashcardsinspace.security.SecurityProperties
 import io.mockk.mockk
 import jakarta.persistence.EntityManager

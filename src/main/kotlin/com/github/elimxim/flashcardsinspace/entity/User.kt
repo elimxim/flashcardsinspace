@@ -1,5 +1,6 @@
 package com.github.elimxim.flashcardsinspace.entity
 
+import com.github.elimxim.flashcardsinspace.language.Language
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpForbiddenException
 import com.github.elimxim.flashcardsinspace.shared.UserIdentity

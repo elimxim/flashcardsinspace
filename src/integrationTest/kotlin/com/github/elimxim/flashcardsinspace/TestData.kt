@@ -1,8 +1,8 @@
 package com.github.elimxim.flashcardsinspace
 
 import com.github.elimxim.flashcardsinspace.entity.User
-import com.github.elimxim.flashcardsinspace.entity.repository.LanguageRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
+import com.github.elimxim.flashcardsinspace.language.LanguageRepository
 import com.github.elimxim.flashcardsinspace.service.ChronoService
 import com.github.elimxim.flashcardsinspace.service.FlashcardAudioService
 import com.github.elimxim.flashcardsinspace.service.FlashcardPictureService

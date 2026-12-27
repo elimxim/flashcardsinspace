@@ -5,7 +5,7 @@ import com.github.elimxim.flashcardsinspace.entity.VerificationType
 import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
 import com.github.elimxim.flashcardsinspace.entity.isExpired
 import com.github.elimxim.flashcardsinspace.entity.isUsed
-import com.github.elimxim.flashcardsinspace.service.LanguageService
+import com.github.elimxim.flashcardsinspace.language.LanguageService
 import com.github.elimxim.flashcardsinspace.service.changeTimezone
 import com.github.elimxim.flashcardsinspace.service.mail.EmailService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode

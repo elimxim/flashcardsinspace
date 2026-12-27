@@ -21,12 +21,6 @@ data class UserDto(
     val languageId: Long,
 )
 
-data class LanguageDto(
-    val id: Long,
-    val name: String,
-    val code: String,
-)
-
 data class FlashcardSetDto(
     val id: Long,
     val name: String,

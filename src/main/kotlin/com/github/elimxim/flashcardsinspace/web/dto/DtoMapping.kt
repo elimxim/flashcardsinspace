@@ -15,12 +15,6 @@ fun User.toDto() = UserDto(
     languageId = language.id,
 )
 
-fun Language.toDto() = LanguageDto(
-    id = id,
-    name = name,
-    code = code,
-)
-
 fun FlashcardSet.toDto() = FlashcardSetDto(
     id = id,
     name = name,

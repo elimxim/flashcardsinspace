@@ -1,7 +1,5 @@
-package com.github.elimxim.flashcardsinspace.service
+package com.github.elimxim.flashcardsinspace.language
 
-import com.github.elimxim.flashcardsinspace.entity.Language
-import com.github.elimxim.flashcardsinspace.entity.repository.LanguageRepository
 import com.github.elimxim.flashcardsinspace.shared.CACHE_KEY_ALL
 import com.github.elimxim.flashcardsinspace.shared.CacheNames
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
