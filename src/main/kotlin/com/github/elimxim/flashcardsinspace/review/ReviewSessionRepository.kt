@@ -1,6 +1,5 @@
-package com.github.elimxim.flashcardsinspace.entity.repository
+package com.github.elimxim.flashcardsinspace.review
 
-import com.github.elimxim.flashcardsinspace.entity.ReviewSession
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository

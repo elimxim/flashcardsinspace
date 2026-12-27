@@ -11,6 +11,7 @@ import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetRepository
 import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.language.LanguageRepository
+import com.github.elimxim.flashcardsinspace.review.ReviewSessionRepository
 import com.github.elimxim.flashcardsinspace.user.UserRepository
 import io.mockk.mockk
 import jakarta.persistence.EntityManager

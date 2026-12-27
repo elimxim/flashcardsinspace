@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.web.dto
+package com.github.elimxim.flashcardsinspace.review
 
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator

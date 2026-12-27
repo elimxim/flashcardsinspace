@@ -3,7 +3,6 @@ package com.github.elimxim.flashcardsinspace.review
 import com.github.elimxim.flashcardsinspace.IntegrationTest
 import com.github.elimxim.flashcardsinspace.simultaneously
 import com.github.elimxim.flashcardsinspace.TestData
-import com.github.elimxim.flashcardsinspace.web.dto.SelectedMetadataRequest
 import java.util.concurrent.ConcurrentLinkedQueue
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

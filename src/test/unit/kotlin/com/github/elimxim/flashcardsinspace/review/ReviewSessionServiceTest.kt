@@ -1,9 +1,5 @@
-package com.github.elimxim.flashcardsinspace.service
+package com.github.elimxim.flashcardsinspace.review
 
-import com.github.elimxim.flashcardsinspace.entity.ReviewSession
-import com.github.elimxim.flashcardsinspace.entity.ReviewSessionType
-import com.github.elimxim.flashcardsinspace.entity.SelectedMetadata
-import com.github.elimxim.flashcardsinspace.entity.repository.ReviewSessionRepository
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronoService
 import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
@@ -12,14 +8,6 @@ import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionCreateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.SelectedMetadataDto
-import com.github.elimxim.flashcardsinspace.web.dto.ValidQuizMetadata
-import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionCreateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionMetadata
-import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionUpdateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidSelectedMetadata
-import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

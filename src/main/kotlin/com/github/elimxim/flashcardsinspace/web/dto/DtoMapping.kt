@@ -3,33 +3,6 @@ package com.github.elimxim.flashcardsinspace.web.dto
 import com.github.elimxim.flashcardsinspace.entity.*
 import java.time.Duration
 
-fun ReviewSession.toDto() = ReviewSessionDto(
-    id = id,
-    type = type.name,
-    flashcardIds = flashcardIds?.toList() ?: emptyList(),
-    elapsedTime = elapsedTime,
-    startedAt = startedAt,
-    finishedAt = finishedAt,
-    lastUpdatedAt = lastUpdatedAt,
-    metadata = metadata?.toDto(),
-)
-
-fun ReviewSessionMetadata.toDto(): ReviewSessionMetadataDto = when (this) {
-    is QuizMetadata -> QuizMetadataDto(
-        stages = stages,
-        round = round,
-        nextRoundFlashcardIds = nextRoundFlashcardIds,
-        currRoundFlashcardIds = currRoundFlashcardIds,
-        overallCorrectCount = overallCorrectCount,
-        overallIncorrectCount = overallIncorrectCount,
-        elapsedTotalTime = elapsedTotalTime,
-    )
-
-    is SelectedMetadata -> SelectedMetadataDto(
-        selectedFlashcardIds = selectedFlashcardIds,
-    )
-}
-
 fun UserTask.toDto() = UserTaskDto(
     id = id,
     type = type.name,

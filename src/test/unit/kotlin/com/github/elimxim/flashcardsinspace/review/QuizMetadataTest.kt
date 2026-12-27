@@ -1,16 +1,7 @@
-package com.github.elimxim.flashcardsinspace.util
+package com.github.elimxim.flashcardsinspace.review
 
-import com.github.elimxim.flashcardsinspace.entity.QuizMetadata
-import com.github.elimxim.flashcardsinspace.entity.ReviewSession
-import com.github.elimxim.flashcardsinspace.entity.ReviewSessionMetadata
-import com.github.elimxim.flashcardsinspace.entity.ReviewSessionType
-import com.github.elimxim.flashcardsinspace.entity.SelectedMetadata
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
-import com.github.elimxim.flashcardsinspace.web.dto.ValidQuizMetadata
-import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionCreateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionMetadata
-import com.github.elimxim.flashcardsinspace.web.dto.ValidSelectedMetadata
 import io.mockk.mockk
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

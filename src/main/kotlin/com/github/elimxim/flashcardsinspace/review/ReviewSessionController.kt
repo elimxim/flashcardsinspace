@@ -1,12 +1,7 @@
-package com.github.elimxim.flashcardsinspace.web
+package com.github.elimxim.flashcardsinspace.review
 
-import com.github.elimxim.flashcardsinspace.security.normalize
-import com.github.elimxim.flashcardsinspace.service.ReviewSessionService
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionCreateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionDto
-import com.github.elimxim.flashcardsinspace.web.dto.ReviewSessionUpdateRequest
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.stereotype.Controller

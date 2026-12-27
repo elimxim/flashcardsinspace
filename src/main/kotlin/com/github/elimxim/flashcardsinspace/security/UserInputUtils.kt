@@ -1,52 +1,7 @@
 package com.github.elimxim.flashcardsinspace.security
 
-import com.github.elimxim.flashcardsinspace.flashcards.FlashcardId
-import com.github.elimxim.flashcardsinspace.flashcards.normalize
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
 import com.github.elimxim.flashcardsinspace.web.dto.*
-
-fun FlashcardSessionUpdateRequest.normalize() = FlashcardSessionUpdateRequest(
-    reviewRequest = reviewRequest?.normalize(),
-    sessionRequest = sessionRequest?.normalize(),
-)
-
-fun FlashcardSessionBulkUpdateRequest.normalize() = FlashcardSessionBulkUpdateRequest(
-    items = items?.map {
-        FlashcardSessionBulkUpdateRequest.Item(
-            id = it.id?.normalize(),
-            reviewRequest = it.reviewRequest?.normalize(),
-        )
-    },
-    sessionRequest = sessionRequest?.normalize(),
-)
-
-fun ReviewSessionCreateRequest.normalize() = ReviewSessionCreateRequest(
-    type = type?.normalize(),
-    chronodayId = chronodayId?.normalize(),
-    metadata = metadata?.normalize(),
-)
-
-fun ReviewSessionUpdateRequest.normalize() = ReviewSessionUpdateRequest(
-    elapsedTime = elapsedTime?.normalize(),
-    flashcardIds = flashcardIds?.map { FlashcardId(it.id?.normalize()) },
-    finished = finished?.normalize(),
-    metadata = metadata?.normalize(),
-)
-
-fun ReviewSessionMetadataRequest.normalize(): ReviewSessionMetadataRequest = when (this) {
-    is QuizMetadataRequest -> QuizMetadataRequest(
-        stages = stages?.map { it.normalize() },
-        currRoundFlashcardIds = currRoundFlashcardIds?.map { it.normalize() },
-        nextRoundFlashcardIds = nextRoundFlashcardIds?.map { it.normalize() },
-        overallCorrectCount = overallCorrectCount?.normalize(),
-        overallIncorrectCount = overallIncorrectCount?.normalize(),
-        elapsedTotalTime = elapsedTotalTime?.normalize(),
-    )
-
-    is SelectedMetadataRequest -> SelectedMetadataRequest(
-        selectedFlashcardIds = selectedFlashcardIds?.map { it.normalize() },
-    )
-}
 
 fun UserTaskRequest.normalize() = UserTaskRequest(
     type = type?.normalize(),

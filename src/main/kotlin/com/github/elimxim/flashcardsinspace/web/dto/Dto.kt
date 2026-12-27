@@ -1,47 +1,12 @@
 package com.github.elimxim.flashcardsinspace.web.dto
 
 import com.fasterxml.jackson.annotation.JsonFormat
-import com.fasterxml.jackson.annotation.JsonUnwrapped
 import com.github.elimxim.flashcardsinspace.entity.FlashcardsLaunchOrderField
 import com.github.elimxim.flashcardsinspace.entity.SCHEDULE_TIME_PATTERN
 import com.github.elimxim.flashcardsinspace.entity.SortDirection
-import com.github.elimxim.flashcardsinspace.flashcards.FlashcardDto
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZonedDateTime
-
-data class FlashcardSessionUpdateResponse(
-    @field:JsonUnwrapped
-    val flashcard: FlashcardDto,
-    val session: ReviewSessionDto,
-)
-
-data class ReviewSessionDto(
-    val id: Long,
-    val type: String,
-    val flashcardIds: List<Long>,
-    val elapsedTime: Long,
-    val startedAt: ZonedDateTime,
-    val finishedAt: ZonedDateTime?,
-    val lastUpdatedAt: ZonedDateTime?,
-    val metadata: ReviewSessionMetadataDto?,
-)
-
-sealed interface ReviewSessionMetadataDto
-
-data class QuizMetadataDto(
-    val stages: Set<String>,
-    val round: Int,
-    val nextRoundFlashcardIds: Set<Long>,
-    val currRoundFlashcardIds: Set<Long>,
-    val overallCorrectCount: Int,
-    val overallIncorrectCount: Int,
-    val elapsedTotalTime: Long,
-) : ReviewSessionMetadataDto
-
-data class SelectedMetadataDto(
-    val selectedFlashcardIds: Set<Long>,
-) : ReviewSessionMetadataDto
 
 data class UserTaskDto(
     val id: Long,
