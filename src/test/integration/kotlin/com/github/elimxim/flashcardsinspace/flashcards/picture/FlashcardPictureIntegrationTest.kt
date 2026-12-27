@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.flashcards.picture
 
 import com.github.elimxim.flashcardsinspace.IntegrationTest
 import com.github.elimxim.flashcardsinspace.TestData
+import com.github.elimxim.flashcardsinspace.simultaneously
 import com.github.elimxim.flashcardsinspace.user.User
 import com.jayway.jsonpath.JsonPath
 import org.assertj.core.api.Assertions.assertThat
@@ -112,6 +113,17 @@ class FlashcardPictureIntegrationTest @Autowired constructor(
         get("$pictures/$id").andExpect { content { bytes(picture) } }
         assertThat(thumbnailSizes()).containsExactly("8x6")
         assertThat(count()).isEqualTo(1)
+    }
+
+    @Test
+    fun `should save one picture when several are uploaded at the same moment`() {
+        val picture = testData.webp()
+
+        val statuses = simultaneously(times = 5) { upload("FRONT", picture).andReturn().response.status }
+
+        assertThat(statuses).containsOnly(200)
+        assertThat(count()).isEqualTo(1)
+        assertThat(thumbnailSizes()).containsExactly("8x6")
     }
 
     private fun uploadedId(side: String, data: ByteArray): Long {

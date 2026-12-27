@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.flashcards.chrono
 
 import com.github.elimxim.flashcardsinspace.IntegrationTest
 import com.github.elimxim.flashcardsinspace.TestData
+import com.github.elimxim.flashcardsinspace.simultaneously
 import com.github.elimxim.flashcardsinspace.user.User
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -14,8 +15,6 @@ import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.request
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executors
 
 @IntegrationTest
 class ChronoIntegrationTest @Autowired constructor(
@@ -71,17 +70,7 @@ class ChronoIntegrationTest @Autowired constructor(
         testData.launch(owner, setId, flashcardIds)
         testData.moveToPast(setId, days = 1)
 
-        val start = CountDownLatch(1)
-        val statuses = Executors.newFixedThreadPool(5).use { executor ->
-            val syncs = (1..5).map {
-                executor.submit<Int> {
-                    start.await()
-                    sync().andReturn().response.status
-                }
-            }
-            start.countDown()
-            syncs.map { it.get() }
-        }
+        val statuses = simultaneously(times = 5) { sync().andReturn().response.status }
 
         assertThat(statuses).containsOnly(200)
         assertThat(timeline()).isEqualTo("CREATED INITIAL NOT_STARTED")

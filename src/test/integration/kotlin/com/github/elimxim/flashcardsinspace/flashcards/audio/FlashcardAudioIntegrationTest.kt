@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.flashcards.audio
 
 import com.github.elimxim.flashcardsinspace.IntegrationTest
 import com.github.elimxim.flashcardsinspace.TestData
+import com.github.elimxim.flashcardsinspace.simultaneously
 import com.github.elimxim.flashcardsinspace.user.User
 import com.jayway.jsonpath.JsonPath
 import org.assertj.core.api.Assertions.assertThat
@@ -97,6 +98,33 @@ class FlashcardAudioIntegrationTest @Autowired constructor(
         assertThat(count()).isZero()
     }
 
+    @Test
+    fun `should refuse a file that is not an audio and keep the old one`() {
+        val id = uploadedId("FRONT", byteArrayOf(1))
+
+        listOf("text/html", "nonsense", "audio/*", "", null).forEach { mimeType ->
+            assertNotAudio(upload("FRONT", byteArrayOf(2), mimeType))
+        }
+        assertNotAudio(upload("FRONT", byteArrayOf()))
+
+        get("$audios/$id").andExpect { content { bytes(byteArrayOf(1)) } }
+    }
+
+    @Test
+    fun `should save one audio when several are uploaded at the same moment`() {
+        val statuses = simultaneously(times = 5) { upload("FRONT", byteArrayOf(1)).andReturn().response.status }
+
+        assertThat(statuses).containsOnly(200)
+        assertThat(count()).isEqualTo(1)
+    }
+
+    private fun assertNotAudio(result: ResultActionsDsl) {
+        result.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.errorCode") { value("FAU400") }
+        }
+    }
+
     private fun uploadedId(side: String, data: ByteArray, mimeType: String = "audio/webm"): Long {
         val response = upload(side, data, mimeType).andExpect {
             status { isOk() }
@@ -106,7 +134,7 @@ class FlashcardAudioIntegrationTest @Autowired constructor(
         return JsonPath.read<Number>(response, "$.id").toLong()
     }
 
-    private fun upload(side: String, data: ByteArray, mimeType: String = "audio/webm", by: User = owner) =
+    private fun upload(side: String, data: ByteArray, mimeType: String? = "audio/webm", by: User = owner) =
         mockMvc.multipart("/api/flashcard-sets/$setId$audios") {
             with(user(by))
             param("side", side)

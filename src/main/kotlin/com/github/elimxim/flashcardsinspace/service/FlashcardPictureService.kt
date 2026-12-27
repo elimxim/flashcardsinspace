@@ -9,7 +9,9 @@ import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
+import com.github.elimxim.flashcardsinspace.shared.util.executeNotNull
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.util.parseSideOrThrow
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureDto
@@ -18,7 +20,9 @@ import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureThumbnailsRe
 import com.github.elimxim.flashcardsinspace.web.dto.toDto
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 import org.springframework.web.multipart.MultipartFile
 import java.time.ZonedDateTime
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
@@ -34,7 +38,10 @@ class FlashcardPictureService(
     private val imageValidator: ImageValidator,
     private val requestValidator: RequestValidator,
     private val verificationService: VerificationService,
+    transactionManager: PlatformTransactionManager,
 ) {
+    private val transactionTemplate = TransactionTemplate(transactionManager)
+
     @Transactional(readOnly = true)
     fun getMetadata(user: User, setId: Long): List<FlashcardPictureMetadataDto> {
         log.info("Getting picture metadata for flashcard set $setId")
@@ -88,8 +95,17 @@ class FlashcardPictureService(
         return getPicture(flashcardId, pictureId)
     }
 
-    @Transactional
     fun saveOrUpdatePicture(
+        user: User,
+        setId: Long,
+        flashcardId: Long,
+        side: String,
+        file: MultipartFile,
+    ): FlashcardPictureDto = withFlashcardSetLock(setId) {
+        transactionTemplate.executeNotNull { saveOrUpdateInTransaction(user, setId, flashcardId, side, file) }
+    }
+
+    private fun saveOrUpdateInTransaction(
         user: User,
         setId: Long,
         flashcardId: Long,

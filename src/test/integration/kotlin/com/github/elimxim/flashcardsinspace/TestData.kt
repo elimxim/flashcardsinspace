@@ -23,7 +23,24 @@ import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.time.ZonedDateTime
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import javax.imageio.ImageIO
+
+/** Starts all actions at the same moment and returns their results */
+fun <T> simultaneously(times: Int, action: () -> T): List<T> {
+    val start = CountDownLatch(1)
+    return Executors.newFixedThreadPool(times).use { executor ->
+        val results = List(times) {
+            executor.submit<T> {
+                start.await()
+                action()
+            }
+        }
+        start.countDown()
+        results.map { it.get() }
+    }
+}
 
 @TestComponent
 class TestData(

@@ -30,8 +30,8 @@ class FlashcardAudioServiceTest {
 
     private val service = FlashcardAudioService(
         flashcardAudioRepository = flashcardAudioRepository,
-        flashcardService = mockk(),
         verificationService = verificationService,
+        transactionManager = mockk(relaxed = true),
     )
 
     private val user = mockk<User>()

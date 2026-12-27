@@ -46,6 +46,7 @@ class FlashcardPictureServiceTest {
         imageValidator = ImageValidator(),
         requestValidator = requestValidator,
         verificationService = verificationService,
+        transactionManager = mockk(relaxed = true),
     )
 
     private val user = mockk<User>(relaxed = true) {
