@@ -1,13 +1,7 @@
 package com.github.elimxim.flashcardsinspace.security
 
+import com.github.elimxim.flashcardsinspace.shared.security.normalize
 import com.github.elimxim.flashcardsinspace.web.dto.*
-import org.apache.commons.text.StringEscapeUtils
-
-fun String.escapeHtml(): String = StringEscapeUtils.escapeHtml4(this)
-fun String.escapeJava(): String = StringEscapeUtils.escapeJava(this)
-fun String.normalize(): String = this.trim()
-fun Secret.normalize(): Secret = Secret(this.unmasked().normalize())
-fun Password.normalize(): Password = Password(this.unmasked().normalize())
 
 fun SignUpRequest.normalize() = SignUpRequest(
     email = email?.normalize()?.lowercase(),

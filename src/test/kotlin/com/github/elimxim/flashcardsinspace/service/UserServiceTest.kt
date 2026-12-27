@@ -3,7 +3,7 @@ package com.github.elimxim.flashcardsinspace.service
 import com.github.elimxim.flashcardsinspace.entity.Language
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
-import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.UserTimezoneUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidUserTimezoneUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid

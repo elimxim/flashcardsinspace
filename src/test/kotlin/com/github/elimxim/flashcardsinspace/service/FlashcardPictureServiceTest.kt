@@ -1,5 +1,7 @@
 package com.github.elimxim.flashcardsinspace.service
 
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
+import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.TestImageSamples
 import com.github.elimxim.flashcardsinspace.entity.Flashcard
 import com.github.elimxim.flashcardsinspace.entity.FlashcardPicture
@@ -10,11 +12,9 @@ import com.github.elimxim.flashcardsinspace.entity.FlashcardStage
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
-import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardPictureThumbnailsRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardPictureThumbnailsRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
-import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

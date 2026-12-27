@@ -1,10 +1,10 @@
 package com.github.elimxim.flashcardsinspace.service.mail
 
 import com.github.elimxim.flashcardsinspace.entity.VerificationType
-import com.github.elimxim.flashcardsinspace.security.maskSecret
-import com.github.elimxim.flashcardsinspace.service.mail.client.Mail
-import com.github.elimxim.flashcardsinspace.service.mail.client.MailClient
-import com.github.elimxim.flashcardsinspace.service.mail.client.Recipient
+import com.github.elimxim.flashcardsinspace.shared.mail.Mail
+import com.github.elimxim.flashcardsinspace.shared.mail.MailClient
+import com.github.elimxim.flashcardsinspace.shared.mail.Recipient
+import com.github.elimxim.flashcardsinspace.shared.security.maskSecret
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.thymeleaf.TemplateEngine

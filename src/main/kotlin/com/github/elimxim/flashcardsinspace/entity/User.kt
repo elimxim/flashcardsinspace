@@ -1,8 +1,8 @@
 package com.github.elimxim.flashcardsinspace.entity
 
-import com.github.elimxim.flashcardsinspace.util.UserIdentity
-import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpForbiddenException
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpForbiddenException
+import com.github.elimxim.flashcardsinspace.shared.UserIdentity
 import jakarta.persistence.*
 import org.springframework.security.core.GrantedAuthority
 import org.springframework.security.core.authority.SimpleGrantedAuthority

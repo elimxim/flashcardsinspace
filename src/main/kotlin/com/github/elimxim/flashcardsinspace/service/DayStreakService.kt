@@ -1,9 +1,9 @@
 package com.github.elimxim.flashcardsinspace.service
 
 import com.github.elimxim.flashcardsinspace.entity.*
-import com.github.elimxim.flashcardsinspace.util.trimOneLine
-import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpInternalServerErrorException
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
+import com.github.elimxim.flashcardsinspace.shared.util.trimOneLine
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

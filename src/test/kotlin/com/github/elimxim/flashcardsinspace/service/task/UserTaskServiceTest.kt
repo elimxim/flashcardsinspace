@@ -5,7 +5,12 @@ import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRunRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskStateRepository
 import com.github.elimxim.flashcardsinspace.service.VerificationService
-import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
+import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardsLaunchOrderDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardsLaunchSettingsDto
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskLimitsDto
@@ -16,11 +21,6 @@ import com.github.elimxim.flashcardsinspace.web.dto.UserTaskScheduleDto
 import com.github.elimxim.flashcardsinspace.web.dto.ValidUserTaskRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidUserTaskLatestRunRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
-import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

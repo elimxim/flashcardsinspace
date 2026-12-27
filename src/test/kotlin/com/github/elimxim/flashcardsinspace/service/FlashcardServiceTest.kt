@@ -8,7 +8,12 @@ import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardAudioRepo
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
-import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
+import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkCreationRequest
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardBulkRemovalRequest
@@ -26,11 +31,6 @@ import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardCreationReques
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardLaunchRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardMoveBackRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
-import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk

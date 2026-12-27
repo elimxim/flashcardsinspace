@@ -5,12 +5,13 @@ import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.isArchived
 import com.github.elimxim.flashcardsinspace.entity.isSuspended
-import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpForbiddenException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpForbiddenException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
+import com.github.elimxim.flashcardsinspace.shared.util.trimOneLine
 
 fun FlashcardSet.verifyUserHasAccess(user: User) {
     if (this.user.id != user.id) {

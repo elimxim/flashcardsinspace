@@ -8,8 +8,8 @@ import com.github.elimxim.flashcardsinspace.entity.isInitial
 import com.github.elimxim.flashcardsinspace.entity.isStarted
 import com.github.elimxim.flashcardsinspace.entity.lastChronoday
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSetRepository
-import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import org.slf4j.LoggerFactory.getLogger
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

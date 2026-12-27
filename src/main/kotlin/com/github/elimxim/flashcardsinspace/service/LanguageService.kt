@@ -1,11 +1,11 @@
 package com.github.elimxim.flashcardsinspace.service
 
-import com.github.elimxim.flashcardsinspace.CACHE_KEY_ALL
-import com.github.elimxim.flashcardsinspace.CacheNames
 import com.github.elimxim.flashcardsinspace.entity.Language
 import com.github.elimxim.flashcardsinspace.entity.repository.LanguageRepository
-import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
+import com.github.elimxim.flashcardsinspace.shared.CACHE_KEY_ALL
+import com.github.elimxim.flashcardsinspace.shared.CacheNames
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import org.slf4j.LoggerFactory
 import org.springframework.cache.CacheManager
 import org.springframework.cache.get

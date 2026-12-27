@@ -4,8 +4,8 @@ import com.github.elimxim.flashcardsinspace.entity.Chronoday
 import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus
 import com.github.elimxim.flashcardsinspace.entity.FlashcardSet
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardSetRepository
-import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

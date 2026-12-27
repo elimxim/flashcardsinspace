@@ -1,10 +1,10 @@
 package com.github.elimxim.flashcardsinspace.service
 
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpPayloadTooLargeException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpUnprocessableEntityException
 import com.github.elimxim.flashcardsinspace.TestImageSamples
-import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpPayloadTooLargeException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpUnprocessableEntityException
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test

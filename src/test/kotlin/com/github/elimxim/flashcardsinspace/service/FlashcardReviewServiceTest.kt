@@ -7,7 +7,12 @@ import com.github.elimxim.flashcardsinspace.entity.ReviewSession
 import com.github.elimxim.flashcardsinspace.entity.ReviewSessionType
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.repository.FlashcardRepository
-import com.github.elimxim.flashcardsinspace.service.validation.RequestValidator
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
+import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.util.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSessionBulkUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSessionUpdateRequest
@@ -17,11 +22,6 @@ import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardSessionBulkUpd
 import com.github.elimxim.flashcardsinspace.web.dto.ValidFlashcardSessionUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionUpdateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
-import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpConflictException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
-import com.github.elimxim.flashcardsinspace.web.exception.HttpNotFoundException
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk

@@ -1,7 +1,7 @@
 package com.github.elimxim.flashcardsinspace.security
 
 import com.github.elimxim.flashcardsinspace.entity.repository.UserRepository
-import com.github.elimxim.flashcardsinspace.web.filter.RequestLoggingFilter
+import com.github.elimxim.flashcardsinspace.shared.web.RequestLoggingFilter
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.health.actuate.endpoint.HealthEndpoint

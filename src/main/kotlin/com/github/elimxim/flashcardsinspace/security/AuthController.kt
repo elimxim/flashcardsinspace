@@ -1,8 +1,8 @@
 package com.github.elimxim.flashcardsinspace.security
 
+import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.util.PASSWORD_RESET_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.util.REFRESH_TOKEN_COOKIE
-import com.github.elimxim.flashcardsinspace.util.withLoggingContext
 import com.github.elimxim.flashcardsinspace.web.dto.*
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.HttpStatus

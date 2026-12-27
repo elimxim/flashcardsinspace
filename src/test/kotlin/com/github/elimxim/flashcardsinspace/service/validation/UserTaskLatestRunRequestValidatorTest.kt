@@ -2,9 +2,10 @@ package com.github.elimxim.flashcardsinspace.service.validation
 
 import com.github.elimxim.flashcardsinspace.entity.UserTaskRunStatus
 import com.github.elimxim.flashcardsinspace.entity.UserTaskType
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
+import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskLatestRunRequest
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
-import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows

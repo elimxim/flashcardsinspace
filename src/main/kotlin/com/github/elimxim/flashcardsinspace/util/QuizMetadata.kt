@@ -3,11 +3,11 @@ package com.github.elimxim.flashcardsinspace.util
 import com.github.elimxim.flashcardsinspace.entity.QuizMetadata
 import com.github.elimxim.flashcardsinspace.entity.ReviewSession
 import com.github.elimxim.flashcardsinspace.entity.ReviewSessionType
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.web.dto.ValidQuizMetadata
 import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionCreateRequest
 import com.github.elimxim.flashcardsinspace.web.dto.ValidReviewSessionMetadata
-import com.github.elimxim.flashcardsinspace.web.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.web.exception.HttpBadRequestException
 
 fun addQuizMetadata(
     session: ReviewSession,

@@ -3,7 +3,7 @@ package com.github.elimxim.flashcardsinspace.web
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.security.normalize
 import com.github.elimxim.flashcardsinspace.service.FlashcardSetService
-import com.github.elimxim.flashcardsinspace.util.withLoggingContext
+import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetCreationRequest
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetExtraDto

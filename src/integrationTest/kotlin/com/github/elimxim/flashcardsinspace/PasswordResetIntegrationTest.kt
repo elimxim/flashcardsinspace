@@ -2,7 +2,7 @@ package com.github.elimxim.flashcardsinspace
 
 import com.github.elimxim.flashcardsinspace.entity.User
 import com.github.elimxim.flashcardsinspace.entity.VerificationType
-import com.github.elimxim.flashcardsinspace.service.mail.client.MailClient
+import com.github.elimxim.flashcardsinspace.shared.mail.MailClient
 import com.github.elimxim.flashcardsinspace.util.PASSWORD_RESET_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.util.VERIFICATION_TOKEN_COOKIE
 import jakarta.servlet.http.Cookie

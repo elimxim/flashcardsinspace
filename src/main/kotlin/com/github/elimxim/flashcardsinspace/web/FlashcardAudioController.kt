@@ -2,10 +2,10 @@ package com.github.elimxim.flashcardsinspace.web
 
 import com.github.elimxim.flashcardsinspace.entity.FlashcardAudio
 import com.github.elimxim.flashcardsinspace.entity.User
-import com.github.elimxim.flashcardsinspace.security.escapeJava
-import com.github.elimxim.flashcardsinspace.security.normalize
 import com.github.elimxim.flashcardsinspace.service.FlashcardAudioService
-import com.github.elimxim.flashcardsinspace.util.withLoggingContext
+import com.github.elimxim.flashcardsinspace.shared.security.escapeJava
+import com.github.elimxim.flashcardsinspace.shared.security.normalize
+import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardAudioDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardAudioMetadataDto
 import org.springframework.http.MediaType

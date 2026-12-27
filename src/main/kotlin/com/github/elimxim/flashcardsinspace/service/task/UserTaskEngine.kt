@@ -10,8 +10,8 @@ import com.github.elimxim.flashcardsinspace.entity.isNotActive
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskRunRepository
 import com.github.elimxim.flashcardsinspace.entity.repository.UserTaskStateRepository
-import com.github.elimxim.flashcardsinspace.util.withUserTaskLock
-import com.github.elimxim.flashcardsinspace.util.withLoggingContext
+import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
+import com.github.elimxim.flashcardsinspace.shared.withUserTaskLock
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.scheduling.annotation.Scheduled

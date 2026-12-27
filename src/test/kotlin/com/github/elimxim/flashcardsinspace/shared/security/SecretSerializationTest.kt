@@ -1,0 +1,137 @@
+package com.github.elimxim.flashcardsinspace.shared.security
+
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import tools.jackson.databind.json.JsonMapper
+
+private data class Container(
+    val secret: Secret? = null,
+    val password: Password? = null
+)
+
+class SecretSerializationTest {
+    private val jsonMapper = JsonMapper()
+
+    @Test
+    fun `should serialize Secret`() {
+        val secret = Secret("1234")
+
+        val json = jsonMapper.writeValueAsString(secret)
+
+        assertThat(json).isEqualTo("\"1234\"")
+    }
+
+    @Test
+    fun `should deserialize Secret`() {
+        val json = "\"1234\""
+
+        val secret = jsonMapper.readValue(json, Secret::class.java)
+
+        assertThat(secret.unmasked()).isEqualTo("1234")
+    }
+
+    @Test
+    fun `should serialize empty Secret`() {
+        val secret = Secret("")
+
+        val json = jsonMapper.writeValueAsString(secret)
+
+        assertThat(json).isEqualTo("\"\"")
+    }
+
+    @Test
+    fun `should deserialize empty Secret`() {
+        val json = "\"\""
+
+        val secret = jsonMapper.readValue(json, Secret::class.java)
+
+        assertThat(secret.unmasked()).isEmpty()
+    }
+
+    @Test
+    fun `should serialize Password`() {
+        val password = Password("1234")
+
+        val json = jsonMapper.writeValueAsString(password)
+
+        assertThat(json).isEqualTo("\"1234\"")
+    }
+
+    @Test
+    fun `should deserialize Password`() {
+        val json = "\"1234\""
+
+        val password = jsonMapper.readValue(json, Password::class.java)
+
+        assertThat(password.unmasked()).isEqualTo("1234")
+    }
+
+    @Test
+    fun `should serialize empty Password`() {
+        val password = Password("")
+
+        val json = jsonMapper.writeValueAsString(password)
+
+        assertThat(json).isEqualTo("\"\"")
+    }
+
+    @Test
+    fun `should deserialize empty Password`() {
+        val json = "\"\""
+
+        val password = jsonMapper.readValue(json, Password::class.java)
+
+        assertThat(password.unmasked()).isEmpty()
+    }
+
+    @Test
+    fun `should serialize container with values`() {
+        val container = Container(
+            secret = Secret("1234"),
+            password = Password("1234")
+        )
+
+        val json = jsonMapper.writeValueAsString(container)
+
+        assertThat(json).isEqualTo("{\"secret\":\"1234\",\"password\":\"1234\"}")
+    }
+
+    @Test
+    fun `should deserialize container with values`() {
+        val json = "{\"secret\":\"1234\",\"password\":\"1234\"}"
+
+        val container = jsonMapper.readValue(json, Container::class.java)
+
+        assertThat(container.secret?.unmasked()).isEqualTo("1234")
+        assertThat(container.password?.unmasked()).isEqualTo("1234")
+    }
+
+    @Test
+    fun `should serialize container with null values`() {
+        val container = Container(secret = null, password = null)
+
+        val json = jsonMapper.writeValueAsString(container)
+
+        assertThat(json).isEqualTo("{\"secret\":null,\"password\":null}")
+    }
+
+    @Test
+    fun `should deserialize container with null values`() {
+        val json = "{\"secret\":null,\"password\":null}"
+
+        val container = jsonMapper.readValue(json, Container::class.java)
+
+        assertThat(container.secret).isNull()
+        assertThat(container.password).isNull()
+    }
+
+    @Test
+    fun `should deserialize container with absent fields`() {
+        val json = "{}"
+
+        val container = jsonMapper.readValue(json, Container::class.java)
+
+        assertThat(container.secret).isNull()
+        assertThat(container.password).isNull()
+    }
+}

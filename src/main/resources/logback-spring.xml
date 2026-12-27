@@ -36,7 +36,7 @@
     </springProfile>
 
     <springProfile name="docker">
-        <logger name="com.github.elimxim.flashcardsinspace.web.filter.RequestLoggingFilter" level="INFO" additivity="false">
+        <logger name="com.github.elimxim.flashcardsinspace.shared.web.RequestLoggingFilter" level="INFO" additivity="false">
             <appender-ref ref="CONSOLE"/>
         </logger>
 
@@ -46,7 +46,7 @@
     </springProfile>
 
     <springProfile name="!docker">
-        <logger name="com.github.elimxim.flashcardsinspace.web.filter.RequestLoggingFilter" level="INFO" additivity="false">
+        <logger name="com.github.elimxim.flashcardsinspace.shared.web.RequestLoggingFilter" level="INFO" additivity="false">
             <appender-ref ref="REQUESTS_LOG_FILE"/>
         </logger>
 

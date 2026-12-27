@@ -5,12 +5,13 @@ import com.github.elimxim.flashcardsinspace.entity.SortDirection
 import com.github.elimxim.flashcardsinspace.entity.UserTaskStatus
 import com.github.elimxim.flashcardsinspace.entity.UserTaskType
 import com.github.elimxim.flashcardsinspace.security.normalize
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
+import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardsLaunchOrderDto
 import com.github.elimxim.flashcardsinspace.web.dto.FlashcardsLaunchSettingsDto
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskRequest
 import com.github.elimxim.flashcardsinspace.web.dto.UserTaskScheduleDayDto
 import com.github.elimxim.flashcardsinspace.web.dto.toValid
-import com.github.elimxim.flashcardsinspace.web.exception.HttpInvalidRequestFieldsException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows

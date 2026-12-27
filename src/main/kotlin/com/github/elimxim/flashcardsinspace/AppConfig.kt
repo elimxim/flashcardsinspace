@@ -1,11 +1,12 @@
 package com.github.elimxim.flashcardsinspace
 
-import com.github.elimxim.flashcardsinspace.config.CompositeValidator
-import com.github.elimxim.flashcardsinspace.service.mail.MailProperties
 import com.github.elimxim.flashcardsinspace.service.task.UserTaskProperties
 import com.github.elimxim.flashcardsinspace.config.SecurityPropertiesValidator
-import com.github.elimxim.flashcardsinspace.config.MailPropertiesValidator
 import com.github.elimxim.flashcardsinspace.config.UserTaskPropertiesValidator
+import com.github.elimxim.flashcardsinspace.shared.dev.DevProperties
+import com.github.elimxim.flashcardsinspace.shared.mail.MailProperties
+import com.github.elimxim.flashcardsinspace.shared.mail.MailPropertiesValidator
+import com.github.elimxim.flashcardsinspace.shared.validation.CompositeValidator
 import org.springframework.beans.factory.config.BeanDefinition
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.MessageSource
