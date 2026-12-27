@@ -141,7 +141,7 @@ fun ReviewSessionMetadataRequest.normalize(): ReviewSessionMetadataRequest = whe
 }
 
 fun VerificationIntentRequest.normalize() = VerificationIntentRequest(
-    email = email?.normalize(),
+    email = email?.normalize()?.lowercase(),
     type = type?.normalize(),
 )
 
