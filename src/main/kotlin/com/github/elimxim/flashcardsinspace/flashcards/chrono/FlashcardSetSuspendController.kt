@@ -1,11 +1,9 @@
-package com.github.elimxim.flashcardsinspace.web
+package com.github.elimxim.flashcardsinspace.flashcards.chrono
 
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetUpdateRequest
 import com.github.elimxim.flashcardsinspace.flashcards.normalize
-import com.github.elimxim.flashcardsinspace.service.FlashcardSetSuspendService
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetSuspendResponse
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.stereotype.Controller

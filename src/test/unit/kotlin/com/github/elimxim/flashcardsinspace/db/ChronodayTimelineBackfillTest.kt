@@ -1,8 +1,8 @@
 package com.github.elimxim.flashcardsinspace.db
 
-import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus
-import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus.*
-import com.github.elimxim.flashcardsinspace.entity.findTimelineProblem
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronodayStatus.*
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronodayStatus
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.findTimelineProblem
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.LocalDate

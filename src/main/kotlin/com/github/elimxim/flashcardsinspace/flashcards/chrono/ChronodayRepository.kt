@@ -1,6 +1,5 @@
-package com.github.elimxim.flashcardsinspace.entity.repository
+package com.github.elimxim.flashcardsinspace.flashcards.chrono
 
-import com.github.elimxim.flashcardsinspace.entity.Chronoday
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 

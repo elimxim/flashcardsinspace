@@ -1,6 +1,5 @@
 package com.github.elimxim.flashcardsinspace.flashcards
 
-import com.github.elimxim.flashcardsinspace.entity.isNotStarted
 import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
 import com.github.elimxim.flashcardsinspace.user.User
 import org.springframework.stereotype.Service

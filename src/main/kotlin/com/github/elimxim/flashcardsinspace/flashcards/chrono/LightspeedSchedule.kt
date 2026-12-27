@@ -10,7 +10,7 @@
  * For licensing information, see the LICENSE.md file in the project root.
  */
 
-package com.github.elimxim.flashcardsinspace.schedule
+package com.github.elimxim.flashcardsinspace.flashcards.chrono
 
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage.*
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage

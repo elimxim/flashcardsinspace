@@ -50,11 +50,6 @@ fun ReviewSessionMetadata.toDto(): ReviewSessionMetadataDto = when (this) {
     )
 }
 
-fun DayStreak.toDto() = DayStreakDto(
-    streak = streak,
-    lastDate = lastDay.chronodate,
-)
-
 fun UserTask.toDto() = UserTaskDto(
     id = id,
     type = type.name,

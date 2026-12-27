@@ -7,7 +7,6 @@ import com.github.elimxim.flashcardsinspace.entity.SCHEDULE_TIME_PATTERN
 import com.github.elimxim.flashcardsinspace.entity.SortDirection
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardDto
 import java.time.DayOfWeek
-import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
@@ -35,14 +34,6 @@ data class FlashcardPictureDto(
     val height: Int,
     val flashcardId: Long,
     val uploadedAt: ZonedDateTime?,
-)
-
-data class ChronodayDto(
-    val id: Long,
-    val chronodate: LocalDate,
-    val seqNumber: Int?,
-    val status: String,
-    val stages: List<String>,
 )
 
 data class ReviewSessionDto(
@@ -84,11 +75,6 @@ data class FlashcardPictureMetadataDto(
     val flashcardId: Long,
     val width: Int,
     val height: Int,
-)
-
-data class DayStreakDto(
-    val streak: Int,
-    val lastDate: LocalDate,
 )
 
 data class UserTaskDto(

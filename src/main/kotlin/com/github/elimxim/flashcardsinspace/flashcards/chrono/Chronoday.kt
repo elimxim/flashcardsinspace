@@ -1,4 +1,4 @@
-package com.github.elimxim.flashcardsinspace.entity
+package com.github.elimxim.flashcardsinspace.flashcards.chrono
 
 import com.fasterxml.jackson.annotation.JsonFormat
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet

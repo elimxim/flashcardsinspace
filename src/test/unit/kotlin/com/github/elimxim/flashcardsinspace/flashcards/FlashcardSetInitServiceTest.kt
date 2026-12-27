@@ -1,7 +1,7 @@
 package com.github.elimxim.flashcardsinspace.flashcards
 
-import com.github.elimxim.flashcardsinspace.entity.Chronoday
-import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.Chronoday
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronodayStatus
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import io.mockk.every

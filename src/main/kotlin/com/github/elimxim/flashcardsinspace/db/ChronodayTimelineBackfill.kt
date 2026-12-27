@@ -1,7 +1,7 @@
 package com.github.elimxim.flashcardsinspace.db
 
-import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus
-import com.github.elimxim.flashcardsinspace.entity.findTimelineProblem
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronodayStatus
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.findTimelineProblem
 import liquibase.change.custom.CustomTaskChange
 import liquibase.database.Database
 import liquibase.database.jvm.JdbcConnection

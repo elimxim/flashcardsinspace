@@ -1,10 +1,10 @@
 package com.github.elimxim.flashcardsinspace.flashcards
 
-import com.github.elimxim.flashcardsinspace.entity.Chronoday
-import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus
-import com.github.elimxim.flashcardsinspace.entity.isCreated
-import com.github.elimxim.flashcardsinspace.entity.isInitial
-import com.github.elimxim.flashcardsinspace.entity.lastChronoday
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.Chronoday
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronodayStatus
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.isCreated
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.isInitial
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.lastChronoday
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import org.slf4j.LoggerFactory.getLogger

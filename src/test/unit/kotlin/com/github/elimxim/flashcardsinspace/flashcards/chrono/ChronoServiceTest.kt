@@ -1,8 +1,5 @@
-package com.github.elimxim.flashcardsinspace.service
+package com.github.elimxim.flashcardsinspace.flashcards.chrono
 
-import com.github.elimxim.flashcardsinspace.entity.*
-import com.github.elimxim.flashcardsinspace.entity.repository.ChronodayRepository
-import com.github.elimxim.flashcardsinspace.entity.repository.DayStreakRepository
 import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetRepository
@@ -17,9 +14,6 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpForbiddenExcept
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.web.dto.ChronoBulkUpdateRequest
-import com.github.elimxim.flashcardsinspace.web.dto.ChronodayId
-import com.github.elimxim.flashcardsinspace.web.dto.toValid
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

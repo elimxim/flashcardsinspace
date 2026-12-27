@@ -1,6 +1,5 @@
-package com.github.elimxim.flashcardsinspace.service
+package com.github.elimxim.flashcardsinspace.flashcards.chrono
 
-import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetStatus
 import com.github.elimxim.flashcardsinspace.language.Language

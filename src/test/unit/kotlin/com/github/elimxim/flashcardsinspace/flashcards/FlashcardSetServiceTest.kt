@@ -1,6 +1,6 @@
 package com.github.elimxim.flashcardsinspace.flashcards
 
-import com.github.elimxim.flashcardsinspace.entity.ChronodayStatus
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronodayStatus
 import com.github.elimxim.flashcardsinspace.language.Language
 import com.github.elimxim.flashcardsinspace.language.LanguageService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode

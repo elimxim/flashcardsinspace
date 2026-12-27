@@ -1,6 +1,5 @@
-package com.github.elimxim.flashcardsinspace.service
+package com.github.elimxim.flashcardsinspace.flashcards.chrono
 
-import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetRepository
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetStatus
@@ -19,7 +18,6 @@ import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
 import com.github.elimxim.flashcardsinspace.user.checkVerified
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.web.dto.FlashcardSetSuspendResponse
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager

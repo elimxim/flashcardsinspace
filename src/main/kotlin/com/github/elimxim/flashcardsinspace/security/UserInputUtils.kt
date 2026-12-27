@@ -24,11 +24,6 @@ fun FlashcardPictureThumbnailsRequest.normalize() = FlashcardPictureThumbnailsRe
     ids = ids?.map { FlashcardId(it.id?.normalize()) },
 )
 
-fun ChronoBulkUpdateRequest.normalize() = ChronoBulkUpdateRequest(
-    ids = ids.map { ChronodayId(it.id?.normalize()) },
-    status = status?.normalize(),
-)
-
 fun ReviewSessionCreateRequest.normalize() = ReviewSessionCreateRequest(
     type = type?.normalize(),
     chronodayId = chronodayId?.normalize(),

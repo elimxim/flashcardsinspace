@@ -6,18 +6,11 @@ import com.github.elimxim.flashcardsinspace.entity.*
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardDto
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardId
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardReviewUpdateRequest
-import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSetDto
 import com.github.elimxim.flashcardsinspace.flashcards.ValidFlashcardReviewUpdateRequest
 import com.github.elimxim.flashcardsinspace.shared.validation.*
 import jakarta.validation.Valid
 import jakarta.validation.constraints.*
 import java.time.DayOfWeek
-
-class ChronodayId(
-    @field:NotNull
-    @field:Pattern(regexp = "^\\d+$")
-    var id: String? = null,
-)
 
 class FlashcardSessionUpdateRequest(
     @field:NotNull
@@ -73,37 +66,6 @@ const val MAX_THUMBNAILS_PER_REQUEST = 100
 
 data class ValidFlashcardPictureThumbnailsRequest(
     val ids: List<Long>,
-)
-
-data class ChronoSyncResponse(
-    val currDay: ChronodayDto,
-    val chronodays: List<ChronodayDto>,
-    val dayStreak: DayStreakDto,
-)
-
-class ChronoBulkUpdateRequest(
-    @field:NotNull
-    @field:Size(min = 1)
-    var ids: List<@Valid ChronodayId> = emptyList(),
-    @field:NotNull
-    @field:ValidEnum(ChronodayStatus::class)
-    var status: String? = null,
-)
-
-data class ValidChronoBulkUpdateRequest(
-    val ids: List<Long>,
-    val status: ChronodayStatus,
-)
-
-data class ChronoUpdateResponse(
-    val chronodays: List<ChronodayDto>,
-    val dayStreak: DayStreakDto,
-)
-
-data class FlashcardSetSuspendResponse(
-    val flashcardSet: FlashcardSetDto,
-    val currDay: ChronodayDto,
-    val chronodays: List<ChronodayDto>,
 )
 
 data class ReviewSessionCreateRequest(

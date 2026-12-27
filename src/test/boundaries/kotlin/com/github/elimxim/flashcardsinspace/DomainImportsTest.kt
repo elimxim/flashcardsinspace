@@ -13,14 +13,14 @@ private val ROOT_PACKAGE = App::class.java.packageName
 private val DOMAINS = mapOf(
     "user" to setOf("language"),
     "auth" to setOf("user", "language"),
-    "flashcards" to setOf("user", "language", "entity"), // "entity" until chrono, audio and picture have moved
+    "flashcards" to setOf("user", "language", "entity"), // "entity" until audio and picture have moved
     "review" to setOf("flashcards", "user", "language"),
     "tasks" to setOf("flashcards", "user", "language"),
-    "db" to setOf("entity", "service"), // "flashcards" once it has moved
+    "db" to setOf("flashcards", "service"), // "service" until picture has moved
 )
 
 /** Not checked. A layer leaves this list when all its code has moved into the domains */
-private val OLD_LAYERS = setOf("config", "entity", "schedule", "security", "service", "util", "web")
+private val OLD_LAYERS = setOf("config", "entity", "security", "service", "util", "web")
 
 class DomainImportsTest {
     @Test

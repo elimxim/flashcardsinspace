@@ -24,11 +24,6 @@ fun FlashcardPictureThumbnailsRequest.toValid() = ValidFlashcardPictureThumbnail
     ids = ids!!.map { it.id!!.toLong() }.distinct(),
 )
 
-fun ChronoBulkUpdateRequest.toValid() = ValidChronoBulkUpdateRequest(
-    ids = ids.map { it.id!!.toLong() },
-    status = ChronodayStatus.valueOf(status!!),
-)
-
 fun ReviewSessionCreateRequest.toValid() = ValidReviewSessionCreateRequest(
     type = ReviewSessionType.valueOf(type!!),
     chronodayId = chronodayId!!.toLong(),
