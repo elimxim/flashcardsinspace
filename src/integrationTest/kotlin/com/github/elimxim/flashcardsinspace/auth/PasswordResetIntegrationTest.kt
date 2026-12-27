@@ -48,6 +48,15 @@ class PasswordResetIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `should not accept the old password after a reset`() {
+        reset(resetToken(), PASSWORD)
+        reset(resetToken(), OTHER_PASSWORD)
+
+        assertThat(login(PASSWORD)).isEqualTo(401)
+        assertThat(login(OTHER_PASSWORD)).isEqualTo(200)
+    }
+
+    @Test
     fun `should not give access without a code`() {
         val response = requestCode(VerificationType.PASSWORD_RESET_ACCESS)
 
@@ -105,7 +114,7 @@ class PasswordResetIntegrationTest @Autowired constructor(
 
     private fun resetToken(): String {
         val verificationToken = verificationToken(requestCode(VerificationType.PASSWORD_RESET_REQUEST))
-        val code = testData.text("SELECT code FROM verification_intent WHERE user_id = ?", user.id)
+        val code = testData.text("SELECT code FROM verification_intent WHERE user_id = ? ORDER BY id DESC LIMIT 1", user.id)
         val response = mockMvc.post("/auth/verification/code") {
             contentType = MediaType.APPLICATION_JSON
             content = """{"code": "$code"}"""
