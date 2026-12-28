@@ -135,6 +135,8 @@ class FlashcardIntegrationTest @Autowired constructor(
         ).andExpect { status { isNotFound() } }
         send(HttpMethod.DELETE, "/bulk?ids=$id,$anotherId").andExpect { status { isNotFound() } }
         send(HttpMethod.POST, "/launch", """{"ids": $ids}""").andExpect { status { isNotFound() } }
+        send(HttpMethod.POST, "/move-back", """{"ids": $ids, "reviewDate": "2026-12-27"}""")
+            .andExpect { status { isNotFound() } }
 
         assertThat(rows()).containsExactly("front 1|back 1|WR|0")
         assertThat(rows(anotherSetId)).containsExactly("front 1|back 1|WR|0")

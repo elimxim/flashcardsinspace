@@ -100,6 +100,20 @@ class AuthIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `should tell how the verification is going`() {
+        val token = signUp(email).cookie(VERIFICATION_TOKEN_COOKIE)
+        assertThat(verificationContext(token)).contains("FOUND", "REGISTRATION_REQUEST", "\"attempts\":0")
+
+        enterCode(if (codeFor(email) == "0000") "1111" else "0000", token)
+        assertThat(verificationContext(token)).contains("FOUND", "\"attempts\":1")
+
+        enterCode(codeFor(email), token)
+        assertThat(verificationContext(token)).contains("USED")
+        assertThat(verificationContext(Cookie(VERIFICATION_TOKEN_COOKIE, "broken"))).contains("NOT_FOUND")
+        assertThat(verificationContext(null)).contains("SESSION_EXPIRED")
+    }
+
+    @Test
     fun `should not tell a wrong password from an unknown email`() {
         signUp(email)
 
@@ -169,6 +183,9 @@ class AuthIntegrationTest @Autowired constructor(
 
     private fun changeEmail(email: String, accessToken: Cookie) =
         post("/auth/verification/email", accessToken, """{"email": "$email"}""")
+
+    private fun verificationContext(token: Cookie?): String =
+        mockMvc.get("/auth/verification/context") { token?.let { cookie(it) } }.andReturn().response.contentAsString
 
     private fun currentUser(accessToken: Cookie): MockHttpServletResponse =
         mockMvc.get("/api/users/me") { cookie(accessToken) }.andReturn().response

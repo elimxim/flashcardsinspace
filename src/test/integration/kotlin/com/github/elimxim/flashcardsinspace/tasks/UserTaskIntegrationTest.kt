@@ -15,6 +15,7 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
+import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.request
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
@@ -145,6 +146,17 @@ class UserTaskIntegrationTest @Autowired constructor(
         }
 
         send(HttpMethod.GET, "").andExpect { jsonPath("$[0].settings.count") { value(5) } }
+    }
+
+    @Test
+    fun `should return the limits of the tasks to a logged-in user only`() {
+        val path = "/api/properties/tasks/limits"
+
+        mockMvc.get(path) { with(user(owner)) }.andExpect {
+            status { isOk() }
+            jsonPath("$.FLASHCARDS_LAUNCH.maxPerDay") { value(1) }
+        }
+        mockMvc.get(path).andExpect { status { isUnauthorized() } }
     }
 
     private fun createdId(): Long {
