@@ -1,9 +1,9 @@
 package com.github.elimxim.flashcardsinspace.tasks
 
-import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNotArchived
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
@@ -17,7 +17,6 @@ import com.github.elimxim.flashcardsinspace.tasks.config.UserTaskProperties
 import com.github.elimxim.flashcardsinspace.tasks.config.limitsOf
 import com.github.elimxim.flashcardsinspace.tasks.engine.UserTaskRunRepository
 import com.github.elimxim.flashcardsinspace.tasks.launch.FlashcardsLaunchUserTask
-import com.github.elimxim.flashcardsinspace.user.User
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Limit
 import org.springframework.data.domain.Page
@@ -39,15 +38,15 @@ class UserTaskService(
     private val userTaskRepository: UserTaskRepository,
     private val userTaskStateRepository: UserTaskStateRepository,
     private val userTaskRunRepository: UserTaskRunRepository,
-    private val verificationService: VerificationService,
+    private val flashcardSetService: FlashcardSetService,
     private val userTaskProperties: UserTaskProperties,
     transactionManager: PlatformTransactionManager,
 ) {
     private val transactionTemplate = TransactionTemplate(transactionManager)
 
     @Transactional(readOnly = true)
-    fun getAll(user: User, setId: Long): List<UserTaskDto> {
-        val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
+    fun getAll(setId: Long): List<UserTaskDto> {
+        val flashcardSet = flashcardSetService.getEntity(setId)
         return userTaskRepository.findAllByFlashcardSetAndStatusNot(flashcardSet, UserTaskStatus.ARCHIVED)
             .sortedBy { it.id }
             .map { it.toDto() }
@@ -62,21 +61,21 @@ class UserTaskService(
     }
 
     @Transactional(readOnly = true)
-    fun getState(user: User, setId: Long, id: Long): UserTaskStateDto {
-        val task = getVerifiedUserTask(user, setId, id)
+    fun getState(setId: Long, id: Long): UserTaskStateDto {
+        val task = getUserTask(setId, id)
         val state = userTaskStateRepository.findById(id).getOrNull() ?: initialTaskState(task)
         return healedStateCopy(state, task, ZonedDateTime.now()).toDto()
     }
 
-    fun create(user: User, setId: Long, request: UserTaskRequest): UserTaskDto = withFlashcardSetLock(setId) {
-        transactionTemplate.executeNotNull { createInternal(user, setId, request) }
+    fun create(setId: Long, request: UserTaskRequest): UserTaskDto = withFlashcardSetLock(setId) {
+        transactionTemplate.executeNotNull { createInternal(setId, request) }
     }
 
-    private fun createInternal(user: User, setId: Long, request: UserTaskRequest): UserTaskDto {
+    private fun createInternal(setId: Long, request: UserTaskRequest): UserTaskDto {
         log.info("Creating a ${request.type?.escapeJava()} task for set $setId")
 
         val validRequest = requestValidator.validate(request, UserTaskRequest::toValid)
-        val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
+        val flashcardSet = flashcardSetService.getEntity(setId)
 
         checkIfTaskExists(flashcardSet, validRequest)
 
@@ -102,13 +101,13 @@ class UserTaskService(
     }
 
     @Transactional
-    fun update(user: User, setId: Long, id: Long, request: UserTaskRequest): UserTaskDto {
+    fun update(setId: Long, id: Long, request: UserTaskRequest): UserTaskDto {
         log.info("Updating task $id for set $setId")
 
         val validRequest = requestValidator.validate(request, UserTaskRequest::toValid)
-        val task = getVerifiedUserTask(user, setId, id)
+        val task = getUserTask(setId, id)
 
-        verifyNotArchived(task)
+        task.verifyNotArchived()
 
         if (validRequest.type != task.type) {
             throw HttpInvalidRequestFieldsException(
@@ -158,9 +157,9 @@ class UserTaskService(
         return changed
     }
 
-    fun remove(user: User, setId: Long, id: Long) = withUserTaskLock(id) {
+    fun remove(setId: Long, id: Long) = withUserTaskLock(id) {
         transactionTemplate.executeWithoutResult {
-            val task = getVerifiedUserTask(user, setId, id)
+            val task = getUserTask(setId, id)
 
             if (userTaskRunRepository.existsByUserTask(task)) {
                 log.info("Archiving task $id for set $setId")
@@ -178,28 +177,25 @@ class UserTaskService(
     }
 
     @Transactional(readOnly = true)
-    fun getLatestRun(user: User, setId: Long, request: UserTaskLatestRunRequest): UserTaskRunDto? {
+    fun getLatestRun(setId: Long, request: UserTaskLatestRunRequest): UserTaskRunDto? {
         val validRequest = requestValidator.validate(request, UserTaskLatestRunRequest::toValid)
-        val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
         return userTaskRunRepository
-            .findSetRunsLatestFirst(flashcardSet.id, validRequest.type, validRequest.status, Limit.of(1))
+            .findSetRunsLatestFirst(setId, validRequest.type, validRequest.status, Limit.of(1))
             .firstOrNull()
             ?.toDto()
     }
 
     @Transactional(readOnly = true)
-    fun getRuns(user: User, setId: Long, id: Long, pageable: Pageable): Page<UserTaskRunDto> {
+    fun getRuns(setId: Long, id: Long, pageable: Pageable): Page<UserTaskRunDto> {
         pageable.verifyOffset()
-        val task = getVerifiedUserTask(user, setId, id)
+        val task = getUserTask(setId, id)
         return userTaskRunRepository.findAllByUserTaskOrderByStartedAtDescIdDesc(task, pageable).map { it.toDto() }
     }
 
-    private fun getVerifiedUserTask(user: User, setId: Long, id: Long): UserTask {
-        val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
-        val task = userTaskRepository.findById(id).getOrNull()
-        if (task == null || task.flashcardSet.id != flashcardSet.id) {
-            throw HttpNotFoundException(ApiErrorCode.UTN404, "Task $id not found in set $setId")
-        }
+    private fun getUserTask(setId: Long, id: Long): UserTask {
+        val task = userTaskRepository.findByIdAndFlashcardSetId(id, setId)
+            ?: throw HttpNotFoundException(ApiErrorCode.UTN404, "Task $id not found in set $setId")
+        task.flashcardSet.verifyNotArchived()
         return task
     }
 
@@ -213,12 +209,6 @@ class UserTaskService(
                 ApiErrorCode.UTE409,
                 "Set ${flashcardSet.id} already has a ${req.type} task"
             )
-    }
-
-    private fun verifyNotArchived(task: UserTask) {
-        if (task.status == UserTaskStatus.ARCHIVED) {
-            throw HttpBadRequestException(ApiErrorCode.UTA400, "Task ${task.id} is archived")
-        }
     }
 }
 

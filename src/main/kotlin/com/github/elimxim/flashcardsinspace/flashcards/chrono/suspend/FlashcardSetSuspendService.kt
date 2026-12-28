@@ -12,7 +12,6 @@ import com.github.elimxim.flashcardsinspace.flashcards.set.isNotStarted
 import com.github.elimxim.flashcardsinspace.flashcards.set.isSuspended
 import com.github.elimxim.flashcardsinspace.flashcards.set.toDto
 import com.github.elimxim.flashcardsinspace.flashcards.set.toValid
-import com.github.elimxim.flashcardsinspace.flashcards.verifyUserCanUse
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
@@ -20,8 +19,6 @@ import com.github.elimxim.flashcardsinspace.shared.util.executeNotNull
 import com.github.elimxim.flashcardsinspace.shared.util.trimOneLine
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
-import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.user.checkVerified
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
@@ -39,20 +36,17 @@ class FlashcardSetSuspendService(
 ) {
     private val transactionTemplate = TransactionTemplate(transactionManager)
 
-    fun suspend(user: User, id: Long, request: FlashcardSetUpdateRequest): FlashcardSetSuspendResponse =
+    fun suspend(id: Long, request: FlashcardSetUpdateRequest): FlashcardSetSuspendResponse =
         withFlashcardSetLock(id) {
-            transactionTemplate.executeNotNull { suspendInTransaction(user, id, request) }
+            transactionTemplate.executeNotNull { suspendInTransaction(id, request) }
         }
 
     private fun suspendInTransaction(
-        user: User,
         id: Long,
         request: FlashcardSetUpdateRequest,
     ): FlashcardSetSuspendResponse {
         log.info("Suspending flashcard set $id")
-        user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(id)
-        flashcardSet.verifyUserCanUse(user)
         val validRequest = requestValidator.validate(request, FlashcardSetUpdateRequest::toValid)
 
         if (flashcardSet.isSuspended()) {

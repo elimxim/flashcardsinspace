@@ -1,12 +1,12 @@
 package com.github.elimxim.flashcardsinspace.flashcards.audio
 
 import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide
-import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetStatus
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
-import com.github.elimxim.flashcardsinspace.user.User
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -24,16 +24,18 @@ private const val AUDIO_ID = 100L
 
 class FlashcardAudioServiceTest {
     private val flashcardAudioRepository = mockk<FlashcardAudioRepository>(relaxed = true)
-    private val verificationService = mockk<VerificationService>(relaxed = true)
+    private val flashcardRepository = mockk<FlashcardRepository>()
 
     private val service = FlashcardAudioService(
         flashcardAudioRepository = flashcardAudioRepository,
-        verificationService = verificationService,
+        flashcardRepository = flashcardRepository,
         transactionManager = mockk(relaxed = true),
     )
 
-    private val user = mockk<User>()
-    private val flashcard = mockk<Flashcard> { every { id } returns FLASHCARD_ID }
+    private val flashcard = mockk<Flashcard> {
+        every { id } returns FLASHCARD_ID
+        every { flashcardSet.status } returns FlashcardSetStatus.ACTIVE
+    }
     private val uploadedAt = ZonedDateTime.now().minusDays(1)
     private val frontAudio = FlashcardAudio(
         id = AUDIO_ID,
@@ -47,7 +49,7 @@ class FlashcardAudioServiceTest {
 
     @BeforeEach
     fun setUp() {
-        every { verificationService.getVerifiedFlashcard(user, SET_ID, FLASHCARD_ID) } returns flashcard
+        every { flashcardRepository.findByIdAndFlashcardSetId(FLASHCARD_ID, SET_ID) } returns flashcard
         every { flashcardAudioRepository.save(any<FlashcardAudio>()) } answers { firstArg() }
         every { flashcardAudioRepository.findByFlashcardIdAndSide(any(), any()) } returns null
         every {
@@ -90,7 +92,7 @@ class FlashcardAudioServiceTest {
     @Test
     fun `should refuse an unknown side`() {
         val uploading = assertThrows<HttpBadRequestException> { upload("TOP") }
-        val fetching = assertThrows<HttpBadRequestException> { service.fetchAudio(user, SET_ID, FLASHCARD_ID, "TOP") }
+        val fetching = assertThrows<HttpBadRequestException> { service.fetchAudio(SET_ID, FLASHCARD_ID, "TOP") }
 
         assertThat(uploading.apiErrorCode).isEqualTo(ApiErrorCode.WFS400)
         assertThat(fetching.apiErrorCode).isEqualTo(ApiErrorCode.WFS400)
@@ -99,21 +101,21 @@ class FlashcardAudioServiceTest {
 
     @Test
     fun `should return nothing for a side without an audio`() {
-        assertThat(service.fetchAudio(user, SET_ID, FLASHCARD_ID, "FRONT")).isSameAs(frontAudio)
-        assertThat(service.fetchAudio(user, SET_ID, FLASHCARD_ID, "BACK")).isNull()
+        assertThat(service.fetchAudio(SET_ID, FLASHCARD_ID, "FRONT")).isSameAs(frontAudio)
+        assertThat(service.fetchAudio(SET_ID, FLASHCARD_ID, "BACK")).isNull()
     }
 
     @Test
     fun `should remove only an audio that exists`() {
-        val exception = assertThrows<HttpNotFoundException> { service.removeAudio(user, SET_ID, FLASHCARD_ID, 404L) }
+        val exception = assertThrows<HttpNotFoundException> { service.removeAudio(SET_ID, FLASHCARD_ID, 404L) }
         assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.FAU404)
         verify(exactly = 0) { flashcardAudioRepository.delete(any()) }
 
-        service.removeAudio(user, SET_ID, FLASHCARD_ID, AUDIO_ID)
+        service.removeAudio(SET_ID, FLASHCARD_ID, AUDIO_ID)
         verify(exactly = 1) { flashcardAudioRepository.delete(frontAudio) }
     }
 
     private fun upload(side: String) = service.saveOrUpdateAudio(
-        user, SET_ID, FLASHCARD_ID, side, MockMultipartFile("file", "audio.webm", "audio/webm", byteArrayOf(1, 2, 3)),
+        SET_ID, FLASHCARD_ID, side, MockMultipartFile("file", "audio.webm", "audio/webm", byteArrayOf(1, 2, 3)),
     )
 }

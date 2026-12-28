@@ -46,9 +46,9 @@ class FlashcardSetIntegrationTest @Autowired constructor(
     fun `should list the sets of the current user without the archived ones`() {
         val emptySetId = testData.flashcardSet(owner)
         val setId = testData.flashcardSet(owner)
-        testData.flashcards(owner, setId, 2)
+        testData.flashcards(setId, 2)
         val archivedSetId = testData.flashcardSet(owner)
-        testData.flashcards(owner, archivedSetId, 30)
+        testData.flashcards(archivedSetId, 30)
         send(HttpMethod.DELETE, "/$archivedSetId").andExpect { status { isOk() } }
         testData.flashcardSet(testData.user())
 

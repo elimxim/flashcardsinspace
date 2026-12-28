@@ -18,7 +18,7 @@ class AppIntegrationTest @Autowired constructor(
         val user = testData.user()
         val setId = testData.flashcardSet(user)
 
-        testData.flashcards(user, setId, count = 2)
+        testData.flashcards(setId, count = 2)
 
         assertThat(testData.number("SELECT count(*) FROM flashcard WHERE flashcard_set_id = ?", setId)).isEqualTo(2)
     }
@@ -26,6 +26,6 @@ class AppIntegrationTest @Autowired constructor(
     @ParameterizedTest
     @ValueSource(strings = ["/api/flashcard-sets", "/API/flashcard-sets"])
     fun `should refuse API requests without a login, in any letter case`(path: String) {
-        mockMvc.get(path).andExpect { status { isForbidden() } }
+        mockMvc.get(path).andExpect { status { isUnauthorized() } }
     }
 }

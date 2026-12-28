@@ -13,7 +13,6 @@ import com.github.elimxim.flashcardsinspace.tasks.UserTaskSchedule
 import com.github.elimxim.flashcardsinspace.tasks.engine.FlashcardsLaunchRunResult
 import com.github.elimxim.flashcardsinspace.tasks.engine.UserTaskRunReason
 import com.github.elimxim.flashcardsinspace.tasks.engine.UserTaskRunStatus
-import com.github.elimxim.flashcardsinspace.user.User
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -40,11 +39,9 @@ class FlashcardsLaunchTaskExecutorTest {
         flashcardLaunchService = flashcardLaunchService,
     )
 
-    private val owner = mockk<User>()
     private val flashcardSet = mockk<FlashcardSet> {
         every { id } returns SET_ID
         every { status } returns FlashcardSetStatus.ACTIVE
-        every { user } returns owner
         every { language.code } returns "en"
     }
 
@@ -52,10 +49,10 @@ class FlashcardsLaunchTaskExecutorTest {
     fun setUp() {
         every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
         every { flashcardRepository.countByFlashcardSetIdAndStage(SET_ID, FlashcardStage.S1) } returns 0
-        every { flashcardLaunchService.launch(owner, flashcardSet, any()) } answers {
+        every { flashcardLaunchService.launch(SET_ID, any()) } answers {
             FlashcardLaunchResponse(
-                flashcards = thirdArg<List<Long>>().map { flashcardDto(it) },
-                launchedIds = thirdArg(),
+                flashcards = secondArg<List<Long>>().map { flashcardDto(it) },
+                launchedIds = secondArg(),
                 initialized = false,
             )
         }
@@ -69,13 +66,13 @@ class FlashcardsLaunchTaskExecutorTest {
 
         assertThat(outcome.status).isEqualTo(UserTaskRunStatus.SUCCEEDED)
         assertThat((outcome.result as FlashcardsLaunchRunResult).flashcardIds).containsExactly(2L, 1L)
-        verify { flashcardLaunchService.launch(owner, flashcardSet, listOf(2L, 1L)) }
+        verify { flashcardLaunchService.launch(SET_ID, listOf(2L, 1L)) }
     }
 
     @Test
     fun `should skip when the picked flashcards left the Waiting Room meanwhile`() {
         givenWaiting(key(1, "a"))
-        every { flashcardLaunchService.launch(owner, flashcardSet, any()) } returns
+        every { flashcardLaunchService.launch(SET_ID, any()) } returns
                 FlashcardLaunchResponse(flashcards = listOf(flashcardDto(1L)), launchedIds = emptyList(), initialized = false)
 
         val outcome = executor.execute(task())
@@ -93,7 +90,7 @@ class FlashcardsLaunchTaskExecutorTest {
 
         assertThat(outcome.status).isEqualTo(UserTaskRunStatus.SKIPPED)
         assertThat(outcome.reason).isEqualTo(UserTaskRunReason.SET_SUSPENDED)
-        verify(exactly = 0) { flashcardLaunchService.launch(any(), any(), any()) }
+        verify(exactly = 0) { flashcardLaunchService.launch(any(), any()) }
     }
 
     @Test

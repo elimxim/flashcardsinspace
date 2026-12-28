@@ -111,13 +111,13 @@ class FlashcardSetRemovalIntegrationTest @Autowired constructor(
     /** A set with rows in all 11 tables */
     private fun usedSet(flashcards: Int): Long {
         val setId = testData.flashcardSet(owner)
-        val ids = testData.flashcards(owner, setId, flashcards)
-        testData.audio(owner, setId, ids.first())
-        testData.picture(owner, setId, ids.first())
-        testData.launch(owner, setId, ids.take(1))
+        val ids = testData.flashcards(setId, flashcards)
+        testData.audio(setId, ids.first())
+        testData.picture(setId, ids.first())
+        testData.launch(setId, ids.take(1))
         testData.dayStreak(owner, setId)
-        testData.reviewSession(owner, setId)
-        testData.taskRun(testData.launchTask(owner, setId))
+        testData.reviewSession(setId)
+        testData.taskRun(testData.launchTask(setId))
         return setId
     }
 

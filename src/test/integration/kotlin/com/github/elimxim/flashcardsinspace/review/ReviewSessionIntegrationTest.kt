@@ -1,6 +1,7 @@
 package com.github.elimxim.flashcardsinspace.review
 
 import com.github.elimxim.flashcardsinspace.IntegrationTest
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardService
 import com.github.elimxim.flashcardsinspace.simultaneously
 import com.github.elimxim.flashcardsinspace.TestData
 import com.github.elimxim.flashcardsinspace.user.User
@@ -22,10 +23,11 @@ class ReviewSessionIntegrationTest @Autowired constructor(
     private val mockMvc: MockMvc,
     private val testData: TestData,
     private val jdbcTemplate: JdbcTemplate,
+    private val flashcardService: FlashcardService,
 ) {
     private val owner = testData.user()
     private val setId = testData.flashcardSet(owner)
-    private val ids = testData.flashcards(owner, setId, count = 3)
+    private val ids = testData.flashcards(setId, count = 3)
 
     @Test
     fun `should create, update and finish a session`() {
@@ -132,7 +134,7 @@ class ReviewSessionIntegrationTest @Autowired constructor(
     fun `should refuse a session and a day of another set`() {
         val id = createdId("LIGHTSPEED")
         val anotherSetId = testData.flashcardSet(owner)
-        val flashcardId = testData.flashcards(owner, anotherSetId, count = 1).single()
+        val flashcardId = testData.flashcards(anotherSetId, count = 1).single()
         val update = """{"elapsedTime": 1000, "flashcardIds": [{"id": "$flashcardId"}]}"""
         val review = """{"reviewDate": "2026-12-02", "fromStage": "S1", "toStage": "S2"}"""
 
@@ -154,6 +156,34 @@ class ReviewSessionIntegrationTest @Autowired constructor(
 
         assertThat(testData.number("SELECT times_reviewed FROM flashcard WHERE id = ?", flashcardId)).isZero()
         get("/$id").andExpect { jsonPath("$.elapsedTime") { value(0) } }
+    }
+
+    @Test
+    fun `should refuse the flashcards of another set in a session`() {
+        val id = createdId("QUIZ", """{"type": "QUIZ", "currRoundFlashcardIds": [${ids.quoted()}]}""")
+        val foreignId = testData.flashcards(testData.flashcardSet(testData.user()), count = 1).single()
+        val currRound = """{"type": "QUIZ", "currRoundFlashcardIds": ["$foreignId"]}"""
+        val nextRound = """{"type": "QUIZ", "nextRoundFlashcardIds": ["$foreignId"]}"""
+
+        assertRefused(update(id, ids + foreignId, elapsedTime = 1000), 404, "FLA404")
+        assertRefused(update(id, ids, elapsedTime = 1000, metadata = nextRound), 404, "FLA404")
+        assertRefused(post("", createRequest("QUIZ", currRound)), 404, "FLA404")
+
+        assertThat(count()).isEqualTo(1)
+        get("/$id").andExpect {
+            jsonPath("$.flashcardIds.length()") { value(0) }
+            jsonPath("$.elapsedTime") { value(0) }
+        }
+    }
+
+    @Test
+    fun `should finish a session with a flashcard that was removed meanwhile`() {
+        val id = createdId("LIGHTSPEED")
+        flashcardService.remove(setId, ids.first())
+
+        update(id, ids, elapsedTime = 1000, finished = true).andExpect { status { isOk() } }
+
+        get("/$id").andExpect { jsonPath("$.finishedAt") { isNotEmpty() } }
     }
 
     @Test

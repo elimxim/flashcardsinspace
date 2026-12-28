@@ -2,15 +2,20 @@ package com.github.elimxim.flashcardsinspace.auth.security
 
 import com.github.elimxim.flashcardsinspace.auth.token.JwtAuthFilter
 import com.github.elimxim.flashcardsinspace.auth.token.JwtService
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpException
 import com.github.elimxim.flashcardsinspace.shared.web.RequestLoggingFilter
 import com.github.elimxim.flashcardsinspace.user.UserRepository
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.health.actuate.endpoint.HealthEndpoint
 import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpMethod
+import org.springframework.http.HttpStatus
 import org.springframework.security.authentication.AuthenticationManager
+import org.springframework.security.authorization.AuthorizationManager
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
@@ -22,10 +27,13 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext
+import org.springframework.security.web.authentication.HttpStatusEntryPoint
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 import org.springframework.security.web.header.writers.XXssProtectionHeaderWriter
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
+import org.springframework.web.servlet.HandlerExceptionResolver
 
 @Configuration
 @EnableWebSecurity
@@ -64,6 +72,9 @@ class SecurityConfig(
     fun apiSecurityFilterChain(
         http: HttpSecurity,
         jwtAuthFilter: JwtAuthFilter,
+        @Qualifier("canUseFlashcardSet") canUseFlashcardSet: AuthorizationManager<RequestAuthorizationContext>,
+        @Qualifier("ownsFlashcardSet") ownsFlashcardSet: AuthorizationManager<RequestAuthorizationContext>,
+        @Qualifier("handlerExceptionResolver") exceptionResolver: HandlerExceptionResolver,
     ): SecurityFilterChain = http
         .cors { it.configurationSource(corsConfigurationSource()) }
         .csrf { it.disable() }
@@ -71,10 +82,21 @@ class SecurityConfig(
         .authorizeHttpRequests { auth ->
             auth
                 .requestMatchers(EndpointRequest.to(HealthEndpoint::class.java)).permitAll()
-                .requestMatchers("/api/**").authenticated()
+                .requestMatchers("/api/flashcard-sets", "/api/flashcard-sets/extra").authenticated()
+                .requestMatchers(HttpMethod.DELETE, "/api/flashcard-sets/{setId}").access(ownsFlashcardSet)
+                .requestMatchers("/api/flashcard-sets/{setId}/**").access(canUseFlashcardSet)
+                .requestMatchers("/api/users/**", "/api/properties/**").authenticated()
+                // a new path stays closed until it has a rule above
+                .requestMatchers("/api/**").denyAll()
                 .requestMatchers("/api-public/**").permitAll()
                 .requestMatchers("/auth/**").permitAll()
                 .anyRequest().permitAll()
+        }
+        .exceptionHandling { handling ->
+            handling.authenticationEntryPoint(HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+            handling.accessDeniedHandler { request, response, e ->
+                exceptionResolver.resolveException(request, response, null, e.cause as? HttpException ?: e)
+            }
         }
         .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
         .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter::class.java)

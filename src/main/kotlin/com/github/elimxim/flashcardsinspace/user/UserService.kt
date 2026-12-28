@@ -72,7 +72,7 @@ class UserService(
     }
 
     @Transactional
-    fun verify(user: User) {
+    fun markAsVerified(user: User) {
         user.emailVerified = true
         user.lastUpdatedAt = ZonedDateTime.now()
         userRepository.save(user)

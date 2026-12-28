@@ -1,13 +1,13 @@
 package com.github.elimxim.flashcardsinspace.flashcards.audio
 
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
+import com.github.elimxim.flashcardsinspace.flashcards.getInSet
 import com.github.elimxim.flashcardsinspace.flashcards.parseSideOrThrow
-import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.util.executeNotNull
 import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
-import com.github.elimxim.flashcardsinspace.user.User
 import org.slf4j.LoggerFactory
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
@@ -22,15 +22,14 @@ private val log = LoggerFactory.getLogger(FlashcardAudioService::class.java)
 @Service
 class FlashcardAudioService(
     private val flashcardAudioRepository: FlashcardAudioRepository,
-    private val verificationService: VerificationService,
+    private val flashcardRepository: FlashcardRepository,
     transactionManager: PlatformTransactionManager,
 ) {
     private val transactionTemplate = TransactionTemplate(transactionManager)
 
     @Transactional(readOnly = true)
-    fun getMetadata(user: User, setId: Long): List<FlashcardAudioMetadataDto> {
+    fun getMetadata(setId: Long): List<FlashcardAudioMetadataDto> {
         log.info("Getting audio metadata for flashcard set $setId")
-        verificationService.verifyFlashcardSet(user, setId)
 
         return flashcardAudioRepository.findAllMetadata(setId).map {
             FlashcardAudioMetadataDto(
@@ -42,9 +41,9 @@ class FlashcardAudioService(
     }
 
     @Transactional(readOnly = true)
-    fun fetchAudio(user: User, setId: Long, flashcardId: Long, side: String): FlashcardAudio? {
+    fun fetchAudio(setId: Long, flashcardId: Long, side: String): FlashcardAudio? {
         log.info("Fetching audio for flashcard $flashcardId in set $setId, side: $side")
-        verificationService.verifyFlashcard(user, setId, flashcardId)
+        flashcardRepository.getInSet(setId, flashcardId)
 
         val side = side.parseSideOrThrow {
             HttpBadRequestException(ApiErrorCode.WFS400, "Invalid side $it for uploading audio")
@@ -53,37 +52,35 @@ class FlashcardAudioService(
     }
 
     @Transactional(readOnly = true)
-    fun fetchAudio(user: User, setId: Long, flashcardId: Long, audioId: Long): FlashcardAudio {
+    fun fetchAudio(setId: Long, flashcardId: Long, audioId: Long): FlashcardAudio {
         log.info("Fetching audio $audioId for flashcard $flashcardId in set $setId")
-        verificationService.verifyFlashcard(user, setId, flashcardId)
+        flashcardRepository.getInSet(setId, flashcardId)
         return getAudio(flashcardId, audioId)
     }
 
     fun saveOrUpdateAudio(
-        user: User,
         setId: Long,
         flashcardId: Long,
         side: String,
         file: MultipartFile,
     ): FlashcardAudioDto = withFlashcardSetLock(setId) {
-        transactionTemplate.executeNotNull { saveOrUpdateInTransaction(user, setId, flashcardId, side, file) }
+        transactionTemplate.executeNotNull { saveOrUpdateInTransaction(setId, flashcardId, side, file) }
     }
 
     private fun saveOrUpdateInTransaction(
-        user: User,
         setId: Long,
         flashcardId: Long,
         side: String,
         file: MultipartFile,
     ): FlashcardAudioDto {
         log.info("Uploading audio file ${file.originalFilename} for flashcard $flashcardId in set $setId, size: ${file.size} bytes")
-        val flashcard = verificationService.getVerifiedFlashcard(user, setId, flashcardId)
+        val flashcard = flashcardRepository.getInSet(setId, flashcardId)
 
         val flashcardSide = side.parseSideOrThrow {
             HttpBadRequestException(ApiErrorCode.WFS400, "Invalid side $it for uploading audio")
         }
 
-        verifyAudio(file)
+        validateAudio(file)
         val audioData = file.bytes
 
         val existingAudio = flashcardAudioRepository.findByFlashcardIdAndSide(flashcardId, flashcardSide)
@@ -112,15 +109,15 @@ class FlashcardAudioService(
     }
 
     @Transactional
-    fun removeAudio(user: User, setId: Long, flashcardId: Long, audioId: Long) {
+    fun removeAudio(setId: Long, flashcardId: Long, audioId: Long) {
         log.info("Removing audio $audioId for flashcard $flashcardId in set $setId")
-        verificationService.verifyFlashcard(user, setId, flashcardId)
+        flashcardRepository.getInSet(setId, flashcardId)
 
         val audio = getAudio(flashcardId, audioId)
         flashcardAudioRepository.delete(audio)
     }
 
-    private fun verifyAudio(file: MultipartFile) {
+    private fun validateAudio(file: MultipartFile) {
         val mediaType = runCatching { MediaType.parseMediaType(file.contentType.orEmpty()) }.getOrNull()
         if (file.isEmpty || mediaType == null || mediaType.type != "audio" || !mediaType.isConcrete) {
             throw HttpBadRequestException(

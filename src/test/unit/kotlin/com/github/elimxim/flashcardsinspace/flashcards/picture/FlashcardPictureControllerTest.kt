@@ -50,14 +50,13 @@ class FlashcardPictureControllerTest {
 
         @Test
         fun `should pass the side and comma-separated ids to the service`() {
-            given(flashcardPictureService.getThumbnails(any(), anyLong(), anyString(), any())).willReturn(emptyMap())
+            given(flashcardPictureService.getThumbnails(anyLong(), anyString(), any())).willReturn(emptyMap())
 
             mockMvc.get("/api/flashcard-sets/1/pictures/thumbnails?side=FRONT&ids=4,5") {
                 with(user(mockUser))
             }
 
             then(flashcardPictureService).should().getThumbnails(
-                any(),
                 anyLong(),
                 eq("FRONT"),
                 argThat { ids?.map { it.id } == listOf("4", "5") },
@@ -66,7 +65,7 @@ class FlashcardPictureControllerTest {
 
         @Test
         fun `should send each thumbnail as a webp part named by its flashcard id`() {
-            given(flashcardPictureService.getThumbnails(any(), anyLong(), anyString(), any())).willReturn(
+            given(flashcardPictureService.getThumbnails(anyLong(), anyString(), any())).willReturn(
                 mapOf(4L to "webp-4".toByteArray(), 5L to "webp-5".toByteArray())
             )
 
@@ -88,7 +87,7 @@ class FlashcardPictureControllerTest {
 
         @Test
         fun `should answer 204 when there are no thumbnails`() {
-            given(flashcardPictureService.getThumbnails(any(), anyLong(), anyString(), any())).willReturn(emptyMap())
+            given(flashcardPictureService.getThumbnails(anyLong(), anyString(), any())).willReturn(emptyMap())
 
             mockMvc.get("/api/flashcard-sets/1/pictures/thumbnails?side=FRONT&ids=4") {
                 with(user(mockUser))
@@ -99,13 +98,13 @@ class FlashcardPictureControllerTest {
 
         @Test
         fun `should leave the ids for the validator to reject when they are missing`() {
-            given(flashcardPictureService.getThumbnails(any(), anyLong(), anyString(), any())).willReturn(emptyMap())
+            given(flashcardPictureService.getThumbnails(anyLong(), anyString(), any())).willReturn(emptyMap())
 
             mockMvc.get("/api/flashcard-sets/1/pictures/thumbnails?side=FRONT") {
                 with(user(mockUser))
             }
 
-            then(flashcardPictureService).should().getThumbnails(any(), anyLong(), anyString(), argThat { ids == null })
+            then(flashcardPictureService).should().getThumbnails(anyLong(), anyString(), argThat { ids == null })
         }
     }
 }

@@ -36,11 +36,11 @@ class UserTaskEngineIntegrationTest @Autowired constructor(
     private val engine = engine(executors)
     private val owner = testData.user()
     private val setId = testData.flashcardSet(owner)
-    private val ids = testData.flashcards(owner, setId, count = 3)
+    private val ids = testData.flashcards(setId, count = 3)
 
     // far from now, so that it never comes before a retry
     private val time = LocalTime.now(ZoneOffset.UTC).plusHours(12).truncatedTo(ChronoUnit.HOURS)
-    private val taskId = userTaskService.create(owner, setId, testData.launchTaskRequest(count = 2, time.toString())).id
+    private val taskId = userTaskService.create(setId, testData.launchTaskRequest(count = 2, time.toString())).id
 
     @Test
     fun `should launch flashcards once when a task is due`() {
@@ -88,7 +88,7 @@ class UserTaskEngineIntegrationTest @Autowired constructor(
 
     @Test
     fun `should not launch flashcards of a suspended set`() {
-        testData.launch(owner, setId, ids.take(1))
+        testData.launch(setId, ids.take(1))
         jdbcTemplate.update("UPDATE flashcard_set SET status = 'SUSPENDED' WHERE id = ?", setId)
 
         makeDue()
@@ -100,8 +100,8 @@ class UserTaskEngineIntegrationTest @Autowired constructor(
 
     @Test
     fun `should not run a task of an archived set`() {
-        testData.flashcards(owner, setId, count = 30)
-        flashcardSetService.remove(owner, setId)
+        testData.flashcards(setId, count = 30)
+        flashcardSetService.remove(setId)
 
         makeDue()
         engine.poll()
@@ -114,12 +114,12 @@ class UserTaskEngineIntegrationTest @Autowired constructor(
     @Test
     fun `should move the next run when the schedule or the user's timezone changes`() {
         val newTime = time.plusHours(1).toString()
-        userTaskService.update(owner, setId, taskId, testData.launchTaskRequest(count = 2, newTime))
-        val shown = userTaskService.getState(owner, setId, taskId).nextRunAt
+        userTaskService.update(setId, taskId, testData.launchTaskRequest(count = 2, newTime))
+        val shown = userTaskService.getState(setId, taskId).nextRunAt
 
         engine.poll()
         assertThat(nextRunTime("UTC")).isEqualTo(newTime)
-        assertThat(userTaskService.getState(owner, setId, taskId).nextRunAt?.toInstant()).isEqualTo(shown?.toInstant())
+        assertThat(userTaskService.getState(setId, taskId).nextRunAt?.toInstant()).isEqualTo(shown?.toInstant())
 
         jdbcTemplate.update("UPDATE astro_user SET timezone = 'Asia/Tokyo' WHERE id = ?", owner.id)
         engine.poll()
@@ -135,7 +135,7 @@ class UserTaskEngineIntegrationTest @Autowired constructor(
         jdbcTemplate.update("UPDATE user_task_state SET next_run_at = now() - interval '1 minute' WHERE user_task_id = ?", taskId)
     }
 
-    private fun runs() = userTaskService.getRuns(owner, setId, taskId, Pageable.unpaged()).content
+    private fun runs() = userTaskService.getRuns(setId, taskId, Pageable.unpaged()).content
 
     private fun stages(): List<String?> = ids.map { testData.text("SELECT stage FROM flashcard WHERE id = ?", it) }
 

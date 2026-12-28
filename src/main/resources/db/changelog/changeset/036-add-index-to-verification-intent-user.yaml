@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 036-add-index-to-verification-intent-user
+      author: elimxim
+      changes:
+        - createIndex:
+            tableName: verification_intent
+            indexName: idx_verification_intent_user_id_type
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: type

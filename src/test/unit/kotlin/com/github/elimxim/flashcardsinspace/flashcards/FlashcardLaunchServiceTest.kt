@@ -2,14 +2,12 @@ package com.github.elimxim.flashcardsinspace.flashcards
 
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetInitService
-import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetStatus
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
-import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
-import com.github.elimxim.flashcardsinspace.user.User
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.spyk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -21,23 +19,20 @@ import java.time.LocalDate
 import java.time.ZonedDateTime
 
 private const val SET_ID = 1L
-private const val OTHER_SET_ID = 2L
 
 class FlashcardLaunchServiceTest {
     private val flashcardSetInitService = mockk<FlashcardSetInitService>(relaxed = true)
     private val flashcardRepository = mockk<FlashcardRepository>()
     private val transactionManager = mockk<PlatformTransactionManager>(relaxed = true)
-    // real checks on the flashcards; the set lookup is stubbed below
-    private val verificationService = spyk(VerificationService(mockk(), flashcardRepository))
+    private val flashcardSetService = mockk<FlashcardSetService>()
 
     private val service = FlashcardLaunchService(
         flashcardSetInitService = flashcardSetInitService,
         flashcardRepository = flashcardRepository,
-        verificationService = verificationService,
+        flashcardSetService = flashcardSetService,
         transactionManager = transactionManager,
     )
 
-    private val user = mockk<User>(relaxed = true)
     private val flashcardSet = mockk<FlashcardSet>(relaxed = true) {
         every { id } returns SET_ID
         every { startedAt } returns ZonedDateTime.now()
@@ -45,7 +40,7 @@ class FlashcardLaunchServiceTest {
 
     @BeforeEach
     fun setUp() {
-        every { verificationService.getVerifiedFlashcardSet(user, SET_ID) } returns flashcardSet
+        every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
         every { flashcardRepository.saveAll(any<Iterable<Flashcard>>()) } answers {
             firstArg<Iterable<Flashcard>>().toList()
         }
@@ -55,7 +50,7 @@ class FlashcardLaunchServiceTest {
     fun `should move waiting flashcards to S1`() {
         givenFlashcards(flashcard(10L), flashcard(11L))
 
-        val response = service.launch(user, flashcardSet, listOf(10L, 11L))
+        val response = service.launch(SET_ID, listOf(10L, 11L))
 
         assertThat(response.flashcards.map { it.id }).containsExactlyInAnyOrder(10L, 11L)
         assertThat(response.launchedIds).containsExactlyInAnyOrder(10L, 11L)
@@ -68,7 +63,7 @@ class FlashcardLaunchServiceTest {
     fun `should run in its own transaction even inside a caller's one`() {
         givenFlashcards(flashcard(10L))
 
-        service.launch(user, flashcardSet, listOf(10L))
+        service.launch(SET_ID, listOf(10L))
 
         verify {
             transactionManager.getTransaction(match {
@@ -82,7 +77,7 @@ class FlashcardLaunchServiceTest {
         every { flashcardSet.startedAt } returns null
         givenFlashcards(flashcard(10L))
 
-        val response = service.launch(user, flashcardSet, listOf(10L))
+        val response = service.launch(SET_ID, listOf(10L))
 
         assertThat(response.initialized).isTrue()
         verify(exactly = 1) { flashcardSetInitService.init(flashcardSet) }
@@ -92,7 +87,7 @@ class FlashcardLaunchServiceTest {
     fun `should leave a started set alone`() {
         givenFlashcards(flashcard(10L))
 
-        val response = service.launch(user, flashcardSet, listOf(10L))
+        val response = service.launch(SET_ID, listOf(10L))
 
         assertThat(response.initialized).isFalse()
         verify(exactly = 0) { flashcardSetInitService.init(any()) }
@@ -104,7 +99,7 @@ class FlashcardLaunchServiceTest {
         val reviewed = flashcard(11L, FlashcardStage.S3)
         givenFlashcards(waiting, reviewed)
 
-        val response = service.launch(user, flashcardSet, listOf(10L, 11L))
+        val response = service.launch(SET_ID, listOf(10L, 11L))
 
         assertThat(response.launchedIds).containsExactly(10L)
         assertThat(response.flashcards.associate { it.id to it.stage })
@@ -119,7 +114,7 @@ class FlashcardLaunchServiceTest {
         every { flashcardSet.startedAt } returns null
         givenFlashcards(flashcard(10L, FlashcardStage.S1), flashcard(11L, FlashcardStage.S2))
 
-        val response = service.launch(user, flashcardSet, listOf(10L, 11L))
+        val response = service.launch(SET_ID, listOf(10L, 11L))
 
         assertThat(response.launchedIds).isEmpty()
         assertThat(response.initialized).isFalse()
@@ -134,24 +129,7 @@ class FlashcardLaunchServiceTest {
         givenFlashcards(flashcard(10L))
 
         assertThrows<HttpNotFoundException> {
-            service.launch(user, flashcardSet, listOf(10L, 99L))
-        }
-
-        verify(exactly = 0) { flashcardSetInitService.init(any()) }
-        verify(exactly = 0) { flashcardRepository.saveAll(any<Iterable<Flashcard>>()) }
-        verifyRolledBack()
-    }
-
-    @Test
-    fun `should launch nothing when one flashcard belongs to another set`() {
-        every { flashcardSet.startedAt } returns null
-        val otherSet = mockk<FlashcardSet>(relaxed = true) {
-            every { id } returns OTHER_SET_ID
-        }
-        givenFlashcards(flashcard(10L), flashcard(11L, flashcardSet = otherSet))
-
-        assertThrows<HttpConflictException> {
-            service.launch(user, flashcardSet, listOf(10L, 11L))
+            service.launch(SET_ID, listOf(10L, 99L))
         }
 
         verify(exactly = 0) { flashcardSetInitService.init(any()) }
@@ -161,12 +139,11 @@ class FlashcardLaunchServiceTest {
 
     @Test
     fun `should launch nothing in a suspended set`() {
-        every { flashcardSet.verifyNotSuspended() } throws
-                HttpBadRequestException(ApiErrorCode.FSS400, "suspended")
+        every { flashcardSet.status } returns FlashcardSetStatus.SUSPENDED
         givenFlashcards(flashcard(10L))
 
         assertThrows<HttpBadRequestException> {
-            service.launch(user, flashcardSet, listOf(10L))
+            service.launch(SET_ID, listOf(10L))
         }
 
         verify(exactly = 0) { flashcardSetInitService.init(any()) }
@@ -180,13 +157,12 @@ class FlashcardLaunchServiceTest {
     }
 
     private fun givenFlashcards(vararg flashcards: Flashcard) {
-        every { flashcardRepository.findAllById(any()) } returns flashcards.toList()
+        every { flashcardRepository.findAllByIdInAndFlashcardSetId(any(), SET_ID) } returns flashcards.toList()
     }
 
     private fun flashcard(
         id: Long,
         stage: FlashcardStage = FlashcardStage.WR,
-        flashcardSet: FlashcardSet = this.flashcardSet,
     ) = Flashcard(
         id = id,
         frontSide = "front $id",

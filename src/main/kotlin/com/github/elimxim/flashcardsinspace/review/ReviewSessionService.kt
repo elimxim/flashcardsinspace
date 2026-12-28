@@ -1,9 +1,10 @@
 package com.github.elimxim.flashcardsinspace.review
 
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronoService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
-import com.github.elimxim.flashcardsinspace.flashcards.verifyUserCanUse
+import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNotArchived
 import com.github.elimxim.flashcardsinspace.review.metadata.addQuizMetadata
 import com.github.elimxim.flashcardsinspace.review.metadata.addSelectedMetadata
 import com.github.elimxim.flashcardsinspace.review.metadata.updateQuizMetadata
@@ -13,8 +14,6 @@ import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundExcepti
 import com.github.elimxim.flashcardsinspace.shared.util.executeNotNull
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
-import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.user.checkVerified
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -31,18 +30,19 @@ class ReviewSessionService(
     private val flashcardSetService: FlashcardSetService,
     private val chronoService: ChronoService,
     private val reviewSessionRepository: ReviewSessionRepository,
+    private val flashcardRepository: FlashcardRepository,
     transactionManager: PlatformTransactionManager,
 ) {
     private val transactionTemplate = TransactionTemplate(transactionManager)
 
     @Transactional
-    fun createReviewSession(user: User, setId: Long, request: ReviewSessionCreateRequest): ReviewSessionDto {
+    fun createReviewSession(setId: Long, request: ReviewSessionCreateRequest): ReviewSessionDto {
         log.info("Creating a new review session for set $setId")
-        user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSet.verifyUserCanUse(user)
 
         val validRequest = requestValidator.validate(request, ReviewSessionCreateRequest::toValid)
+        verifyNoForeignFlashcards(setId, validRequest.metadata.quizFlashcardIds())
+
         val session = createNewReviewSession(flashcardSet, validRequest)
         when (session.type) {
             ReviewSessionType.QUIZ -> addQuizMetadata(session, validRequest)
@@ -53,22 +53,22 @@ class ReviewSessionService(
         return savedSession.toDto()
     }
 
-    fun updateReviewSession(user: User, setId: Long, id: Long, request: ReviewSessionUpdateRequest): ReviewSessionDto {
+    fun updateReviewSession(setId: Long, id: Long, request: ReviewSessionUpdateRequest): ReviewSessionDto {
         val validRequest = requestValidator.validate(request, ReviewSessionUpdateRequest::toValid)
         return withFlashcardSetLock(setId) {
-            transactionTemplate.executeNotNull { updateReviewSession(user, setId, id, validRequest) }
+            transactionTemplate.executeNotNull { updateReviewSession(setId, id, validRequest) }
         }
     }
 
     /** The caller holds the lock of the set, or simultaneous updates overwrite each other, and has a transaction */
     fun updateReviewSession(
-        user: User,
         setId: Long,
         id: Long,
         validRequest: ValidReviewSessionUpdateRequest,
     ): ReviewSessionDto {
         log.info("Updating review session $id for set $setId")
-        val session = getVerifiedSession(user, setId, id)
+        val session = getEntity(setId, id)
+        verifyNoForeignFlashcards(setId, validRequest.flashcardIds + validRequest.metadata.quizFlashcardIds())
 
         val changed = mergeReviewSession(session, validRequest)
         if (changed) {
@@ -112,18 +112,18 @@ class ReviewSessionService(
 
     /** A child that isn't finished yet is returned again, so a repeated request doesn't add another one */
     fun createChildReviewSession(
-        user: User, setId: Long, parentId: Long,
+        setId: Long, parentId: Long,
         request: ReviewSessionCreateRequest
     ): ReviewSessionDto = withFlashcardSetLock(setId) {
-        transactionTemplate.executeNotNull { createChildInTransaction(user, setId, parentId, request) }
+        transactionTemplate.executeNotNull { createChildInTransaction(setId, parentId, request) }
     }
 
     private fun createChildInTransaction(
-        user: User, setId: Long, parentId: Long,
+        setId: Long, parentId: Long,
         request: ReviewSessionCreateRequest
     ): ReviewSessionDto {
         log.info("Creating a child review session of $parentId for set $setId")
-        val parentSession = getVerifiedSession(user, setId, parentId)
+        val parentSession = getEntity(setId, parentId)
 
         val validRequest = requestValidator.validate(request, ReviewSessionCreateRequest::toValid)
         if (validRequest.type != parentSession.type) {
@@ -155,17 +155,14 @@ class ReviewSessionService(
     }
 
     @Transactional(readOnly = true)
-    fun getReviewSession(user: User, setId: Long, id: Long): ReviewSessionDto {
+    fun getReviewSession(setId: Long, id: Long): ReviewSessionDto {
         log.info("Getting review session $id for set $setId")
-        return getVerifiedSession(user, setId, id).toDto()
+        return getEntity(setId, id).toDto()
     }
 
     @Transactional(readOnly = true)
-    fun getLatestUncompletedQuizSession(user: User, setId: Long): ReviewSessionDto? {
+    fun getLatestUncompletedQuizSession(setId: Long): ReviewSessionDto? {
         log.info("Getting latest uncompleted review session for set $setId")
-        user.checkVerified()
-        val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSet.verifyUserCanUse(user)
         val latestUncompletedSession = reviewSessionRepository
             .findLatestQuizSessionWithoutChildren(setId, 30)
             .filter {
@@ -182,16 +179,18 @@ class ReviewSessionService(
     }
 
     fun getEntity(setId: Long, id: Long): ReviewSession {
-        return reviewSessionRepository.findById(id).filter { it.flashcardSet.id == setId }.orElseThrow {
-            HttpNotFoundException(ApiErrorCode.RES404, "Review session $id of flashcard set $setId not found")
-        }
+        val session = reviewSessionRepository.findByIdAndFlashcardSetId(id, setId)
+            ?: throw HttpNotFoundException(ApiErrorCode.RES404, "Review session $id of flashcard set $setId not found")
+        session.flashcardSet.verifyNotArchived()
+        return session
     }
 
-    private fun getVerifiedSession(user: User, setId: Long, id: Long): ReviewSession {
-        user.checkVerified()
-        val session = getEntity(setId, id)
-        session.flashcardSet.verifyUserCanUse(user)
-        return session
+    private fun verifyNoForeignFlashcards(setId: Long, ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        val foreignIds = flashcardRepository.findIdsInOtherSets(ids, setId)
+        if (foreignIds.isNotEmpty()) {
+            throw HttpNotFoundException(ApiErrorCode.FLA404, "Flashcards $foreignIds of flashcard set $setId not found")
+        }
     }
 
     private fun createNewReviewSession(
@@ -209,3 +208,6 @@ class ReviewSessionService(
     }
 
 }
+
+private fun ValidReviewSessionMetadata?.quizFlashcardIds(): Set<Long> =
+    if (this is ValidQuizMetadata) currRoundFlashcardIds + nextRoundFlashcardIds else emptySet()

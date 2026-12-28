@@ -18,9 +18,9 @@ class FlashcardMediaAccessIntegrationTest @Autowired constructor(
 ) {
     private val owner = testData.user()
     private val setId = testData.flashcardSet(owner)
-    private val ids = testData.flashcards(owner, setId, 2)
-    private val audio = "audio/${testData.audio(owner, setId, ids[0])}"
-    private val picture = "picture/${testData.picture(owner, setId, ids[0])}"
+    private val ids = testData.flashcards(setId, 2)
+    private val audio = "audio/${testData.audio(setId, ids[0])}"
+    private val picture = "picture/${testData.picture(setId, ids[0])}"
 
     @Test
     fun `should let the owner read and remove the files of a flashcard`() {
@@ -36,7 +36,7 @@ class FlashcardMediaAccessIntegrationTest @Autowired constructor(
     fun `should not let another user reach a file through their own flashcard`() {
         val anotherUser = testData.user()
         val anotherSetId = testData.flashcardSet(anotherUser)
-        val anotherId = testData.flashcards(anotherUser, anotherSetId, 1).single()
+        val anotherId = testData.flashcards(anotherSetId, 1).single()
 
         assertNotFound(anotherSetId, anotherId, anotherUser)
     }

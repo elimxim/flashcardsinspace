@@ -33,7 +33,7 @@ class FlashcardSetController(
         @AuthenticationPrincipal user: User,
         @PathVariable id: Long,
     ): ResponseEntity<FlashcardSetDto> = withLoggingContext(user) {
-        val dto = flashcardSetService.get(user, id)
+        val dto = flashcardSetService.get(id)
         return ResponseEntity.ok(dto)
     }
 
@@ -52,7 +52,7 @@ class FlashcardSetController(
         @PathVariable id: Long,
         @RequestBody request: FlashcardSetUpdateRequest,
     ): ResponseEntity<FlashcardSetDto> = withLoggingContext(user) {
-        val dto = flashcardSetService.update(user, id, request.normalize())
+        val dto = flashcardSetService.update(id, request.normalize())
         return ResponseEntity.ok(dto)
     }
 
@@ -61,7 +61,7 @@ class FlashcardSetController(
         @AuthenticationPrincipal user: User,
         @PathVariable id: Long,
     ): ResponseEntity<Unit> = withLoggingContext(user) {
-        flashcardSetService.remove(user, id)
+        flashcardSetService.remove(id)
         return ResponseEntity.ok().build()
     }
 

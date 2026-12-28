@@ -15,7 +15,7 @@ const TIMEOUT_CODES = new Set(['ECONNABORTED', 'ETIMEDOUT'])
  * Configure transient-failure retries on an axios instance.
  *
  * Uses axios-retry's default condition (network errors + idempotent 4xx/5xx),
- * which never retries 401/403 — those belong to token-refresh.ts — plus timeouts of
+ * which never retries 401 — it belongs to token-refresh.ts — or 403, plus timeouts of
  * idempotent requests, which it leaves out.
  */
 export function configureRetry(axiosInstance: AxiosInstance) {

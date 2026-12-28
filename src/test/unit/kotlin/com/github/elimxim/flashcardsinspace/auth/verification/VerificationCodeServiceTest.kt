@@ -185,7 +185,7 @@ class VerificationCodeServiceTest {
 
             assertThat(intent.usedAt).isNotNull()
             assertThat(response.getCookie(VERIFICATION_TOKEN_COOKIE)!!.maxAge).isZero()
-            verify { userService.verify(user) }
+            verify { userService.markAsVerified(user) }
         }
 
         @Test
@@ -201,7 +201,7 @@ class VerificationCodeServiceTest {
             assertThat(access.user).isEqualTo(user)
             assertThat(access.tokenHash).isEqualTo(TokenHelper.hashToken(token.value))
             assertThat(token.maxAge).isEqualTo(40)
-            verify(exactly = 0) { userService.verify(any()) }
+            verify(exactly = 0) { userService.markAsVerified(any()) }
         }
 
         @Test
@@ -293,7 +293,7 @@ class VerificationCodeServiceTest {
         }
 
         private fun assertNotVerified() {
-            verify(exactly = 0) { userService.verify(any()) }
+            verify(exactly = 0) { userService.markAsVerified(any()) }
         }
     }
 

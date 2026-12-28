@@ -21,11 +21,11 @@ class ErrorResponseIntegrationTest @Autowired constructor(
     private val testData: TestData,
 ) {
     @Test
-    fun `should return 404 without a body for an unknown API path`() {
+    fun `should return 403 without a body for an API path without a security rule`() {
         mockMvc.get("/api/unknown") {
             with(user(testData.user()))
         }.andExpect {
-            status { isNotFound() }
+            status { isForbidden() }
             content { string("") }
         }
     }
@@ -85,7 +85,7 @@ class ErrorResponseIntegrationTest @Autowired constructor(
     fun `should return 400 for a page that can't be loaded`(query: String) {
         val user = testData.user()
         val setId = testData.flashcardSet(user)
-        val taskId = testData.launchTask(user, setId)
+        val taskId = testData.launchTask(setId)
 
         listOf("flashcards", "tasks/$taskId/runs").forEach { path ->
             mockMvc.get("/api/flashcard-sets/$setId/$path?$query") {
@@ -101,7 +101,7 @@ class ErrorResponseIntegrationTest @Autowired constructor(
     fun `should return 400 when the file is missing`() {
         val user = testData.user()
         val setId = testData.flashcardSet(user)
-        val flashcardId = testData.flashcards(user, setId, count = 1).single()
+        val flashcardId = testData.flashcards(setId, count = 1).single()
 
         mockMvc.multipart("/api/flashcard-sets/$setId/flashcards/$flashcardId/audio") {
             with(user(user))

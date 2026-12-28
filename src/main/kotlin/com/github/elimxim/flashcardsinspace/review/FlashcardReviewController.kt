@@ -20,7 +20,7 @@ class FlashcardReviewController(
         @PathVariable id: Long,
         @RequestBody request: FlashcardSessionUpdateRequest,
     ): ResponseEntity<FlashcardSessionUpdateResponse> = withLoggingContext(user) {
-        return ResponseEntity.ok(flashcardReviewService.updateInSession(user, setId, id, sessionId, request.normalize()))
+        return ResponseEntity.ok(flashcardReviewService.updateInSession(setId, id, sessionId, request.normalize()))
     }
 
     @PutMapping("/bulk")
@@ -30,6 +30,6 @@ class FlashcardReviewController(
         @PathVariable sessionId: Long,
         @RequestBody request: FlashcardSessionBulkUpdateRequest,
     ): ResponseEntity<FlashcardSessionBulkUpdateResponse> = withLoggingContext(user) {
-        return ResponseEntity.ok(flashcardReviewService.updateInSessionBulk(user, setId, sessionId, request.normalize()))
+        return ResponseEntity.ok(flashcardReviewService.updateInSessionBulk(setId, sessionId, request.normalize()))
     }
 }

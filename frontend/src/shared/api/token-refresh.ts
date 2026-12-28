@@ -74,7 +74,7 @@ export async function attemptTokenRefresh(): Promise<boolean> {
     authStore.resetUser()
     if (error instanceof AxiosError) {
       const axiosError = error as AxiosError
-      if (axiosError.response?.status === 401 || axiosError.response?.status === 403) {
+      if (axiosError.response?.status === 401) {
         Log.log(LogTag.SYSTEM, `Token expired: ${axiosError}`)
       }
     }
@@ -102,8 +102,8 @@ async function handleUnauthorizedError(
   error: AxiosError,
   axiosInstance: AxiosInstance,
 ): Promise<AxiosResponse> {
-  if (error.response?.status === 401 || error.response?.status === 403) {
-    Log.log(LogTag.SYSTEM, `Handling ${error.response?.status} error`)
+  if (error.response?.status === 401) {
+    Log.log(LogTag.SYSTEM, 'Handling 401 error')
     const originalRequest = error.config as InternalAxiosRequestConfig
     return new Promise<AxiosResponse>((resolve, reject) => {
       Log.log(LogTag.SYSTEM, `Request '${originalRequest.baseURL}' was queued`)

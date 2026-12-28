@@ -1,14 +1,14 @@
 package com.github.elimxim.flashcardsinspace.flashcards.picture
 
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
+import com.github.elimxim.flashcardsinspace.flashcards.getInSet
 import com.github.elimxim.flashcardsinspace.flashcards.parseSideOrThrow
-import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.util.executeNotNull
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
-import com.github.elimxim.flashcardsinspace.user.User
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
@@ -27,15 +27,14 @@ class FlashcardPictureService(
     private val flashcardPictureThumbnailRepository: FlashcardPictureThumbnailRepository,
     private val imageValidator: ImageValidator,
     private val requestValidator: RequestValidator,
-    private val verificationService: VerificationService,
+    private val flashcardRepository: FlashcardRepository,
     transactionManager: PlatformTransactionManager,
 ) {
     private val transactionTemplate = TransactionTemplate(transactionManager)
 
     @Transactional(readOnly = true)
-    fun getMetadata(user: User, setId: Long): List<FlashcardPictureMetadataDto> {
+    fun getMetadata(setId: Long): List<FlashcardPictureMetadataDto> {
         log.info("Getting picture metadata for flashcard set $setId")
-        verificationService.verifyFlashcardSet(user, setId)
 
         return flashcardPictureRepository.findAllMetadata(setId).map {
             FlashcardPictureMetadataDto(
@@ -50,13 +49,11 @@ class FlashcardPictureService(
 
     @Transactional(readOnly = true)
     fun getThumbnails(
-        user: User,
         setId: Long,
         side: String,
         request: FlashcardPictureThumbnailsRequest,
     ): Map<Long, ByteArray> {
         log.info("Getting ${request.ids?.size} picture thumbnails for flashcard set $setId, side: $side")
-        verificationService.verifyFlashcardSet(user, setId)
 
         val flashcardSide = side.parseSideOrThrow {
             throw HttpBadRequestException(ApiErrorCode.WFS400, "Invalid side $side for fetching thumbnails")
@@ -68,9 +65,9 @@ class FlashcardPictureService(
     }
 
     @Transactional(readOnly = true)
-    fun fetchPicture(user: User, setId: Long, flashcardId: Long, side: String): FlashcardPicture? {
+    fun fetchPicture(setId: Long, flashcardId: Long, side: String): FlashcardPicture? {
         log.info("Fetching picture for flashcard $flashcardId in set $setId, side: $side")
-        verificationService.verifyFlashcard(user, setId, flashcardId)
+        flashcardRepository.getInSet(setId, flashcardId)
 
         val flashcardSide = side.parseSideOrThrow {
             throw HttpBadRequestException(ApiErrorCode.WFS400, "Invalid side $side for uploading picture")
@@ -79,31 +76,29 @@ class FlashcardPictureService(
     }
 
     @Transactional(readOnly = true)
-    fun fetchPicture(user: User, setId: Long, flashcardId: Long, pictureId: Long): FlashcardPicture {
+    fun fetchPicture(setId: Long, flashcardId: Long, pictureId: Long): FlashcardPicture {
         log.info("Fetching picture $pictureId for flashcard $flashcardId in set $setId")
-        verificationService.verifyFlashcard(user, setId, flashcardId)
+        flashcardRepository.getInSet(setId, flashcardId)
         return getPicture(flashcardId, pictureId)
     }
 
     fun saveOrUpdatePicture(
-        user: User,
         setId: Long,
         flashcardId: Long,
         side: String,
         file: MultipartFile,
     ): FlashcardPictureDto = withFlashcardSetLock(setId) {
-        transactionTemplate.executeNotNull { saveOrUpdateInTransaction(user, setId, flashcardId, side, file) }
+        transactionTemplate.executeNotNull { saveOrUpdateInTransaction(setId, flashcardId, side, file) }
     }
 
     private fun saveOrUpdateInTransaction(
-        user: User,
         setId: Long,
         flashcardId: Long,
         side: String,
         file: MultipartFile,
     ): FlashcardPictureDto {
         log.info("Uploading picture file ${file.originalFilename} for flashcard $flashcardId in set $setId, size: ${file.size} bytes")
-        val flashcard = verificationService.getVerifiedFlashcard(user, setId, flashcardId)
+        val flashcard = flashcardRepository.getInSet(setId, flashcardId)
 
         val flashcardSide = side.parseSideOrThrow {
             throw HttpBadRequestException(ApiErrorCode.WFS400, "Invalid side $side for uploading picture")
@@ -158,9 +153,9 @@ class FlashcardPictureService(
     }
 
     @Transactional
-    fun removePicture(user: User, setId: Long, flashcardId: Long, pictureId: Long) {
+    fun removePicture(setId: Long, flashcardId: Long, pictureId: Long) {
         log.info("Removing picture $pictureId for flashcard $flashcardId in set $setId")
-        verificationService.verifyFlashcard(user, setId, flashcardId)
+        flashcardRepository.getInSet(setId, flashcardId)
 
         val picture = getPicture(flashcardId, pictureId)
         flashcardPictureThumbnailRepository.deleteByFlashcardIdAndSide(flashcardId, picture.side.name)

@@ -2,11 +2,11 @@ package com.github.elimxim.flashcardsinspace.review
 
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import org.springframework.data.jpa.repository.EntityGraph
-import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.Repository
 import java.util.*
 
-interface ReviewSessionRepository : JpaRepository<ReviewSession, Long> {
+interface ReviewSessionRepository : Repository<ReviewSession, Long> {
     @Query("""
         SELECT parent
         FROM ReviewSession parent
@@ -27,7 +27,9 @@ interface ReviewSessionRepository : JpaRepository<ReviewSession, Long> {
     fun findLatestQuizSessionWithoutChildren(flashcardSetId: Long, depthDays: Int): Optional<ReviewSession>
 
     @EntityGraph(attributePaths = ["flashcardSet", "reviewDay"])
-    override fun findById(id: Long): Optional<ReviewSession>
+    fun findByIdAndFlashcardSetId(id: Long, flashcardSetId: Long): ReviewSession?
+
+    fun save(session: ReviewSession): ReviewSession
 
     fun findFirstByParentSessionIdAndFinishedAtIsNullOrderByIdDesc(parentSessionId: Long): ReviewSession?
 

@@ -54,7 +54,7 @@ class FlashcardReviewControllerTest {
 
         @Test
         fun `should return the session alongside the flashcard fields`() {
-            given(flashcardReviewService.updateInSession(any(), anyLong(), anyLong(), anyLong(), any()))
+            given(flashcardReviewService.updateInSession(anyLong(), anyLong(), anyLong(), any()))
                 .willReturn(FlashcardSessionUpdateResponse(flashcardDto(10L), reviewSessionDto()))
 
             val result = mockMvc.put("/api/flashcard-sets/1/review-sessions/7/flashcards/10") {
@@ -72,7 +72,6 @@ class FlashcardReviewControllerTest {
                 .contains("\"session\":{\"id\":7")
                 .doesNotContain("\"flashcard\"")
             then(flashcardReviewService).should().updateInSession(
-                any(),
                 eq(1L),
                 eq(10L),
                 eq(7L),
@@ -87,7 +86,7 @@ class FlashcardReviewControllerTest {
 
         @Test
         fun `should pass the session along and return it with the flashcards`() {
-            given(flashcardReviewService.updateInSessionBulk(any(), anyLong(), anyLong(), any()))
+            given(flashcardReviewService.updateInSessionBulk(anyLong(), anyLong(), any()))
                 .willReturn(FlashcardSessionBulkUpdateResponse(listOf(flashcardDto(1L)), reviewSessionDto()))
 
             val result = mockMvc.put("/api/flashcard-sets/1/review-sessions/7/flashcards/bulk") {
@@ -104,7 +103,6 @@ class FlashcardReviewControllerTest {
                 .contains("\"flashcards\":[{\"id\":1")
                 .contains("\"session\":{\"id\":7")
             then(flashcardReviewService).should().updateInSessionBulk(
-                any(),
                 eq(1L),
                 eq(7L),
                 argThat { items?.map { it.reviewRequest?.toStage } == listOf("S1") && sessionRequest?.elapsedTime == "42" },

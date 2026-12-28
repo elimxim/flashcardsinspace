@@ -14,8 +14,8 @@ import com.github.elimxim.flashcardsinspace.language.Language
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpException
-import com.github.elimxim.flashcardsinspace.shared.exception.HttpForbiddenException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.User
 import io.mockk.every
@@ -177,13 +177,6 @@ class ChronoServiceTest {
 
             assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.LCF500)
         }
-
-        @Test
-        fun `should refuse an unverified user`() {
-            user.emailVerified = false
-
-            assertThrows<HttpForbiddenException> { service.sync(user, flashcardSet.id) }
-        }
     }
 
     @Nested
@@ -201,7 +194,7 @@ class ChronoServiceTest {
             addDay(today.minusDays(1), ChronodayStatus.INITIAL)
             addDay(today, ChronodayStatus.COMPLETED)
 
-            service.syncDay(user, flashcardSet.id, ChronoSyncDay.NEXT)
+            service.syncDay(flashcardSet.id, ChronoSyncDay.NEXT)
 
             assertThat(flashcardSet.chronodays.last().chronodate).isEqualTo(today.plusDays(1))
             assertThat(flashcardSet.chronodays.last().status).isEqualTo(ChronodayStatus.NOT_STARTED)
@@ -214,7 +207,7 @@ class ChronoServiceTest {
             addDay(today, ChronodayStatus.CREATED)
             addDay(today, ChronodayStatus.INITIAL)
 
-            service.syncDay(user, flashcardSet.id, ChronoSyncDay.NEXT)
+            service.syncDay(flashcardSet.id, ChronoSyncDay.NEXT)
 
             assertThat(flashcardSet.chronodays.map { it.chronodate }).containsExactly(today, today, today.plusDays(1))
         }
@@ -225,7 +218,7 @@ class ChronoServiceTest {
             addDay(today.minusDays(1), ChronodayStatus.INITIAL)
             addDay(today, ChronodayStatus.NOT_STARTED)
 
-            service.syncDay(user, flashcardSet.id, ChronoSyncDay.PREV)
+            service.syncDay(flashcardSet.id, ChronoSyncDay.PREV)
 
             assertThat(flashcardSet.chronodays.map { it.status }).containsExactly(ChronodayStatus.INITIAL)
             verify { flashcardSetRepository.save(flashcardSet) }
@@ -240,7 +233,7 @@ class ChronoServiceTest {
             val dayStreak = DayStreak(streak = 2, lastDay = lastDay, flashcardSet = flashcardSet)
             flashcardSet.dayStreak = dayStreak
 
-            service.syncDay(user, flashcardSet.id, ChronoSyncDay.PREV)
+            service.syncDay(flashcardSet.id, ChronoSyncDay.PREV)
 
             assertThat(dayStreak.streak).isEqualTo(1)
             assertThat(dayStreak.lastDay).isSameAs(completedDay)
@@ -253,7 +246,7 @@ class ChronoServiceTest {
             addDay(today, ChronodayStatus.CREATED)
             addDay(today, ChronodayStatus.INITIAL)
 
-            assertRefused(ApiErrorCode.CDO400) { service.syncDay(user, flashcardSet.id, ChronoSyncDay.PREV) }
+            assertRefused(ApiErrorCode.CDO400) { service.syncDay(flashcardSet.id, ChronoSyncDay.PREV) }
             assertThat(flashcardSet.chronodays).hasSize(2)
         }
 
@@ -263,7 +256,7 @@ class ChronoServiceTest {
             addDay(today.minusDays(1), ChronodayStatus.INITIAL)
             addDay(today, ChronodayStatus.OFF)
 
-            assertRefused(ApiErrorCode.CDO400) { service.syncDay(user, flashcardSet.id, ChronoSyncDay.PREV) }
+            assertRefused(ApiErrorCode.CDO400) { service.syncDay(flashcardSet.id, ChronoSyncDay.PREV) }
         }
 
         @Test
@@ -273,7 +266,7 @@ class ChronoServiceTest {
             addDay(today, ChronodayStatus.IN_PROGRESS)
             flashcardSet.flashcards.add(testFlashcard(lastReviewDate = today))
 
-            assertRefused(ApiErrorCode.CDU400) { service.syncDay(user, flashcardSet.id, ChronoSyncDay.PREV) }
+            assertRefused(ApiErrorCode.CDU400) { service.syncDay(flashcardSet.id, ChronoSyncDay.PREV) }
             assertThat(flashcardSet.chronodays).hasSize(2)
         }
 
@@ -282,7 +275,7 @@ class ChronoServiceTest {
             addDay(today, ChronodayStatus.CREATED)
 
             for (day in ChronoSyncDay.entries) {
-                assertRefused(ApiErrorCode.FSI400) { service.syncDay(user, flashcardSet.id, day) }
+                assertRefused(ApiErrorCode.FSI400) { service.syncDay(flashcardSet.id, day) }
             }
             assertThat(flashcardSet.chronodays).hasSize(1)
         }
@@ -293,14 +286,14 @@ class ChronoServiceTest {
             addDay(today, ChronodayStatus.INITIAL)
             flashcardSet.flashcards.clear()
 
-            assertRefused(ApiErrorCode.FNC400) { service.syncDay(user, flashcardSet.id, ChronoSyncDay.NEXT) }
+            assertRefused(ApiErrorCode.FNC400) { service.syncDay(flashcardSet.id, ChronoSyncDay.NEXT) }
         }
 
         @Test
         fun `should refuse a started set without chronodays`() {
             start()
 
-            assertRefused(ApiErrorCode.CDN400) { service.syncDay(user, flashcardSet.id, ChronoSyncDay.NEXT) }
+            assertRefused(ApiErrorCode.CDN400) { service.syncDay(flashcardSet.id, ChronoSyncDay.NEXT) }
         }
     }
 
@@ -315,7 +308,7 @@ class ChronoServiceTest {
             val day1 = addDay(today.minusDays(1), ChronodayStatus.NOT_STARTED)
             val day2 = addDay(today, ChronodayStatus.NOT_STARTED)
 
-            val response = service.bulkUpdate(user, flashcardSet.id, request(ChronodayStatus.COMPLETED, day1, day2))
+            val response = service.bulkUpdate(flashcardSet.id, request(ChronodayStatus.COMPLETED, day1, day2))
 
             assertThat(day1.status).isEqualTo(ChronodayStatus.COMPLETED)
             assertThat(day2.status).isEqualTo(ChronodayStatus.COMPLETED)
@@ -326,15 +319,19 @@ class ChronoServiceTest {
         }
 
         @Test
-        fun `should leave the days of other sets alone`() {
+        fun `should change none of the days when one of them is not in the set`() {
             start()
-            addDay(today, ChronodayStatus.INITIAL)
+            addDay(today.minusDays(1), ChronodayStatus.INITIAL)
+            val day = addDay(today, ChronodayStatus.NOT_STARTED)
             val otherSetDay = Chronoday(id = 999, chronodate = today, status = ChronodayStatus.NOT_STARTED, flashcardSet = flashcardSet)
 
-            val response = service.bulkUpdate(user, flashcardSet.id, request(ChronodayStatus.COMPLETED, otherSetDay))
+            val exception = assertThrows<HttpNotFoundException> {
+                service.bulkUpdate(flashcardSet.id, request(ChronodayStatus.COMPLETED, day, otherSetDay))
+            }
 
+            assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.CHR404)
+            assertThat(day.status).isEqualTo(ChronodayStatus.NOT_STARTED)
             assertThat(otherSetDay.status).isEqualTo(ChronodayStatus.NOT_STARTED)
-            assertThat(response.chronodays).isEmpty()
             verify(exactly = 0) { flashcardSetRepository.save(any()) }
         }
 
@@ -345,7 +342,7 @@ class ChronoServiceTest {
             val day = addDay(today, ChronodayStatus.NOT_STARTED)
 
             for (status in listOf(ChronodayStatus.CREATED, ChronodayStatus.PRELAUNCH, ChronodayStatus.INITIAL)) {
-                assertRefused(ApiErrorCode.CDS400) { service.bulkUpdate(user, flashcardSet.id, request(status, day)) }
+                assertRefused(ApiErrorCode.CDS400) { service.bulkUpdate(flashcardSet.id, request(status, day)) }
             }
             assertThat(day.status).isEqualTo(ChronodayStatus.NOT_STARTED)
         }
@@ -359,7 +356,7 @@ class ChronoServiceTest {
 
             for (day in listOf(createdDay, prelaunchDay, initialDay)) {
                 assertRefused(ApiErrorCode.CDS400) {
-                    service.bulkUpdate(user, flashcardSet.id, request(ChronodayStatus.COMPLETED, day))
+                    service.bulkUpdate(flashcardSet.id, request(ChronodayStatus.COMPLETED, day))
                 }
             }
             assertThat(flashcardSet.chronodays.map { it.status }).containsExactly(
@@ -374,7 +371,7 @@ class ChronoServiceTest {
             val day = addDay(today, ChronodayStatus.NOT_STARTED)
 
             assertRefused(ApiErrorCode.CDS400) {
-                service.bulkUpdate(user, flashcardSet.id, request(ChronodayStatus.COMPLETED, initialDay, day))
+                service.bulkUpdate(flashcardSet.id, request(ChronodayStatus.COMPLETED, initialDay, day))
             }
             assertThat(day.status).isEqualTo(ChronodayStatus.NOT_STARTED)
         }
