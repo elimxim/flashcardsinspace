@@ -1,78 +1,38 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      th:replace="~{email-layout :: layout(~{::title}, ~{::heading}, ~{::tagline}, ~{::content}, ~{::farewell})}">
 <head>
     <title>Verification Code</title>
 </head>
-<body style="margin: 0; padding: 40px 20px; background-color: #f4f4f4; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+<body>
+<th:block th:fragment="heading">Security Verification</th:block>
 
-<div style="max-width: 600px; margin: auto;">
-    <!-- Top decorative border -->
-    <div style="height: 40px; background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c); border-radius: 44px 44px 0 0;"></div>
+<th:block th:fragment="tagline"><th:block th:text="${subtitle}">Verify Your Email</th:block></th:block>
 
-    <!-- Main content container -->
-    <div style="background: #ffffff;">
-        <!-- Header section -->
-        <div style="background: linear-gradient(135deg, #35356e 0%, #49498f 40%, #6951ac 70%, #8960c5 100%); padding: 20px; text-align: center;">
-            <img src="https://flashcardsinspace.com/logo.png" alt="Flashcards in Space Logo" width="200"/>
-            <h1 style="margin: 0; color: #fefefe; font-size: 28px; font-weight: 300; letter-spacing: 1px;">
-                Security Verification
-            </h1>
-            <p style="margin: 15px 0 0 0; color: #fefefe; font-size: 14px; letter-spacing: 2px; text-transform: uppercase;">
-                <span th:text="${subtitle}">Verify your identity</span>
-            </p>
-        </div>
+<th:block th:fragment="content">
+    <p style="margin: 0 0 20px 0;">
+        Use this code to complete your request:
+    </p>
 
-        <!-- Body content -->
-        <div style="padding: 40px; color: #374151; font-size: 16px; line-height: 1.7;">
-            <p style="margin: 0 0 25px 0; text-align: center;">
-                Use this code to complete your request:
-            </p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+            <td align="center" bgcolor="#ffffff" style="padding: 20px 16px 24px 16px; border: 1px solid #d5d8e2; border-radius: 16px; background-color: #ffffff;">
+                <p style="margin: 0 0 8px 0; color: #5b6080; font-size: 13px; letter-spacing: 2px; text-transform: uppercase;">Authorization code</p>
+                <p style="margin: 0; padding-left: 14px; color: #1d3a8a; font-size: 52px; font-weight: 700; line-height: 1.2; letter-spacing: 14px; -webkit-user-select: all; user-select: all;" th:text="${securityCode}">1234</p>
+            </td>
+        </tr>
+    </table>
 
-            <!-- Code display -->
-            <div style="text-align: center; margin: 0 0 25px 0;">
-                <div style="display: inline-block; background: linear-gradient(135deg, #35356e 0%, #49498f 40%, #6951ac 70%, #8960c5 100%); padding: 2px 20px; border-radius: 24px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">
-                    <span th:each="digit, iterStat : ${securityCodeDigits}" th:text="${digit}" style="display: inline-block; color: #fefefe; font-size: 52px; font-weight: bold; padding: 3px; font-family: 'Courier New', Courier, monospace; letter-spacing: 4px;">////</span>
-                </div>
-            </div>
+    <p style="margin: 20px 0;">
+        This code will expire in <strong style="color: #40209a;" th:text="${expirationTime}">several hours</strong>.
+    </p>
 
-            <!-- Timer notice -->
-            <p style="text-align: center; margin: 0 0 30px 0; color: #6b7280; font-size: 14px;">
-                This code will expire in <span th:text="${expirationTime}">several hours</span>.
-            </p>
+    <p style="margin: 0 0 32px 0; color: #5b6080; font-size: 15px;">
+        If you didn't request this code, you can safely ignore this email.
+        Someone might have entered your email address by mistake.
+    </p>
+</th:block>
 
-            <p style="margin: 0 0 30px 0; color: #6b7280; font-size: 14px; text-align: center;">
-                If you didn't request this code, you can safely ignore this email.
-                <br/>Someone might have entered your email address by mistake.
-            </p>
-
-            <!-- Button -->
-            <div style="text-align: center;">
-                <a href="https://flashcardsinspace.com/user" style="display: inline-block; background:linear-gradient(135deg, #49498f 0%, #6951ac 50%, #8960c5 100%); color: #fefefe; font-size: 16px; font-weight: 600; padding: 14px 32px; border-radius: 30px; text-decoration: none;">
-                    Go to My Account
-                </a>
-            </div>
-        </div>
-
-        <!-- Signature section -->
-        <div style="padding: 0 40px 35px 40px;">
-            <div style="color: #6b7280; font-size: 15px;">
-                Safe travels,<br>
-                <span style="font-weight: 600; color: #374151;">The Flashcards in Space Team</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Bottom decorative border -->
-    <div style="height: 40px; background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c); border-radius: 0 0 44px 44px;"></div>
-
-    <!-- Footer -->
-    <div style="padding: 25px; text-align: center;">
-        <p style="margin: 0; color: #9ca3af; font-size: 12px;">
-            &#169; 2026 Flashcards in Space. All rights reserved.
-        </p>
-    </div>
-</div>
-
+<th:block th:fragment="farewell">Safe travels</th:block>
 </body>
 </html>
-

@@ -45,7 +45,7 @@ class EmailService(
     ) {
         log.info("Sending verification code to ${maskSecret(recipient.email)}, type: $type")
         val context = Context().apply {
-            setVariable("securityCodeDigits", code.toList().map { it.toString() })
+            setVariable("securityCode", code)
             setVariable("subtitle", getSubtitleForType(type))
             setVariable("expirationTime", getExpirationTime(maxAgeSeconds))
         }
