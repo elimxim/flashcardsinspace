@@ -203,10 +203,10 @@ class AuthIntegrationTest @Autowired constructor(
         .filter { it.getArgument<Recipient>(0).email == email }
         .map { it.getArgument(1) }
 
-    /** The email shows each digit of the code in a span of its own */
+    /** The code is the only paragraph of the email with nothing but digits */
     private fun codeFor(email: String): String {
         val mail = mailsTo(email).filterIsInstance<Mail.SecurityMail>().last()
-        return Regex(""">(\d)</span>""").findAll(mail.htmlContent).joinToString("") { it.groupValues[1] }
+        return checkNotNull(Regex(""">(\d+)</p>""").find(mail.htmlContent)) { "No code in the email" }.groupValues[1]
     }
 
     private fun emailVerified(email: String) =
