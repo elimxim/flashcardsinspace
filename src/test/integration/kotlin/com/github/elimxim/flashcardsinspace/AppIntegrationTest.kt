@@ -26,6 +26,6 @@ class AppIntegrationTest @Autowired constructor(
     @ParameterizedTest
     @ValueSource(strings = ["/api/flashcard-sets", "/API/flashcard-sets"])
     fun `should refuse API requests without a login, in any letter case`(path: String) {
-        mockMvc.get(path).andExpect { status { isForbidden() } }
+        mockMvc.get(path).andExpect { status { isUnauthorized() } }
     }
 }

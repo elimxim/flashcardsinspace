@@ -18,7 +18,7 @@ class ApiPathSecurityTest {
     @ValueSource(strings = ["/api/flashcard-sets", "/API/flashcard-sets", "/Api/Flashcard-Sets"])
     fun `should reject unauthenticated api requests regardless of path case`(path: String) {
         mockMvc.get(path).andExpect {
-            status { isForbidden() }
+            status { isUnauthorized() }
         }
     }
 }

@@ -56,7 +56,7 @@ class FlashcardSetAccessIntegrationTest @Autowired constructor(
 
     @Test
     fun `should refuse every request without a login`() {
-        assertRefused(setId, by = null, "403 ")
+        assertRefused(setId, by = null, "401 ")
     }
 
     @Test

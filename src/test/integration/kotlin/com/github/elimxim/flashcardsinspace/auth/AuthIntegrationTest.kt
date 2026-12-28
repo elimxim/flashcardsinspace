@@ -122,7 +122,7 @@ class AuthIntegrationTest @Autowired constructor(
 
         assertThat(change.status).isEqualTo(200)
         // the token names the user by the email, so the old one no longer works
-        assertThat(currentUser(signUp.cookie(ACCESS_TOKEN_COOKIE)).status).isEqualTo(403)
+        assertThat(currentUser(signUp.cookie(ACCESS_TOKEN_COOKIE)).status).isEqualTo(401)
         assertThat(currentUser(change.cookie(ACCESS_TOKEN_COOKIE)).contentAsString).contains(newEmail)
         val verified = enterCode(codeFor(newEmail), change.cookie(VERIFICATION_TOKEN_COOKIE))
         assertThat(verified.contentAsString).contains("SUCCESS")
@@ -153,7 +153,7 @@ class AuthIntegrationTest @Autowired constructor(
 
     @Test
     fun `should refuse a broken access token`() {
-        assertThat(currentUser(Cookie(ACCESS_TOKEN_COOKIE, "broken")).status).isEqualTo(403)
+        assertThat(currentUser(Cookie(ACCESS_TOKEN_COOKIE, "broken")).status).isEqualTo(401)
     }
 
     private fun signUp(email: String) = post(
