@@ -8,8 +8,7 @@ import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetRepositor
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.flashcards.set.isNotStarted
 import com.github.elimxim.flashcardsinspace.flashcards.set.isSuspended
-import com.github.elimxim.flashcardsinspace.flashcards.verifyNotSuspended
-import com.github.elimxim.flashcardsinspace.flashcards.verifyUserCanUse
+import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInternalServerErrorException
@@ -19,7 +18,6 @@ import com.github.elimxim.flashcardsinspace.shared.util.trimOneLine
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
 import com.github.elimxim.flashcardsinspace.user.User
-import com.github.elimxim.flashcardsinspace.user.checkVerified
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
@@ -52,9 +50,7 @@ class ChronoService(
 
     private fun syncInTransaction(user: User, setId: Long): ChronoSyncResponse {
         log.info("Syncing chronodays for flashcard set $setId, timezone: ${user.timezone}")
-        user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSet.verifyUserCanUse(user)
 
         val datetimeInUserZone = ZonedDateTime.now(ZoneId.of(user.timezone))
         val currDate = datetimeInUserZone.toLocalDate()
@@ -97,15 +93,13 @@ class ChronoService(
         )
     }
 
-    fun syncDay(user: User, setId: Long, day: ChronoSyncDay) = withFlashcardSetLock(setId) {
-        transactionTemplate.executeWithoutResult { syncDayInTransaction(user, setId, day) }
+    fun syncDay(setId: Long, day: ChronoSyncDay) = withFlashcardSetLock(setId) {
+        transactionTemplate.executeWithoutResult { syncDayInTransaction(setId, day) }
     }
 
-    private fun syncDayInTransaction(user: User, setId: Long, day: ChronoSyncDay) {
+    private fun syncDayInTransaction(setId: Long, day: ChronoSyncDay) {
         log.info("Syncing day $day for flashcard set $setId")
-        user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSet.verifyUserCanUse(user)
         flashcardSet.verifyNotSuspended()
 
         if (flashcardSet.isNotStarted()) {
@@ -174,20 +168,17 @@ class ChronoService(
         flashcardSetRepository.save(flashcardSet)
     }
 
-    fun bulkUpdate(user: User, setId: Long, request: ChronoBulkUpdateRequest): ChronoUpdateResponse =
+    fun bulkUpdate(setId: Long, request: ChronoBulkUpdateRequest): ChronoUpdateResponse =
         withFlashcardSetLock(setId) {
-            transactionTemplate.executeNotNull { bulkUpdateInTransaction(user, setId, request) }
+            transactionTemplate.executeNotNull { bulkUpdateInTransaction(setId, request) }
         }
 
     private fun bulkUpdateInTransaction(
-        user: User,
         setId: Long,
         request: ChronoBulkUpdateRequest,
     ): ChronoUpdateResponse {
         log.info("Bulk updating chronodays for flashcard set $setId")
-        user.checkVerified()
         val flashcardSet = flashcardSetService.getEntity(setId)
-        flashcardSet.verifyUserCanUse(user)
         flashcardSet.verifyNotSuspended()
         val validRequest = requestValidator.validate(request, ChronoBulkUpdateRequest::toValid)
 
@@ -195,6 +186,11 @@ class ChronoService(
             .filter { it.id in validRequest.ids }
             .sortedChronologically()
             .toMutableList()
+
+        val missingIds = validRequest.ids - chronodaysToUpdate.map { it.id }.toSet()
+        if (missingIds.isNotEmpty()) {
+            throw HttpNotFoundException(ApiErrorCode.CHR404, "Chronodays $missingIds of flashcard set $setId not found")
+        }
 
         val unschedulable = chronodaysToUpdate.filter { it.isInitial() || it.isPrelaunch() }.map { it.id }
         if (validRequest.status in UNSCHEDULED_STATUSES || unschedulable.isNotEmpty()) {
@@ -225,9 +221,8 @@ class ChronoService(
 
     @Transactional(readOnly = true)
     fun getEntity(setId: Long, id: Long): Chronoday {
-        return chronodayRepository.findById(id).filter { it.flashcardSet.id == setId }.orElseThrow {
-            HttpNotFoundException(ApiErrorCode.CHR404, "Chronoday $id of flashcard set $setId not found")
-        }
+        return chronodayRepository.findByIdAndFlashcardSetId(id, setId)
+            ?: throw HttpNotFoundException(ApiErrorCode.CHR404, "Chronoday $id of flashcard set $setId not found")
     }
 
     private fun applySchedule(flashcardSet: FlashcardSet): Pair<ChronodayDto, List<ChronodayDto>> {

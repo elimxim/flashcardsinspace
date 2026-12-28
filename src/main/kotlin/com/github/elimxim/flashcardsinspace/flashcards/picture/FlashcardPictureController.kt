@@ -28,7 +28,7 @@ class FlashcardPictureController(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
     ): ResponseEntity<List<FlashcardPictureMetadataDto>> = withLoggingContext(user) {
-        val result = flashcardPictureService.getMetadata(user, setId)
+        val result = flashcardPictureService.getMetadata(setId)
         return ResponseEntity.ok(result)
     }
 
@@ -40,7 +40,7 @@ class FlashcardPictureController(
         @RequestParam(name = "ids", required = false) ids: List<String>?,
     ): ResponseEntity<MultiValueMap<String, HttpEntity<*>>> = withLoggingContext(user) {
         val request = FlashcardPictureThumbnailsRequest(ids = ids?.map { FlashcardId(it) })
-        val thumbnails = flashcardPictureService.getThumbnails(user, setId, side.normalize().escapeJava(), request.normalize())
+        val thumbnails = flashcardPictureService.getThumbnails(setId, side.normalize().escapeJava(), request.normalize())
         if (thumbnails.isEmpty()) {
             return ResponseEntity.noContent().build()
         }
@@ -66,7 +66,7 @@ class FlashcardPictureController(
         @RequestParam side: String,
         @RequestParam file: MultipartFile,
     ): ResponseEntity<FlashcardPictureDto> = withLoggingContext(user) {
-        val dto = flashcardPictureService.saveOrUpdatePicture(user, setId, flashcardId, side.normalize().escapeJava(), file)
+        val dto = flashcardPictureService.saveOrUpdatePicture(setId, flashcardId, side.normalize().escapeJava(), file)
         return ResponseEntity.ok(dto)
     }
 
@@ -77,7 +77,7 @@ class FlashcardPictureController(
         @PathVariable flashcardId: Long,
         @RequestParam side: String,
     ): ResponseEntity<ByteArray> = withLoggingContext(user) {
-        val picture = flashcardPictureService.fetchPicture(user, setId, flashcardId, side.normalize().escapeJava())
+        val picture = flashcardPictureService.fetchPicture(setId, flashcardId, side.normalize().escapeJava())
         return if (picture != null) {
             fetchPictureResponseEntity(picture)
         } else {
@@ -92,7 +92,7 @@ class FlashcardPictureController(
         @PathVariable flashcardId: Long,
         @PathVariable pictureId: Long,
     ): ResponseEntity<ByteArray> = withLoggingContext(user) {
-        val picture = flashcardPictureService.fetchPicture(user, setId, flashcardId, pictureId)
+        val picture = flashcardPictureService.fetchPicture(setId, flashcardId, pictureId)
         return fetchPictureResponseEntity(picture)
     }
 
@@ -103,7 +103,7 @@ class FlashcardPictureController(
         @PathVariable flashcardId: Long,
         @PathVariable pictureId: Long,
     ): ResponseEntity<Unit> = withLoggingContext(user) {
-        flashcardPictureService.removePicture(user, setId, flashcardId, pictureId)
+        flashcardPictureService.removePicture(setId, flashcardId, pictureId)
         return ResponseEntity.ok().build()
     }
 }

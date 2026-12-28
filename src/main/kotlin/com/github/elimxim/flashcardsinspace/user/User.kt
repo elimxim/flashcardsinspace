@@ -1,8 +1,6 @@
 package com.github.elimxim.flashcardsinspace.user
 
 import com.github.elimxim.flashcardsinspace.language.Language
-import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.shared.exception.HttpForbiddenException
 import com.github.elimxim.flashcardsinspace.shared.UserIdentity
 import jakarta.persistence.*
 import org.springframework.security.core.GrantedAuthority
@@ -60,8 +58,3 @@ class User(
     override fun isEnabled(): Boolean = true
 }
 
-fun User.checkVerified() {
-    if (!this.emailVerified) {
-        throw HttpForbiddenException(ApiErrorCode.UFO403, "User ${this.id} is not verified")
-    }
-}

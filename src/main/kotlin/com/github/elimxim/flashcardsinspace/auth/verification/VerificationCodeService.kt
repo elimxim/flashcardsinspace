@@ -387,7 +387,7 @@ class VerificationCodeService(
     private fun completeVerification(user: User, email: String, type: VerificationType, response: HttpServletResponse) {
         if (type == VerificationType.REGISTRATION_REQUEST) {
             log.info("Email $email verified")
-            userService.verify(user)
+            userService.markAsVerified(user)
         }
 
         if (type == VerificationType.PASSWORD_RESET_REQUEST) {

@@ -26,7 +26,7 @@ class FlashcardPictureIntegrationTest @Autowired constructor(
 ) {
     private val owner = testData.user()
     private val setId = testData.flashcardSet(owner)
-    private val flashcardId = testData.flashcards(owner, setId, 1).single()
+    private val flashcardId = testData.flashcards(setId, 1).single()
     private val pictures = "/flashcards/$flashcardId/picture"
     private val thumbnails = "/pictures/thumbnails?ids=$flashcardId&side="
 
@@ -77,8 +77,8 @@ class FlashcardPictureIntegrationTest @Autowired constructor(
     fun `should return the thumbnails of one side and one set`() {
         uploadedId("FRONT", testData.webp())
         val anotherSetId = testData.flashcardSet(owner)
-        val anotherId = testData.flashcards(owner, anotherSetId, 1).single()
-        testData.picture(owner, anotherSetId, anotherId)
+        val anotherId = testData.flashcards(anotherSetId, 1).single()
+        testData.picture(anotherSetId, anotherId)
 
         val body = get("${thumbnails}FRONT&ids=$anotherId").andExpect { status { isOk() } }
             .andReturn().response.contentAsString

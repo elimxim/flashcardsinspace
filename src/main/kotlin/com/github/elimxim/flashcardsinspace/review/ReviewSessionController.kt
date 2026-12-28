@@ -19,7 +19,7 @@ class ReviewSessionController(
         @PathVariable setId: Long,
         @RequestBody request: ReviewSessionCreateRequest,
     ): ResponseEntity<ReviewSessionDto> = withLoggingContext(user) {
-        val dto = reviewSessionService.createReviewSession(user, setId, request.normalize())
+        val dto = reviewSessionService.createReviewSession(setId, request.normalize())
         return ResponseEntity.ok(dto)
     }
 
@@ -30,7 +30,7 @@ class ReviewSessionController(
         @PathVariable id: Long,
         @RequestBody request: ReviewSessionUpdateRequest,
     ): ResponseEntity<ReviewSessionDto> = withLoggingContext(user) {
-        val dto = reviewSessionService.updateReviewSession(user, setId, id, request.normalize())
+        val dto = reviewSessionService.updateReviewSession(setId, id, request.normalize())
         return ResponseEntity.ok(dto)
     }
 
@@ -41,7 +41,7 @@ class ReviewSessionController(
         @PathVariable parentId: Long,
         @RequestBody request: ReviewSessionCreateRequest,
     ): ResponseEntity<ReviewSessionDto> = withLoggingContext(user) {
-        val dto = reviewSessionService.createChildReviewSession(user, setId, parentId, request.normalize())
+        val dto = reviewSessionService.createChildReviewSession(setId, parentId, request.normalize())
         return ResponseEntity.ok(dto)
     }
 
@@ -51,7 +51,7 @@ class ReviewSessionController(
         @PathVariable setId: Long,
         @PathVariable id: Long,
     ): ResponseEntity<ReviewSessionDto> = withLoggingContext(user) {
-        val dto = reviewSessionService.getReviewSession(user, setId, id)
+        val dto = reviewSessionService.getReviewSession(setId, id)
         return ResponseEntity.ok(dto)
     }
 
@@ -60,7 +60,7 @@ class ReviewSessionController(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
     ): ResponseEntity<ReviewSessionDto> = withLoggingContext(user) {
-        val dto = reviewSessionService.getLatestUncompletedQuizSession(user, setId)
+        val dto = reviewSessionService.getLatestUncompletedQuizSession(setId)
         return if (dto != null) {
             ResponseEntity.ok(dto)
         } else {

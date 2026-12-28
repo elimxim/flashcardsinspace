@@ -22,8 +22,8 @@ class FlashcardReviewIntegrationTest @Autowired constructor(
 ) {
     private val owner = testData.user()
     private val setId = testData.flashcardSet(owner)
-    private val ids = testData.flashcards(owner, setId, count = 2).also { testData.launch(owner, setId, it) }
-    private val sessionId = testData.reviewSession(owner, setId)
+    private val ids = testData.flashcards(setId, count = 2).also { testData.launch(setId, it) }
+    private val sessionId = testData.reviewSession(setId)
 
     @Test
     fun `should save a review together with the session`() {
@@ -86,7 +86,7 @@ class FlashcardReviewIntegrationTest @Autowired constructor(
     @Test
     fun `should save nothing when one flashcard of a bulk is wrong`() {
         val anotherSetId = testData.flashcardSet(owner)
-        val anotherSetFlashcard = testData.flashcards(owner, anotherSetId, count = 1).single()
+        val anotherSetFlashcard = testData.flashcards(anotherSetId, count = 1).single()
 
         reviewBulk(ids + anotherSetFlashcard).andExpect { status { is4xxClientError() } }
 
@@ -99,7 +99,7 @@ class FlashcardReviewIntegrationTest @Autowired constructor(
     @ValueSource(strings = ["WAITING_ROOM", "ATTEMPTED", "OUTER_SPACE", "QUIZ", "SELECTED"])
     fun `should keep the stages outside Lightspeed and count a review once per session`(type: String) {
         val metadata = if (type == "SELECTED") SelectedMetadataRequest(ids.map { it.toString() }) else null
-        val sessions = List(2) { testData.reviewSession(owner, setId, type, metadata) }
+        val sessions = List(2) { testData.reviewSession(setId, type, metadata) }
 
         sessions.forEach { session ->
             repeat(2) { reviewBulk(session = session, finished = false).andExpect { status { isOk() } } }

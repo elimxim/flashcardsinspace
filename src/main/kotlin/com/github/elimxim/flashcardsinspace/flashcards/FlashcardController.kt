@@ -22,7 +22,7 @@ class FlashcardController(
         @PathVariable setId: Long,
         @PageableDefault(size = 256, sort = ["id"]) pageable: Pageable,
     ): ResponseEntity<PageDto<FlashcardDto>> = withLoggingContext(user) {
-        return ResponseEntity.ok(flashcardService.getAll(user, setId, pageable).toDto())
+        return ResponseEntity.ok(flashcardService.getAll(setId, pageable).toDto())
     }
 
     @PostMapping
@@ -31,7 +31,7 @@ class FlashcardController(
         @PathVariable setId: Long,
         @RequestBody request: FlashcardCreationRequest,
     ): ResponseEntity<FlashcardCreationResponse> = withLoggingContext(user) {
-        val dto = flashcardService.add(user, setId, request.normalize())
+        val dto = flashcardService.add(setId, request.normalize())
         return ResponseEntity.ok(dto)
     }
 
@@ -42,7 +42,7 @@ class FlashcardController(
         @PathVariable id: Long,
         @RequestBody request: FlashcardContentUpdateRequest,
     ): ResponseEntity<FlashcardDto> = withLoggingContext(user) {
-        return ResponseEntity.ok(flashcardService.updateContent(user, setId, id, request.normalize()))
+        return ResponseEntity.ok(flashcardService.updateContent(setId, id, request.normalize()))
     }
 
     @DeleteMapping("/{id:\\d+}")
@@ -51,7 +51,7 @@ class FlashcardController(
         @PathVariable setId: Long,
         @PathVariable id: Long,
     ): ResponseEntity<Unit> = withLoggingContext(user) {
-        flashcardService.remove(user, setId, id)
+        flashcardService.remove(setId, id)
         return ResponseEntity.ok().build()
     }
 
@@ -61,7 +61,7 @@ class FlashcardController(
         @PathVariable setId: Long,
         @RequestBody request: FlashcardBulkCreationRequest,
     ): ResponseEntity<FlashcardBulkCreationResponse> = withLoggingContext(user) {
-        val result = flashcardService.addBulk(user, setId, request.normalize())
+        val result = flashcardService.addBulk(setId, request.normalize())
         return ResponseEntity.ok(result)
     }
 
@@ -71,7 +71,7 @@ class FlashcardController(
         @PathVariable setId: Long,
         @RequestBody request: FlashcardContentBulkUpdateRequest,
     ): ResponseEntity<FlashcardContentBulkUpdateResponse> = withLoggingContext(user) {
-        return ResponseEntity.ok(flashcardService.updateContentBulk(user, setId, request.normalize()))
+        return ResponseEntity.ok(flashcardService.updateContentBulk(setId, request.normalize()))
     }
 
     @DeleteMapping("/bulk")
@@ -81,7 +81,7 @@ class FlashcardController(
         @RequestParam(name = "ids", required = false) ids: List<String>?,
     ): ResponseEntity<Unit> = withLoggingContext(user) {
         val request = FlashcardBulkRemovalRequest(ids = ids?.map { FlashcardId(it) })
-        flashcardService.removeBulk(user, setId, request.normalize())
+        flashcardService.removeBulk(setId, request.normalize())
         return ResponseEntity.ok().build()
     }
 
@@ -91,7 +91,7 @@ class FlashcardController(
         @PathVariable setId: Long,
         @RequestBody request: FlashcardLaunchRequest,
     ): ResponseEntity<FlashcardLaunchResponse> = withLoggingContext(user) {
-        val result = flashcardService.launch(user, setId, request.normalize())
+        val result = flashcardService.launch(setId, request.normalize())
         return ResponseEntity.ok(result)
     }
 
@@ -101,6 +101,6 @@ class FlashcardController(
         @PathVariable setId: Long,
         @RequestBody request: FlashcardMoveBackRequest,
     ): ResponseEntity<FlashcardMoveBackResponse> = withLoggingContext(user) {
-        return ResponseEntity.ok(flashcardService.moveBack(user, setId, request.normalize()))
+        return ResponseEntity.ok(flashcardService.moveBack(setId, request.normalize()))
     }
 }

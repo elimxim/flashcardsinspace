@@ -21,8 +21,8 @@ import org.springframework.test.web.servlet.request.AbstractMockHttpServletReque
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request
-import org.springframework.web.servlet.HandlerMapping
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+import org.springframework.web.util.ServletRequestPathUtils
 import tools.jackson.databind.json.JsonMapper
 
 @IntegrationTest
@@ -38,16 +38,16 @@ class ArchivedFlashcardSetIntegrationTest @Autowired constructor(
 
     @Test
     fun `should answer every request to an archived set as if it didn't exist`() {
-        val ids = testData.flashcards(owner, setId, 30)
+        val ids = testData.flashcards(setId, 30)
         val id = ids.first()
         val audio = "/flashcards/$id/audio"
-        val audioId = testData.audio(owner, setId, id)
+        val audioId = testData.audio(setId, id)
         val picture = "/flashcards/$id/picture"
-        val pictureId = testData.picture(owner, setId, id)
-        testData.launch(owner, setId, listOf(id))
+        val pictureId = testData.picture(setId, id)
+        testData.launch(setId, listOf(id))
         val dayId = testData.lastChronodayId(setId)
-        val sessionId = testData.reviewSession(owner, setId)
-        val taskId = testData.launchTask(owner, setId)
+        val sessionId = testData.reviewSession(setId)
+        val taskId = testData.launchTask(setId)
         val task = jsonMapper.writeValueAsString(testData.launchTaskRequest())
         val flashcard = """{"frontSide": "Mars", "stage": "WR", "creationDate": "2026-12-01"}"""
         val text = """{"frontSide": "Mars"}"""
@@ -128,10 +128,12 @@ class ArchivedFlashcardSetIntegrationTest @Autowired constructor(
 
     private fun MvcResult.isSetNotFound() = response.status == 404 && "FSE404" in response.contentAsString
 
-    private fun MvcResult.endpoint() = endpoint(
-        request.method.orEmpty(),
-        request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE).toString(),
-    )
+    /** Found by the request, because a refused one never reaches Spring MVC */
+    private fun MvcResult.endpoint(): String {
+        ServletRequestPathUtils.parseAndCache(request)
+        val info = handlerMapping.handlerMethods.keys.firstNotNullOf { it.getMatchingCondition(request) }
+        return endpoint(request.method.orEmpty(), info.patternValues.single())
+    }
 
     private fun setEndpoints(): List<String> = handlerMapping.handlerMethods.keys.flatMap { info ->
         info.patternValues.filter { it.startsWith("/api/flashcard-sets/{") }.flatMap { pattern ->

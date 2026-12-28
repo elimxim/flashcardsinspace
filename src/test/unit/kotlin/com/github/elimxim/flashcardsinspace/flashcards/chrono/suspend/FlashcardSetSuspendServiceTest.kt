@@ -13,7 +13,6 @@ import com.github.elimxim.flashcardsinspace.flashcards.set.toValid
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
-import com.github.elimxim.flashcardsinspace.user.User
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -51,14 +50,13 @@ class FlashcardSetSuspendServiceTest {
     )
 
     private val today = LocalDate.of(2026, 12, 27)
-    private val owner = user(1L)
     private val flashcardSet = FlashcardSet(
         id = SET_ID,
         name = "Planets",
         createdAt = ZonedDateTime.now(),
         startedAt = ZonedDateTime.now(),
         language = mockk { every { id } returns 1L },
-        user = owner,
+        user = mockk(),
     )
 
     @BeforeEach
@@ -144,19 +142,11 @@ class FlashcardSetSuspendServiceTest {
         assertRefused(ApiErrorCode.FNC400)
     }
 
-    @Test
-    fun `should refuse another user and a user without a verified email`() {
-        addDay(today, ChronodayStatus.INITIAL)
+    private fun suspendSet() = service.suspend(SET_ID, FlashcardSetUpdateRequest())
 
-        assertRefused(ApiErrorCode.FSU403, by = user(2L))
-        assertRefused(ApiErrorCode.UFO403, by = user(1L, verified = false))
-    }
-
-    private fun suspendSet(by: User = owner) = service.suspend(by, SET_ID, FlashcardSetUpdateRequest())
-
-    private fun assertRefused(code: ApiErrorCode, by: User = owner) {
+    private fun assertRefused(code: ApiErrorCode) {
         val statusBefore = flashcardSet.status
-        val exception = assertThrows<HttpException> { suspendSet(by) }
+        val exception = assertThrows<HttpException> { suspendSet() }
         assertThat(exception.apiErrorCode).isEqualTo(code)
         assertThat(flashcardSet.status).isEqualTo(statusBefore)
         verify(exactly = 0) { flashcardSetRepository.save(any()) }
@@ -177,10 +167,5 @@ class FlashcardSetSuspendServiceTest {
                 flashcardSet = flashcardSet,
             )
         )
-    }
-
-    private fun user(userId: Long, verified: Boolean = true) = mockk<User> {
-        every { id } returns userId
-        every { emailVerified } returns verified
     }
 }

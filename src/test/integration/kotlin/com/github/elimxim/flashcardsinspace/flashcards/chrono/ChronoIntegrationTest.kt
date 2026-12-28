@@ -23,7 +23,7 @@ class ChronoIntegrationTest @Autowired constructor(
 ) {
     private val owner = testData.user()
     private val setId = testData.flashcardSet(owner)
-    private val flashcardIds = testData.flashcards(owner, setId, 2)
+    private val flashcardIds = testData.flashcards(setId, 2)
     private val today = LocalDate.now(ZoneOffset.UTC)
 
     @Test
@@ -39,7 +39,7 @@ class ChronoIntegrationTest @Autowired constructor(
         }
         assertThat(timeline()).isEqualTo("CREATED PRELAUNCH PRELAUNCH")
 
-        testData.launch(owner, setId, flashcardIds)
+        testData.launch(setId, flashcardIds)
         assertThat(timeline()).isEqualTo("CREATED PRELAUNCH INITIAL")
 
         testData.moveToPast(setId, days = 1)
@@ -67,7 +67,7 @@ class ChronoIntegrationTest @Autowired constructor(
 
     @Test
     fun `should add a day once when it is synced several times at the same moment`() {
-        testData.launch(owner, setId, flashcardIds)
+        testData.launch(setId, flashcardIds)
         testData.moveToPast(setId, days = 1)
 
         val statuses = simultaneously(times = 5) { sync().andReturn().response.status }
@@ -127,7 +127,7 @@ class ChronoIntegrationTest @Autowired constructor(
         assertThat(timeline()).isEqualTo("CREATED INITIAL COMPLETED OFF OFF OFF")
 
         assertRefused(complete(), "FSS400")
-        val waitingId = testData.flashcards(owner, setId, 1).single()
+        val waitingId = testData.flashcards(setId, 1).single()
         assertRefused(
             send(HttpMethod.POST, "/flashcards/launch", """{"ids": [{"id": "$waitingId"}]}"""), "FSS400",
         )
@@ -156,13 +156,13 @@ class ChronoIntegrationTest @Autowired constructor(
     fun `should not change a day of another set`() {
         startYesterday()
         val anotherSetId = testData.flashcardSet(owner)
-        testData.launch(owner, anotherSetId, testData.flashcards(owner, anotherSetId, 1))
+        testData.launch(anotherSetId, testData.flashcards(anotherSetId, 1))
         testData.moveToPast(anotherSetId, days = 1)
         sync(anotherSetId)
 
         update(testData.lastChronodayId(anotherSetId), "COMPLETED").andExpect {
-            status { isOk() }
-            jsonPath("$.chronodays.length()") { value(0) }
+            status { isNotFound() }
+            jsonPath("$.errorCode") { value("CHR404") }
         }
 
         assertThat(timeline(anotherSetId)).isEqualTo("CREATED INITIAL NOT_STARTED")
@@ -182,7 +182,7 @@ class ChronoIntegrationTest @Autowired constructor(
 
         val commander = testData.user(roles = "ASTRONAUT,COMMANDER")
         val commanderSetId = testData.flashcardSet(commander)
-        testData.launch(commander, commanderSetId, testData.flashcards(commander, commanderSetId, 1))
+        testData.launch(commanderSetId, testData.flashcards(commanderSetId, 1))
 
         send(HttpMethod.POST, "/chrono/sync/next", id = commanderSetId, by = commander)
             .andExpect { status { isOk() } }
@@ -209,7 +209,7 @@ class ChronoIntegrationTest @Autowired constructor(
     }
 
     private fun startYesterday() {
-        testData.launch(owner, setId, flashcardIds)
+        testData.launch(setId, flashcardIds)
         testData.moveToPast(setId, days = 1)
         sync().andExpect { status { isOk() } }
     }

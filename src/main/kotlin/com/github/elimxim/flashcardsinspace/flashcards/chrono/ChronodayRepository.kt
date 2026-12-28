@@ -1,7 +1,7 @@
 package com.github.elimxim.flashcardsinspace.flashcards.chrono
 
-import org.springframework.data.jpa.repository.JpaRepository
-import org.springframework.stereotype.Repository
+import org.springframework.data.repository.Repository
 
-@Repository
-interface ChronodayRepository : JpaRepository<Chronoday, Long>
+interface ChronodayRepository : Repository<Chronoday, Long> {
+    fun findByIdAndFlashcardSetId(id: Long, flashcardSetId: Long): Chronoday?
+}

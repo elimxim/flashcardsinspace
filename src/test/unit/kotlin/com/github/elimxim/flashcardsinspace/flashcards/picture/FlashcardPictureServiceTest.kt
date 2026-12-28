@@ -2,13 +2,12 @@ package com.github.elimxim.flashcardsinspace.flashcards.picture
 
 import com.github.elimxim.flashcardsinspace.TestImageSamples
 import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage
-import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
-import com.github.elimxim.flashcardsinspace.user.User
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -31,20 +30,17 @@ class FlashcardPictureServiceTest {
     private val flashcardPictureRepository = mockk<FlashcardPictureRepository>(relaxed = true)
     private val flashcardPictureThumbnailRepository = mockk<FlashcardPictureThumbnailRepository>(relaxed = true)
     private val requestValidator = mockk<RequestValidator>()
-    private val verificationService: VerificationService = mockk(relaxed = true)
+    private val flashcardRepository = mockk<FlashcardRepository>()
 
     private val service = FlashcardPictureService(
         flashcardPictureRepository = flashcardPictureRepository,
         flashcardPictureThumbnailRepository = flashcardPictureThumbnailRepository,
         imageValidator = ImageValidator(),
         requestValidator = requestValidator,
-        verificationService = verificationService,
+        flashcardRepository = flashcardRepository,
         transactionManager = mockk(relaxed = true),
     )
 
-    private val user = mockk<User>(relaxed = true) {
-        every { emailVerified } returns true
-    }
     private val flashcardSet = mockk<FlashcardSet>(relaxed = true) {
         every { id } returns SET_ID
     }
@@ -60,7 +56,7 @@ class FlashcardPictureServiceTest {
 
     @BeforeEach
     fun setUp() {
-        every { verificationService.getVerifiedFlashcard(user, SET_ID, FLASHCARD_ID) } returns flashcard
+        every { flashcardRepository.findByIdAndFlashcardSetId(FLASHCARD_ID, SET_ID) } returns flashcard
         every { flashcardPictureRepository.save(any()) } answers { firstArg() }
         every { flashcardPictureThumbnailRepository.save(any()) } answers { firstArg() }
     }
@@ -75,7 +71,7 @@ class FlashcardPictureServiceTest {
             val saved = slot<FlashcardPictureThumbnail>()
             every { flashcardPictureThumbnailRepository.save(capture(saved)) } answers { firstArg() }
 
-            service.saveOrUpdatePicture(user, SET_ID, FLASHCARD_ID, "FRONT", webpFile(1600, 1200))
+            service.saveOrUpdatePicture(SET_ID, FLASHCARD_ID, "FRONT", webpFile(1600, 1200))
 
             assertThat(saved.captured.side).isEqualTo(FlashcardSide.FRONT)
             assertThat(saved.captured.flashcard).isSameAs(flashcard)
@@ -99,7 +95,7 @@ class FlashcardPictureServiceTest {
             )
             every { flashcardPictureThumbnailRepository.findByFlashcardIdAndSide(FLASHCARD_ID, FlashcardSide.FRONT) } returns existing
 
-            service.saveOrUpdatePicture(user, SET_ID, FLASHCARD_ID, "FRONT", webpFile(800, 600))
+            service.saveOrUpdatePicture(SET_ID, FLASHCARD_ID, "FRONT", webpFile(800, 600))
 
             verify { flashcardPictureThumbnailRepository.save(existing) }
             assertThat(ImageIO.read(ByteArrayInputStream(existing.thumbnailData)).width).isEqualTo(THUMBNAIL_MAX_DIMENSION)
@@ -115,7 +111,7 @@ class FlashcardPictureServiceTest {
         fun `should remove the thumbnail of the picture's side`() {
             every { flashcardPictureRepository.findByIdAndFlashcardId(5L, FLASHCARD_ID) } returns picture(FlashcardSide.BACK)
 
-            service.removePicture(user, SET_ID, FLASHCARD_ID, 5L)
+            service.removePicture(SET_ID, FLASHCARD_ID, 5L)
 
             verify { flashcardPictureThumbnailRepository.deleteByFlashcardIdAndSide(FLASHCARD_ID, "BACK") }
         }
@@ -126,7 +122,6 @@ class FlashcardPictureServiceTest {
 
         @Test
         fun `should return the thumbnails by flashcard id`() {
-            every { verificationService.getVerifiedFlashcardSet(user, SET_ID) } returns flashcardSet
             every { requestValidator.validate(any<FlashcardPictureThumbnailsRequest>(), FlashcardPictureThumbnailsRequest::toValid) } returns
                 ValidFlashcardPictureThumbnailsRequest(ids = listOf(FLASHCARD_ID, 11L))
             val data = byteArrayOf(1, 2, 3)
@@ -136,7 +131,7 @@ class FlashcardPictureServiceTest {
                 FlashcardPictureThumbnail(side = FlashcardSide.FRONT, thumbnailData = data, thumbnailSize = data.size.toLong(), createdAt = ZonedDateTime.now(), flashcard = flashcard, flashcardPicture = picture(FlashcardSide.FRONT))
             )
 
-            val thumbnails = service.getThumbnails(user, SET_ID, "FRONT", FlashcardPictureThumbnailsRequest())
+            val thumbnails = service.getThumbnails(SET_ID, "FRONT", FlashcardPictureThumbnailsRequest())
 
             assertThat(thumbnails).containsOnlyKeys(FLASHCARD_ID)
             assertThat(thumbnails[FLASHCARD_ID]).isEqualTo(data)
@@ -144,10 +139,8 @@ class FlashcardPictureServiceTest {
 
         @Test
         fun `should reject an unknown side`() {
-            every { verificationService.getVerifiedFlashcardSet(user, SET_ID) } returns flashcardSet
-
             assertThrows<HttpBadRequestException> {
-                service.getThumbnails(user, SET_ID, "MIDDLE", FlashcardPictureThumbnailsRequest())
+                service.getThumbnails(SET_ID, "MIDDLE", FlashcardPictureThumbnailsRequest())
             }
         }
     }

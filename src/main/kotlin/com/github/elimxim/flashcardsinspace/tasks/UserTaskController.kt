@@ -23,7 +23,7 @@ class UserTaskController(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
     ): ResponseEntity<List<UserTaskDto>> = withLoggingContext(user) {
-        return ResponseEntity.ok(userTaskService.getAll(user, setId))
+        return ResponseEntity.ok(userTaskService.getAll(setId))
     }
 
     @PostMapping
@@ -32,7 +32,7 @@ class UserTaskController(
         @PathVariable setId: Long,
         @RequestBody request: UserTaskRequest,
     ): ResponseEntity<UserTaskDto> = withLoggingContext(user) {
-        return ResponseEntity.ok(userTaskService.create(user, setId, request.normalize()))
+        return ResponseEntity.ok(userTaskService.create(setId, request.normalize()))
     }
 
     @PutMapping("/{id:\\d+}")
@@ -42,7 +42,7 @@ class UserTaskController(
         @PathVariable id: Long,
         @RequestBody request: UserTaskRequest,
     ): ResponseEntity<UserTaskDto> = withLoggingContext(user) {
-        return ResponseEntity.ok(userTaskService.update(user, setId, id, request.normalize()))
+        return ResponseEntity.ok(userTaskService.update(setId, id, request.normalize()))
     }
 
     @DeleteMapping("/{id:\\d+}")
@@ -51,7 +51,7 @@ class UserTaskController(
         @PathVariable setId: Long,
         @PathVariable id: Long,
     ): ResponseEntity<Unit> = withLoggingContext(user) {
-        userTaskService.remove(user, setId, id)
+        userTaskService.remove(setId, id)
         return ResponseEntity.noContent().build()
     }
 
@@ -61,7 +61,7 @@ class UserTaskController(
         @PathVariable setId: Long,
         @PathVariable id: Long,
     ): ResponseEntity<UserTaskStateDto> = withLoggingContext(user) {
-        return ResponseEntity.ok(userTaskService.getState(user, setId, id))
+        return ResponseEntity.ok(userTaskService.getState(setId, id))
     }
 
     @GetMapping("/runs/latest")
@@ -72,7 +72,7 @@ class UserTaskController(
         @RequestParam(required = false) status: String?,
     ): ResponseEntity<UserTaskRunDto> = withLoggingContext(user) {
         val request = UserTaskLatestRunRequest(type = type?.normalize(), status = status?.normalize())
-        val run = userTaskService.getLatestRun(user, setId, request)
+        val run = userTaskService.getLatestRun(setId, request)
         return if (run != null) ResponseEntity.ok(run) else ResponseEntity.noContent().build()
     }
 
@@ -83,6 +83,6 @@ class UserTaskController(
         @PathVariable id: Long,
         @PageableDefault(size = 64) pageable: Pageable,
     ): ResponseEntity<PageDto<UserTaskRunDto>> = withLoggingContext(user) {
-        return ResponseEntity.ok(userTaskService.getRuns(user, setId, id, pageable).toDto())
+        return ResponseEntity.ok(userTaskService.getRuns(setId, id, pageable).toDto())
     }
 }

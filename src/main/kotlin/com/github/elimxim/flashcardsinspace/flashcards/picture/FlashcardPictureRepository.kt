@@ -1,14 +1,16 @@
 package com.github.elimxim.flashcardsinspace.flashcards.picture
 
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide
-import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.Repository
 import org.springframework.data.repository.query.Param
-import org.springframework.stereotype.Repository
 
-@Repository
-interface FlashcardPictureRepository : JpaRepository<FlashcardPicture, Long> {
+interface FlashcardPictureRepository : Repository<FlashcardPicture, Long> {
+    fun save(picture: FlashcardPicture): FlashcardPicture
+
+    fun delete(picture: FlashcardPicture)
+
     fun findByIdAndFlashcardId(id: Long, flashcardId: Long): FlashcardPicture?
 
     fun findByFlashcardIdAndSide(flashcardId: Long, side: FlashcardSide): FlashcardPicture?

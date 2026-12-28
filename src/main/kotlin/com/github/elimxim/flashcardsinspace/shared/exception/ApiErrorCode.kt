@@ -38,7 +38,6 @@ enum class ApiErrorCode {
     UTN404,
     EAT409,
     EAV409,
-    FSF409,
     UTE409,
     CMD409,
     FPI413,

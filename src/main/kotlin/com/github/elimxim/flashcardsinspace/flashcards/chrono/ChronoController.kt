@@ -28,7 +28,7 @@ class ChronoController(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
     ): ResponseEntity<Unit> = withLoggingContext(user) {
-        chronoService.syncDay(user, setId, day = ChronoSyncDay.NEXT)
+        chronoService.syncDay(setId, day = ChronoSyncDay.NEXT)
         return ResponseEntity.ok().build()
     }
 
@@ -38,7 +38,7 @@ class ChronoController(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
     ): ResponseEntity<Unit> = withLoggingContext(user) {
-        chronoService.syncDay(user, setId, day = ChronoSyncDay.PREV)
+        chronoService.syncDay(setId, day = ChronoSyncDay.PREV)
         return ResponseEntity.ok().build()
     }
 
@@ -48,7 +48,7 @@ class ChronoController(
         @PathVariable setId: Long,
         @RequestBody request: ChronoBulkUpdateRequest,
     ): ResponseEntity<ChronoUpdateResponse> = withLoggingContext(user) {
-        val response = chronoService.bulkUpdate(user, setId, request.normalize())
+        val response = chronoService.bulkUpdate(setId, request.normalize())
         return ResponseEntity.ok(response)
     }
 

@@ -1,7 +1,8 @@
 package com.github.elimxim.flashcardsinspace.tasks
 
-import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetStatus
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
@@ -19,11 +20,9 @@ import com.github.elimxim.flashcardsinspace.tasks.launch.FlashcardsLaunchOrderFi
 import com.github.elimxim.flashcardsinspace.tasks.launch.FlashcardsLaunchSettings
 import com.github.elimxim.flashcardsinspace.tasks.launch.FlashcardsLaunchUserTask
 import com.github.elimxim.flashcardsinspace.tasks.launch.SortDirection
-import com.github.elimxim.flashcardsinspace.user.User
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
-import io.mockk.spyk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.entry
@@ -48,8 +47,7 @@ class UserTaskServiceTest {
     private val userTaskRepository = mockk<UserTaskRepository>(relaxed = true)
     private val userTaskStateRepository = mockk<UserTaskStateRepository>(relaxed = true)
     private val userTaskRunRepository = mockk<UserTaskRunRepository>(relaxed = true)
-    // real task lookup through userTaskRepository; the set lookup is stubbed below
-    private val verificationService = spyk(VerificationService(mockk(), mockk()))
+    private val flashcardSetService = mockk<FlashcardSetService>()
 
     private val properties = UserTaskProperties()
 
@@ -58,23 +56,21 @@ class UserTaskServiceTest {
         userTaskRepository = userTaskRepository,
         userTaskStateRepository = userTaskStateRepository,
         userTaskRunRepository = userTaskRunRepository,
-        verificationService = verificationService,
+        flashcardSetService = flashcardSetService,
         userTaskProperties = properties,
         transactionManager = mockk(relaxed = true),
     )
 
-    private val user = mockk<User>(relaxed = true) {
-        every { emailVerified } returns true
-    }
     private val flashcardSet = mockk<FlashcardSet> {
         every { id } returns SET_ID
+        every { status } returns FlashcardSetStatus.ACTIVE
         every { user.timezone } returns "UTC"
     }
     private val request = UserTaskRequest()
 
     @BeforeEach
     fun setUp() {
-        every { verificationService.getVerifiedFlashcardSet(user, SET_ID) } returns flashcardSet
+        every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
         every { userTaskRepository.findAllByFlashcardSetAndStatusNot(flashcardSet, UserTaskStatus.ARCHIVED) } returns
                 emptyList()
         every { userTaskRepository.save(any<UserTask>()) } answers { firstArg() }
@@ -92,7 +88,7 @@ class UserTaskServiceTest {
             )
         } returns listOf(run(ZonedDateTime.now()))
 
-        val run = service.getLatestRun(user, SET_ID, request)
+        val run = service.getLatestRun(SET_ID, request)
 
         assertThat(run?.id).isEqualTo(7L)
     }
@@ -102,7 +98,7 @@ class UserTaskServiceTest {
         val request = latestRunRequest()
         every { userTaskRunRepository.findSetRunsLatestFirst(any(), any(), any(), any()) } returns emptyList()
 
-        val run = service.getLatestRun(user, SET_ID, request)
+        val run = service.getLatestRun(SET_ID, request)
 
         assertThat(run).isNull()
     }
@@ -130,7 +126,7 @@ class UserTaskServiceTest {
         val state = slot<UserTaskState>()
         every { userTaskStateRepository.save(capture(state)) } answers { firstArg() }
 
-        val dto = service.create(user, SET_ID, request)
+        val dto = service.create(SET_ID, request)
 
         assertThat(dto.status).isEqualTo(UserTaskStatus.ACTIVE.name)
         assertThat(state.captured.taskVersion).isEqualTo(0)
@@ -147,7 +143,7 @@ class UserTaskServiceTest {
         val staleState = UserTaskState(userTask = task, taskVersion = -1, timezone = "UTC")
         every { userTaskStateRepository.findById(TASK_ID) } returns Optional.of(staleState)
 
-        val dto = service.getState(user, SET_ID, TASK_ID)
+        val dto = service.getState(SET_ID, TASK_ID)
 
         assertThat(dto.nextRunAt?.withZoneSameInstant(ZoneOffset.UTC)?.dayOfWeek).isEqualTo(MONDAY)
         assertThat(dto.failedAttempts).isEqualTo(0)
@@ -157,7 +153,7 @@ class UserTaskServiceTest {
     fun `should name a task when the request leaves the name out`() {
         givenRequest(count = 5, name = null)
 
-        val dto = service.create(user, SET_ID, request)
+        val dto = service.create(SET_ID, request)
 
         assertThat(dto.name).isNotBlank()
     }
@@ -166,7 +162,7 @@ class UserTaskServiceTest {
     fun `should sort ascending when the request has no direction`() {
         givenRequest(count = 5, order = FlashcardsLaunchOrderDto(FlashcardsLaunchOrderField.FRONT_SIDE, null))
 
-        val dto = service.create(user, SET_ID, request)
+        val dto = service.create(SET_ID, request)
 
         assertThat((dto.settings as FlashcardsLaunchSettingsDto).order)
             .isEqualTo(FlashcardsLaunchOrderDto(FlashcardsLaunchOrderField.FRONT_SIDE, SortDirection.ASC))
@@ -176,7 +172,7 @@ class UserTaskServiceTest {
     fun `should ignore a direction sent with the random order`() {
         givenRequest(count = 5, order = FlashcardsLaunchOrderDto(FlashcardsLaunchOrderField.RANDOM, SortDirection.DESC))
 
-        val dto = service.create(user, SET_ID, request)
+        val dto = service.create(SET_ID, request)
 
         assertThat((dto.settings as FlashcardsLaunchSettingsDto).order)
             .isEqualTo(FlashcardsLaunchOrderDto(FlashcardsLaunchOrderField.RANDOM, null))
@@ -191,7 +187,7 @@ class UserTaskServiceTest {
         } returns true
 
         val exception = assertThrows<HttpConflictException> {
-            service.create(user, SET_ID, request)
+            service.create(SET_ID, request)
         }
 
         assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.UTE409)
@@ -202,7 +198,7 @@ class UserTaskServiceTest {
         val task = givenTask(task())
         givenRequest(count = 10, schedule = listOf(DayOfWeek.FRIDAY to listOf("18:00")))
 
-        service.update(user, SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, request)
 
         assertThat(task.settings.count).isEqualTo(10)
         assertThat(task.schedule.days.keys).containsExactly(DayOfWeek.FRIDAY)
@@ -216,7 +212,7 @@ class UserTaskServiceTest {
         every { userTaskStateRepository.save(capture(state)) } answers { firstArg() }
         givenRequest(count = 5, status = UserTaskStatus.FROZEN)
 
-        val dto = service.create(user, SET_ID, request)
+        val dto = service.create(SET_ID, request)
 
         assertThat(dto.status).isEqualTo(UserTaskStatus.FROZEN.name)
         assertThat(state.captured.nextRunAt).isNull()
@@ -227,7 +223,7 @@ class UserTaskServiceTest {
         val task = givenTask(task())
         givenRequest(count = 10, status = UserTaskStatus.FROZEN)
 
-        service.update(user, SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, request)
 
         assertThat(task.settings.count).isEqualTo(10)
         assertThat(task.status).isEqualTo(UserTaskStatus.FROZEN)
@@ -239,13 +235,13 @@ class UserTaskServiceTest {
         val task = givenTask(task())
 
         givenRequest(count = 5, status = UserTaskStatus.FROZEN)
-        service.update(user, SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, request)
 
         assertThat(task.status).isEqualTo(UserTaskStatus.FROZEN)
         assertThat(task.lastUpdatedAt).isNotNull()
 
         givenRequest(count = 5, status = UserTaskStatus.ACTIVE)
-        service.update(user, SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, request)
 
         assertThat(task.status).isEqualTo(UserTaskStatus.ACTIVE)
         verify(exactly = 0) { userTaskStateRepository.save(any()) }
@@ -256,7 +252,7 @@ class UserTaskServiceTest {
         val task = givenTask(task().apply { status = UserTaskStatus.FROZEN })
         givenRequest(count = 10)
 
-        service.update(user, SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, request)
 
         assertThat(task.status).isEqualTo(UserTaskStatus.FROZEN)
     }
@@ -265,7 +261,7 @@ class UserTaskServiceTest {
     fun `should not touch a task when nothing changed`() {
         val task = givenTask(task())
 
-        service.update(user, SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, request)
 
         assertThat(task.lastUpdatedAt).isNull()
     }
@@ -275,7 +271,7 @@ class UserTaskServiceTest {
         val task = givenTask(task())
         givenRequest(count = 5, name = null)
 
-        service.update(user, SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, request)
 
         assertThat(task.name).isEqualTo("Autopilot")
         assertThat(task.lastUpdatedAt).isNull()
@@ -286,7 +282,7 @@ class UserTaskServiceTest {
         givenTask(task().apply { status = UserTaskStatus.ARCHIVED })
 
         val exception = assertThrows<HttpBadRequestException> {
-            service.update(user, SET_ID, TASK_ID, request)
+            service.update(SET_ID, TASK_ID, request)
         }
 
         assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.UTA400)
@@ -300,7 +296,7 @@ class UserTaskServiceTest {
         )
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            service.create(user, SET_ID, request)
+            service.create(SET_ID, request)
         }
 
         assertThat(exception.fields).containsExactly("day")
@@ -312,7 +308,7 @@ class UserTaskServiceTest {
         givenRequest(count = 5, schedule = listOf(MONDAY to listOf("23:30"), TUESDAY to listOf("00:20")))
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            service.create(user, SET_ID, request)
+            service.create(SET_ID, request)
         }
 
         assertThat(exception.fields).containsExactly("times")
@@ -326,7 +322,7 @@ class UserTaskServiceTest {
         )
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            service.create(user, SET_ID, request)
+            service.create(SET_ID, request)
         }
 
         assertThat(exception.fields).containsExactly("times")
@@ -337,7 +333,7 @@ class UserTaskServiceTest {
         givenRequest(count = 5, schedule = listOf(MONDAY to listOf("09:00", "09:00")))
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            service.create(user, SET_ID, request)
+            service.create(SET_ID, request)
         }
 
         assertThat(exception.fields).containsExactly("times")
@@ -348,7 +344,7 @@ class UserTaskServiceTest {
         givenRequest(count = 5, schedule = listOf(MONDAY to listOf("09:00", "18:00")))
 
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            service.create(user, SET_ID, request)
+            service.create(SET_ID, request)
         }
 
         assertThat(exception.fields).containsExactly("schedule")
@@ -470,7 +466,7 @@ class UserTaskServiceTest {
             userTaskRepository = userTaskRepository,
             userTaskStateRepository = userTaskStateRepository,
             userTaskRunRepository = userTaskRunRepository,
-            verificationService = verificationService,
+            flashcardSetService = flashcardSetService,
             userTaskProperties = UserTaskProperties(
                 scheduleStepMinutes = 15,
                 minScheduleGapMinutes = 90,
@@ -486,10 +482,10 @@ class UserTaskServiceTest {
 
     @Test
     fun `should not find a task of another set`() {
-        givenTask(task(flashcardSet = mockk { every { id } returns 99L }))
+        every { userTaskRepository.findByIdAndFlashcardSetId(TASK_ID, SET_ID) } returns null
 
         val exception = assertThrows<HttpNotFoundException> {
-            service.update(user, SET_ID, TASK_ID, request)
+            service.update(SET_ID, TASK_ID, request)
         }
 
         assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.UTN404)
@@ -500,7 +496,7 @@ class UserTaskServiceTest {
         val task = givenTask(task())
         every { userTaskRunRepository.existsByUserTask(task) } returns true
 
-        service.remove(user, SET_ID, TASK_ID)
+        service.remove(SET_ID, TASK_ID)
 
         assertThat(task.status).isEqualTo(UserTaskStatus.ARCHIVED)
         assertThat(task.archivedAt).isNotNull()
@@ -512,14 +508,14 @@ class UserTaskServiceTest {
         val task = givenTask(task())
         every { userTaskRunRepository.existsByUserTask(task) } returns false
 
-        service.remove(user, SET_ID, TASK_ID)
+        service.remove(SET_ID, TASK_ID)
 
         verify { userTaskStateRepository.deleteById(TASK_ID) }
         verify { userTaskRepository.delete(task) }
     }
 
     private fun givenTask(task: FlashcardsLaunchUserTask): FlashcardsLaunchUserTask {
-        every { userTaskRepository.findById(TASK_ID) } returns Optional.of(task)
+        every { userTaskRepository.findByIdAndFlashcardSetId(TASK_ID, SET_ID) } returns task
         return task
     }
 
@@ -543,7 +539,7 @@ class UserTaskServiceTest {
         )
     }
 
-    private fun task(flashcardSet: FlashcardSet = this.flashcardSet) = FlashcardsLaunchUserTask(
+    private fun task() = FlashcardsLaunchUserTask(
         name = "Autopilot",
         schedule = UserTaskSchedule(mapOf(MONDAY to listOf(LocalTime.parse("09:00")))),
         createdAt = ZonedDateTime.now().minusDays(1),

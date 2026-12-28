@@ -1,10 +1,10 @@
 package com.github.elimxim.flashcardsinspace.flashcards
 
-import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetInitService
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.flashcards.set.isNotStarted
+import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.shared.withFlashcardSetLock
-import com.github.elimxim.flashcardsinspace.user.User
 import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.TransactionDefinition
@@ -15,7 +15,7 @@ import java.time.ZonedDateTime
 class FlashcardLaunchService(
     private val flashcardSetInitService: FlashcardSetInitService,
     private val flashcardRepository: FlashcardRepository,
-    private val verificationService: VerificationService,
+    private val flashcardSetService: FlashcardSetService,
     transactionManager: PlatformTransactionManager,
 ) {
     private val transactionTemplate = TransactionTemplate(transactionManager).apply {
@@ -31,18 +31,17 @@ class FlashcardLaunchService(
      * The transaction commits before the lock is released, so the next launch sees
      * the set started and two launches can't both start it.
      */
-    fun launch(user: User, flashcardSet: FlashcardSet, ids: List<Long>): FlashcardLaunchResponse {
-        return withFlashcardSetLock(flashcardSet.id) {
-            checkNotNull(transactionTemplate.execute { launchInTransaction(user, flashcardSet.id, ids) })
+    fun launch(setId: Long, ids: List<Long>): FlashcardLaunchResponse {
+        return withFlashcardSetLock(setId) {
+            checkNotNull(transactionTemplate.execute { launchInTransaction(setId, ids) })
         }
     }
 
-    private fun launchInTransaction(user: User, setId: Long, ids: List<Long>): FlashcardLaunchResponse {
-        val flashcardSet = verificationService.getVerifiedFlashcardSet(user, setId)
+    private fun launchInTransaction(setId: Long, ids: List<Long>): FlashcardLaunchResponse {
+        val flashcardSet = flashcardSetService.getEntity(setId)
         flashcardSet.verifyNotSuspended()
 
-        val flashcards = flashcardRepository.findAllById(ids)
-        verificationService.verifyFlashcards(setId, ids, flashcards)
+        val flashcards = flashcardRepository.getAllInSet(setId, ids)
         val waiting = flashcards.filter { it.stage == FlashcardStage.WR }
         if (waiting.isEmpty()) {
             return FlashcardLaunchResponse(

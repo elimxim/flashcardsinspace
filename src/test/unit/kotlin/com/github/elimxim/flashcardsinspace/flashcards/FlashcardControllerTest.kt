@@ -58,7 +58,7 @@ class FlashcardControllerTest {
         fun `should return 200 with page content when total fits in one page`() {
             val flashcards = listOf(flashcardDto(1L), flashcardDto(2L))
             val page = PageImpl(flashcards, PageRequest.of(0, 256), flashcards.size.toLong())
-            given(flashcardService.getAll(any(), anyLong(), any())).willReturn(page)
+            given(flashcardService.getAll(anyLong(), any())).willReturn(page)
 
             val result = mockMvc.get("/api/flashcard-sets/1/flashcards") {
                 with(user(mockUser))
@@ -75,7 +75,7 @@ class FlashcardControllerTest {
         fun `should return last=false when total exceeds page size`() {
             val flashcards = (1..256).map { flashcardDto(it.toLong()) }
             val page = PageImpl(flashcards, PageRequest.of(0, 256), 512L)
-            given(flashcardService.getAll(any(), anyLong(), any())).willReturn(page)
+            given(flashcardService.getAll(anyLong(), any())).willReturn(page)
 
             val result = mockMvc.get("/api/flashcard-sets/1/flashcards") {
                 with(user(mockUser))
@@ -91,7 +91,7 @@ class FlashcardControllerTest {
         @Test
         fun `should use default page size of 256 when no params given`() {
             val page = PageImpl<FlashcardDto>(emptyList(), PageRequest.of(0, 256), 0L)
-            given(flashcardService.getAll(any(), anyLong(), any())).willReturn(page)
+            given(flashcardService.getAll(anyLong(), any())).willReturn(page)
 
             mockMvc.get("/api/flashcard-sets/1/flashcards") {
                 with(user(mockUser))
@@ -99,7 +99,7 @@ class FlashcardControllerTest {
                 status { isOk() }
             }
 
-            then(flashcardService).should().getAll(any(), anyLong(), argThat { pageSize == 256 })
+            then(flashcardService).should().getAll(anyLong(), argThat { pageSize == 256 })
         }
     }
 
@@ -109,7 +109,7 @@ class FlashcardControllerTest {
 
         @Test
         fun `should return the updated flashcard`() {
-            given(flashcardService.updateContent(any(), anyLong(), anyLong(), any())).willReturn(flashcardDto(1L))
+            given(flashcardService.updateContent(anyLong(), anyLong(), any())).willReturn(flashcardDto(1L))
 
             mockMvc.put("/api/flashcard-sets/1/flashcards/1") {
                 with(user(mockUser))
@@ -122,7 +122,6 @@ class FlashcardControllerTest {
             }
 
             then(flashcardService).should().updateContent(
-                any(),
                 eq(1L),
                 eq(1L),
                 argThat { frontSide == "front" && backSide == "back" },
@@ -136,7 +135,7 @@ class FlashcardControllerTest {
 
         @Test
         fun `should return the created flashcard`() {
-            given(flashcardService.add(any(), anyLong(), any()))
+            given(flashcardService.add(anyLong(), any()))
                 .willReturn(FlashcardCreationResponse(flashcardDto(1L)))
 
             mockMvc.post("/api/flashcard-sets/1/flashcards") {
@@ -149,7 +148,7 @@ class FlashcardControllerTest {
                 jsonPath("$.flashcard.id") { value(1) }
             }
 
-            then(flashcardService).should().add(any(), eq(1L), argThat { stage == "S3" })
+            then(flashcardService).should().add(eq(1L), argThat { stage == "S3" })
         }
     }
 
@@ -159,7 +158,7 @@ class FlashcardControllerTest {
 
         @Test
         fun `should return the created flashcards`() {
-            given(flashcardService.addBulk(any(), anyLong(), any()))
+            given(flashcardService.addBulk(anyLong(), any()))
                 .willReturn(FlashcardBulkCreationResponse(listOf(flashcardDto(1L), flashcardDto(2L))))
 
             mockMvc.post("/api/flashcard-sets/1/flashcards/bulk") {
@@ -175,7 +174,6 @@ class FlashcardControllerTest {
             }
 
             then(flashcardService).should().addBulk(
-                any(),
                 eq(1L),
                 argThat { requests?.map { it.frontSide } == listOf("one", "two") },
             )
@@ -188,7 +186,7 @@ class FlashcardControllerTest {
 
         @Test
         fun `should return the launched flashcards and whether the set was started`() {
-            given(flashcardService.launch(any(), anyLong(), any()))
+            given(flashcardService.launch(anyLong(), any()))
                 .willReturn(FlashcardLaunchResponse(listOf(flashcardDto(1L), flashcardDto(2L)), listOf(1L, 2L), initialized = true))
 
             val result = mockMvc.post("/api/flashcard-sets/1/flashcards/launch") {
@@ -205,7 +203,6 @@ class FlashcardControllerTest {
                 .contains("{\"id\":2")
                 .contains("\"initialized\":true")
             then(flashcardService).should().launch(
-                any(),
                 eq(1L),
                 argThat { ids?.map { it.id } == listOf("1", "2") },
             )
@@ -218,7 +215,7 @@ class FlashcardControllerTest {
 
         @Test
         fun `should return the moved flashcards`() {
-            given(flashcardService.moveBack(any(), anyLong(), any()))
+            given(flashcardService.moveBack(anyLong(), any()))
                 .willReturn(FlashcardMoveBackResponse(listOf(flashcardDto(1L))))
 
             mockMvc.post("/api/flashcard-sets/1/flashcards/move-back") {
@@ -232,7 +229,6 @@ class FlashcardControllerTest {
             }
 
             then(flashcardService).should().moveBack(
-                any(),
                 eq(1L),
                 argThat { ids?.map { it.id } == listOf("1") && reviewDate == "2025-01-01" },
             )
@@ -245,7 +241,7 @@ class FlashcardControllerTest {
 
         @Test
         fun `should return the updated flashcards`() {
-            given(flashcardService.updateContentBulk(any(), anyLong(), any()))
+            given(flashcardService.updateContentBulk(anyLong(), any()))
                 .willReturn(FlashcardContentBulkUpdateResponse(listOf(flashcardDto(1L), flashcardDto(2L))))
 
             mockMvc.put("/api/flashcard-sets/1/flashcards/bulk") {
@@ -260,7 +256,6 @@ class FlashcardControllerTest {
             }
 
             then(flashcardService).should().updateContentBulk(
-                any(),
                 eq(1L),
                 argThat { items?.map { it.contentRequest?.frontSide } == listOf("one", "two") },
             )
@@ -281,7 +276,6 @@ class FlashcardControllerTest {
             }
 
             then(flashcardService).should().removeBulk(
-                any(),
                 anyLong(),
                 argThat { ids?.map { it.id } == listOf("1", "2") },
             )
@@ -297,7 +291,6 @@ class FlashcardControllerTest {
             }
 
             then(flashcardService).should().removeBulk(
-                any(),
                 anyLong(),
                 argThat { ids?.map { it.id } == listOf("1", "2") },
             )
@@ -312,7 +305,7 @@ class FlashcardControllerTest {
                 status { isOk() }
             }
 
-            then(flashcardService).should().removeBulk(any(), anyLong(), argThat { ids == null })
+            then(flashcardService).should().removeBulk(anyLong(), argThat { ids == null })
         }
     }
 }

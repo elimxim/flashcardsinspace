@@ -5,7 +5,6 @@ import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronodayStatus
 import com.github.elimxim.flashcardsinspace.language.Language
 import com.github.elimxim.flashcardsinspace.language.LanguageService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
-import com.github.elimxim.flashcardsinspace.shared.exception.HttpForbiddenException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
@@ -111,8 +110,8 @@ class FlashcardSetServiceTest {
     inner class Get {
 
         @Test
-        fun `should return the set of its owner`() {
-            val dto = service.get(owner, SET_ID)
+        fun `should return the set`() {
+            val dto = service.get(SET_ID)
 
             assertThat(dto.id).isEqualTo(SET_ID)
             assertThat(dto.name).isEqualTo("Planets")
@@ -120,12 +119,13 @@ class FlashcardSetServiceTest {
         }
 
         @Test
-        fun `should refuse another user and an unknown set`() {
-            val forbidden = assertThrows<HttpForbiddenException> { service.get(user(2L), SET_ID) }
-            val notFound = assertThrows<HttpNotFoundException> { service.get(owner, 404L) }
+        fun `should not find an unknown or an archived set`() {
+            val unknown = assertThrows<HttpNotFoundException> { service.get(404L) }
+            flashcardSet.status = FlashcardSetStatus.ARCHIVED
+            val archived = assertThrows<HttpNotFoundException> { service.get(SET_ID) }
 
-            assertThat(forbidden.apiErrorCode).isEqualTo(ApiErrorCode.FSU403)
-            assertThat(notFound.apiErrorCode).isEqualTo(ApiErrorCode.FSE404)
+            assertThat(unknown.apiErrorCode).isEqualTo(ApiErrorCode.FSE404)
+            assertThat(archived.apiErrorCode).isEqualTo(ApiErrorCode.FSE404)
         }
     }
 
@@ -136,7 +136,7 @@ class FlashcardSetServiceTest {
         fun `should change only what is sent`() {
             requestUpdate(ValidFlashcardSetUpdateRequest(languageId = 2L))
 
-            val dto = service.update(owner, SET_ID, FlashcardSetUpdateRequest())
+            val dto = service.update(SET_ID, FlashcardSetUpdateRequest())
 
             assertThat(dto.name).isEqualTo("Planets")
             assertThat(dto.status).isEqualTo(FlashcardSetStatus.ACTIVE.name)
@@ -149,19 +149,9 @@ class FlashcardSetServiceTest {
         fun `should save nothing when nothing changed`() {
             requestUpdate(ValidFlashcardSetUpdateRequest("Planets", FlashcardSetStatus.ACTIVE, 1L))
 
-            val dto = service.update(owner, SET_ID, FlashcardSetUpdateRequest())
+            val dto = service.update(SET_ID, FlashcardSetUpdateRequest())
 
             assertThat(dto.lastUpdatedAt).isNull()
-            verify(exactly = 0) { flashcardSetRepository.save(any<FlashcardSet>()) }
-        }
-
-        @Test
-        fun `should change nothing for another user`() {
-            requestUpdate(ValidFlashcardSetUpdateRequest(name = "Stars"))
-
-            assertThrows<HttpForbiddenException> { service.update(user(2L), SET_ID, FlashcardSetUpdateRequest()) }
-
-            assertThat(flashcardSet.name).isEqualTo("Planets")
             verify(exactly = 0) { flashcardSetRepository.save(any<FlashcardSet>()) }
         }
 
@@ -170,7 +160,7 @@ class FlashcardSetServiceTest {
             requestUpdate(ValidFlashcardSetUpdateRequest(name = "Stars", status = FlashcardSetStatus.SUSPENDED))
 
             val exception = assertThrows<HttpInvalidRequestFieldsException> {
-                service.update(owner, SET_ID, FlashcardSetUpdateRequest())
+                service.update(SET_ID, FlashcardSetUpdateRequest())
             }
 
             assertThat(exception.fields).containsExactly("status")
@@ -184,9 +174,9 @@ class FlashcardSetServiceTest {
             flashcardSet.status = FlashcardSetStatus.SUSPENDED
 
             requestUpdate(ValidFlashcardSetUpdateRequest(name = "Stars", status = FlashcardSetStatus.SUSPENDED))
-            val renamed = service.update(owner, SET_ID, FlashcardSetUpdateRequest())
+            val renamed = service.update(SET_ID, FlashcardSetUpdateRequest())
             requestUpdate(ValidFlashcardSetUpdateRequest(status = FlashcardSetStatus.ACTIVE))
-            val resumed = service.update(owner, SET_ID, FlashcardSetUpdateRequest())
+            val resumed = service.update(SET_ID, FlashcardSetUpdateRequest())
 
             assertThat(renamed.name).isEqualTo("Stars")
             assertThat(renamed.status).isEqualTo("SUSPENDED")
@@ -207,7 +197,7 @@ class FlashcardSetServiceTest {
         fun `should delete a set of 29 flashcards after its cleanup`() {
             every { flashcardRepository.countByFlashcardSet(flashcardSet) } returns 29
 
-            service.remove(owner, SET_ID)
+            service.remove(SET_ID)
 
             verifyOrder {
                 cleanup.onDelete(flashcardSet)
@@ -220,7 +210,7 @@ class FlashcardSetServiceTest {
         fun `should archive a set of 30 flashcards`() {
             every { flashcardRepository.countByFlashcardSet(flashcardSet) } returns 30
 
-            service.remove(owner, SET_ID)
+            service.remove(SET_ID)
 
             assertThat(flashcardSet.status).isEqualTo(FlashcardSetStatus.ARCHIVED)
             assertThat(flashcardSet.archivedAt).isNotNull()

@@ -55,7 +55,7 @@ class FlashcardIntegrationTest @Autowired constructor(
 
     @Test
     fun `should return every flashcard once over all pages`() {
-        val ids = testData.flashcards(owner, setId, 5)
+        val ids = testData.flashcards(setId, 5)
 
         val pages = (0..2).map { page("?size=2&page=$it") }
 
@@ -66,7 +66,7 @@ class FlashcardIntegrationTest @Autowired constructor(
 
     @Test
     fun `should return every flashcard once when some change between the pages`() {
-        val ids = testData.flashcards(owner, setId, 600)
+        val ids = testData.flashcards(setId, 600)
 
         val firstPage = page("?page=0").ids()
         ids.take(100).forEach {
@@ -79,8 +79,8 @@ class FlashcardIntegrationTest @Autowired constructor(
 
     @Test
     fun `should edit the text and keep the progress`() {
-        val (first, second, third) = testData.flashcards(owner, setId, 3)
-        testData.launch(owner, setId, listOf(first))
+        val (first, second, third) = testData.flashcards(setId, 3)
+        testData.launch(setId, listOf(first))
 
         send(HttpMethod.PUT, "/$first", """{"frontSide": "Mars"}""").andExpect {
             status { isOk() }
@@ -103,10 +103,10 @@ class FlashcardIntegrationTest @Autowired constructor(
 
     @Test
     fun `should remove flashcards with their audio and pictures`() {
-        val ids = testData.flashcards(owner, setId, 4)
+        val ids = testData.flashcards(setId, 4)
         ids.forEach {
-            testData.audio(owner, setId, it)
-            testData.picture(owner, setId, it)
+            testData.audio(setId, it)
+            testData.picture(setId, it)
         }
 
         send(HttpMethod.DELETE, "/${ids[0]}").andExpect { status { isOk() } }
@@ -121,9 +121,9 @@ class FlashcardIntegrationTest @Autowired constructor(
 
     @Test
     fun `should change nothing when one flashcard of a bulk is in another set`() {
-        val id = testData.flashcards(owner, setId, 1).single()
+        val id = testData.flashcards(setId, 1).single()
         val anotherSetId = testData.flashcardSet(owner)
-        val anotherId = testData.flashcards(owner, anotherSetId, 1).single()
+        val anotherId = testData.flashcards(anotherSetId, 1).single()
         val ids = """[{"id": "$id"}, {"id": "$anotherId"}]"""
 
         send(
@@ -132,9 +132,9 @@ class FlashcardIntegrationTest @Autowired constructor(
                 {"id": "$id", "contentRequest": {"frontSide": "Mars"}},
                 {"id": "$anotherId", "contentRequest": {"frontSide": "Mars"}}
             ]}"""
-        ).andExpect { status { isConflict() } }
-        send(HttpMethod.DELETE, "/bulk?ids=$id,$anotherId").andExpect { status { isConflict() } }
-        send(HttpMethod.POST, "/launch", """{"ids": $ids}""").andExpect { status { isConflict() } }
+        ).andExpect { status { isNotFound() } }
+        send(HttpMethod.DELETE, "/bulk?ids=$id,$anotherId").andExpect { status { isNotFound() } }
+        send(HttpMethod.POST, "/launch", """{"ids": $ids}""").andExpect { status { isNotFound() } }
 
         assertThat(rows()).containsExactly("front 1|back 1|WR|0")
         assertThat(rows(anotherSetId)).containsExactly("front 1|back 1|WR|0")
@@ -143,7 +143,7 @@ class FlashcardIntegrationTest @Autowired constructor(
 
     @Test
     fun `should start the set with the first launch only`() {
-        val (first, second) = testData.flashcards(owner, setId, 3)
+        val (first, second) = testData.flashcards(setId, 3)
 
         launch(first).andExpect {
             status { isOk() }
@@ -163,7 +163,7 @@ class FlashcardIntegrationTest @Autowired constructor(
 
     @Test
     fun `should start the set once when flashcards are launched at the same moment`() {
-        val ids = testData.flashcards(owner, setId, 8)
+        val ids = testData.flashcards(setId, 8)
         val start = CountDownLatch(1)
 
         val statuses = Executors.newFixedThreadPool(ids.size).use { executor ->
@@ -184,8 +184,8 @@ class FlashcardIntegrationTest @Autowired constructor(
 
     @Test
     fun `should move flashcards from Outer Space back to the Waiting Room`() {
-        val (first, second) = testData.flashcards(owner, setId, 2)
-        testData.launch(owner, setId, listOf(first, second))
+        val (first, second) = testData.flashcards(setId, 2)
+        testData.launch(setId, listOf(first, second))
         jdbcTemplate.update("UPDATE flashcard SET stage = 'SP' WHERE id = ?", first)
 
         send(
@@ -198,7 +198,7 @@ class FlashcardIntegrationTest @Autowired constructor(
 
     @Test
     fun `should give another user no access`() {
-        val id = testData.flashcards(owner, setId, 1).single()
+        val id = testData.flashcards(setId, 1).single()
         val ids = """[{"id": "$id"}]"""
         val anotherUser = testData.user()
 

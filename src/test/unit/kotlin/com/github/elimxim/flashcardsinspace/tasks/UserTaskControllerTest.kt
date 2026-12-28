@@ -57,7 +57,7 @@ class UserTaskControllerTest {
     @Test
     fun `should pass the request to the service when a task is created`() {
         val request = argumentCaptor<UserTaskRequest>()
-        given(userTaskService.create(any(), eq(1L), request.capture())).willReturn(task)
+        given(userTaskService.create(eq(1L), request.capture())).willReturn(task)
 
         mockMvc.post("/api/flashcard-sets/1/tasks") {
             with(user(mockUser))
@@ -81,8 +81,8 @@ class UserTaskControllerTest {
 
     @Test
     fun `should return the tasks and the state of one`() {
-        given(userTaskService.getAll(any(), eq(1L))).willReturn(listOf(task))
-        given(userTaskService.getState(any(), eq(1L), eq(7L))).willReturn(UserTaskStateDto(nextRunAt = null, failedAttempts = 2))
+        given(userTaskService.getAll(eq(1L))).willReturn(listOf(task))
+        given(userTaskService.getState(eq(1L), eq(7L))).willReturn(UserTaskStateDto(nextRunAt = null, failedAttempts = 2))
 
         get("").andExpect {
             status { isOk() }
@@ -97,8 +97,8 @@ class UserTaskControllerTest {
 
     @Test
     fun `should return a page of runs`() {
-        given(userTaskService.getRuns(any(), eq(1L), eq(7L), any()))
-            .willAnswer { PageImpl(listOf(run), it.getArgument(3), 5) }
+        given(userTaskService.getRuns(eq(1L), eq(7L), any()))
+            .willAnswer { PageImpl(listOf(run), it.getArgument(2), 5) }
 
         get("/7/runs?page=1&size=2").andExpect {
             status { isOk() }
@@ -107,13 +107,13 @@ class UserTaskControllerTest {
         get("/7/runs").andExpect { status { isOk() } }
 
         val pageable = argumentCaptor<Pageable>()
-        then(userTaskService).should(times(2)).getRuns(any(), eq(1L), eq(7L), pageable.capture())
+        then(userTaskService).should(times(2)).getRuns(eq(1L), eq(7L), pageable.capture())
         assertThat(pageable.allValues.map { it.pageNumber to it.pageSize }).containsExactly(1 to 2, 0 to 64)
     }
 
     @Test
     fun `should return no content when the set has no such run`() {
-        given(userTaskService.getLatestRun(any(), eq(1L), argThat { status == "SUCCEEDED" })).willReturn(run)
+        given(userTaskService.getLatestRun(eq(1L), argThat { status == "SUCCEEDED" })).willReturn(run)
 
         get("/runs/latest?type=FLASHCARDS_LAUNCH&status=SUCCEEDED").andExpect {
             status { isOk() }
@@ -129,12 +129,12 @@ class UserTaskControllerTest {
             with(csrf())
         }.andExpect { status { isNoContent() } }
 
-        then(userTaskService).should().remove(any(), eq(1L), eq(7L))
+        then(userTaskService).should().remove(eq(1L), eq(7L))
     }
 
     @Test
     fun `should return 409 when another request changed the task at the same time`() {
-        given(userTaskService.update(any(), anyLong(), anyLong(), any()))
+        given(userTaskService.update(anyLong(), anyLong(), any()))
             .willThrow(ObjectOptimisticLockingFailureException(UserTask::class.java, 7L))
 
         mockMvc.put("/api/flashcard-sets/1/tasks/7") {

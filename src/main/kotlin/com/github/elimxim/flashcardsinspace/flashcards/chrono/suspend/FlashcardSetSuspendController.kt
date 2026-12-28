@@ -25,7 +25,7 @@ class FlashcardSetSuspendController(
         @PathVariable id: Long,
         @RequestBody request: FlashcardSetUpdateRequest,
     ): ResponseEntity<FlashcardSetSuspendResponse> = withLoggingContext(user) {
-        val response = flashcardSetSuspendService.suspend(user, id, request.normalize())
+        val response = flashcardSetSuspendService.suspend(id, request.normalize())
         return ResponseEntity.ok(response)
     }
 }

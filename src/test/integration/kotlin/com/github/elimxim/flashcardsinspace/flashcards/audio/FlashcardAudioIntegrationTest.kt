@@ -23,7 +23,7 @@ class FlashcardAudioIntegrationTest @Autowired constructor(
 ) {
     private val owner = testData.user()
     private val setId = testData.flashcardSet(owner)
-    private val flashcardId = testData.flashcards(owner, setId, 1).single()
+    private val flashcardId = testData.flashcards(setId, 1).single()
     private val audios = "/flashcards/$flashcardId/audio"
 
     @Test
@@ -64,7 +64,7 @@ class FlashcardAudioIntegrationTest @Autowired constructor(
     fun `should list the audio of one set`() {
         val id = uploadedId("BACK", byteArrayOf(1))
         val anotherSetId = testData.flashcardSet(owner)
-        testData.audio(owner, anotherSetId, testData.flashcards(owner, anotherSetId, 1).single())
+        testData.audio(anotherSetId, testData.flashcards(anotherSetId, 1).single())
 
         get("/audios/metadata").andExpect {
             status { isOk() }

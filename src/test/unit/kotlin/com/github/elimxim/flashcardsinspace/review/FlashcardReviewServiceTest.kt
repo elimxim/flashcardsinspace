@@ -5,19 +5,15 @@ import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardService
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage
 import com.github.elimxim.flashcardsinspace.flashcards.ValidFlashcardReviewUpdateRequest
-import com.github.elimxim.flashcardsinspace.flashcards.VerificationService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
-import com.github.elimxim.flashcardsinspace.flashcards.verifyNotSuspended
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetStatus
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
-import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
-import com.github.elimxim.flashcardsinspace.user.User
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.spyk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -27,7 +23,6 @@ import org.junit.jupiter.api.assertThrows
 import java.time.LocalDate
 
 private const val SET_ID = 1L
-private const val OTHER_SET_ID = 2L
 private const val SESSION_ID = 7L
 private val REVIEW_DATE = LocalDate.of(2025, 2, 1)
 
@@ -35,8 +30,6 @@ class FlashcardReviewServiceTest {
     private val flashcardRepository = mockk<FlashcardRepository>(relaxed = true)
     private val requestValidator = mockk<RequestValidator>()
     private val reviewSessionService = mockk<ReviewSessionService>()
-    // real checks on the flashcards; the set lookup is stubbed below
-    private val verificationService = spyk(VerificationService(mockk(), flashcardRepository))
 
     private val service = FlashcardReviewService(
         requestValidator = requestValidator,
@@ -48,26 +41,21 @@ class FlashcardReviewServiceTest {
             flashcardPictureThumbnailRepository = mockk(),
             requestValidator = requestValidator,
             flashcardLaunchService = mockk(),
-            verificationService = verificationService,
+            flashcardSetService = mockk(),
         ),
         reviewSessionService = reviewSessionService,
-        verificationService = verificationService,
+        flashcardRepository = flashcardRepository,
         transactionManager = mockk(relaxed = true),
     )
 
-    private val user = mockk<User>(relaxed = true) {
-        every { emailVerified } returns true
-        every { id } returns 1L
-    }
     private val flashcardSet = flashcardSet(SET_ID)
     private val sessionDto = mockk<ReviewSessionDto>()
 
     @BeforeEach
     fun setUp() {
         givenSession(ReviewSessionType.LIGHTSPEED)
-        every { verificationService.getVerifiedFlashcardSet(user, SET_ID) } returns flashcardSet
         every {
-            reviewSessionService.updateReviewSession(user, SET_ID, SESSION_ID, any<ValidReviewSessionUpdateRequest>())
+            reviewSessionService.updateReviewSession(SET_ID, SESSION_ID, any<ValidReviewSessionUpdateRequest>())
         } returns sessionDto
         every { flashcardRepository.save(any<Flashcard>()) } answers { firstArg() }
     }
@@ -80,7 +68,7 @@ class FlashcardReviewServiceTest {
             givenFlashcard(flashcard(10L, FlashcardStage.S1))
             givenUpdate(FlashcardStage.S2, sessionFlashcardIds = setOf(10L))
 
-            val response = service.updateInSession(user, SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
+            val response = service.updateInSession(SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
 
             assertThat(response.session).isSameAs(sessionDto)
             assertThat(response.flashcard.stage).isEqualTo(FlashcardStage.S2.name)
@@ -96,7 +84,7 @@ class FlashcardReviewServiceTest {
             givenFlashcard(flashcard(10L, FlashcardStage.S4))
             givenUpdate(FlashcardStage.S1, sessionFlashcardIds = setOf(10L), fromStage = FlashcardStage.S4)
 
-            val response = service.updateInSession(user, SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
+            val response = service.updateInSession(SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
 
             assertThat(response.flashcard.stage).isEqualTo(FlashcardStage.S1.name)
             assertThat(response.flashcard.reviewHistory.history.map { it.stage }).containsExactly(FlashcardStage.S4.name)
@@ -108,8 +96,8 @@ class FlashcardReviewServiceTest {
             givenFlashcard(flashcard(10L, FlashcardStage.S1))
             givenUpdate(FlashcardStage.S1, sessionFlashcardIds = setOf(10L))
 
-            service.updateInSession(user, SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
-            val response = service.updateInSession(user, SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
+            service.updateInSession(SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
+            val response = service.updateInSession(SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
 
             assertThat(response.flashcard.timesReviewed).isEqualTo(1)
             assertThat(response.flashcard.timesAttempted).isEqualTo(1)
@@ -120,10 +108,10 @@ class FlashcardReviewServiceTest {
         fun `should count the same answer on another day`() {
             givenFlashcard(flashcard(10L, FlashcardStage.S1))
             givenUpdate(FlashcardStage.S1, sessionFlashcardIds = setOf(10L))
-            service.updateInSession(user, SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
+            service.updateInSession(SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
             givenUpdate(FlashcardStage.S1, sessionFlashcardIds = setOf(10L), reviewDate = REVIEW_DATE.plusDays(1))
 
-            val response = service.updateInSession(user, SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
+            val response = service.updateInSession(SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
 
             assertThat(response.flashcard.timesReviewed).isEqualTo(2)
             assertThat(response.flashcard.reviewHistory.history).hasSize(2)
@@ -135,7 +123,7 @@ class FlashcardReviewServiceTest {
             givenUpdate(FlashcardStage.S2, sessionFlashcardIds = setOf(11L))
 
             val exception = assertThrows<HttpInvalidRequestFieldsException> {
-                service.updateInSession(user, SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
+                service.updateInSession(SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
             }
 
             assertThat(exception.fields).containsExactly("flashcardIds")
@@ -164,7 +152,7 @@ class FlashcardReviewServiceTest {
             givenFlashcards(flashcard(10L), flashcard(11L))
             givenUpdates(11L to FlashcardStage.S2, 10L to FlashcardStage.S1)
 
-            val response = service.updateInSessionBulk(user, SET_ID, SESSION_ID, FlashcardSessionBulkUpdateRequest())
+            val response = service.updateInSessionBulk(SET_ID, SESSION_ID, FlashcardSessionBulkUpdateRequest())
 
             assertThat(response.flashcards.map { it.id }).containsExactly(11L, 10L)
             assertThat(response.flashcards.map { it.stage }).containsExactly(FlashcardStage.S2.name, FlashcardStage.S1.name)
@@ -202,16 +190,6 @@ class FlashcardReviewServiceTest {
             val exception = assertThrows<HttpNotFoundException> { updateBulk() }
 
             assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.FLA404)
-            verifyNothingSaved()
-        }
-
-        @Test
-        fun `should change nothing when one flashcard belongs to another set`() {
-            givenFlashcards(flashcard(10L), flashcard(11L, flashcardSet = flashcardSet(OTHER_SET_ID)))
-            givenUpdates(10L to FlashcardStage.S2, 11L to FlashcardStage.S2)
-
-            assertThrows<HttpConflictException> { updateBulk() }
-
             verifyNothingSaved()
         }
 
@@ -296,7 +274,7 @@ class FlashcardReviewServiceTest {
         }
 
         private fun updateBulk() =
-            service.updateInSessionBulk(user, SET_ID, SESSION_ID, FlashcardSessionBulkUpdateRequest())
+            service.updateInSessionBulk(SET_ID, SESSION_ID, FlashcardSessionBulkUpdateRequest())
 
         private fun givenUpdates(
             vararg updates: Pair<Long, FlashcardStage>,
@@ -313,22 +291,23 @@ class FlashcardReviewServiceTest {
     }
 
     private fun givenFlashcards(vararg flashcards: Flashcard) {
-        every { flashcardRepository.findAllById(any()) } returns flashcards.toList()
+        every { flashcardRepository.findAllByIdInAndFlashcardSetId(any(), SET_ID) } returns flashcards.toList()
     }
 
     private fun givenFlashcard(flashcard: Flashcard) {
-        every { verificationService.getVerifiedFlashcard(user, SET_ID, flashcard.id) } returns flashcard
+        every { flashcardRepository.findByIdAndFlashcardSetId(flashcard.id, SET_ID) } returns flashcard
     }
 
     private fun givenSession(type: ReviewSessionType, reviewedIds: LongArray? = null) {
         every { reviewSessionService.getEntity(SET_ID, SESSION_ID) } returns mockk<ReviewSession> {
             every { this@mockk.type } returns type
             every { flashcardIds } returns reviewedIds
+            every { flashcardSet } returns this@FlashcardReviewServiceTest.flashcardSet
         }
     }
 
     private fun givenSuspendedSet() {
-        every { flashcardSet.verifyNotSuspended() } throws HttpBadRequestException(ApiErrorCode.FSS400, "suspended")
+        every { flashcardSet.status } returns FlashcardSetStatus.SUSPENDED
     }
 
     private fun sessionUpdate(flashcardIds: Set<Long>) = ValidReviewSessionUpdateRequest(
@@ -345,7 +324,6 @@ class FlashcardReviewServiceTest {
     private fun flashcard(
         id: Long,
         stage: FlashcardStage = FlashcardStage.S1,
-        flashcardSet: FlashcardSet = this.flashcardSet,
     ) = Flashcard(
         id = id,
         frontSide = "front $id",

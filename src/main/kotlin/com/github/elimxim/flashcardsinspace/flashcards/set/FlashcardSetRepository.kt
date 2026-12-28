@@ -1,5 +1,7 @@
 package com.github.elimxim.flashcardsinspace.flashcards.set
 
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.user.User
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
@@ -23,4 +25,8 @@ interface FlashcardSetRepository : JpaRepository<FlashcardSet, Long> {
         GROUP BY fs.id
     """)
     fun countFlashcardsByUserAndStatusIn(user: User, status: List<FlashcardSetStatus>): List<FlashcardCount>
+}
+
+fun FlashcardSetRepository.getSet(id: Long): FlashcardSet = findById(id).orElseThrow {
+    HttpNotFoundException(ApiErrorCode.FSE404, "Flashcard set with id $id not found")
 }

@@ -18,7 +18,7 @@ class AppIntegrationTest @Autowired constructor(
         val user = testData.user()
         val setId = testData.flashcardSet(user)
 
-        testData.flashcards(user, setId, count = 2)
+        testData.flashcards(setId, count = 2)
 
         assertThat(testData.number("SELECT count(*) FROM flashcard WHERE flashcard_set_id = ?", setId)).isEqualTo(2)
     }

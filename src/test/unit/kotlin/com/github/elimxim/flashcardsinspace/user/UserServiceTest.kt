@@ -126,7 +126,7 @@ class UserServiceTest {
             val user = user(emailVerified = false)
             every { userRepository.save(user) } returns user
 
-            service.verify(user)
+            service.markAsVerified(user)
 
             assertThat(user.emailVerified).isTrue()
             assertThat(user.lastUpdatedAt).isNotNull()

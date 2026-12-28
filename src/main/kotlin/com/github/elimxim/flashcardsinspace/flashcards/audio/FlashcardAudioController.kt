@@ -21,7 +21,7 @@ class FlashcardAudioController(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
     ): ResponseEntity<List<FlashcardAudioMetadataDto>> = withLoggingContext(user) {
-        val result = flashcardAudioService.getMetadata(user, setId)
+        val result = flashcardAudioService.getMetadata(setId)
         return ResponseEntity.ok(result)
     }
 
@@ -33,7 +33,7 @@ class FlashcardAudioController(
         @RequestParam side: String,
         @RequestParam file: MultipartFile,
     ): ResponseEntity<FlashcardAudioDto> = withLoggingContext(user) {
-        val dto = flashcardAudioService.saveOrUpdateAudio(user, setId, flashcardId, side.normalize().escapeJava(), file)
+        val dto = flashcardAudioService.saveOrUpdateAudio(setId, flashcardId, side.normalize().escapeJava(), file)
         return ResponseEntity.ok(dto)
     }
 
@@ -44,7 +44,7 @@ class FlashcardAudioController(
         @PathVariable flashcardId: Long,
         @RequestParam side: String,
     ): ResponseEntity<ByteArray> = withLoggingContext(user) {
-        val audio = flashcardAudioService.fetchAudio(user, setId, flashcardId, side.normalize().escapeJava())
+        val audio = flashcardAudioService.fetchAudio(setId, flashcardId, side.normalize().escapeJava())
         return if (audio != null) {
             fetchAudioResponseEntity(audio)
         } else {
@@ -60,7 +60,7 @@ class FlashcardAudioController(
         @PathVariable flashcardId: Long,
         @PathVariable audioId: Long,
     ): ResponseEntity<ByteArray> = withLoggingContext(user) {
-        val audio = flashcardAudioService.fetchAudio(user, setId, flashcardId, audioId)
+        val audio = flashcardAudioService.fetchAudio(setId, flashcardId, audioId)
         return fetchAudioResponseEntity(audio)
     }
 
@@ -71,7 +71,7 @@ class FlashcardAudioController(
         @PathVariable flashcardId: Long,
         @PathVariable audioId: Long,
     ): ResponseEntity<Unit> = withLoggingContext(user) {
-        flashcardAudioService.removeAudio(user, setId, flashcardId, audioId)
+        flashcardAudioService.removeAudio(setId, flashcardId, audioId)
         return ResponseEntity.ok().build()
     }
 }

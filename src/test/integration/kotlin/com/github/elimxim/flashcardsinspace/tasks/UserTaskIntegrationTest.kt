@@ -97,7 +97,7 @@ class UserTaskIntegrationTest @Autowired constructor(
 
         assertThatThrownBy {
             transactionTemplate.executeWithoutResult {
-                userTaskService.update(owner, setId, id, testData.launchTaskRequest(count = 9))
+                userTaskService.update(setId, id, testData.launchTaskRequest(count = 9))
                 // saved before the change above is
                 CompletableFuture.supplyAsync { send(HttpMethod.PUT, "/$id", request(count = 8)) }.join()
                     .andExpect { status { isOk() } }

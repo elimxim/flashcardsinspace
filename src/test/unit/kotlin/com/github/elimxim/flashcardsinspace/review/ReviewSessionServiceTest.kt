@@ -1,19 +1,19 @@
 package com.github.elimxim.flashcardsinspace.review
 
 import com.github.elimxim.flashcardsinspace.flashcards.Flashcard
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronoService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
-import com.github.elimxim.flashcardsinspace.user.User
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import java.time.ZonedDateTime
-import java.util.Optional
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -29,18 +29,17 @@ class ReviewSessionServiceTest {
     private val flashcardSetService = mockk<FlashcardSetService>(relaxed = true)
     private val chronoService = mockk<ChronoService>()
     private val reviewSessionRepository = mockk<ReviewSessionRepository>()
+    private val flashcardRepository = mockk<FlashcardRepository>()
 
     private val service = ReviewSessionService(
         requestValidator = requestValidator,
         flashcardSetService = flashcardSetService,
         chronoService = chronoService,
         reviewSessionRepository = reviewSessionRepository,
+        flashcardRepository = flashcardRepository,
         transactionManager = mockk(relaxed = true),
     )
 
-    private val user = mockk<User>(relaxed = true) {
-        every { emailVerified } returns true
-    }
     private val flashcardSet = mockk<FlashcardSet>(relaxed = true) {
         every { id } returns SET_ID
         every { flashcards } returns mutableListOf(flashcard(10L), flashcard(11L), flashcard(12L))
@@ -51,6 +50,7 @@ class ReviewSessionServiceTest {
     fun setUp() {
         every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
         every { chronoService.getEntity(SET_ID, CHRONODAY_ID) } returns mockk(relaxed = true)
+        every { flashcardRepository.findIdsInOtherSets(any(), SET_ID) } returns emptyList()
         every { reviewSessionRepository.save(capture(savedSession)) } answers { firstArg() }
         every { reviewSessionRepository.findFirstByParentSessionIdAndFinishedAtIsNullOrderByIdDesc(any()) } returns null
     }
@@ -62,7 +62,7 @@ class ReviewSessionServiceTest {
         fun `should keep the selected flashcards in the session`() {
             givenRequest(ValidSelectedMetadata(setOf(12L, 10L)))
 
-            val response = service.createReviewSession(user, SET_ID, ReviewSessionCreateRequest())
+            val response = service.createReviewSession(SET_ID, ReviewSessionCreateRequest())
 
             val metadata = savedSession.captured.metadata
             assertThat(metadata).isInstanceOf(SelectedMetadata::class.java)
@@ -75,7 +75,7 @@ class ReviewSessionServiceTest {
             givenRequest(ValidSelectedMetadata(setOf(10L, 99L)))
 
             val exception = assertThrows<HttpBadRequestException> {
-                service.createReviewSession(user, SET_ID, ReviewSessionCreateRequest())
+                service.createReviewSession(SET_ID, ReviewSessionCreateRequest())
             }
 
             assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.SFI400)
@@ -87,7 +87,7 @@ class ReviewSessionServiceTest {
             givenRequest(null)
 
             val exception = assertThrows<HttpBadRequestException> {
-                service.createReviewSession(user, SET_ID, ReviewSessionCreateRequest())
+                service.createReviewSession(SET_ID, ReviewSessionCreateRequest())
             }
 
             assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.SFI400)
@@ -99,7 +99,7 @@ class ReviewSessionServiceTest {
             givenRequest(ValidQuizMetadata())
 
             val exception = assertThrows<HttpBadRequestException> {
-                service.createReviewSession(user, SET_ID, ReviewSessionCreateRequest())
+                service.createReviewSession(SET_ID, ReviewSessionCreateRequest())
             }
 
             assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.SMM400)
@@ -114,8 +114,8 @@ class ReviewSessionServiceTest {
         fun `should add flashcards and keep the longest time`() {
             val session = givenSession(flashcardIds = longArrayOf(10L), elapsedTime = 500)
 
-            service.updateReviewSession(user, SET_ID, SESSION_ID, update(elapsedTime = 900, 10L, 11L))
-            service.updateReviewSession(user, SET_ID, SESSION_ID, update(elapsedTime = 100, 12L))
+            service.updateReviewSession(SET_ID, SESSION_ID, update(elapsedTime = 900, 10L, 11L))
+            service.updateReviewSession(SET_ID, SESSION_ID, update(elapsedTime = 100, 12L))
 
             assertThat(session.flashcardIds).containsExactly(10L, 11L, 12L)
             assertThat(session.elapsedTime).isEqualTo(900)
@@ -127,7 +127,7 @@ class ReviewSessionServiceTest {
         fun `should save nothing when an update repeats what is known`() {
             val session = givenSession(flashcardIds = longArrayOf(10L), elapsedTime = 500)
 
-            service.updateReviewSession(user, SET_ID, SESSION_ID, update(elapsedTime = 500, 10L))
+            service.updateReviewSession(SET_ID, SESSION_ID, update(elapsedTime = 500, 10L))
 
             assertThat(session.lastUpdatedAt).isNull()
             verify(exactly = 0) { reviewSessionRepository.save(any()) }
@@ -137,15 +137,30 @@ class ReviewSessionServiceTest {
         fun `should finish a session only once`() {
             val session = givenSession()
 
-            service.updateReviewSession(user, SET_ID, SESSION_ID, update(elapsedTime = 1, finished = true))
+            service.updateReviewSession(SET_ID, SESSION_ID, update(elapsedTime = 1, finished = true))
             val finishedAt = session.finishedAt
             val exception = assertThrows<HttpBadRequestException> {
-                service.updateReviewSession(user, SET_ID, SESSION_ID, update(elapsedTime = 2, finished = true))
+                service.updateReviewSession(SET_ID, SESSION_ID, update(elapsedTime = 2, finished = true))
             }
 
             assertThat(finishedAt).isNotNull()
             assertThat(session.finishedAt).isEqualTo(finishedAt)
             assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.SAF400)
+        }
+
+        @Test
+        fun `should change nothing when a flashcard belongs to another set`() {
+            val session = givenSession(flashcardIds = longArrayOf(10L), elapsedTime = 500)
+            every { flashcardRepository.findIdsInOtherSets(setOf(11L, 99L), SET_ID) } returns listOf(99L)
+
+            val exception = assertThrows<HttpNotFoundException> {
+                service.updateReviewSession(SET_ID, SESSION_ID, update(elapsedTime = 900, 11L, 99L))
+            }
+
+            assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.FLA404)
+            assertThat(session.flashcardIds).containsExactly(10L)
+            assertThat(session.elapsedTime).isEqualTo(500)
+            verify(exactly = 0) { reviewSessionRepository.save(any()) }
         }
 
         private fun update(elapsedTime: Long, vararg flashcardIds: Long, finished: Boolean = false) =
@@ -160,7 +175,7 @@ class ReviewSessionServiceTest {
             val parent = givenSession()
             givenRequest(null, ReviewSessionType.LIGHTSPEED)
 
-            service.createChildReviewSession(user, SET_ID, SESSION_ID, ReviewSessionCreateRequest())
+            service.createChildReviewSession(SET_ID, SESSION_ID, ReviewSessionCreateRequest())
 
             assertThat(savedSession.captured.parentSessionId).isEqualTo(SESSION_ID)
             assertThat(savedSession.captured.flashcardSet).isSameAs(flashcardSet)
@@ -173,7 +188,7 @@ class ReviewSessionServiceTest {
             givenRequest(null, ReviewSessionType.QUIZ)
 
             val exception = assertThrows<HttpBadRequestException> {
-                service.createChildReviewSession(user, SET_ID, SESSION_ID, ReviewSessionCreateRequest())
+                service.createChildReviewSession(SET_ID, SESSION_ID, ReviewSessionCreateRequest())
             }
 
             assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.STM400)
@@ -192,7 +207,7 @@ class ReviewSessionServiceTest {
             flashcardSet = flashcardSet,
             reviewDay = mockk(),
         )
-        every { reviewSessionRepository.findById(SESSION_ID) } returns Optional.of(session)
+        every { reviewSessionRepository.findByIdAndFlashcardSetId(SESSION_ID, SET_ID) } returns session
         return session
     }
 

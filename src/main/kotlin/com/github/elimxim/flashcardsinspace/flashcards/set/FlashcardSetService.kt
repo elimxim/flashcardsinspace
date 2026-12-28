@@ -6,12 +6,8 @@ import com.github.elimxim.flashcardsinspace.flashcards.chrono.Chronoday
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronodayStatus
 import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureThumbnailRepository
-import com.github.elimxim.flashcardsinspace.flashcards.verifyUserCanUse
-import com.github.elimxim.flashcardsinspace.flashcards.verifyUserHasAccess
 import com.github.elimxim.flashcardsinspace.language.LanguageService
-import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
-import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.user.checkVerified
@@ -62,11 +58,9 @@ class FlashcardSetService(
     }
 
     @Transactional(readOnly = true)
-    fun get(user: User, id: Long): FlashcardSetDto {
+    fun get(id: Long): FlashcardSetDto {
         log.info("Retrieving flashcard set $id")
-        user.checkVerified()
         val flashcardSet = getEntity(id)
-        flashcardSet.verifyUserCanUse(user)
         return flashcardSet.toDto()
     }
 
@@ -98,11 +92,9 @@ class FlashcardSetService(
     }
 
     @Transactional
-    fun update(user: User, id: Long, request: FlashcardSetUpdateRequest): FlashcardSetDto {
+    fun update(id: Long, request: FlashcardSetUpdateRequest): FlashcardSetDto {
         log.info("Updating flashcard set $id")
-        user.checkVerified()
         val flashcardSet = getEntity(id)
-        flashcardSet.verifyUserCanUse(user)
         val validRequest = requestValidator.validate(request, FlashcardSetUpdateRequest::toValid)
 
         if (validRequest.status == FlashcardSetStatus.SUSPENDED && !flashcardSet.isSuspended()) {
@@ -141,11 +133,9 @@ class FlashcardSetService(
     }
 
     @Transactional
-    fun remove(user: User, id: Long) {
+    fun remove(id: Long) {
         log.info("Removing flashcard set $id")
-        user.checkVerified()
-        val flashcardSet = getEntity(id)
-        flashcardSet.verifyUserHasAccess(user)
+        val flashcardSet = flashcardSetRepository.getSet(id)
         val flashcardCount = flashcardRepository.countByFlashcardSet(flashcardSet)
         if (flashcardCount >= ARCHIVE_THRESHOLD) {
             flashcardSet.status = FlashcardSetStatus.ARCHIVED
@@ -165,8 +155,8 @@ class FlashcardSetService(
 
     @Transactional(readOnly = true)
     fun getEntity(id: Long): FlashcardSet {
-        return flashcardSetRepository.findById(id).orElseThrow {
-            HttpNotFoundException(ApiErrorCode.FSE404, "Flashcard set with id $id not found")
-        }
+        val flashcardSet = flashcardSetRepository.getSet(id)
+        flashcardSet.verifyNotArchived()
+        return flashcardSet
     }
 }

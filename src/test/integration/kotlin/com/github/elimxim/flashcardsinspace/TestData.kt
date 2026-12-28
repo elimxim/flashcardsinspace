@@ -73,20 +73,20 @@ class TestData(
     fun flashcardSet(user: User): Long =
         flashcardSetService.create(user, FlashcardSetCreationRequest("Planets", user.language.id.toString())).id
 
-    fun flashcards(user: User, setId: Long, count: Int): List<Long> {
+    fun flashcards(setId: Long, count: Int): List<Long> {
         val requests = (1..count).map { FlashcardCreationRequest("front $it", "back $it", "WR", "2026-12-01") }
-        return flashcardService.addBulk(user, setId, FlashcardBulkCreationRequest(requests)).flashcards.map { it.id }
+        return flashcardService.addBulk(setId, FlashcardBulkCreationRequest(requests)).flashcards.map { it.id }
     }
 
-    fun audio(user: User, setId: Long, flashcardId: Long): Long {
+    fun audio(setId: Long, flashcardId: Long): Long {
         val file = MockMultipartFile("file", "audio.webm", "audio/webm", byteArrayOf(1, 2, 3))
-        return flashcardAudioService.saveOrUpdateAudio(user, setId, flashcardId, "FRONT", file).id
+        return flashcardAudioService.saveOrUpdateAudio(setId, flashcardId, "FRONT", file).id
     }
 
     /** Its thumbnail is made too */
-    fun picture(user: User, setId: Long, flashcardId: Long): Long {
+    fun picture(setId: Long, flashcardId: Long): Long {
         val file = MockMultipartFile("file", "picture.webp", "image/webp", webp())
-        return flashcardPictureService.saveOrUpdatePicture(user, setId, flashcardId, "FRONT", file).id
+        return flashcardPictureService.saveOrUpdatePicture(setId, flashcardId, "FRONT", file).id
     }
 
     fun webp(width: Int = 8, height: Int = 6): ByteArray {
@@ -95,21 +95,20 @@ class TestData(
         return bytes.toByteArray()
     }
 
-    fun launch(user: User, setId: Long, ids: List<Long>) {
-        flashcardService.launch(user, setId, FlashcardLaunchRequest(ids.map { FlashcardId(it.toString()) }))
+    fun launch(setId: Long, ids: List<Long>) {
+        flashcardService.launch(setId, FlashcardLaunchRequest(ids.map { FlashcardId(it.toString()) }))
     }
 
     fun reviewSession(
-        user: User,
         setId: Long,
         type: String = "LIGHTSPEED",
         metadata: ReviewSessionMetadataRequest? = null,
     ): Long = reviewSessionService.createReviewSession(
-        user, setId, ReviewSessionCreateRequest(type, lastChronodayId(setId).toString(), metadata)
+        setId, ReviewSessionCreateRequest(type, lastChronodayId(setId).toString(), metadata)
     ).id
 
-    fun launchTask(user: User, setId: Long, count: Int = 2): Long =
-        userTaskService.create(user, setId, launchTaskRequest(count)).id
+    fun launchTask(setId: Long, count: Int = 2): Long =
+        userTaskService.create(setId, launchTaskRequest(count)).id
 
     fun launchTaskRequest(count: Int = 2, time: String = "12:00") = UserTaskRequest(
         type = "FLASHCARDS_LAUNCH",

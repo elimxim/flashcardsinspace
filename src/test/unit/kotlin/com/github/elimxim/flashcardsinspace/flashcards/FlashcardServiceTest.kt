@@ -4,16 +4,14 @@ import com.github.elimxim.flashcardsinspace.flashcards.audio.FlashcardAudioRepos
 import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureRepository
 import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureThumbnailRepository
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
-import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetStatus
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
-import com.github.elimxim.flashcardsinspace.shared.exception.HttpConflictException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
-import com.github.elimxim.flashcardsinspace.user.User
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.spyk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -23,7 +21,6 @@ import org.junit.jupiter.api.assertThrows
 import java.time.LocalDate
 
 private const val SET_ID = 1L
-private const val OTHER_SET_ID = 2L
 private val REVIEW_DATE = LocalDate.of(2025, 2, 1)
 
 class FlashcardServiceTest {
@@ -33,9 +30,7 @@ class FlashcardServiceTest {
     private val flashcardPictureThumbnailRepository = mockk<FlashcardPictureThumbnailRepository>(relaxed = true)
     private val requestValidator = mockk<RequestValidator>()
     private val flashcardLaunchService = mockk<FlashcardLaunchService>()
-
-    // real checks on the flashcards; the set lookup is stubbed below
-    private val verificationService = spyk(VerificationService(mockk(), flashcardRepository))
+    private val flashcardSetService = mockk<FlashcardSetService>()
 
     private val service = FlashcardService(
         flashcardRepository = flashcardRepository,
@@ -44,19 +39,14 @@ class FlashcardServiceTest {
         flashcardPictureThumbnailRepository = flashcardPictureThumbnailRepository,
         requestValidator = requestValidator,
         flashcardLaunchService = flashcardLaunchService,
-        verificationService = verificationService,
+        flashcardSetService = flashcardSetService,
     )
 
-    private val user = mockk<User>(relaxed = true) {
-        every { emailVerified } returns true
-        every { id } returns 1L
-    }
     private val flashcardSet = flashcardSet(SET_ID)
 
     @BeforeEach
     fun setUp() {
-        every { verificationService.getVerifiedFlashcardSet(user, SET_ID) } returns flashcardSet
-        every { verificationService.verifyFlashcardSet(user, SET_ID) } returns Unit
+        every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
         every { flashcardRepository.save(any<Flashcard>()) } answers { firstArg() }
         every { flashcardRepository.saveAll(any<Iterable<Flashcard>>()) } answers {
             firstArg<Iterable<Flashcard>>().toList()
@@ -75,7 +65,7 @@ class FlashcardServiceTest {
                 )
             } returns creation("front")
 
-            val response = service.add(user, SET_ID, FlashcardCreationRequest())
+            val response = service.add(SET_ID, FlashcardCreationRequest())
 
             assertThat(response.flashcard.frontSide).isEqualTo("front")
             assertThat(response.flashcard.stage).isEqualTo(FlashcardStage.WR.name)
@@ -91,7 +81,7 @@ class FlashcardServiceTest {
             } returns
                     ValidFlashcardBulkCreationRequest(listOf(creation("one"), creation("two")))
 
-            val response = service.addBulk(user, SET_ID, FlashcardBulkCreationRequest())
+            val response = service.addBulk(SET_ID, FlashcardBulkCreationRequest())
 
             assertThat(response.flashcards.map { it.frontSide }).containsExactly("one", "two")
             assertThat(response.flashcards.map { it.stage }).containsOnly(FlashcardStage.WR.name)
@@ -114,9 +104,9 @@ class FlashcardServiceTest {
                 FlashcardLaunchResponse(flashcards = emptyList(), launchedIds = emptyList(), initialized = true)
             every { requestValidator.validate(any<FlashcardLaunchRequest>(), FlashcardLaunchRequest::toValid) } returns
                     ValidFlashcardLaunchRequest(listOf(10L, 11L))
-            every { flashcardLaunchService.launch(user, flashcardSet, listOf(10L, 11L)) } returns launched
+            every { flashcardLaunchService.launch(SET_ID, listOf(10L, 11L)) } returns launched
 
-            val response = service.launch(user, SET_ID, FlashcardLaunchRequest())
+            val response = service.launch(SET_ID, FlashcardLaunchRequest())
 
             assertThat(response).isSameAs(launched)
         }
@@ -131,7 +121,7 @@ class FlashcardServiceTest {
             givenFlashcard(launched)
             givenContent(ValidFlashcardContentUpdateRequest(frontSide = "new front", backSide = "new back"))
 
-            val response = service.updateContent(user, SET_ID, 10L, FlashcardContentUpdateRequest())
+            val response = service.updateContent(SET_ID, 10L, FlashcardContentUpdateRequest())
 
             assertThat(response.frontSide).isEqualTo("new front")
             assertThat(response.backSide).isEqualTo("new back")
@@ -146,7 +136,7 @@ class FlashcardServiceTest {
             givenFlashcard(flashcard(10L))
             givenContent(ValidFlashcardContentUpdateRequest(frontSide = "new front"))
 
-            val response = service.updateContent(user, SET_ID, 10L, FlashcardContentUpdateRequest())
+            val response = service.updateContent(SET_ID, 10L, FlashcardContentUpdateRequest())
 
             assertThat(response.backSide).isEqualTo("back 10")
         }
@@ -156,7 +146,7 @@ class FlashcardServiceTest {
             givenFlashcard(flashcard(10L))
             givenContent(ValidFlashcardContentUpdateRequest(frontSide = "front 10", backSide = "back 10"))
 
-            service.updateContent(user, SET_ID, 10L, FlashcardContentUpdateRequest())
+            service.updateContent(SET_ID, 10L, FlashcardContentUpdateRequest())
 
             verifyNothingSaved()
         }
@@ -167,7 +157,7 @@ class FlashcardServiceTest {
             givenFlashcard(flashcard(10L))
             givenContent(ValidFlashcardContentUpdateRequest(frontSide = "new front"))
 
-            val response = service.updateContent(user, SET_ID, 10L, FlashcardContentUpdateRequest())
+            val response = service.updateContent(SET_ID, 10L, FlashcardContentUpdateRequest())
 
             assertThat(response.frontSide).isEqualTo("new front")
         }
@@ -190,7 +180,7 @@ class FlashcardServiceTest {
             givenFlashcards(flashcard(10L), flashcard(11L))
             givenContents(11L to "eleven", 10L to "ten")
 
-            val response = service.updateContentBulk(user, SET_ID, FlashcardContentBulkUpdateRequest())
+            val response = service.updateContentBulk(SET_ID, FlashcardContentBulkUpdateRequest())
 
             assertThat(response.flashcards.map { it.id }).containsExactly(11L, 10L)
             assertThat(response.flashcards.map { it.frontSide }).containsExactly("eleven", "ten")
@@ -202,7 +192,7 @@ class FlashcardServiceTest {
             givenContents(10L to "one", 10L to "two")
 
             val exception = assertThrows<HttpInvalidRequestFieldsException> {
-                service.updateContentBulk(user, SET_ID, FlashcardContentBulkUpdateRequest())
+                service.updateContentBulk(SET_ID, FlashcardContentBulkUpdateRequest())
             }
 
             assertThat(exception.fields).containsExactly("id")
@@ -235,7 +225,7 @@ class FlashcardServiceTest {
             givenFlashcards(flashcard(10L, FlashcardStage.SP), flashcard(11L, FlashcardStage.SP))
             givenMove(10L, 11L)
 
-            val response = service.moveBack(user, SET_ID, FlashcardMoveBackRequest())
+            val response = service.moveBack(SET_ID, FlashcardMoveBackRequest())
 
             assertThat(response.flashcards.map { it.stage }).containsOnly(FlashcardStage.WR.name)
             assertThat(response.flashcards.map { it.lastReviewDate }).containsOnly(REVIEW_DATE)
@@ -249,7 +239,7 @@ class FlashcardServiceTest {
             givenFlashcards(flashcard(10L, FlashcardStage.S1))
             givenMove(10L)
 
-            val response = service.moveBack(user, SET_ID, FlashcardMoveBackRequest())
+            val response = service.moveBack(SET_ID, FlashcardMoveBackRequest())
 
             assertThat(response.flashcards.single().stage).isEqualTo(FlashcardStage.S1.name)
             verifyNothingSaved()
@@ -261,7 +251,7 @@ class FlashcardServiceTest {
             givenFlashcards(flashcard(10L, FlashcardStage.SP))
             givenMove(10L)
 
-            assertThrows<HttpBadRequestException> { service.moveBack(user, SET_ID, FlashcardMoveBackRequest()) }
+            assertThrows<HttpBadRequestException> { service.moveBack(SET_ID, FlashcardMoveBackRequest()) }
 
             verifyNothingSaved()
         }
@@ -286,7 +276,7 @@ class FlashcardServiceTest {
             givenFlashcards(*flashcards.toTypedArray())
             givenRemovals(10L, 11L)
 
-            service.removeBulk(user, SET_ID, FlashcardBulkRemovalRequest())
+            service.removeBulk(SET_ID, FlashcardBulkRemovalRequest())
 
             verify { flashcardAudioRepository.deleteByFlashcardIdIn(match { it.toSet() == setOf(10L, 11L) }) }
             verify { flashcardPictureRepository.deleteByFlashcardIdIn(match { it.toSet() == setOf(10L, 11L) }) }
@@ -307,19 +297,7 @@ class FlashcardServiceTest {
             givenRemovals(10L, 99L)
 
             assertThrows<HttpNotFoundException> {
-                service.removeBulk(user, SET_ID, FlashcardBulkRemovalRequest())
-            }
-
-            verifyNothingRemoved()
-        }
-
-        @Test
-        fun `should remove nothing when one flashcard belongs to another set`() {
-            givenFlashcards(flashcard(10L), flashcard(11L, flashcardSet = flashcardSet(OTHER_SET_ID)))
-            givenRemovals(10L, 11L)
-
-            assertThrows<HttpConflictException> {
-                service.removeBulk(user, SET_ID, FlashcardBulkRemovalRequest())
+                service.removeBulk(SET_ID, FlashcardBulkRemovalRequest())
             }
 
             verifyNothingRemoved()
@@ -344,15 +322,15 @@ class FlashcardServiceTest {
     }
 
     private fun givenFlashcards(vararg flashcards: Flashcard) {
-        every { flashcardRepository.findAllById(any()) } returns flashcards.toList()
+        every { flashcardRepository.findAllByIdInAndFlashcardSetId(any(), SET_ID) } returns flashcards.toList()
     }
 
     private fun givenFlashcard(flashcard: Flashcard) {
-        every { verificationService.getVerifiedFlashcard(user, SET_ID, flashcard.id) } returns flashcard
+        every { flashcardRepository.findByIdAndFlashcardSetId(flashcard.id, SET_ID) } returns flashcard
     }
 
     private fun givenSuspendedSet() {
-        every { flashcardSet.verifyNotSuspended() } throws HttpBadRequestException(ApiErrorCode.FSS400, "suspended")
+        every { flashcardSet.status } returns FlashcardSetStatus.SUSPENDED
     }
 
     private fun verifyNothingSaved() {
@@ -362,7 +340,6 @@ class FlashcardServiceTest {
     private fun flashcard(
         id: Long,
         stage: FlashcardStage = FlashcardStage.S1,
-        flashcardSet: FlashcardSet = this.flashcardSet,
     ) = Flashcard(
         id = id,
         frontSide = "front $id",
