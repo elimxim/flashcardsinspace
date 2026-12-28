@@ -34,10 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  learningStageArray,
-  Stage,
-} from '@/features/flashcards/flashcard-stages.ts'
+import { learningStageArray, Stage } from '@/features/flashcards/flashcard-stages.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { storeToRefs } from 'pinia'
@@ -174,11 +171,11 @@ onUnmounted(() => {
 }
 
 .stages-title {
-  font-size: 0.9rem;
-  font-weight: 600;
   color: var(--cp--text--color);
+  font-weight: 500;
+  font-size: 1rem;
+  word-spacing: 0.05rem;
   letter-spacing: 0.05rem;
-  text-transform: uppercase;
   padding: 2px 4px;
 }
 
@@ -218,11 +215,10 @@ onUnmounted(() => {
 }
 
 .stage-name {
-  font-size: clamp(0.7rem, 20cqi, 0.9rem);
-  font-weight: 600;
   color: rgba(250, 249, 246, 0.7);
+  font-weight: 500;
+  font-size: 1rem;
   letter-spacing: 0.05rem;
-  text-transform: uppercase;
   text-align: center;
   word-break: break-word;
 }

@@ -1,7 +1,7 @@
 <template>
   <div class="attempted-widget">
     <AwesomeButton
-      class="cp-widget cp-widget--special-stage"
+      class="cp-widget"
       :icon="ICON"
       :on-click="startReview"
       :disabled="flashcardsCount === 0"

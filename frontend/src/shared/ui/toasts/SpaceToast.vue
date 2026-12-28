@@ -221,7 +221,6 @@ onUnmounted(() => toaster.$reset())
   --progressbar--from: var(--color--from);
   --progressbar--via: var(--color--via);
   --progressbar--to: var(--color--to);
-  font-family: var(--toast--font-family);
   pointer-events: auto;
 }
 

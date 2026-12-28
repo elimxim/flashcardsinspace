@@ -354,7 +354,6 @@ function handleGlobalMouseUp() {
   position: relative;
   font-weight: 500;
   display: inline-block;
-  font-family: var(--button--font-family);
   font-size: var(--s-btn--title--font-size);
   word-spacing: var(--s-btn--title--word-spacing);
   letter-spacing: var(--s-btn--title--letter-spacing);

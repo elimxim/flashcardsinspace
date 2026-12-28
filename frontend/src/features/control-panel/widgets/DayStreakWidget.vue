@@ -4,7 +4,7 @@
       <div class="day-steak-number">
         {{ dayStreak.streak }}
       </div>
-      <div class="cp-text cp-text--nowrap cp-text--active">Day Streak</div>
+      <div class="cp-text cp-text--active">Day Streak</div>
     </div>
   </div>
 </template>
@@ -29,7 +29,7 @@ const { dayStreak } = storeToRefs(chronoStore)
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
   padding: 4px;
   border-radius: 6px;
   border: 1px solid var(--cp--border-color);
@@ -39,11 +39,9 @@ const { dayStreak } = storeToRefs(chronoStore)
 
 .day-steak-number {
   color: var(--cp--text--color--active);
-  font-family: var(--day-streak--font-family);
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
   font-size: 3rem;
-  white-space: nowrap;
   text-align: center;
   line-height: 1;
 }

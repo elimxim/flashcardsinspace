@@ -1,5 +1,5 @@
 <template>
-  <Sidebar ref="sidebar" v-model:expanded="expanded" title="FILTERS">
+  <Sidebar ref="sidebar" v-model:expanded="expanded" title="Filters">
     <template #left>
       <AwesomeButton
         icon="fa-solid fa-filter-circle-xmark"

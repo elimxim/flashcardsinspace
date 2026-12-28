@@ -26,8 +26,8 @@
     <WidgetReviewBadge style="z-index: 4" :reversed="reversed" :disabled="disabled" />
     <div class="curtain">
       <div class="curtain-text">
-        <template v-if="!disabled"> Start Review </template>
-        <template v-else> Nothing to Review </template>
+        <template v-if="!disabled">Start Review</template>
+        <template v-else>Nothing to Review</template>
       </div>
     </div>
   </div>
@@ -111,11 +111,10 @@ function toggleReversedAndDropCurtain() {
 }
 
 .curtain-text {
-  font-size: 16px;
+  font-size: 1.2rem;
   color: #e2e8f0;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   letter-spacing: 0.05rem;
-  text-transform: uppercase;
   text-align: center;
 }
 

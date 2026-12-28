@@ -151,14 +151,12 @@
 
 .feature-stat-title {
   display: block;
-  font-family: var(--day-streak--font-family);
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 700;
   color: #00d4ff;
 }
 
 .feature-stat-description {
-  font-family: var(--site-content--font-family);
   font-size: clamp(0.9rem, 3vw, 1rem);
   color: #94a3b8;
   line-height: 1.3;

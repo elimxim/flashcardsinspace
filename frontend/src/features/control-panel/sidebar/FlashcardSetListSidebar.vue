@@ -1,5 +1,5 @@
 <template>
-  <Sidebar ref="sidebar" v-model:expanded="controlPanelSidebarExpandedCookie" title="FLASHCARD SETS">
+  <Sidebar ref="sidebar" v-model:expanded="controlPanelSidebarExpandedCookie" title="Flashcard sets">
     <template #left>
       <AwesomeButton
         icon="fa-solid fa-plus"

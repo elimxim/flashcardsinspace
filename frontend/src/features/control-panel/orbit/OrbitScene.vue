@@ -716,7 +716,6 @@ onUnmounted(() => {
 
 .orbit-scene-call {
   fill-opacity: 0.7;
-  font-family: var(--button--font-family);
   font-weight: 700;
   font-size: var(--call-size);
   letter-spacing: 0.2em;
@@ -753,13 +752,11 @@ onUnmounted(() => {
 }
 
 .orbit-scene-label {
-  font-family: var(--button--font-family);
   font-weight: 700;
   letter-spacing: 0.18em;
 }
 
 .orbit-scene-outer-space {
-  font-family: var(--main--font-family);
   font-weight: 800;
   letter-spacing: 0.16em;
   text-anchor: middle;

@@ -54,7 +54,7 @@ function startTapAnimation() {
   --gc--rim-size: var(--glass-card--rim-size, 8px);
   --gc--bg: var(--glass-card--bg, none);
   --gc--font-size: var(--glass-card--font-size, 2rem);
-  --gc--font-weight: var(--glass-card--font-weight, 400);
+  --gc--font-weight: var(--glass-card--font-weight, 300);
 }
 
 .glass-rim {
@@ -153,10 +153,8 @@ function startTapAnimation() {
 }
 
 .glass-text {
-  font-family: var(--button--font-family);
   font-size: var(--gc--font-size);
   font-weight: var(--gc--font-weight);
-  text-transform: uppercase;
   background: linear-gradient(120deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.8) 100%);
   background-clip: text;
   -webkit-background-clip: text;

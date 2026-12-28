@@ -52,7 +52,6 @@ const firstErrorText = computed(() => {
 
 .error-text {
   display: inline-block;
-  font-family: var(--error-text--font-family);
   font-size: clamp(0.75rem, 1.6vh, 0.9rem);
   color: var(--e-text--color);
   margin: 0;

@@ -9,7 +9,7 @@
       fill-space
     >
       <template #below>
-        <div class="cp-text">Add<br/> flashcard</div>
+        <div class="cp-text">Add<br/> Flashcard</div>
       </template>
     </AwesomeButton>
   </div>

@@ -104,7 +104,7 @@ function goToWebsiteGuide() {
 .help-card {
   --glass-card--width: 240px;
   --glass-card--height: 160px;
-  --glass-card--font-size: 2rem;
+  --glass-card--font-size: 2.2rem;
 }
 
 .help-card--warm {

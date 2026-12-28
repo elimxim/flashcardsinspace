@@ -13,10 +13,6 @@ body {
   -webkit-touch-callout: none;
 }
 
-button {
-  font-family: var(--button--font-family);
-}
-
 h1,
 h2,
 h3,
@@ -28,6 +24,7 @@ a,
 label,
 select,
 option,
+button,
 ul,
 li,
 div,
@@ -35,7 +32,7 @@ span,
 input,
 text,
 textarea {
-  font-family: var(--main--font-family);
+  font-family: var(--main--font-family), sans-serif;
 }
 
 /* Hide the default password reveal eye icon in Microsoft Edge */

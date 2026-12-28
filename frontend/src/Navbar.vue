@@ -240,7 +240,7 @@ onUnmounted(() => {
 }
 
 .nav-text--item {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   text-align: center;
   padding: 4px;
   border-radius: 9999px;

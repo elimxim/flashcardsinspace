@@ -12,7 +12,7 @@
         <div class="cp-count-box cp-count-box--big">
           {{ flashcardCount }}
         </div>
-        <div class="flashcards-info-text">Flashcards</div>
+        <div class="flashcards-info-text">flashcards</div>
       </div>
     </div>
   </transition>
@@ -62,8 +62,8 @@ const flashcardCount = computed(() => flashcards.value.length)
 }
 
 .language-info-text {
-  font-size: 1rem;
   color: rgba(43, 69, 142, 0.88);
+  font-size: 0.9rem;
   white-space: nowrap;
   word-spacing: 0.05rem;
   letter-spacing: 0.05rem;
@@ -78,12 +78,11 @@ const flashcardCount = computed(() => flashcards.value.length)
 }
 
 .flashcards-info-text {
-  font-size: 0.85rem;
-  font-weight: 500;
   color: rgba(43, 69, 142, 0.88);
+  font-weight: 500;
+  font-size: 0.9rem;
   word-spacing: 0.02rem;
   letter-spacing: 0.02rem;
-  text-transform: uppercase;
   text-align: center;
   white-space: nowrap;
 }

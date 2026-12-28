@@ -4,7 +4,6 @@
 @import '@fontsource/lato/900.css';
 @import '@fontsource-variable/quicksand/index.css';
 @import '@fontsource-variable/nunito/index.css';
-@import '@fontsource-variable/rubik/index.css';
 
 /*
  * Arial, stretched to occupy exactly the same space as each webfont, so the
@@ -39,14 +38,5 @@
   size-adjust: 101.39%;
   ascent-override: 99.71%;
   descent-override: 34.82%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Rubik Fallback';
-  src: local('Arial');
-  size-adjust: 104.98%;
-  ascent-override: 89.06%;
-  descent-override: 23.81%;
   line-gap-override: 0%;
 }

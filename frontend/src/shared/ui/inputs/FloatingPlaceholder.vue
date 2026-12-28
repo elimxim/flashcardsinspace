@@ -27,7 +27,6 @@ defineProps<{
   position: absolute;
   top: var(--flt-plchldr--top);
   left: var(--flt-plchldr--left);
-  font-family: var(--main--font-family);
   font-size: var(--flt-plchldr--font-size);
   line-height: normal;
   color: var(--flt-plchldr--color);

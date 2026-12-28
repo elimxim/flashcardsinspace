@@ -178,7 +178,6 @@ async function settle(slid = progress.value) {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--button--font-family);
   font-size: var(--s2c--text--font-size);
   font-weight: 500;
   letter-spacing: 0.05rem;
