@@ -32,7 +32,7 @@ class EmailServiceTest {
         assertThat(mail.captured.htmlContent)
             .contains("<title>Welcome Aboard!</title>", ">Neil</span>!", "Your journey begins now", "Ad Astra")
             .contains("All rights reserved")
-            .doesNotContain("th:block", "th:text", "th:replace")
+            .doesNotContain("th:block", "th:text", "th:replace", "suppress")
     }
 
     @Test
@@ -52,6 +52,6 @@ class EmailServiceTest {
 
         assertThat(mail.captured.htmlContent)
             .contains("<title>Verification Code</title>", ">1969</p>", "Reset Your Password", "10 minutes")
-            .doesNotContain("th:block", "th:text", "th:replace")
+            .doesNotContain("th:block", "th:text", "th:replace", "suppress")
     }
 }
