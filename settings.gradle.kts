@@ -7,5 +7,5 @@ pluginManagement {
 rootProject.name = "flashcardsinspace"
 gradle.rootProject {
     group = "com.github.elimxim"
-    version = "1.27.3"
+    version = "1.28.0"
 }
