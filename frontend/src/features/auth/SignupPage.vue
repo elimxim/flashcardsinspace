@@ -176,7 +176,7 @@ const $v = useVuelidate(
     username: username,
     userEmail: userEmail,
     language: language,
-    userPassword: userPassword,
+    userPassword: computed(() => userPassword.value.trim()),
     confirmPassword: confirmedPassword,
   },
 )

@@ -39,8 +39,7 @@ export const userApiErrors = {
   } as UserApiError,
   VERIFICATION__TOO_MANY_REQUESTS: {
     title: 'Too many requests',
-    message:
-      'You have reached the maximum number of verification codes per hour. Please try again later.',
+    message: 'You have requested too many verification codes. Please try again in a few hours.',
   } as UserApiError,
   PASSWORD_RESET__FAILED: {
     title: "Couldn't reset the password",

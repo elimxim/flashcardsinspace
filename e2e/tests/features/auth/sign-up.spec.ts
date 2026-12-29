@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test'
 import { logIn, newEmail, PASSWORD } from '../../helpers/account.ts'
+import { enterCode } from '../../helpers/auth.ts'
 import { lastCodeFor } from '../../helpers/e2e-api.ts'
 import { expect, visitorTest as test } from '../../helpers/test.ts'
-import { button, expectToast, input, pickLanguage } from '../../helpers/ui.ts'
+import { button, expectToast, input, pickLanguage, sentTo } from '../../helpers/ui.ts'
 
 test('should sign up with the emailed code', async ({ page }) => {
   const email = newEmail()
@@ -10,7 +11,7 @@ test('should sign up with the emailed code', async ({ page }) => {
   await openForm(page, { Email: email })
   await button(page, 'Sign Up').click()
   await expectCodePage(page)
-  await enterCode(page, email)
+  await enterCode(page, await lastCodeFor(page.request, email))
 
   await expect(page.getByText('Welcome aboard, Stacy!')).toBeVisible()
   await page.reload()
@@ -26,14 +27,14 @@ test('should save the name and the email without spaces and capital letters', as
   await openForm(page, { Name: '  Stacy  ', Email: `  ${email.toUpperCase()}  ` })
   await button(page, 'Sign Up').click()
   await expectCodePage(page)
-  await enterCode(page, email)
+  await enterCode(page, await lastCodeFor(page.request, email))
 
   await expect(input(page, 'Name')).toHaveValue('Stacy')
   await expect(input(page, 'Email')).toHaveValue(email)
 })
 
 test('should mark every empty field and send nothing', async ({ page }) => {
-  const sent = signupRequests(page)
+  const sent = sentTo(page, '/auth/signup')
 
   await page.goto('/signup')
   await input(page, 'Name').fill('   ')
@@ -74,6 +75,8 @@ test('should explain every wrong value until it is changed', async ({ page }) =>
     ['Email', 'stacy', wrongEmail],
     ['Email', 'stacy@test', wrongEmail],
     ['Password', 'Pass1', shortPassword],
+    // the spaces around a password don't count
+    ['Password', 'Pass1  ', shortPassword],
     ['Password', 'P'.repeat(65), longPassword],
     [
       'Password',
@@ -83,7 +86,7 @@ test('should explain every wrong value until it is changed', async ({ page }) =>
     ['Confirm Password', 'Password-2', 'The passwords do not match. Please try again'],
   ] as const
   const valid = validForm()
-  const sent = signupRequests(page)
+  const sent = sentTo(page, '/auth/signup')
 
   await openForm(page, valid)
   for (const [field, value, message] of cases) {
@@ -140,7 +143,7 @@ test('should find the language by a part of its name', async ({ page }) => {
 })
 
 test('should pick the language with the keyboard', async ({ page }) => {
-  const sent = signupRequests(page)
+  const sent = sentTo(page, '/auth/signup')
 
   await openForm(page)
   await input(page, 'Language').click()
@@ -184,7 +187,7 @@ test('should not return to the form with the Back button', async ({ page }) => {
 })
 
 test('should sign up once on a double click', async ({ page }) => {
-  const sent = signupRequests(page)
+  const sent = sentTo(page, '/auth/signup')
 
   await openForm(page)
   await button(page, 'Sign Up').dblclick()
@@ -194,7 +197,7 @@ test('should sign up once on a double click', async ({ page }) => {
 })
 
 test('should sign up with Enter, and once when it is pressed twice', async ({ page }) => {
-  const sent = signupRequests(page)
+  const sent = sentTo(page, '/auth/signup')
 
   await openForm(page)
   await input(page, 'Confirm Password').press('Enter')
@@ -271,16 +274,4 @@ function marked(page: Page, field: string) {
 
 async function expectCodePage(page: Page) {
   await expect(page.getByText('Complete your registration.')).toBeVisible()
-}
-
-async function enterCode(page: Page, email: string) {
-  for (const digit of await lastCodeFor(page.request, email)) await button(page, digit).click()
-}
-
-function signupRequests(page: Page) {
-  const urls: string[] = []
-  page.on('request', (request) => {
-    if (request.url().endsWith('/auth/signup')) urls.push(request.url())
-  })
-  return urls
 }

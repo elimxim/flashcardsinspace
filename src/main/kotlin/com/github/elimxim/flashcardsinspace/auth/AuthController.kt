@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.auth
 
 import com.github.elimxim.flashcardsinspace.auth.token.PASSWORD_RESET_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.auth.token.REFRESH_TOKEN_COOKIE
+import com.github.elimxim.flashcardsinspace.auth.token.VERIFICATION_TOKEN_COOKIE
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.user.UserDto
 import com.github.elimxim.flashcardsinspace.user.toDto
@@ -24,10 +25,11 @@ class AuthController(private val authService: AuthService) {
 
     @PostMapping("/login")
     fun login(
+        @CookieValue(name = VERIFICATION_TOKEN_COOKIE, required = false) verificationToken: String?,
         @RequestBody request: LoginRequest,
         response: HttpServletResponse,
     ): ResponseEntity<UserDto> {
-        val user = authService.login(request.normalize(), response)
+        val user = authService.login(verificationToken, request.normalize(), response)
         return ResponseEntity.ok(user.toDto())
     }
 

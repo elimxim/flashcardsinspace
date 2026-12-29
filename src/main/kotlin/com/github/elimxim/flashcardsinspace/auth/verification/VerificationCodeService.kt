@@ -291,7 +291,7 @@ class VerificationCodeService(
             log.info("Verification code is correct, email: $secretEmail, type: ${intent.type}")
             clearVerificationTokenCookie(response, securityProperties.secureCookies)
             completeVerification(intent.user, intent.email, intent.type, response)
-            return VerificationIntentResponse(VerificationResult.SUCCESS.name)
+            return VerificationIntentResponse(VerificationResult.SUCCESS.name, intent.type.name)
         }
     }
 
@@ -314,6 +314,15 @@ class VerificationCodeService(
 
                 VerificationIntentResponse(result.verificationResult.name, result.type?.name)
             }
+        }
+    }
+
+    /** Someone else could sign up in this browser before, and their code must not mix with the user's one */
+    fun dropTokenOfAnotherUser(user: User, verificationToken: String?, response: HttpServletResponse) {
+        val owner = findTokenUser(verificationToken) ?: return
+        if (owner.id != user.id) {
+            log.info("Dropping the verification token of another user, user: ${user.id}, owner: ${owner.id}")
+            clearVerificationTokenCookie(response, securityProperties.secureCookies)
         }
     }
 

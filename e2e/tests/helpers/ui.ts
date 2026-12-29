@@ -22,3 +22,12 @@ export async function expectToast(page: Page, title: string, { timeout = 5_000 }
   // the page and the app show the same toast, one on top of the other
   await expect(page.getByText(title, { exact: true }).last()).toBeVisible({ timeout })
 }
+
+/** Collects the requests that the page sends to `path` from now on */
+export function sentTo(page: Page, path: string) {
+  const urls: string[] = []
+  page.on('request', (request) => {
+    if (request.url().endsWith(path)) urls.push(request.url())
+  })
+  return urls
+}

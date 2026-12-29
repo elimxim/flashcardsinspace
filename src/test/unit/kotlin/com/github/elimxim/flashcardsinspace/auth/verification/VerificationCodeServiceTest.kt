@@ -181,7 +181,7 @@ class VerificationCodeServiceTest {
         fun `should verify the user with the right code`() {
             val intent = givenIntent(intent(user))
 
-            assertThat(verifyCode("1234")).isEqualTo(VerificationIntentResponse("SUCCESS"))
+            assertThat(verifyCode("1234")).isEqualTo(VerificationIntentResponse("SUCCESS", "REGISTRATION_REQUEST"))
 
             assertThat(intent.usedAt).isNotNull()
             assertThat(response.getCookie(VERIFICATION_TOKEN_COOKIE)!!.maxAge).isZero()
@@ -194,7 +194,7 @@ class VerificationCodeServiceTest {
             givenIntent(intent(user, VerificationType.PASSWORD_RESET_REQUEST))
             every { verificationIntentRepository.save(capture(saved)) } answers { firstArg() }
 
-            assertThat(verifyCode("1234")).isEqualTo(VerificationIntentResponse("SUCCESS"))
+            assertThat(verifyCode("1234")).isEqualTo(VerificationIntentResponse("SUCCESS", "PASSWORD_RESET_REQUEST"))
 
             val access = saved.single { it.type == VerificationType.PASSWORD_RESET_ACCESS }
             val token = response.getCookie(PASSWORD_RESET_TOKEN_COOKIE)!!
@@ -248,7 +248,7 @@ class VerificationCodeServiceTest {
             givenIntent(intent(user))
             givenTooManyCodes()
 
-            assertThat(verifyCode("1234")).isEqualTo(VerificationIntentResponse("SUCCESS"))
+            assertThat(verifyCode("1234")).isEqualTo(VerificationIntentResponse("SUCCESS", "REGISTRATION_REQUEST"))
         }
 
         @Test

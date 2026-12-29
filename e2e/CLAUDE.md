@@ -3,7 +3,7 @@
 Playwright (TypeScript) drives the whole app in Chromium: the real frontend, backend and PostgreSQL. `playwright.config.ts` starts the app from `app/`: the released one with its own database on port 8450 and a `Mailbox` that takes the emails instead of Brevo. It needs Docker, and the dev app isn't touched.
 
 - `SPECS.md` — every scenario, and which test covers it
-- `tests/features/<feature>/<area>.spec.ts` — the tests. Features are named as in `frontend/src/features`, plus `shared` for what spans the whole app. An area like "Lightspeed: answers" is a subfolder: `review/lightspeed/answers.spec.ts`
+- `tests/features/<feature>/<spec>.spec.ts` — the tests, named as the Feature and Spec columns of `SPECS.md`. Features are named as in `frontend/src/features`, plus `shared` for what spans the whole app. A spec like "Lightspeed: answers" is in a subfolder: `review/lightspeed/answers.spec.ts`
 - `tests/helpers/` — what they share
 - `app/` — the app under test, with `E2eController`
 
@@ -43,6 +43,15 @@ Screens: desktop 1280 × 720, phone 390 × 844 with touch. Layout scenarios also
 - Opening a set on a day with nothing due completes that day.
 - "Don't know" always sends a flashcard back to S1, and from S3 on it rests for some days before it is due again.
 
+## Cover a spec
+
+One spec at a time, in the order of `SPECS.md`:
+
+1. **Double check** the spec first: read its components and server rules, and try the unclear cases in the app. Add the scenarios that are missing, corner cases included.
+2. **Write the tests and fix the bugs** they find.
+3. **Triple check** that the spec is covered enough, as writing the tests may reveal more. Close the gaps.
+4. **Report** the covered spec with every fixed bug, and stop there.
+
 ## Add a test
 
 1. Find the scenario in `SPECS.md`, or add a row for it. One test may cover several rows.
@@ -50,7 +59,7 @@ Screens: desktop 1280 × 720, phone 390 × 844 with touch. Layout scenarios also
 3. Name the test `should …`, by what the user gets.
 4. Break the expectation once and see the test fail, as a loose check passes with anything.
 5. Run it with `--repeat-each=5`, then everything, lint and types.
-6. In the row, set ✅, the link to the spec and the exact test name.
+6. In the row, set ✅ and the exact test name as code. Number the rows again if you added or removed one.
 
 ## Change and fix
 

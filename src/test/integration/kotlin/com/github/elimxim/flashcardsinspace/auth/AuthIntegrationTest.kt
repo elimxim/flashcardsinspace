@@ -114,6 +114,16 @@ class AuthIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `should drop the code of another user at the login`() {
+        val token = signUp(email).cookie(VERIFICATION_TOKEN_COOKIE)
+        val otherEmail = newEmail()
+        signUp(otherEmail)
+
+        assertThat(login(email, PASSWORD, token).getCookie(VERIFICATION_TOKEN_COOKIE)).isNull()
+        assertThat(login(otherEmail, PASSWORD, token).cookie(VERIFICATION_TOKEN_COOKIE).maxAge).isZero()
+    }
+
+    @Test
     fun `should not tell a wrong password from an unknown email`() {
         signUp(email)
 
@@ -175,8 +185,8 @@ class AuthIntegrationTest @Autowired constructor(
         json = """{"email": "$email", "name": "Stacy", "secret": "$PASSWORD", "languageId": "$languageId", "timezone": "UTC"}""",
     )
 
-    private fun login(email: String, password: String) =
-        post("/auth/login", json = """{"email": "$email", "secret": "$password", "timezone": "UTC"}""")
+    private fun login(email: String, password: String, token: Cookie? = null) =
+        post("/auth/login", token, """{"email": "$email", "secret": "$password", "timezone": "UTC"}""")
 
     private fun enterCode(code: String, token: Cookie) =
         post("/auth/verification/code", token, """{"code": "$code"}""")

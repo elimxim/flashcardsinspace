@@ -80,7 +80,7 @@ class AuthService(
     }
 
     @Transactional
-    fun login(request: LoginRequest, response: HttpServletResponse): User {
+    fun login(verificationToken: String?, request: LoginRequest, response: HttpServletResponse): User {
         log.info("Login attempt ${maskSecret(request.email?.escapeJava())}")
         val (email, secret, timezone) = requestValidator.validate(request, LoginRequest::toValid)
         try {
@@ -102,6 +102,7 @@ class AuthService(
 
         log.info("Login successful ${maskSecret(user.email)} => ${user.id}, timezone: ${user.timezone}")
         jwtService.setCookies(user, response)
+        verificationCodeService.dropTokenOfAnotherUser(user, verificationToken, response)
         return user
     }
 

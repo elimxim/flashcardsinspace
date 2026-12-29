@@ -12,13 +12,13 @@ app:
     verification-tokens:
       registration-request:
         length: 4
-        max-age: 40
+        max-age: 86400
       password-reset-request:
         length: 4
-        max-age: 40
+        max-age: 3600
       password-reset-access:
         length: 4
-        max-age: 40
+        max-age: 600
   mail:
     enabled: true
     api-key: "dummy-api-Key"
