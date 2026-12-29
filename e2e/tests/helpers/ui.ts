@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 export function input(parent: Page | Locator, name: string) {
   return parent.getByRole('textbox', { name, exact: true })
@@ -15,4 +15,10 @@ export function dialog(page: Page, title: string) {
 export async function pickLanguage(parent: Page | Locator, language = 'English') {
   await input(parent, 'Language').click()
   await parent.getByText(language, { exact: true }).click()
+}
+
+/** Without connection the app tries for some seconds before it shows the error, so it needs a longer timeout */
+export async function expectToast(page: Page, title: string, { timeout = 5_000 } = {}) {
+  // the page and the app show the same toast, one on top of the other
+  await expect(page.getByText(title, { exact: true }).last()).toBeVisible({ timeout })
 }

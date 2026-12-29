@@ -5,12 +5,21 @@
 | Done | Feature | Area | Scenario | Phone | Spec | Test |
 |:---:|---|---|---|:---:|---|---|
 | ✅ | Auth | Sign up | Sign up, enter the emailed code, and land on the user page as a verified user |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should sign up with the emailed code |
-| ⬜ | Auth | Sign up | An empty form shows the invalid fields and sends nothing |  |  |  |
-| ⬜ | Auth | Sign up | A wrong email format, a short password, a password with other alphabets and a password that doesn't match each show their message |  |  |  |
-| ⬜ | Auth | Sign up | A message disappears once the field is changed |  |  |  |
-| ⬜ | Auth | Sign up | An email that is already taken shows an error, and the form keeps its values |  |  |  |
-| ⬜ | Auth | Sign up | The language is found by typing a part of its name |  |  |  |
-| ⬜ | Auth | Sign up | The link leads to the login page |  |  |  |
+| ✅ | Auth | Sign up | Spaces around the name and the email and capital letters in the email are not saved |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should save the name and the email without spaces and capital letters |
+| ✅ | Auth | Sign up | An empty form marks every field and sends nothing; a mark disappears once its field is filled |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should mark every empty field and send nothing |
+| ✅ | Auth | Sign up | A name with other symbols or too long, a wrong email format, a short, long or non-English password and a wrong confirmation each show their message, until the field is changed |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should explain every wrong value until it is changed |
+| ✅ | Auth | Sign up | A password changed after its confirmation is noticed |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should notice that the password was changed after its confirmation |
+| ✅ | Auth | Sign up | Both passwords can be shown and hidden separately |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should show and hide the password |
+| ✅ | Auth | Sign up | The language is found by typing a part of its name, and an unknown one says so |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should find the language by a part of its name |
+| ✅ | Auth | Sign up | The language is picked with the keyboard, and Enter there does not send the form |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should pick the language with the keyboard |
+| ✅ | Auth | Sign up | Closing the language list with Escape or a click elsewhere keeps the chosen language |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should keep the chosen language when the list is closed |
+| ✅ | Auth | Sign up | A double click signs up once |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should sign up once on a double click |
+| ✅ | Auth | Sign up | Enter sends the form, and only once when it is pressed twice |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should sign up with Enter, and once when it is pressed twice |
+| ✅ | Auth | Sign up | An email that is already taken shows an error, the form keeps its values, and another email works |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should refuse a taken email and keep the form |
+| ✅ | Auth | Sign up | Without connection it shows an error, the form keeps its values, and it works once the connection is back |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should keep the form without connection and sign up when it is back |
+| ✅ | Auth | Sign up | If the languages cannot be loaded, an error says so |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should tell that the languages could not be loaded |
+| ✅ | Auth | Sign up | The Back button after the sign-up leads to the code page, not to the form |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should not return to the form with the Back button |
+| ✅ | Auth | Sign up | The link leads to the login page |  | [sign-up](tests/features/auth/sign-up.spec.ts) | should lead to the login page |
 | ⬜ | Auth | Verification code | A wrong code uses up one of the three attempts, and the right one still works after it |  |  |  |
 | ⬜ | Auth | Verification code | Three wrong codes lock the keypad, and a new code unlocks it |  |  |  |
 | ⬜ | Auth | Verification code | An expired code is refused, and a new one works |  |  |  |

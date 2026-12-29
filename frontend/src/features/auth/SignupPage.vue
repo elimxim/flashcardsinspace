@@ -10,7 +10,7 @@
     ]"
   >
     <div class="auth-container" :class="{ 'auth-container--error': signupFailed }">
-      <form class="auth-form" novalidate @submit.prevent="signup">
+      <form class="auth-form" novalidate @submit.prevent>
         <SmartInput
           id="name"
           v-model="username"
@@ -98,6 +98,7 @@
           variant="calm"
           text="Sign Up"
           type="submit"
+          :on-click="signup"
           :disabled="formInvalid"
           auto-blur
           fill-width

@@ -27,7 +27,7 @@ npm run lint && npm run type-check
 3. **Check what the user sees**, and again after a reload if something was saved. Never read the database, the stores or the API to check.
 4. **Find elements by role and accessible name**, never by CSS class. If one has no name, give it one in the frontend.
 5. **Import `test` from `helpers/test.ts`.** It starts logged in as the well-known user of the parallel worker, without flashcard sets, so tests run in any order. Only the specs in `tests/features/auth` sign up, log in, log out or reset a password: they use `visitorTest` and a new email each.
-6. **Every test fails on an unexpected error**: a console error, an uncaught exception or a 5xx. If the scenario causes one, list it with `test.use({ allowedErrors: [...] })` for that test only.
+6. **Every test fails on an unexpected error**: a console error, an uncaught exception or a 5xx. If the scenario causes one, list a part of its text with `test.use({ allowedErrors: ['status of 409'] })` for that test only.
 7. **Fake the network only for failures.**
 8. **Never wait for a fixed time.** Expect the text or button that appears. For a saved answer that shows nothing, wait for its response.
 9. **Share helpers**: what a second spec needs moves to `helpers/`, into the file of its screen.

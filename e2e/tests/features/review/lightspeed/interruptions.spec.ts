@@ -31,7 +31,7 @@ test('should keep the answers after a reload', async ({ page, api }) => {
 })
 
 test.describe('without a connection', () => {
-  test.use({ allowedErrors: [/ERR_INTERNET_DISCONNECTED/, /Network Error/] })
+  test.use({ allowedErrors: ['ERR_INTERNET_DISCONNECTED', 'Network Error'] })
 
   test('should save the answers once the server is back', async ({ page, context, api }) => {
     const setId = await createSet(api, 'Planets', { S1: PLANETS })

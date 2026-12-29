@@ -6,9 +6,9 @@ export { expect }
 type StorageState = Awaited<ReturnType<APIRequestContext['storageState']>>
 
 /** For the specs that sign up or log in themselves. Fails a test on an unexpected error in the app. */
-export const visitorTest = base.extend<{ allowedErrors: RegExp[]; noErrors: void }>({
+export const visitorTest = base.extend<{ allowedErrors: string[]; noErrors: void }>({
   // the app asks who is logged in, and gets a 401 for a visitor
-  allowedErrors: [[/status of 401/], { option: true }],
+  allowedErrors: [['status of 401'], { option: true }],
   noErrors: [
     async ({ page, allowedErrors }, use) => {
       const errors: string[] = []
@@ -20,7 +20,7 @@ export const visitorTest = base.extend<{ allowedErrors: RegExp[]; noErrors: void
         if (response.status() >= 500) errors.push(`${response.status()} ${response.url()}`)
       })
       await use()
-      const unexpected = errors.filter((error) => !allowedErrors.some((it) => it.test(error)))
+      const unexpected = errors.filter((error) => !allowedErrors.some((it) => error.includes(it)))
       expect(unexpected, 'errors in the app').toEqual([])
     },
     { auto: true },
