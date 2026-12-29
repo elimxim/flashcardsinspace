@@ -13,7 +13,14 @@
       />
     </div>
     <div class="text-input-field">
-      <textarea ref="textArea" v-model="model" v-bind="$attrs" type="text" :rows="rows" />
+      <textarea
+        ref="textArea"
+        v-model="model"
+        :aria-label="placeholder"
+        v-bind="$attrs"
+        type="text"
+        :rows="rows"
+      />
       <FloatingPlaceholder :text="inputPlaceholder" :floating="!!model" />
     </div>
   </div>

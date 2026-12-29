@@ -4,6 +4,7 @@
       v-if="readonly"
       ref="readonlyInput"
       v-model="model"
+      :aria-label="placeholder"
       v-bind="$attrs"
       :type="inputType"
       :readonly="readonly"
@@ -12,6 +13,7 @@
       v-else
       ref="input"
       v-model="model"
+      :aria-label="placeholder"
       v-bind="$attrs"
       :type="inputType"
     />

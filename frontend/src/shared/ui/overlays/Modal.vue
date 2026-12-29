@@ -1,6 +1,12 @@
 <template>
   <Teleport to="#app">
-    <component :is="frame" :visible="visible" :focus-on="focusOn" v-bind="frameProps">
+    <component
+      :is="frame"
+      :visible="visible"
+      :focus-on="focusOn"
+      :aria-label="title || undefined"
+      v-bind="frameProps"
+    >
       <template #header>
         <div class="modal-topline">
           <div class="modal-controls modal-controls--left">

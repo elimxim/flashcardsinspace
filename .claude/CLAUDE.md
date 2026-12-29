@@ -21,10 +21,12 @@ Flashcards in Space is a spaced repetition flashcard web app with a space theme.
 ./gradlew boundariesTest  # src/test/boundaries: which domain may import which
 ./gradlew test           # src/test/unit: backend JUnit + frontend Vitest
 ./gradlew integrationTest  # src/test/integration: @IntegrationTest, real PostgreSQL, needs Docker (build runs all three)
+./gradlew :e2e:playwright  # e2e/tests: Playwright, the whole app in Chromium, needs Docker; not a part of build
 ./gradlew test --tests "com.github.elimxim.flashcardsinspace.flashcards.chrono.lightspeed.LightspeedServiceTest"
 
-# frontend via Gradle: npmRunBuild, npmRunTest, npmRunLint, npmRunTypeCheck
+# frontend via Gradle: npmRunBuild, npmRunTest, npmRunLint, npmRunTypeCheck (the last two check e2e/ too)
 # frontend directly (from frontend/): npm run dev|build|test|lint|lint-fix|type-check
+# end-to-end directly (from e2e/): npm run test|ui|report|lint|lint-fix|type-check
 ```
 
 ## Architecture
@@ -113,6 +115,12 @@ Rules:
 - Pure unit tests (services, validators): instantiate the class directly, no Spring context. Use MockK.
 - Controller tests (`@WebMvcTest`): `@MockitoBean` the service under test plus `JwtService` and `UserRepository` — `SecurityConfig` defines `@Bean` methods that inject the latter two even when `app.security.enabled=false`. Set the principal with `SecurityMockMvcRequestPostProcessors.user(mockUser)`.
 - To disable the JWT filter chain in `@WebMvcTest`, set `app.security.enabled=false` via `@TestPropertySource`. `SecurityProperties` binding still requires all `app.security.*` sub-properties (jwt, verification-tokens) to be present.
+
+**End-to-end**: Playwright (TypeScript) in `e2e/tests`, a Gradle project of its own (`e2e/build.gradle.kts`). `playwright.config.ts` starts the app from `e2e/app`: the real one with its own PostgreSQL and a `Mailbox` that takes the emails instead of Brevo.
+
+- What the UI can't do (get an emailed code, make the next day come) goes through `E2eController`, called from `test-endpoints.ts`. It has no login check, so keep it out of `src/main`.
+- All tests use one database at the same time, so each creates its own user.
+- Find elements by role and accessible name, not by CSS class. If a button or input has no name, give it one: `AwesomeButton` takes it from `tooltip` or `label`, inputs from `placeholder`, modals from `title`.
 
 **Frontend**: Vitest, pure unit tests only — no HTTP mocking library in use.
 

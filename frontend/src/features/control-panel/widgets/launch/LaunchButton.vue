@@ -15,6 +15,7 @@
     <AwesomeButton
       v-bind="$attrs"
       icon="fa-solid fa-rocket"
+      label="Start Review"
       :disabled="disabled"
       :tap-animation-duration="600"
       :hold-time="REVERSE_HOLD_TIME"
