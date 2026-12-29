@@ -32,6 +32,7 @@
         <div class="start-over-button-wrapper">
           <AwesomeButton
             icon="fa-solid fa-door-closed"
+            label="Start over"
             class="start-over-button"
             :on-click="startOverPasswordReset"
             fill-space

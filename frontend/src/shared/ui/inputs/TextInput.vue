@@ -4,11 +4,13 @@
       <AwesomeButton
         v-if="showExpandDown"
         :icon="expandedDown ? 'fa-solid fa-angles-up' : 'fa-solid fa-angles-down'"
+        :label="expandedDown ? 'Collapse' : 'Expand'"
         :on-click="toggleExpandedDown"
       />
       <AwesomeButton
         v-if="showExpandFull"
         :icon="expandedFull ? 'fa-solid fa-compress' : 'fa-solid fa-expand'"
+        :label="expandedFull ? 'Leave full size' : 'Full size'"
         :on-click="toggleExpandedFull"
       />
     </div>

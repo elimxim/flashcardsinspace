@@ -24,6 +24,7 @@
       v-if="isUserCloseToLoseDayStreak"
       class="calendar-info-button"
       icon="fa-solid fa-circle-exclamation"
+      label="Review reminder"
       :on-hover="UXConfig.toggleCalendarAlarmPopupOnHover ? toggleAlarmPopup : undefined"
       :on-click="UXConfig.toggleCalendarAlarmPopupOnHover ? undefined : toggleAlarmPopup"
     />

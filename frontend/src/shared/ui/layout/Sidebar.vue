@@ -20,6 +20,7 @@
         <template #right>
           <AwesomeButton
             icon="fa-solid fa-chevron-left"
+            label="Close the sidebar"
             class="control-bar-button"
             :on-click="toggle"
           />

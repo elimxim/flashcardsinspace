@@ -4,12 +4,14 @@
       <AwesomeButton
         ref="prevMonthButton"
         icon="fa-solid fa-angle-left"
+        label="Previous month"
         :on-click="navigatePrevMonth"
       />
       <span>{{ formattedCurrMonth }}</span>
       <AwesomeButton
         ref="nextMonthButton"
         icon="fa-solid fa-angle-right"
+        label="Next month"
         :on-click="navigateNextMonth"
       />
     </div>
@@ -36,6 +38,9 @@
             :key="day.date"
             class="calendar-day"
             :class="dayCssClasses(day)"
+            :role="day.isCurrMonth ? 'img' : undefined"
+            :aria-label="day.isCurrMonth ? describeCalendarDay(day) : undefined"
+            :aria-hidden="!day.isCurrMonth || undefined"
           >
             <div v-if="canShowSeq(day)" class="calendar-cell-seq">
               {{ day.seqNumber }}
@@ -63,7 +68,7 @@ import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { type CalendarDay, chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
 import { dateNextMonth, datePrevMonth, parseIsoDate } from '@/shared/dates.ts'
 import { ComponentExposed } from 'vue-component-type-helpers'
-import { calcCalendarPage } from '@/features/calendar/calendar-page.ts'
+import { calcCalendarPage, describeCalendarDay } from '@/features/calendar/calendar-page.ts'
 
 const chronoStore = useChronoStore()
 const { chronodays, currDay, dayStreak } = storeToRefs(chronoStore)

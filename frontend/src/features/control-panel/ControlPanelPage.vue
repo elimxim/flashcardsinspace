@@ -11,6 +11,7 @@
         <template #left>
           <AwesomeButton
             icon="fa-solid fa-bars"
+            label="Flashcard sets"
             class="control-bar-button"
             :on-click="sidebar?.toggle"
             :hidden="controlPanelSidebarExpandedCookie && !isSidebarOverlay"

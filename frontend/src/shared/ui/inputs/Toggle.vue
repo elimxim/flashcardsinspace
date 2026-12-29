@@ -18,21 +18,24 @@
         v-model="model"
         type="checkbox"
         role="switch"
+        :aria-label="label"
+        :aria-labelledby="$slots.default && !label ? labelId : undefined"
         class="toggle-input"
         :disabled="disabled"
       />
       <span class="toggle-switcher" aria-hidden="true" />
     </label>
-    <div v-if="$slots.default" class="toggle-label-container select-text">
+    <div v-if="$slots.default" :id="labelId" class="toggle-label-container select-text">
       <slot />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 
 const model = defineModel<boolean>({ default: false })
+const labelId = useId()
 
 const props = withDefaults(
   defineProps<{
@@ -43,6 +46,7 @@ const props = withDefaults(
     speed?: number
     reverse?: boolean
     disabled?: boolean
+    label?: string
   }>(),
   {
     position: 'horizontal',
@@ -52,6 +56,7 @@ const props = withDefaults(
     speed: 200,
     reverse: false,
     disabled: false,
+    label: undefined,
   },
 )
 

@@ -1,0 +1,52 @@
+import type { Page } from '@playwright/test'
+import { daysPassed } from './e2e-api.ts'
+import { button, dialog, input, pickLanguage } from './ui.ts'
+import { expect } from './test.ts'
+
+export async function openControlPanel(page: Page) {
+  await page.goto('/control-panel')
+  await expect(page.getByText('Learning Stages')).toBeVisible()
+}
+
+/** Opens the set `days` later */
+export async function openLater(page: Page, setId: number, days = 1) {
+  await daysPassed(page.request, setId, days)
+  await openControlPanel(page)
+}
+
+export async function addFlashcard(page: Page, front: string, back: string) {
+  await button(page, 'Add Flashcard').click()
+  const modal = dialog(page, 'New Flashcard')
+  await input(modal, 'Front side').fill(front)
+  await input(modal, 'Back side').fill(back)
+  await button(modal, 'Create').click()
+  await expect(modal).toBeHidden()
+}
+
+export async function createFlashcardSet(page: Page, name: string) {
+  // the planet itself is a drawing, and this is its button for the keyboard
+  await button(page, 'Create a new flashcard set').press('Enter')
+  const modal = dialog(page, 'New Flashcard Set')
+  await input(modal, 'Name').fill(name)
+  await pickLanguage(modal)
+  await button(modal, 'Create').click()
+  await expect(modal).toBeHidden()
+}
+
+/** Checks the learning stages widget: a stage that is not given has no flashcards */
+export async function expectStages(page: Page, expected: Record<number, number>) {
+  const widget = page.getByText('Learning Stages').locator('..')
+  for (let stage = 1; stage <= 7; stage++) {
+    const column = widget.getByText(`Stage ${stage}`, { exact: true }).locator('..')
+    await expect(column).toHaveText(new RegExp(`Stage ${stage}\\s*${expected[stage] ?? 0}$`))
+  }
+}
+
+export async function expectStreak(page: Page, days: number) {
+  const widget = page.getByText('Day Streak', { exact: true }).locator('..')
+  await expect(widget).toHaveText(new RegExp(`^\\s*${days}\\s*Day Streak`))
+}
+
+export async function expectNothingToReview(page: Page) {
+  await expect(button(page, 'Start Review')).toBeDisabled()
+}

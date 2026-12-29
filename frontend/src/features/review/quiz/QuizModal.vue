@@ -13,7 +13,7 @@
       <div v-if="latestUncompletedSession && showBanner" class="quiz-banner">
         <div class="quiz-banner-text">You have an uncompleted quiz session</div>
         <div class="quiz-banner-exit">
-          <AwesomeButton icon="fa-solid fa-xmark" :on-click="hideBanner" />
+          <AwesomeButton icon="fa-solid fa-xmark" label="Dismiss" :on-click="hideBanner" />
         </div>
         <div class="quiz-banner-button">
           <SmartButton text="Continue" :on-click="start" fill-height fill-width auto-blur />

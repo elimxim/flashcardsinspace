@@ -10,6 +10,7 @@
       <button
         v-if="UXConfig.showNavButtons"
         class="scroll-nav-btn top"
+        aria-label="Scroll up"
         :style="buttonStyle"
         @click.stop="scrollStep(-1)"
       >
@@ -32,6 +33,7 @@
       <button
         v-if="UXConfig.showNavButtons"
         class="scroll-nav-btn bottom"
+        aria-label="Scroll down"
         :style="buttonStyle"
         @click.stop="scrollStep(1)"
       >

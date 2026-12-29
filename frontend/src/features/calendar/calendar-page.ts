@@ -103,6 +103,33 @@ export function calcCalendarPage(
   return result
 }
 
+const dayFormatter = new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric' })
+
+const statusNames = new Map([
+  [chronodayStatuses.CREATED, 'created'],
+  [chronodayStatuses.PRELAUNCH, 'before the launch'],
+  [chronodayStatuses.INITIAL, 'launched'],
+  [chronodayStatuses.NOT_STARTED, 'not started'],
+  [chronodayStatuses.IN_PROGRESS, 'in progress'],
+  [chronodayStatuses.COMPLETED, 'completed'],
+  [chronodayStatuses.OFF, 'vacation'],
+])
+
+/** Says what the cell shows with colors and icons, like "August 10: completed, today, streak, day 5, stages 2, 1" */
+export function describeCalendarDay(day: CalendarDay): string {
+  const createdAndLaunched = day.isCreationDay && day.status === chronodayStatuses.INITIAL
+  const details = [
+    createdAndLaunched && 'created',
+    day.status && statusNames.get(day.status),
+    day.isCurrDay && 'today',
+    day.isStreak && 'streak',
+    day.seqNumber && `day ${day.seqNumber}`,
+    day.stages && `stages ${day.stages.replaceAll(',', ', ')}`,
+  ].filter(Boolean)
+  const date = dayFormatter.format(new Date(day.date))
+  return details.length > 0 ? `${date}: ${details.join(', ')}` : date
+}
+
 function totalDays(year: number, month: number): number {
   return new Date(year, month, 0).getDate()
 }

@@ -12,6 +12,7 @@
         v-if="!hasPicture"
         key="pick"
         icon="fa-solid fa-image"
+        label="Picture options"
         class="picture-uploader-button picture-uploader-button--pick"
         style="height: 100%"
         :on-click="toggleControls"
@@ -34,6 +35,7 @@
         <div class="picture-uploader-controls">
           <AwesomeButton
             icon="fa-solid fa-file-arrow-up"
+            label="Choose a picture"
             class="picture-uploader-button"
             :disabled="processing"
             :on-click="openPicker"
@@ -46,12 +48,14 @@
           </div>
           <AwesomeButton
             icon="fa-solid fa-eye"
+            label="View the picture"
             class="picture-uploader-button"
             :disabled="!pictureBlob"
             :on-click="openPreview"
           />
           <AwesomeButton
             icon="fa-solid fa-trash"
+            label="Remove the picture"
             class="picture-uploader-button"
             :disabled="!pictureBlob"
             :on-click="removePicture"

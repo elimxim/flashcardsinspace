@@ -1,5 +1,10 @@
 ﻿<template>
-  <div class="side" :class="{ 'side--fullscreen': expandedFull, 'side--echo': echo }">
+  <div
+    class="side"
+    :class="{ 'side--fullscreen': expandedFull, 'side--echo': echo }"
+    role="group"
+    :aria-label="placeholder"
+  >
     <TextInput
       ref="textInputRef"
       v-model="text"

@@ -4,7 +4,7 @@
       :is="frame"
       :visible="visible"
       :focus-on="focusOn"
-      :aria-label="title || undefined"
+      :aria-label="label || title || undefined"
       v-bind="frameProps"
     >
       <template #header>
@@ -17,7 +17,7 @@
           </div>
           <div class="modal-controls modal-controls--right">
             <slot name="controls-right" />
-            <AwesomeButton icon="fa-solid fa-circle-xmark" :on-click="pressExit" />
+            <AwesomeButton icon="fa-solid fa-circle-xmark" label="Close" :on-click="pressExit" />
           </div>
         </div>
       </template>
@@ -45,6 +45,7 @@ const props = withDefaults(
   defineProps<{
     visible: boolean
     title?: string
+    label?: string
     focusOn?: Pick<HTMLElement, 'focus'>
     overflow?: string
     exitButton?: Pick<InstanceType<typeof SmartButton>, 'click'>
@@ -56,6 +57,7 @@ const props = withDefaults(
   }>(),
   {
     title: '',
+    label: undefined,
     focusOn: undefined,
     overflow: 'auto',
     exitButton: undefined,

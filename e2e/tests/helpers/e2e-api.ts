@@ -14,3 +14,15 @@ export async function daysPassed(request: APIRequestContext, setId: number, days
   })
   await expect(response).toBeOK()
 }
+
+export async function moveToStage(
+  request: APIRequestContext,
+  setId: number,
+  flashcardIds: number[],
+  stage: string,
+) {
+  const response = await request.post(`/e2e/flashcard-sets/${setId}/flashcards/stage`, {
+    params: { ids: flashcardIds.join(','), stage },
+  })
+  await expect(response).toBeOK()
+}

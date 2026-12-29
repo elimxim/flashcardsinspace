@@ -3,6 +3,7 @@
     <AwesomeButton
       icon="fa-solid fa-volume-high"
       class="voice-player-button"
+      :label="isPlaying ? 'Stop the voice' : 'Play the voice'"
       :disabled="!audioUrl"
       :active="isPlaying"
       :fade="isPlaying"

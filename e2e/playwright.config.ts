@@ -15,6 +15,7 @@ export default defineConfig({
   use: {
     ...devices['Desktop Chrome'],
     baseURL: appUrl,
+    timezoneId: 'UTC',
     actionTimeout: 10_000,
     trace: 'retain-on-failure',
   },
@@ -25,6 +26,8 @@ export default defineConfig({
     url: `${appUrl}/actuator/health`,
     timeout: 120_000,
     reuseExistingServer: !isCI,
+    // the app logs to build/logs
+    stderr: 'ignore',
     gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
   },
 })

@@ -1,0 +1,59 @@
+# End-to-end tests
+
+Playwright (TypeScript) drives the whole app in Chromium: the real frontend, backend and PostgreSQL. `playwright.config.ts` starts the app from `app/`: the released one with its own database on port 8450 and a `Mailbox` that takes the emails instead of Brevo. It needs Docker, and the dev app isn't touched.
+
+- `SPECS.md` — every scenario, and which test covers it
+- `tests/features/<feature>/<area>.spec.ts` — the tests. Features are named as in `frontend/src/features`, plus `shared` for what spans the whole app. An area like "Lightspeed: answers" is a subfolder: `review/lightspeed/answers.spec.ts`
+- `tests/helpers/` — what they share
+- `app/` — the app under test, with `E2eController`
+
+## Commands
+
+```bash
+./gradlew :e2e:playwright   # everything, from the root
+
+# from e2e/
+npm test                    # the same; add -- -g "part of a name" for one test, -- --headed to watch it
+npm run ui                  # UI mode, for writing tests
+npm run report              # the last run, with traces of failed tests
+npx playwright test         # without building the app: only when nothing but the tests changed
+npm run lint && npm run type-check
+```
+
+## Rules
+
+1. **Prepare with shortcuts**: `createSet` and the app's API. What the API can't do (get an emailed code, let days pass, put flashcards into a stage) goes through `E2eController`, called from `helpers/e2e-api.ts`. It only prepares, never checks. It has no login check, so keep it out of `src/main`.
+2. **Act only through the UI**: click, type, swipe, press keys.
+3. **Check what the user sees**, and again after a reload if something was saved. Never read the database, the stores or the API to check.
+4. **Find elements by role and accessible name**, never by CSS class. If one has no name, give it one in the frontend.
+5. **Import `test` from `helpers/test.ts`.** It starts logged in as the well-known user of the parallel worker, without flashcard sets, so tests run in any order. Only the specs in `tests/features/auth` sign up, log in, log out or reset a password: they use `visitorTest` and a new email each.
+6. **Every test fails on an unexpected error**: a console error, an uncaught exception or a 5xx. If the scenario causes one, list it with `test.use({ allowedErrors: [...] })` for that test only.
+7. **Fake the network only for failures.**
+8. **Never wait for a fixed time.** Expect the text or button that appears. For a saved answer that shows nothing, wait for its response.
+9. **Share helpers**: what a second spec needs moves to `helpers/`, into the file of its screen.
+
+Not covered here, as unit and integration tests do it faster: every wrong value of every field, access to other users' data, simultaneous requests, the formula of the Lightspeed Schedule, the look of emails and animations.
+
+Screens: desktop 1280 × 720, phone 390 × 844 with touch. Layout scenarios also run on a tablet (820 × 1180) and the smallest phone (360 × 640).
+
+## Good to know
+
+- The launch day has no review: `createSet` launches today, and `openLater` opens the set on the next day.
+- The review order is random, so `answer` takes all front sides and finds the one that is shown.
+- Opening a set on a day with nothing due completes that day.
+- "Don't know" always sends a flashcard back to S1, and from S3 on it rests for some days before it is due again.
+
+## Add a test
+
+1. Find the scenario in `SPECS.md`, or add a row for it. One test may cover several rows.
+2. Read the component for names, hold times and texts, and `helpers/` for helpers that exist.
+3. Name the test `should …`, by what the user gets.
+4. Break the expectation once and see the test fail, as a loose check passes with anything.
+5. Run it with `--repeat-each=5`, then everything, lint and types.
+6. In the row, set ✅, the link to the spec and the exact test name.
+
+## Change and fix
+
+- **The UI changed on purpose**: change the helper or the test, and the row in `SPECS.md` if the scenario is different now. Renaming or removing a test changes its row too.
+- **A test fails**: open its trace (`npm run report`) and the app log (`build/logs`) first. If the app is wrong, fix the app, never the expectation.
+- **It fails only sometimes**: find what it doesn't wait for. No retries, longer timeouts or pauses to hide it.

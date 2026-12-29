@@ -116,11 +116,9 @@ Rules:
 - Controller tests (`@WebMvcTest`): `@MockitoBean` the service under test plus `JwtService` and `UserRepository` — `SecurityConfig` defines `@Bean` methods that inject the latter two even when `app.security.enabled=false`. Set the principal with `SecurityMockMvcRequestPostProcessors.user(mockUser)`.
 - To disable the JWT filter chain in `@WebMvcTest`, set `app.security.enabled=false` via `@TestPropertySource`. `SecurityProperties` binding still requires all `app.security.*` sub-properties (jwt, verification-tokens) to be present.
 
-**End-to-end**: Playwright (TypeScript) in `e2e/tests`, a Gradle project of its own (`e2e/build.gradle.kts`). `playwright.config.ts` starts the app from `e2e/app`: the real one with its own PostgreSQL and a `Mailbox` that takes the emails instead of Brevo.
+**End-to-end**: Playwright (TypeScript) in `e2e/`, a Gradle project of its own that runs the whole app. `e2e/CLAUDE.md` says how to write and maintain the tests, `e2e/SPECS.md` lists every scenario and its test.
 
-- What the UI can't do (get an emailed code, make the next day come) goes through `E2eController`, called from `test-endpoints.ts`. It has no login check, so keep it out of `src/main`.
-- All tests use one database at the same time, so each creates its own user.
-- Find elements by role and accessible name, not by CSS class. If a button or input has no name, give it one: `AwesomeButton` takes it from `tooltip` or `label`, inputs from `placeholder`, modals from `title`.
+- The tests find elements by role and accessible name, so every button, input, toggle and window needs one: `AwesomeButton` takes it from `tooltip` or `label`, inputs from `placeholder`, `Toggle` from its slot or `label`, `Modal` from `title` or `label`.
 
 **Frontend**: Vitest, pure unit tests only — no HTTP mocking library in use.
 

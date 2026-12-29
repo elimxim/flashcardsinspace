@@ -58,6 +58,7 @@
 
       <button
         class="hud-grid-key hud-clear-key"
+        aria-label="Clear"
         :class="{
           'hud-grid-key--locked': isClearKeyLocked,
           'hud-clear-key--tapped': animatingKeys['C'] && !isClearKeyLocked,
@@ -78,6 +79,7 @@
       </button>
       <button
         class="hud-grid-key hud-resend-key"
+        aria-label="Send a new code"
         :class="{
           'hud-grid-key--locked': isResetKeyLocked,
           'hud-resend-key--tapped': animatingKeys['R'] && !isResetKeyLocked,

@@ -123,7 +123,7 @@ const echoText = computed(() => {
   } else if (specialStages.OUTER_SPACE === stage) {
     return 'Echo detected: this card is already drifting in outer space.'
   } else {
-    return `Echo detected: this card is already orbiting at ${stage}.`
+    return `Echo detected: this card is already orbiting at ${stage?.displayName}.`
   }
 })
 

@@ -7,13 +7,14 @@
       'grid-tile--selecting': selecting,
       'grid-tile--selected': selected,
     }"
+    :aria-pressed="selecting ? selected : undefined"
     @click="onClick(flashcard)"
   >
     <img
       v-if="pictureUrl"
       :src="pictureUrl"
       class="grid-tile-picture"
-      alt=""
+      :alt="flashcard.frontSide || 'Picture'"
       draggable="false"
       decoding="async"
     />
@@ -27,6 +28,7 @@
     <FlashcardGridTileBadge
       v-if="audio"
       icon="fa-solid fa-volume"
+      label="with voice"
       class="grid-tile-badge grid-tile-badge--right"
     />
     <font-awesome-icon v-if="selected" icon="fa-solid fa-circle-check" class="grid-tile-check" />

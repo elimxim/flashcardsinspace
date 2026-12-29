@@ -38,7 +38,11 @@
               {{ toast?.message }}
             </div>
           </div>
-          <button class="space-toast__content__button" @click="toaster.dismiss()">
+          <button
+            class="space-toast__content__button"
+            aria-label="Dismiss"
+            @click="toaster.dismiss()"
+          >
             <font-awesome-icon icon="fa-solid fa-xmark" />
           </button>
         </div>

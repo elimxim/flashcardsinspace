@@ -22,6 +22,7 @@
       v-if="isPassword"
       ref="secretButton"
       class="secret-button"
+      :aria-label="showPassword ? 'Hide the password' : 'Show the password'"
       type="button"
       tabindex="-1"
       @click="toggleShowPassword"

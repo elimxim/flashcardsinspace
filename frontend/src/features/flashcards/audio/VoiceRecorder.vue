@@ -2,6 +2,7 @@
   <div class="voice-recorder voice-recorder--theme">
     <AwesomeButton
       icon="fa-solid fa-microphone"
+      label="Voice options"
       class="voice-recorder-button voice-recorder-button--mic"
       style="height: 100%"
       :on-click="toggleControls"
@@ -17,17 +18,20 @@
           <AwesomeButton
             v-if="!isRecording || isPaused"
             icon="fa-solid fa-play"
+            :label="isPaused ? 'Continue recording' : 'Record'"
             class="voice-recorder-button"
             :on-click="!isRecording ? startRecording : isPaused ? resumeRecording : pauseRecording"
           />
           <AwesomeButton
             v-if="isRecording && !isPaused"
             icon="fa-solid fa-pause"
+            label="Pause recording"
             class="voice-recorder-button"
             :on-click="pauseRecording"
           />
           <AwesomeButton
             icon="fa-solid fa-stop"
+            label="Stop recording"
             class="voice-recorder-button"
             :disabled="!isRecording"
             :on-click="stopRecording"
@@ -37,6 +41,7 @@
           </div>
           <AwesomeButton
             icon="fa-solid fa-trash"
+            label="Remove the voice"
             class="voice-recorder-button"
             :disabled="!audioBlob"
             :on-click="removeRecording"

@@ -1,5 +1,10 @@
 <template>
-  <span class="tile-badge" :class="{ 'tile-badge--pill': !!icon && !!text }">
+  <span
+    class="tile-badge"
+    :class="{ 'tile-badge--pill': !!icon && !!text }"
+    :role="label ? 'img' : undefined"
+    :aria-label="label"
+  >
     <font-awesome-icon v-if="icon" :icon="icon" class="tile-badge-icon" />
     <span v-if="text" class="tile-badge-text">{{ text }}</span>
   </span>
@@ -10,10 +15,12 @@ withDefaults(
   defineProps<{
     icon?: string
     text?: string
+    label?: string
   }>(),
   {
     icon: undefined,
     text: undefined,
+    label: undefined,
   },
 )
 </script>
