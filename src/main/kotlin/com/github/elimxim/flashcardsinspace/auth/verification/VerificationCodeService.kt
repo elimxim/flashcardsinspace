@@ -79,7 +79,7 @@ class VerificationCodeService(
         log.info(
             """
             Sending verification code, 
-            user: ${user?.id},
+            on behalf of user: ${user?.id},
             email: ${maskSecret(request?.email?.escapeJava())},
             type: ${request?.type?.escapeJava()},
             verification token: ${maskSecret(verificationToken?.escapeJava())}
@@ -89,7 +89,12 @@ class VerificationCodeService(
         val target = checkNotNull(transactionTemplate.execute {
             if (request != null) {
                 val (email, type) = requestValidator.validate(request, VerificationIntentRequest::toValid)
-                VerificationTarget(user ?: userService.getEntity(email), email, type)
+                // the code belongs to the owner of the email, even if someone else is logged in
+                val owner = userService.getEntity(email)
+                if (user != null && user.id != owner.id) {
+                    log.warn("User ${user.id} requested a code for the email of another user: ${owner.id}, type: $type")
+                }
+                VerificationTarget(owner, email, type)
             } else if (verificationToken == null) {
                 if (user != null && !user.emailVerified) {
                     VerificationTarget(user, user.email, VerificationType.REGISTRATION_REQUEST)

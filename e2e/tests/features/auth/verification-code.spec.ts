@@ -1,6 +1,14 @@
 import type { Page } from '@playwright/test'
 import { logIn, newEmail, signUp } from '../../helpers/account.ts'
-import { enterCode, expectFarewell, expectLoginRefused, submitLogin } from '../../helpers/auth.ts'
+import {
+  codeExpires,
+  enterCode,
+  enterRightCode,
+  enterWrongCode,
+  expectFarewell,
+  expectLoginRefused,
+  submitLogin,
+} from '../../helpers/auth.ts'
 import { lastCodeFor } from '../../helpers/e2e-api.ts'
 import { expect, visitorTest as test } from '../../helpers/test.ts'
 import { button, expectToast, input, sentTo } from '../../helpers/ui.ts'
@@ -166,6 +174,8 @@ test('should send an unverified user from every page to the code', async ({ page
     '/review',
     '/login',
     '/signup',
+    '/email-confirmation',
+    '/password-reset',
   ]) {
     await page.goto(path)
     await expect(page.getByText('Enter the verification code sent to your email.')).toBeVisible()
@@ -424,15 +434,6 @@ async function openCodePage(page: Page) {
   return email
 }
 
-async function enterRightCode(page: Page, email: string) {
-  await enterCode(page, await lastCodeFor(page.request, email))
-}
-
-async function enterWrongCode(page: Page, email: string) {
-  const code = await lastCodeFor(page.request, email)
-  await enterCode(page, `${(Number(code[0]) + 1) % 10}${code.slice(1)}`)
-}
-
 async function resendCode(page: Page) {
   const response = page.waitForResponse('**/auth/verification/request')
   await button(page, 'Send a new code').click()
@@ -443,11 +444,6 @@ async function resendCode(page: Page) {
 async function logOut(page: Page) {
   await button(page, 'Log out').click()
   await expectFarewell(page)
-}
-
-/** The browser drops the cookie of the code at the moment the code expires */
-async function codeExpires(page: Page) {
-  await page.context().clearCookies({ name: 'verificationToken' })
 }
 
 function enteredCode(page: Page) {

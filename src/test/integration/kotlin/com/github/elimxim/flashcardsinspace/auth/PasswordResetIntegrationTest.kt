@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.mock.web.MockHttpServletResponse
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.context.TestPropertySource
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
@@ -81,6 +82,25 @@ class PasswordResetIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `should reset the password of the email's owner, even if someone else is logged in`() {
+        val loggedIn = testData.user()
+
+        val response = requestCode(VerificationType.PASSWORD_RESET_REQUEST, loggedIn)
+
+        assertThat(response.status).isEqualTo(200)
+        assertThat(codeOwner()).isEqualTo(user.id)
+    }
+
+    @Test
+    fun `should not verify a user with a code sent to someone else's email`() {
+        val loggedIn = testData.user()
+
+        requestCode(VerificationType.REGISTRATION_REQUEST, loggedIn)
+
+        assertThat(codeOwner()).isEqualTo(user.id)
+    }
+
+    @Test
     fun `should not give access without a code`() {
         val response = requestCode(VerificationType.PASSWORD_RESET_ACCESS)
 
@@ -127,8 +147,12 @@ class PasswordResetIntegrationTest @Autowired constructor(
         assertThat(response.getCookie(VERIFICATION_TOKEN_COOKIE)).isNull()
     }
 
-    private fun requestCode(type: VerificationType): MockHttpServletResponse =
+    private fun codeOwner(): Long =
+        testData.number("SELECT user_id FROM verification_intent WHERE email = ? ORDER BY id DESC LIMIT 1", user.email)
+
+    private fun requestCode(type: VerificationType, loggedIn: User? = null): MockHttpServletResponse =
         mockMvc.post("/auth/verification/request") {
+            loggedIn?.let { with(user(it)) }
             contentType = MediaType.APPLICATION_JSON
             content = """{"email": "${user.email}", "type": "$type"}"""
         }.andReturn().response

@@ -211,6 +211,8 @@ async function resendCode(): Promise<void> {
         // the last code that was sent still works
         if (attempts.value < 3) ccd.value?.triggerIdle()
         else ccd.value?.lock()
+      } else if (error.response?.status === 401 && isPasswordResetRequest.value) {
+        verificationResult.value = VerificationResult.SESSION_EXPIRED
       } else if (error.response?.status === 401 && (await whoAmI()) && isEmailVerified.value) {
         // the email was verified in another tab
         await router.push({ name: routeNames.user })

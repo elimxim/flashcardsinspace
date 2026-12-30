@@ -45,6 +45,10 @@ export const userApiErrors = {
     title: "Couldn't reset the password",
     message: 'Please try again.',
   } as UserApiError,
+  PASSWORD_RESET__EXPIRED: {
+    title: 'Your password reset has expired',
+    message: 'Please request a new code.',
+  } as UserApiError,
   USER__NOT_FOUND: {
     title: 'We have an Unidentified Flying Object...',
     message:

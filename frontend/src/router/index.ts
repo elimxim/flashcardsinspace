@@ -184,8 +184,13 @@ router.beforeEach((to) => {
 
   // auth is not required below
 
-  // goes directly to login/signup pages
-  if (to.name === routeNames.login || to.name === routeNames.signup) {
+  // goes directly to login/signup/password reset pages
+  if (
+    to.name === routeNames.login ||
+    to.name === routeNames.signup ||
+    to.name === routeNames.emailConfirmation ||
+    to.name === routeNames.passwordReset
+  ) {
     if (!isAuthenticated.value) return
     return isEmailVerified.value ? { name: routeNames.user } : { name: routeNames.codeVerification }
   }

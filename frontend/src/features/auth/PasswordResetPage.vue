@@ -10,7 +10,7 @@
     ]"
   >
     <div class="auth-container" :class="{ 'auth-container--error': formInvalid }">
-      <form class="auth-form" novalidate @submit.prevent="changePassword">
+      <form class="auth-form" novalidate @submit.prevent>
         <SmartInput
           id="password"
           v-model="newPassword"
@@ -53,6 +53,7 @@
           variant="calm"
           text="Submit"
           type="submit"
+          :on-click="changePassword"
           :disabled="formInvalid"
           auto-blur
           fill-width
@@ -100,7 +101,7 @@ const $v = useVuelidate(
     confirmPassword: { required, passwordConfirmed },
   },
   {
-    newPassword: newPassword,
+    newPassword: computed(() => newPassword.value.trim()),
     confirmPassword: confirmedPassword,
   },
 )
@@ -131,12 +132,17 @@ async function changePassword() {
   }
 
   await sendPasswordResetRequest(newPassword.value)
-    .then(() => {
-      router.push({ name: routeNames.login })
+    .then(async () => {
+      await router.push({ name: routeNames.login })
     })
-    .catch((error) => {
+    .catch(async (error) => {
       Log.error(LogTag.LOGIC, 'Failed to reset the password', error)
-      toaster.bakeError(userApiErrors.PASSWORD_RESET__FAILED, error.response?.data)
+      if (error.response?.status === 401) {
+        toaster.bakeError(userApiErrors.PASSWORD_RESET__EXPIRED, error.response?.data)
+        await router.push({ name: routeNames.emailConfirmation })
+      } else {
+        toaster.bakeError(userApiErrors.PASSWORD_RESET__FAILED, error.response?.data)
+      }
     })
 }
 </script>

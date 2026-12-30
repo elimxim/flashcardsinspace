@@ -1,11 +1,12 @@
 import { type APIRequestContext, expect, type Page } from '@playwright/test'
 import { logIn, newEmail, PASSWORD } from './account.ts'
+import { lastCodeFor } from './e2e-api.ts'
 import { createSet } from './flashcards.ts'
 import { button, expectToast, input, openFromMenu } from './ui.ts'
 
-export async function submitLogin(page: Page, email: string) {
+export async function submitLogin(page: Page, email: string, password = PASSWORD) {
   await input(page, 'Email').fill(email)
-  await input(page, 'Password').fill(PASSWORD)
+  await input(page, 'Password').fill(password)
   await button(page, 'Log in').click()
 }
 
@@ -60,4 +61,18 @@ export async function expectLoginPage(page: Page) {
 
 export async function enterCode(page: Page, code: string) {
   for (const digit of code) await button(page, digit).click()
+}
+
+export async function enterRightCode(page: Page, email: string) {
+  await enterCode(page, await lastCodeFor(page.request, email))
+}
+
+export async function enterWrongCode(page: Page, email: string) {
+  const code = await lastCodeFor(page.request, email)
+  await enterCode(page, `${(Number(code[0]) + 1) % 10}${code.slice(1)}`)
+}
+
+/** The browser drops the cookie of the code at the moment the code expires */
+export async function codeExpires(page: Page) {
+  await page.context().clearCookies({ name: 'verificationToken' })
 }

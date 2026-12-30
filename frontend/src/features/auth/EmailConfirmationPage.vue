@@ -10,7 +10,7 @@
     ]"
   >
     <div class="auth-container" :class="{ 'auth-container--error': formInvalid }">
-      <form class="auth-form" novalidate @submit.prevent="sendCode">
+      <form class="auth-form" novalidate @submit.prevent>
         <SmartInput
           id="username"
           v-model="userEmail"
@@ -28,6 +28,7 @@
           variant="calm"
           text="Send Code"
           type="submit"
+          :on-click="sendCode"
           :disabled="formInvalid"
           auto-blur
           fill-width
