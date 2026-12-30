@@ -86,4 +86,6 @@ tasks.register<NpmTask>("playwright") {
     group = "verification"
     dependsOn("installDist", "installBrowser", "npmRunTypeCheck")
     npmCommand.set(listOf("exec", "--", "playwright", "test"))
+    // -Pshard=1/4 runs the first quarter of the tests
+    providers.gradleProperty("shard").orNull?.let { args.add("--shard=$it") }
 }

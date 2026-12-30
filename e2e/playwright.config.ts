@@ -8,7 +8,13 @@ const isCI = !!process.env.CI
 export default defineConfig({
   testDir: 'tests',
   outputDir: `${buildDir}/results`,
-  reporter: [['list'], ['html', { outputFolder: `${buildDir}/report`, open: 'never' }]],
+  reporter: [
+    ['list'],
+    // every CI machine runs a part of the tests, and their blobs are merged into one report
+    isCI
+      ? ['blob', { outputDir: `${buildDir}/blob-report` }]
+      : ['html', { outputFolder: `${buildDir}/report`, open: 'never' }],
+  ],
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,

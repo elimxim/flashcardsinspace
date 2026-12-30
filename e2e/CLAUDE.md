@@ -20,6 +20,8 @@ npx playwright test         # without building the app: only when nothing but th
 npm run lint && npm run type-check
 ```
 
+CI splits the tests evenly over several machines (`-Pshard=1/4`, the `e2e-tests` job in `pr-guard.yml`). If some fail, the summary page of the run links to the merged report, and to a zip that has the traces too.
+
 ## Rules
 
 1. **Prepare with shortcuts**: `createSet` and the app's API. What the API can't do (get an emailed code, let days pass, put flashcards into a stage) goes through `E2eController`, called from `helpers/e2e-api.ts`. It only prepares, never checks. It has no login check, so keep it out of `src/main`.

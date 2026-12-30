@@ -65,9 +65,13 @@ jobs:
       - name: Integration Tests
         run: ./gradlew integrationTest -x npmRunBuild -x npmRunTest --console=plain
 
-  e2e:
+  e2e-tests:
     needs: boundaries
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -83,17 +87,77 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: End-to-End Tests
-        run: ./gradlew :e2e:playwright --console=plain
+        run: ./gradlew :e2e:playwright -Pshard=${{ matrix.shard }}/${{ strategy.job-total }} --console=plain
 
-      - name: Keep the Report and the App Logs
+      - name: Keep the Results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results-${{ matrix.shard }}
+          path: e2e/build/blob-report
+          retention-days: 1
+          if-no-files-found: ignore
+
+      - name: Keep the App Logs
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e
-          path: |
-            e2e/build/report
-            e2e/build/logs
+          name: e2e-app-logs-${{ matrix.shard }}
+          path: e2e/build/logs
           if-no-files-found: ignore
+
+  e2e-report:
+    needs: e2e-tests
+    if: ${{ !cancelled() && needs.e2e-tests.result == 'failure' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Download the Results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-results-*
+          path: e2e/build/blob-report
+          merge-multiple: true
+
+      - name: Merge the Results
+        working-directory: e2e
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: build/report
+        run: |
+          npm ci
+          npx playwright merge-reports --reporter=html build/blob-report
+          cp build/report/index.html build/e2e-report.html
+
+      - name: Keep the Report Page
+        id: page
+        uses: actions/upload-artifact@v7
+        with:
+          path: e2e/build/e2e-report.html
+          # not zipped, so it opens in the browser
+          archive: false
+
+      - name: Keep the Report with the Traces
+        id: traces
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report-with-traces
+          path: e2e/build/report
+
+      - name: Link the Report
+        run: |
+          echo "[Open the end-to-end report](${{ steps.page.outputs.artifact-url }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "or [download it with the traces](${{ steps.traces.outputs.artifact-url }})" >> "$GITHUB_STEP_SUMMARY"
+
+  # one check for all the machines, for example to require it for a merge
+  e2e:
+    needs: e2e-tests
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the End-to-End Tests
+        run: test "${{ needs.e2e-tests.result }}" = "success"
 
   frontend:
     runs-on: ubuntu-latest
