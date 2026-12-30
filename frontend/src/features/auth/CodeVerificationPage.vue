@@ -100,11 +100,9 @@
       </div>
     </div>
   </div>
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import CodeVerificationDevice from '@/features/auth/CodeVerificationDevice.vue'
 import ControlBar from '@/shared/ui/layout/ControlBar.vue'
 import { computed, onMounted, ref } from 'vue'
@@ -213,7 +211,7 @@ async function resendCode(): Promise<void> {
         else ccd.value?.lock()
       } else if (error.response?.status === 401 && isPasswordResetRequest.value) {
         verificationResult.value = VerificationResult.SESSION_EXPIRED
-      } else if (error.response?.status === 401 && (await whoAmI()) && isEmailVerified.value) {
+      } else if (error.response?.status === 401 && (await isLoggedIn()) && isEmailVerified.value) {
         // the email was verified in another tab
         await router.push({ name: routeNames.user })
       } else {
@@ -269,6 +267,10 @@ async function processVerificationResponse(response: VerificationIntentResponse)
   }
 }
 
+async function isLoggedIn() {
+  return whoAmI().catch(() => false)
+}
+
 async function onSuccess() {
   Log.log(LogTag.LOGIC, 'Code confirmed')
   if (verificationType.value === VerificationType.REGISTRATION_REQUEST) {
@@ -277,11 +279,7 @@ async function onSuccess() {
       await router.push({ name: routeNames.user })
     } else {
       Log.error(LogTag.LOGIC, 'Email verified but user is not authenticated')
-      await whoAmI().then((success) => {
-        if (success) {
-          authStore.setEmailVerified()
-        }
-      })
+      if (await isLoggedIn()) authStore.setEmailVerified()
     }
   } else if (verificationType.value === VerificationType.PASSWORD_RESET_REQUEST) {
     await router.push({ name: routeNames.passwordReset })

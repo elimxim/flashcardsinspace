@@ -36,12 +36,10 @@
       </form>
     </div>
   </div>
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
 import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import ErrorText from '@/shared/ui/hints/ErrorText.vue'
 import { computed, ref } from 'vue'

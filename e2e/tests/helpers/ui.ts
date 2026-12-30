@@ -32,8 +32,12 @@ export async function pickLanguage(parent: Page | Locator, language = 'English')
 
 /** Without connection the app tries for some seconds before it shows the error, so it needs a longer timeout */
 export async function expectToast(page: Page, title: string, { timeout = 5_000 } = {}) {
-  // the page and the app show the same toast, one on top of the other
-  await expect(page.getByText(title, { exact: true }).last()).toBeVisible({ timeout })
+  await expect(toast(page, title)).toBeVisible({ timeout })
+}
+
+/** When the same toast comes again, the old one is still leaving below it */
+export function toast(page: Page, title: string) {
+  return page.getByRole('alert').filter({ hasText: title }).first()
 }
 
 /** Collects the requests that the page sends to `path` from now on */

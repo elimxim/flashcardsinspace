@@ -33,6 +33,7 @@ class IndexPageController(
         "/code-verification",
         "/email-change",
         "/review",
+        "/bakery",
     )
     fun page(request: HttpServletRequest): ResponseEntity<String> {
         log.debug("Serving index.html for '${request.requestURI}'")

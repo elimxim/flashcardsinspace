@@ -54,7 +54,6 @@
   <CalendarModal />
   <QuizModal />
   <FlashcardSetUploadModal />
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
@@ -70,7 +69,6 @@ import FlashcardCreationModal from '@/features/flashcards/card-editor/FlashcardC
 import CalendarModal from '@/features/calendar/CalendarModal.vue'
 import QuizModal from '@/features/review/quiz/QuizModal.vue'
 import FlashcardSetUploadModal from '@/features/flashcards/file/FlashcardSetUploadModal.vue'
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { storeToRefs } from 'pinia'

@@ -17,6 +17,10 @@ export const userApiErrors = {
     message:
       'There was a glitch in our identity scanners. Please try to establish a connection again.',
   } as UserApiError,
+  AUTH_EXPIRED: {
+    title: 'Your login has expired',
+    message: 'Please log in again.',
+  } as UserApiError,
   VERIFICATION__CONTEXT_FAILED: {
     title: 'Could not load the verification context',
     message: 'Please reload the page and try again.',

@@ -21,14 +21,12 @@
       </DeferredLoading>
     </div>
   </div>
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
 import DeferredLoading from '@/shared/ui/loading/DeferredLoading.vue'
 import UserInfo from '@/features/user/UserInfo.vue'
 import UserInfoSkeleton from '@/features/user/UserInfoSkeleton.vue'
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { useLanguageStore } from '@/shared/language/language-store.ts'
 import { storeToRefs } from 'pinia'

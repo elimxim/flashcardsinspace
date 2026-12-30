@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { useAuthStore } from '@/shared/auth/auth-store.ts'
+import { useAuthStore, UserRole } from '@/shared/auth/auth-store.ts'
 import { storeToRefs } from 'pinia'
 import HomePage from '@/features/site/HomePage.vue'
 import ControlPanelPage from '@/features/control-panel/ControlPanelPage.vue'
@@ -8,6 +8,7 @@ import WaitingRoomPage from '@/features/gallery/waiting-room/WaitingRoomPage.vue
 import GetHelpPage from '@/features/site/GetHelpPage.vue'
 import EmotionalSupportPage from '@/features/site/EmotionalSupportPage.vue'
 import WebsiteGuidePage from '@/features/site/WebsiteGuidePage.vue'
+import BakeryPage from '@/features/site/BakeryPage.vue'
 import UserPage from '@/features/user/UserPage.vue'
 import SignupPage from '@/features/auth/SignupPage.vue'
 import LoginPage from '@/features/auth/LoginPage.vue'
@@ -155,6 +156,17 @@ const routes: RouteRecordRaw[] = [
     component: EmailChangePage,
     meta: { title: 'Change Email', requiresAuth: true },
   },
+  {
+    path: '/bakery',
+    name: routeNames.bakery,
+    component: BakeryPage,
+    meta: {
+      title: 'Bakery',
+      requiresAuth: true,
+      requiresEmailVerified: true,
+      requiresRole: UserRole.COMMANDER,
+    },
+  },
 ]
 
 const router = createRouter({
@@ -174,6 +186,9 @@ router.beforeEach((to) => {
     }
     if (to.meta.requiresEmailVerified && !isEmailVerified.value) {
       return { name: routeNames.codeVerification }
+    }
+    if (to.meta.requiresRole && !authStore.hasAccess(to.meta.requiresRole as UserRole)) {
+      return { name: routeNames.controlPanel }
     }
     // only an email that is not verified yet can be changed
     if (to.name === routeNames.emailChange && isEmailVerified.value) {

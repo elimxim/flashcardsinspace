@@ -26,3 +26,8 @@ export async function moveToStage(
   })
   await expect(response).toBeOK()
 }
+
+export async function makeCommander(request: APIRequestContext, email: string) {
+  const response = await request.post('/e2e/users/commander', { params: { email } })
+  await expect(response).toBeOK()
+}

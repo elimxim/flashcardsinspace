@@ -22,5 +22,5 @@ test('should show where the same flashcard already is', async ({ page, api }) =>
   }
 
   await input(modal, 'Back side').fill('Another one')
-  await expect(modal.getByText('Echo detected')).toBeHidden()
+  await expect(modal.getByText('Echo detected')).toHaveCount(0)
 })

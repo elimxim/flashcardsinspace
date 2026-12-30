@@ -1,73 +1,88 @@
 <template>
-  <div class="space-container">
-    <transition name="toast-transition">
-      <div
-        v-if="show"
-        class="space-toast space-toast-theme"
-        :toast-type="toast?.type"
-        @mouseenter="toaster.pause()"
-        @mouseleave="toaster.resume()"
-      >
-        <Starfield twinkle vertical-drift="2px" />
-        <div class="space-toast__mixin" />
-        <div class="space-toast__content">
-          <div class="space-toast__content__icon__box">
-            <font-awesome-icon
-              v-if="toast?.type === ToastType.SUCCESS"
-              icon="fa-solid fa-circle-check"
-            />
-            <font-awesome-icon
-              v-else-if="toast?.type === ToastType.ERROR"
-              icon="fa-solid fa-circle-exclamation"
-            />
-            <font-awesome-icon
-              v-else-if="toast?.type === ToastType.INFO"
-              icon="fa-solid fa-info-circle"
-            />
-            <font-awesome-icon
-              v-else-if="toast?.type === ToastType.WARNING"
-              icon="fa-solid fa-triangle-exclamation"
-            />
-            <font-awesome-icon v-else icon="fa-solid fa-circle-question" />
+  <TransitionGroup
+    tag="div"
+    class="space-container"
+    name="toast-transition"
+    @before-leave="keepPlace"
+    @pointerenter="pauseUnderMouse"
+    @pointerleave="toaster.resume()"
+  >
+    <div
+      v-for="toast in toasts"
+      :key="toast.id"
+      class="space-toast space-toast-theme"
+      role="alert"
+      :data-toast-type="toast.type"
+    >
+      <Starfield twinkle vertical-drift="2px" />
+      <div class="space-toast__mixin" />
+      <div class="space-toast__content">
+        <div class="space-toast__content__icon__box" role="img" :aria-label="toast.type">
+          <font-awesome-icon
+            v-if="toast.type === ToastType.SUCCESS"
+            icon="fa-solid fa-circle-check"
+          />
+          <font-awesome-icon
+            v-else-if="toast.type === ToastType.ERROR"
+            icon="fa-solid fa-circle-exclamation"
+          />
+          <font-awesome-icon
+            v-else-if="toast.type === ToastType.INFO"
+            icon="fa-solid fa-circle-info"
+          />
+          <font-awesome-icon
+            v-else-if="toast.type === ToastType.WARNING"
+            icon="fa-solid fa-triangle-exclamation"
+          />
+          <font-awesome-icon v-else icon="fa-solid fa-circle-question" />
+        </div>
+        <div class="space-toast__content__body">
+          <div class="space-toast__content__body__title">
+            {{ toast.title }}
           </div>
-          <div class="space-toast__content__body">
-            <div class="space-toast__content__body__title">
-              {{ toast?.title }}
-            </div>
-            <div v-if="toast?.message" class="space-toast__content__body__msg">
-              {{ toast?.message }}
-            </div>
+          <div v-if="toast.message" class="space-toast__content__body__msg">
+            {{ toast.message }}
           </div>
-          <button
-            class="space-toast__content__button"
-            aria-label="Dismiss"
-            @click="toaster.dismiss()"
-          >
-            <font-awesome-icon icon="fa-solid fa-xmark" />
-          </button>
         </div>
-        <div v-if="toast?.footer" class="space-toast__footer">
-          {{ toast?.footer }}
-        </div>
-        <div v-if="toast !== null && !toast.persistent" class="space-toast__progress">
-          <Progressbar height="8px" :duration="toast?.duration" :paused="paused" />
-        </div>
+        <button
+          class="space-toast__content__button"
+          aria-label="Dismiss"
+          @click="toaster.dismiss(toast.id)"
+        >
+          <font-awesome-icon icon="fa-solid fa-xmark" />
+        </button>
       </div>
-    </transition>
-  </div>
+      <div v-if="toast.footer" class="space-toast__footer">
+        {{ toast.footer }}
+      </div>
+      <div v-if="!toast.persistent" class="space-toast__progress">
+        <Progressbar
+          height="8px"
+          :duration="toast.duration"
+          :paused="paused"
+          @done="toaster.dismiss(toast.id)"
+        />
+      </div>
+    </div>
+  </TransitionGroup>
 </template>
 
 <script setup lang="ts">
 import Starfield from '../cosmos/Starfield.vue'
 import Progressbar from '@/shared/ui/gauges/Progressbar.vue'
-import { onUnmounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { ToastType, useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 
 const toaster = useSpaceToaster()
-const { toast, show, paused } = storeToRefs(toaster)
+const { toasts, paused } = storeToRefs(toaster)
 
-onUnmounted(() => toaster.$reset())
+function pauseUnderMouse(event: PointerEvent) {
+  if (event.pointerType === 'mouse') toaster.pause()
+}
+
+function keepPlace(toast: Element) {
+  if (toast instanceof HTMLElement) toast.style.top = `${toast.offsetTop}px`
+}
 </script>
 
 <style scoped>
@@ -105,7 +120,7 @@ onUnmounted(() => toaster.$reset())
   --default-starfield__star--color: white;
 }
 
-.space-toast-theme[toast-type='success'] {
+.space-toast-theme[data-toast-type='success'] {
   --color--from: var(--success-toast--from, var(--default-color-from));
   --color--via: var(--success-toast--via, var(--default-color-via));
   --color--to: var(--success-toast--to, var(--default-color-to));
@@ -132,7 +147,7 @@ onUnmounted(() => toaster.$reset())
   );
 }
 
-.space-toast-theme[toast-type='error'] {
+.space-toast-theme[data-toast-type='error'] {
   --color--from: var(--error-toast--from, var(--default-color-from));
   --color--via: var(--error-toast--via, var(--default-color-via));
   --color--to: var(--error-toast--to, var(--default-color-to));
@@ -159,7 +174,7 @@ onUnmounted(() => toaster.$reset())
   );
 }
 
-.space-toast-theme[toast-type='info'] {
+.space-toast-theme[data-toast-type='info'] {
   --color--from: var(--info-toast--from, var(--default-color-from));
   --color--via: var(--info-toast--via, var(--default-color-via));
   --color--to: var(--info-toast--to, var(--default-color-to));
@@ -186,7 +201,7 @@ onUnmounted(() => toaster.$reset())
   );
 }
 
-.space-toast-theme[toast-type='warning'] {
+.space-toast-theme[data-toast-type='warning'] {
   --color--from: var(--warning-toast--from, var(--default-color-from));
   --color--via: var(--warning-toast--via, var(--default-color-via));
   --color--to: var(--warning-toast--to, var(--default-color-to));
@@ -325,7 +340,12 @@ onUnmounted(() => toaster.$reset())
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
+.toast-transition-move {
+  transition: transform 0.4s ease;
+}
+
 .toast-transition-leave-active {
+  position: absolute;
   transition: all 0.4s cubic-bezier(0.6, -0.28, 0.735, 0.045);
 }
 

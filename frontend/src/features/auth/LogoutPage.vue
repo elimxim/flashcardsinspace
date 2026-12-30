@@ -28,7 +28,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
-import { announceLogout } from '@/shared/auth/logout-broadcast.ts'
+import { announceLogout } from '@/shared/auth/session-broadcast.ts'
 import { sendLogoutRequest } from '@/features/auth/auth-api.ts'
 import FilmCountdown from '@/features/auth/FilmCountdown.vue'
 import SmartButton from '@/shared/ui/buttons/SmartButton.vue'

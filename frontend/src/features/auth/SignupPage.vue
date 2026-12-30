@@ -110,7 +110,6 @@
       </form>
     </div>
   </div>
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
@@ -118,7 +117,6 @@ import FuzzySelect from '@/shared/ui/inputs/FuzzySelect.vue'
 import AwesomeContainer from '@/shared/ui/layout/AwesomeContainer.vue'
 import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import ErrorText from '@/shared/ui/hints/ErrorText.vue'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -133,8 +131,7 @@ import { sendSignupRequest } from '@/features/auth/auth-api.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
-import { VerificationType } from '@/shared/auth/auth-logic.ts'
-import { saveUserSignedUpToCookies } from '@/shared/auth/cookies.ts'
+import { startSession, VerificationType } from '@/shared/auth/auth-logic.ts'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -264,8 +261,7 @@ async function signup() {
   await sendSignupRequest(username.value, userEmail.value, userPassword.value, language.value?.id)
     .then(async (response) => {
       Log.log(LogTag.LOGIC, 'Successfully signed up: ', authStore.user?.id)
-      authStore.setUser(response.data)
-      saveUserSignedUpToCookies(true)
+      startSession(response.data)
       if (response.data.emailVerified) {
         await router.push({ name: routeNames.user })
       } else {

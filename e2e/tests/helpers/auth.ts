@@ -32,8 +32,13 @@ export async function openAsUser(page: Page, request: APIRequestContext) {
   await logIn(request, email)
   await createSet(request, 'Planets')
   await page.goto('/login')
+  // the last requests for the set: one that is still on its way would notice an expired login before the test
+  const loaded = ['audios', 'pictures'].map((it) =>
+    page.waitForResponse((response) => response.url().endsWith(`/${it}/metadata`)),
+  )
   await submitLogin(page, email)
   await expect(page.getByText('Planets').first()).toBeVisible()
+  await Promise.all(loaded)
   await openFromMenu(page, 'User')
   await expect(button(page, 'Logout')).toBeVisible()
   return email
@@ -57,6 +62,12 @@ export async function expectNoSets(page: Page) {
 export async function expectLoginPage(page: Page) {
   await expect(button(page, 'Log in')).toBeVisible()
   await expect(input(page, 'Email')).toHaveValue('')
+}
+
+/** The login expired while it was in use */
+export async function expectLoginExpired(page: Page) {
+  await expectToast(page, 'Your login has expired')
+  await expectLoginPage(page)
 }
 
 export async function enterCode(page: Page, code: string) {

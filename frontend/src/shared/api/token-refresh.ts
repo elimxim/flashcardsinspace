@@ -8,7 +8,7 @@ import authClient from '@/shared/api/clients/auth-client.ts'
 import type { User } from '@/shared/auth/user.ts'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { loadUserSignedUpFromCookies } from '@/shared/auth/cookies.ts'
+import { loadUserSignedUpFromCookies, saveUserSignedUpToCookies } from '@/shared/auth/cookies.ts'
 
 export function configureTokenRefreshInterceptor(axiosInstance: AxiosInstance) {
   axiosInstance.interceptors.response.use(
@@ -62,6 +62,7 @@ async function sendRefreshTokenRequest() {
   return await authClient.post<User>('/refresh')
 }
 
+/** Returns false if the login has expired, and throws if the server can't tell at the moment */
 export async function attemptTokenRefresh(): Promise<boolean> {
   const authStore = useAuthStore()
   try {
@@ -69,17 +70,15 @@ export async function attemptTokenRefresh(): Promise<boolean> {
     const response = await sendRefreshTokenRequest()
     Log.log(LogTag.SYSTEM, 'Token refresh successful')
     authStore.setUser(response.data)
+    saveUserSignedUpToCookies(true)
     return true
   } catch (error) {
-    authStore.resetUser()
-    if (error instanceof AxiosError) {
-      const axiosError = error as AxiosError
-      if (axiosError.response?.status === 401) {
-        Log.log(LogTag.SYSTEM, `Token expired: ${axiosError}`)
-      }
-    }
     Log.error(LogTag.SYSTEM, 'Token refresh failed', error)
-    return false
+    if (error instanceof AxiosError && error.response?.status === 401) {
+      authStore.resetUser()
+      return false
+    }
+    throw error
   }
 }
 
@@ -109,14 +108,17 @@ async function handleUnauthorizedError(
       Log.log(LogTag.SYSTEM, `Request '${originalRequest.baseURL}' was queued`)
       failedQueue.push({ resolve, reject, config: originalRequest })
       if (!isRefreshing) {
-        refreshToken().then(async (success) => {
-          if (success) {
-            processQueuedRequests(axiosInstance)
-          } else {
-            rejectQueuedRequests(error)
-            await onSessionExpired()
-          }
-        })
+        refreshToken().then(
+          async (success) => {
+            if (success) {
+              processQueuedRequests(axiosInstance)
+            } else {
+              rejectQueuedRequests(error)
+              await onSessionExpired()
+            }
+          },
+          (refreshError: AxiosError) => rejectQueuedRequests(refreshError),
+        )
       }
     })
   }

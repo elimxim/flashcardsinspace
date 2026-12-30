@@ -68,13 +68,11 @@
       </form>
     </div>
   </div>
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
 import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import SmartPicture from '@/shared/ui/images/SmartPicture.vue'
 import ErrorText from '@/shared/ui/hints/ErrorText.vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
@@ -87,7 +85,7 @@ import { sendLoginRequest } from '@/features/auth/auth-api.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
-import { saveUserSignedUpToCookies } from '@/shared/auth/cookies.ts'
+import { startSession } from '@/shared/auth/auth-logic.ts'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -143,7 +141,7 @@ watch(userPassword, () => {
 
 async function login() {
   Log.log(LogTag.LOGIC, 'Logging in...')
-  toaster.dismiss()
+  toaster.dismissAll()
   loginFailed.value = false
   $v.value.$touch()
   if (formInvalid.value) {
@@ -154,8 +152,7 @@ async function login() {
   await sendLoginRequest(userEmail.value, userPassword.value)
     .then(async (response) => {
       Log.log(LogTag.LOGIC, 'Successfully logged in: ', authStore.user?.id)
-      authStore.setUser(response.data)
-      saveUserSignedUpToCookies(true)
+      startSession(response.data)
       await router.push({ name: routeNames.controlPanel })
     })
     .catch((error) => {

@@ -3,6 +3,7 @@ package com.github.elimxim.flashcardsinspace
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage
 import com.github.elimxim.flashcardsinspace.repository.E2eChronodayRepository
 import com.github.elimxim.flashcardsinspace.repository.E2eFlashcardRepository
+import com.github.elimxim.flashcardsinspace.repository.E2eUserRepository
 import com.github.elimxim.flashcardsinspace.repository.E2eVerificationIntentRepository
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -17,6 +18,7 @@ class E2eController(
     private val verificationIntentRepository: E2eVerificationIntentRepository,
     private val chronodayRepository: E2eChronodayRepository,
     private val flashcardRepository: E2eFlashcardRepository,
+    private val userRepository: E2eUserRepository,
 ) {
     @GetMapping("/verification-code")
     fun lastCode(@RequestParam email: String): String? =
@@ -34,4 +36,8 @@ class E2eController(
         @RequestParam ids: List<Long>,
         @RequestParam stage: FlashcardStage,
     ) = flashcardRepository.moveToStage(setId, ids, stage)
+
+    @PostMapping("/users/commander")
+    fun makeCommander(@RequestParam email: String) =
+        userRepository.changeRoles(email, "ASTRONAUT,COMMANDER")
 }

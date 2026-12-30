@@ -15,4 +15,5 @@ export const routeNames = {
   websiteGuide: 'websiteGuide',
   codeVerification: 'codeVerification',
   emailChange: 'emailChange',
+  bakery: 'bakery',
 }

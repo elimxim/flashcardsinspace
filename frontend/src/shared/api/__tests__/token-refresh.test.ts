@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import axios, { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
 import authClient from '@/shared/api/clients/auth-client.ts'
+import { useAuthStore } from '@/shared/auth/auth-store.ts'
+import type { User } from '@/shared/auth/user.ts'
 import {
   configureTokenRefreshInterceptor,
   setSessionExpiredHandler,
@@ -61,6 +63,32 @@ describe('token refresh', () => {
 
     expect(refresh).not.toHaveBeenCalled()
     expect(api).toHaveBeenCalledTimes(1)
+  })
+
+  it('should refresh the token once for requests that fail together', async () => {
+    const api = serverAnswering(401, 401, 200)
+    const refresh = serverAnswering(200)
+    authClient.defaults.adapter = refresh
+    const client = clientOf(api)
+
+    const responses = await Promise.all([client.get('/flashcard-sets'), client.get('/languages')])
+
+    expect(responses.map(({ status }) => status)).toEqual([200, 200])
+    expect(refresh).toHaveBeenCalledTimes(1)
+  })
+
+  it('should keep the session when the server can not refresh the token at the moment', async () => {
+    const user = { id: 1 } as User
+    useAuthStore().setUser(user)
+    const api = serverAnswering(401)
+    authClient.defaults.adapter = serverAnswering(503)
+
+    await expect(clientOf(api).get('/flashcard-sets')).rejects.toMatchObject({
+      response: { status: 503 },
+    })
+
+    expect(onSessionExpired).not.toHaveBeenCalled()
+    expect(useAuthStore().user).toEqual(user)
   })
 
   it('should end the session when the refresh is refused too', async () => {

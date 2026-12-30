@@ -93,7 +93,6 @@
       </template>
     </div>
   </div>
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
@@ -104,7 +103,6 @@ import ReviewUnavailable from '@/features/review/ReviewUnavailable.vue'
 import SpaceDeck from '@/features/review/SpaceDeck.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import QuizSummary from '@/features/review/quiz/QuizSummary.vue'
 import SlideUpOverlay from '@/shared/ui/overlays/SlideUpOverlay.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
