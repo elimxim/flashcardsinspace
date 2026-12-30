@@ -12,6 +12,14 @@ export function dialog(page: Page, title: string) {
   return page.getByRole('dialog', { name: title, exact: true })
 }
 
+export function menuItem(page: Page, name: string) {
+  return page.getByRole('navigation').getByRole('button', { name, exact: true })
+}
+
+export async function openFromMenu(page: Page, name: string) {
+  await menuItem(page, name).click()
+}
+
 /** An invalid field gets an exclamation mark */
 export function marked(page: Page, field: string) {
   return page.getByText(`${field}!`, { exact: true })

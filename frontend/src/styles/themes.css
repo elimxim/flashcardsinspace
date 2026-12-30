@@ -202,10 +202,14 @@
   --review-progressbar--to: var(--palette--primary--dark);
   --review-progressbar--bg-color: rgba(0, 0, 0, 0.1);
 
-  --logout-progressbar--from: var(--palette--primary--light);
-  --logout-progressbar--via: var(--palette--primary);
-  --logout-progressbar--to: var(--palette--primary--dark);
-  --logout-progressbar--bg-color: rgba(0, 0, 0, 0.1);
+  /* film countdown */
+
+  --film-countdown--color: #3d2466;
+  --film-countdown--color--hover: #573a87;
+  --film-countdown--color--muted: #bfb0d0;
+  --film-countdown--shade: rgba(61, 36, 102, 0.24);
+  --film-countdown--hand: #e8507f;
+  --film-countdown--bg: #e3d3ee;
 
   /* notes */
 

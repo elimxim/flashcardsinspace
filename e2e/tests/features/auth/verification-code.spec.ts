@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { logIn, newEmail, signUp } from '../../helpers/account.ts'
-import { enterCode, expectLoginRefused, submitLogin } from '../../helpers/auth.ts'
+import { enterCode, expectFarewell, expectLoginRefused, submitLogin } from '../../helpers/auth.ts'
 import { lastCodeFor } from '../../helpers/e2e-api.ts'
 import { expect, visitorTest as test } from '../../helpers/test.ts'
 import { button, expectToast, input, sentTo } from '../../helpers/ui.ts'
@@ -441,9 +441,8 @@ async function resendCode(page: Page) {
 }
 
 async function logOut(page: Page) {
-  const response = page.waitForResponse('**/auth/logout')
   await button(page, 'Log out').click()
-  await response
+  await expectFarewell(page)
 }
 
 /** The browser drops the cookie of the code at the moment the code expires */

@@ -7,8 +7,10 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { applyFaSolidIcons } from '@/shared/ui/fa-icons/fa-solid.ts'
 import { applyFaRegularIcons } from '@/shared/ui/fa-icons/fa-regular.ts'
 import { setSessionExpiredHandler } from '@/shared/api/token-refresh.ts'
+import { useAuthStore } from '@/shared/auth/auth-store.ts'
+import { onLogoutInAnotherTab } from '@/shared/auth/logout-broadcast.ts'
 import { whoAmI } from '@/shared/auth/auth-logic.ts'
-import { PiniaResetPlugin } from '@/shared/pinia/pinia-reset-plugin.ts'
+import { PiniaResetPlugin, resetAllPiniaStores } from '@/shared/pinia/pinia-reset-plugin.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 declare global {
@@ -25,7 +27,14 @@ async function bootstrap() {
   applyFaRegularIcons()
   applyFaSolidIcons()
 
-  setSessionExpiredHandler(redirectToLoginPage)
+  setSessionExpiredHandler(async () => {
+    await redirectToLoginPage()
+    resetAllPiniaStores()
+  })
+
+  onLogoutInAnotherTab(() => {
+    if (useAuthStore().isAuthenticated) window.location.reload()
+  })
 
   const app = createApp(App)
   app.component('FontAwesomeIcon', FontAwesomeIcon)
