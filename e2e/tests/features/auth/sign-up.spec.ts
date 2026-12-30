@@ -3,7 +3,7 @@ import { logIn, newEmail, PASSWORD } from '../../helpers/account.ts'
 import { enterCode } from '../../helpers/auth.ts'
 import { lastCodeFor } from '../../helpers/e2e-api.ts'
 import { expect, visitorTest as test } from '../../helpers/test.ts'
-import { button, expectToast, input, pickLanguage, sentTo } from '../../helpers/ui.ts'
+import { button, expectToast, input, marked, pickLanguage, sentTo } from '../../helpers/ui.ts'
 
 test('should sign up with the emailed code', async ({ page }) => {
   const email = newEmail()
@@ -265,11 +265,6 @@ async function openForm(page: Page, values: Record<string, string> = {}) {
     await input(page, field).fill(value)
   }
   await pickLanguage(page)
-}
-
-/** An invalid field gets an exclamation mark */
-function marked(page: Page, field: string) {
-  return page.getByText(`${field}!`, { exact: true })
 }
 
 async function expectCodePage(page: Page) {

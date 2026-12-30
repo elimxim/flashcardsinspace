@@ -45,10 +45,6 @@ export const userApiErrors = {
     title: "Couldn't reset the password",
     message: 'Please try again.',
   } as UserApiError,
-  USER__UNAUTHORIZED: {
-    title: "We couldn't recognize you",
-    message: 'Please try again later.',
-  } as UserApiError,
   USER__NOT_FOUND: {
     title: 'We have an Unidentified Flying Object...',
     message:

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { logIn, newEmail, signUp } from '../../helpers/account.ts'
-import { enterCode, submitLogin } from '../../helpers/auth.ts'
+import { enterCode, expectLoginRefused, submitLogin } from '../../helpers/auth.ts'
 import { lastCodeFor } from '../../helpers/e2e-api.ts'
 import { expect, visitorTest as test } from '../../helpers/test.ts'
 import { button, expectToast, input, sentTo } from '../../helpers/ui.ts'
@@ -210,7 +210,7 @@ test('should send the code to a changed email and log in with it', async ({ page
   await page.context().clearCookies()
   await page.goto('/login')
   await submitLogin(page, oldEmail)
-  await expectToast(page, "We couldn't recognize you")
+  await expectLoginRefused(page)
   await submitLogin(page, email)
   await expect(button(page, 'Create a new flashcard set')).toBeVisible()
 })

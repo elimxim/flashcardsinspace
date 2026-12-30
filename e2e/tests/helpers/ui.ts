@@ -12,6 +12,11 @@ export function dialog(page: Page, title: string) {
   return page.getByRole('dialog', { name: title, exact: true })
 }
 
+/** An invalid field gets an exclamation mark */
+export function marked(page: Page, field: string) {
+  return page.getByText(`${field}!`, { exact: true })
+}
+
 export async function pickLanguage(parent: Page | Locator, language = 'English') {
   await input(parent, 'Language').click()
   await parent.getByText(language, { exact: true }).click()

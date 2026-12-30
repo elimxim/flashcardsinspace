@@ -21,7 +21,7 @@
       />
     </div>
     <div class="auth-container" :class="{ 'auth-container--error': loginFailed }">
-      <form class="auth-form" novalidate @submit.prevent="login">
+      <form class="auth-form" novalidate @submit.prevent>
         <SmartInput
           id="username"
           v-model="userEmail"
@@ -52,6 +52,7 @@
           variant="calm"
           text="Log in"
           type="submit"
+          :on-click="login"
           :disabled="formInvalid"
           auto-blur
           fill-width
@@ -112,7 +113,7 @@ const $v = useVuelidate(
   },
   {
     userEmail: userEmail,
-    userPassword: userPassword,
+    userPassword: computed(() => userPassword.value.trim()),
   },
 )
 
@@ -163,8 +164,6 @@ async function login() {
       if (error.response?.status === 400) {
         toaster.bakeError(userApiErrors.AUTH_BAD_DATA, error.response?.data)
       } else if (error.response?.status === 401) {
-        toaster.bakeError(userApiErrors.USER__UNAUTHORIZED, error.response?.data)
-      } else if (error.response?.status === 404) {
         toaster.bakeError(userApiErrors.USER__NOT_FOUND, error.response?.data)
       } else {
         toaster.bakeError(userApiErrors.AUTH_FAILED, error.response?.data)
