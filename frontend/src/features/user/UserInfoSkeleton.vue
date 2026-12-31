@@ -3,10 +3,10 @@
     <div class="skeleton user-info-row-skeleton" />
     <div class="skeleton user-info-row-skeleton" />
     <div class="skeleton user-info-row-skeleton" />
+    <div class="skeleton user-info-save-skeleton" />
     <div class="skeleton user-info-row-skeleton--thin" />
     <div class="skeleton user-info-row-skeleton--thin user-info-row-skeleton--short" />
   </div>
-  <div class="skeleton user-controls-skeleton" />
 </template>
 
 <script setup lang="ts"></script>
@@ -35,10 +35,9 @@
   width: 50%;
 }
 
-.user-controls-skeleton {
-  margin-top: 20px;
-  width: 100%;
+.user-info-save-skeleton {
   height: 40px;
-  max-width: 600px;
+  margin-left: calc(40px + 1rem);
+  margin-bottom: 10px;
 }
 </style>

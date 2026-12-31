@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { logIn, newEmail, PASSWORD } from '../../helpers/account.ts'
-import { expectLoginRefused, submitLogin } from '../../helpers/auth.ts'
+import { expectLoginRefused, expectPlanets, submitLogin } from '../../helpers/auth.ts'
 import { createSet } from '../../helpers/flashcards.ts'
 import { expect, visitorTest as test } from '../../helpers/test.ts'
 import { button, expectToast, input, marked, sentTo } from '../../helpers/ui.ts'
@@ -14,7 +14,7 @@ test('should log in and show the flashcard sets of the user', async ({ page, req
   await submitLogin(page, email)
 
   await expectControlPanel(page)
-  await expect(page.getByText('Planets').first()).toBeVisible()
+  await expectPlanets(page)
 })
 
 test('should give the same answer to a wrong password and an unknown email', async ({
@@ -279,5 +279,5 @@ async function expectControlPanel(page: Page) {
 
 async function expectUserPage(page: Page, email: string) {
   await expect(input(page, 'Email')).toHaveValue(email)
-  await expect(button(page, 'Logout')).toBeVisible()
+  await expect(button(page, 'Log out')).toBeVisible()
 }

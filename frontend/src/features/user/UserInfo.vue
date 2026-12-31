@@ -1,5 +1,5 @@
 <template>
-  <div class="user-info">
+  <form class="user-info" novalidate @submit.prevent>
     <div class="user-info-item">
       <AwesomeContainer icon="fa-solid fa-user-astronaut" class="user-info-icon">
         <SmartInput
@@ -53,21 +53,21 @@
         />
       </AwesomeContainer>
     </div>
+    <ThemedButton
+      text="Save"
+      variant="calm"
+      type="submit"
+      class="user-info-save"
+      :on-click="save"
+      :disabled="!stateChanged || validationFailed"
+      auto-blur
+      fill-width
+    />
     <div class="user-info-item select-text">
       Registered at: {{ user?.registeredAt ?? 'Unknown' }}
     </div>
     <div class="user-info-item select-text">Timezone: {{ user?.timezone ?? 'Unknown' }}</div>
-    <div class="user-controls">
-      <ThemedButton text="Logout" variant="off" :on-click="logout" fill-width auto-blur />
-      <ThemedButton
-        text="Save"
-        variant="calm"
-        :on-click="save"
-        :disabled="!stateChanged || validationFailed"
-        auto-blur
-      />
-    </div>
-  </div>
+  </form>
 </template>
 
 <script setup lang="ts">
@@ -85,8 +85,6 @@ import { useVuelidate } from '@vuelidate/core'
 import { email, helpers, maxLength, required } from '@vuelidate/validators'
 import { sendUserUpdateRequest } from '@/shared/auth/user-api.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
-import { routeNames } from '@/router/route-names.ts'
-import { useRouter } from 'vue-router'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import { User } from '@/shared/auth/user.ts'
@@ -98,7 +96,6 @@ const props = defineProps<{
 const authStore = useAuthStore()
 const languageStore = useLanguageStore()
 const toaster = useSpaceToaster()
-const router = useRouter()
 
 const { languages } = storeToRefs(languageStore)
 
@@ -164,10 +161,6 @@ async function save() {
     })
 }
 
-function logout() {
-  router.push({ name: routeNames.logout })
-}
-
 watch(username, () => {
   if (usernameInvalid.value) {
     $v.value.username.$reset()
@@ -212,12 +205,11 @@ watch(language, () => {
   --awesome-container--icon--color: var(--u-page--icon--color);
 }
 
-.user-controls {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-top: 20px;
+/* as wide as the inputs, next to the icons */
+.user-info-save {
+  --smart-button--width: auto;
+  --smart-button--bg--disabled: rgb(from var(--palette--neutral) r g b / 0.12);
+  margin-left: calc(40px + 1rem);
+  margin-bottom: 10px;
 }
 </style>

@@ -37,10 +37,10 @@ export async function openAsUser(page: Page, request: APIRequestContext) {
     page.waitForResponse((response) => response.url().endsWith(`/${it}/metadata`)),
   )
   await submitLogin(page, email)
-  await expect(page.getByText('Planets').first()).toBeVisible()
+  await expectPlanets(page)
   await Promise.all(loaded)
   await openFromMenu(page, 'User')
-  await expect(button(page, 'Logout')).toBeVisible()
+  await expect(button(page, 'Log out')).toBeVisible()
   return email
 }
 
@@ -52,6 +52,11 @@ export async function logInAsNextUser(page: Page) {
   await device.close()
   await openFromMenu(page, 'User')
   await submitLogin(page, email)
+}
+
+/** The set of `openAsUser` is open; its name in the closed sidebar doesn't count */
+export async function expectPlanets(page: Page) {
+  await expect(page.getByText('Planets').filter({ visible: true })).toBeVisible()
 }
 
 export async function expectNoSets(page: Page) {

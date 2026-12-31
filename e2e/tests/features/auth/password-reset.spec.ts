@@ -411,7 +411,7 @@ test('should need a new code after a login with the old password', async ({ page
   await page.goto('/login')
   await expectPassword(page, email, PASSWORD)
   await openFromMenu(page, 'User')
-  await button(page, 'Logout').click()
+  await button(page, 'Log out').click()
   await expectFarewell(page)
 
   await page.goto('/password-reset')

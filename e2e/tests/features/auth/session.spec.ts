@@ -4,6 +4,7 @@ import {
   expectLoginExpired,
   expectLoginPage,
   expectNoSets,
+  expectPlanets,
   logInAsNextUser,
   openAsUser,
   submitLogin,
@@ -43,7 +44,7 @@ test('should go on without a new login when the access token expires', async ({
   await accessTokenExpires(context)
   const newTab = await context.newPage()
   await newTab.goto('/')
-  await expect(newTab.getByText('Planets').first()).toBeVisible()
+  await expectPlanets(newTab)
 })
 
 test('should save the answers when the access token expires during a review', async ({
@@ -94,7 +95,7 @@ test('should lead to the login page when the login has expired, and show everyth
   await expectLoginPage(page)
 
   await submitLogin(page, email)
-  await expect(page.getByText('Planets').first()).toBeVisible()
+  await expectPlanets(page)
 })
 
 test('should keep the saved answers when the login expires during a review', async ({
@@ -137,7 +138,7 @@ test('should close an open window when the login has expired', async ({ page, co
   await expect(modal).toBeHidden()
 
   await submitLogin(page, email)
-  await expect(page.getByText('Planets').first()).toBeVisible()
+  await expectPlanets(page)
   await expect(modal).toBeHidden()
 })
 
@@ -203,7 +204,7 @@ test('should go on in the first tab when the same user logs in again in another 
   const otherTab = await context.newPage()
   await otherTab.goto('/login')
   await submitLogin(otherTab, email)
-  await expect(otherTab.getByText('Planets').first()).toBeVisible()
+  await expectPlanets(otherTab)
 
   await page.bringToFront()
   await expect(input(page, 'Name')).toHaveValue('Buzz')

@@ -3,6 +3,7 @@ import {
   expectFarewell,
   expectLoginPage,
   expectNoSets,
+  expectPlanets,
   farewell,
   logInAsNextUser,
   openAsUser,
@@ -34,6 +35,25 @@ test('should lead to the login page at once with the button', async ({ page, req
 
   // sooner than the countdown, which takes 10 seconds
   await expect(page).toHaveURL('/login', { timeout: 5_000 })
+  await expectLoginPage(page)
+})
+
+test('should log out with the button of the sidebar, which only an open sidebar has', async ({
+  page,
+  request,
+}) => {
+  await openAsUser(page, request)
+  const sidebar = page.getByRole('complementary', { name: 'Account' })
+
+  await button(page, 'Account').click()
+  await expect(button(sidebar, 'Log out')).toBeVisible()
+  await button(sidebar, 'Close the sidebar').click()
+  await expect(button(sidebar, 'Log out')).toBeHidden()
+  await button(page, 'Account').click()
+  await button(sidebar, 'Log out').click()
+
+  await expectFarewell(page)
+  await page.goto('/control-panel')
   await expectLoginPage(page)
 })
 
@@ -91,7 +111,7 @@ test('should show nothing of the previous user to the next one', async ({ page, 
   await logOut(page)
   await openFromMenu(page, 'User')
   await submitLogin(page, email)
-  await expect(page.getByText('Planets').first()).toBeVisible()
+  await expectPlanets(page)
 })
 
 test('should not show the late data of the previous user to the next one', async ({
@@ -150,7 +170,7 @@ test('should keep the login on another device', async ({ page, browser, request 
   const device = await browser.newContext({ storageState: await request.storageState() })
   const otherPage = await device.newPage()
   await otherPage.goto(new URL('/control-panel', page.url()).href)
-  await expect(otherPage.getByText('Planets').first()).toBeVisible()
+  await expectPlanets(otherPage)
   await device.close()
 })
 
@@ -183,7 +203,7 @@ test('should finish a slow logout on the page where the user went meanwhile', as
     { times: 1 },
   )
 
-  await button(page, 'Logout').click()
+  await button(page, 'Log out').click()
   await expect(page.getByRole('heading', { name: 'Returning to Earth…' })).toBeVisible()
   await expect(farewell(page)).toBeHidden()
   await openFromMenu(page, 'Get Help')
@@ -208,7 +228,7 @@ test.describe('without connection', () => {
     await openAsUser(page, request)
 
     await context.setOffline(true)
-    await button(page, 'Logout').click()
+    await button(page, 'Log out').click()
     await expectStillLoggedIn(page)
     await button(page, 'Try again').click()
     await expect(page.getByRole('heading', { name: 'Returning to Earth…' })).toBeVisible()
@@ -225,17 +245,17 @@ test.describe('without connection', () => {
     await openAsUser(page, request)
 
     await context.setOffline(true)
-    await button(page, 'Logout').click()
+    await button(page, 'Log out').click()
     await expectStillLoggedIn(page)
     await context.setOffline(false)
 
     await openFromMenu(page, 'Control Panel')
-    await expect(page.getByText('Planets').first()).toBeVisible()
+    await expectPlanets(page)
   })
 })
 
 async function logOut(page: Page) {
-  await button(page, 'Logout').click()
+  await button(page, 'Log out').click()
   await expectFarewell(page)
   await expect(menuItem(page, 'Home')).toBeVisible()
 }
