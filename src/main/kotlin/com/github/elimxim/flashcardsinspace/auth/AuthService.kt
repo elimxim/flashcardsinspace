@@ -103,6 +103,7 @@ class AuthService(
         log.info("Login successful ${maskSecret(user.email)} => ${user.id}, timezone: ${user.timezone}")
         jwtService.setCookies(user, response)
         verificationCodeService.dropTokenOfAnotherUser(user, verificationToken, response)
+        clearPasswordResetTokenCookie(response, securityProperties.secureCookies)
         return user
     }
 
@@ -175,6 +176,19 @@ class AuthService(
             log.info("User password changed")
             verificationCodeService.markAsUsed(intent)
             clearPasswordResetTokenCookie(response, securityProperties.secureCookies)
+        }
+    }
+
+    @Transactional
+    fun cancelPasswordReset(resetToken: String?, response: HttpServletResponse) {
+        log.info("Cancel password reset attempt")
+        clearPasswordResetTokenCookie(response, securityProperties.secureCookies)
+        if (resetToken == null) return
+
+        val intent = verificationCodeService.getEntity(TokenHelper.hashToken(resetToken))
+        if (intent.type == VerificationType.PASSWORD_RESET_ACCESS && !intent.isUsed()) {
+            verificationCodeService.markAsUsed(intent)
+            log.info("Password reset cancelled, user: ${intent.user.id}")
         }
     }
 }

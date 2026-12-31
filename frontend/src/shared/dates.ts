@@ -25,16 +25,13 @@ export function toUtcDay(date: string) {
   return Date.UTC(year, month - 1, day) / 86_400_000
 }
 
+/** The first day of the month, as the 31st doesn't exist in every month */
 export function datePrevMonth(date: Date): Date {
-  const prev = new Date(date)
-  prev.setMonth(date.getMonth() - 1)
-  return prev
+  return new Date(date.getFullYear(), date.getMonth() - 1, 1)
 }
 
 export function dateNextMonth(date: Date): Date {
-  const next = new Date(date)
-  next.setMonth(date.getMonth() + 1)
-  return next
+  return new Date(date.getFullYear(), date.getMonth() + 1, 1)
 }
 
 export function dateMinusDays(date: Date, days: number): Date {

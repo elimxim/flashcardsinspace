@@ -58,6 +58,10 @@
           auto-blur
           fill-width
         />
+        <p class="auth-link">
+          Changed your mind mid-flight?
+          <router-link to="/login" @click="cancelReset">Login</router-link>
+        </p>
       </form>
     </div>
   </div>
@@ -71,7 +75,10 @@ import { computed, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { helpers, maxLength, minLength, required } from '@vuelidate/validators'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { sendPasswordResetRequest } from '@/features/auth/auth-api.ts'
+import {
+  sendPasswordResetCancelRequest,
+  sendPasswordResetRequest,
+} from '@/features/auth/auth-api.ts'
 import { useRouter } from 'vue-router'
 import { routeNames } from '@/router/route-names.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
@@ -142,5 +149,11 @@ async function changePassword() {
         toaster.bakeError(userApiErrors.PASSWORD_RESET__FAILED, error.response?.data)
       }
     })
+}
+
+function cancelReset() {
+  sendPasswordResetCancelRequest().catch((error) => {
+    Log.error(LogTag.LOGIC, 'Failed to cancel the password reset', error)
+  })
 }
 </script>

@@ -33,6 +33,10 @@
           auto-blur
           fill-width
         />
+        <p class="auth-link">
+          Found your keys in the spacesuit?
+          <router-link to="/login">Login</router-link>
+        </p>
       </form>
     </div>
   </div>

@@ -62,4 +62,13 @@ class AuthController(private val authService: AuthService) {
         authService.resetPassword(resetToken, request.normalize(), response)
         return ResponseEntity.ok().build()
     }
+
+    @DeleteMapping("/password-reset")
+    fun cancelPasswordReset(
+        @CookieValue(name = PASSWORD_RESET_TOKEN_COOKIE, required = false) resetToken: String?,
+        response: HttpServletResponse,
+    ): ResponseEntity<Unit> = withLoggingContext {
+        authService.cancelPasswordReset(resetToken, response)
+        return ResponseEntity.ok().build()
+    }
 }

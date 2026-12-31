@@ -4,12 +4,13 @@ import {
   codeExpires,
   enterRightCode,
   enterWrongCode,
+  expectFarewell,
   expectLoginPage,
   expectLoginRefused,
   submitLogin,
 } from '../../helpers/auth.ts'
 import { expect, visitorTest as test } from '../../helpers/test.ts'
-import { button, expectToast, input, marked, sentTo } from '../../helpers/ui.ts'
+import { button, expectToast, input, marked, openFromMenu, sentTo } from '../../helpers/ui.ts'
 
 const NEW_PASSWORD = 'Password-2'
 
@@ -377,6 +378,46 @@ test.describe('no connection', () => {
     await button(page, 'Submit').click()
     await expectPassword(page, email, NEW_PASSWORD)
   })
+})
+
+test('should lead back to the login page and keep the old password', async ({ page, request }) => {
+  await page.goto('/email-confirmation')
+  await page.getByRole('link', { name: 'Login' }).click()
+  await expectLoginPage(page)
+
+  const email = await openPasswordForm(page, request)
+  await fillPasswords(page, NEW_PASSWORD)
+  await page.getByRole('link', { name: 'Login' }).click()
+  await expectPassword(page, email, PASSWORD)
+})
+
+test('should need a new code after leaving for the login page', async ({ page, request }) => {
+  const email = await openPasswordForm(page, request)
+
+  const cancelled = page.waitForResponse((it) => it.request().method() === 'DELETE' && it.ok())
+  await page.getByRole('link', { name: 'Login' }).click()
+  await expectLoginPage(page)
+  await cancelled
+
+  await page.goBack()
+  await submitPassword(page)
+  await expectStartOver(page)
+  await expectPasswordOnNewDevice(page, email, PASSWORD)
+})
+
+test('should need a new code after a login with the old password', async ({ page, request }) => {
+  const email = await openPasswordForm(page, request)
+
+  await page.goto('/login')
+  await expectPassword(page, email, PASSWORD)
+  await openFromMenu(page, 'User')
+  await button(page, 'Logout').click()
+  await expectFarewell(page)
+
+  await page.goto('/password-reset')
+  await submitPassword(page)
+  await expectStartOver(page)
+  await expectPasswordOnNewDevice(page, email, PASSWORD)
 })
 
 async function newUser(request: APIRequestContext) {
