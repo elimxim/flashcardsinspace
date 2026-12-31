@@ -100,12 +100,13 @@ const toaster = useSpaceToaster()
 const { languages } = storeToRefs(languageStore)
 
 const username = ref(props.user?.name ?? 'Unknown')
+const trimmedName = computed(() => username.value.trim())
 const userEmail = ref(props.user?.email ?? 'Unknown')
 const language = ref<Language | undefined>(languageStore.getLanguage(props.user?.languageId ?? -1))
 
 const stateChanged = computed(() => {
   return (
-    username.value !== props.user?.name ||
+    trimmedName.value !== props.user?.name ||
     userEmail.value !== props.user?.email ||
     language.value?.id !== props.user?.languageId
   )
@@ -122,7 +123,7 @@ const $v = useVuelidate(
     language: { required },
   },
   {
-    username: username,
+    username: trimmedName,
     userEmail: userEmail,
     language: language,
   },
@@ -150,9 +151,11 @@ async function save() {
     return
   }
 
-  await sendUserUpdateRequest(username.value, userEmail.value, language.value?.id)
+  const typedName = username.value
+  await sendUserUpdateRequest(trimmedName.value, userEmail.value, language.value?.id)
     .then((response) => {
       authStore.setUser(response.data)
+      if (username.value === typedName) username.value = response.data.name
       Log.log(LogTag.LOGIC, `User.id=${response.data.id} info saved`)
     })
     .catch((error) => {

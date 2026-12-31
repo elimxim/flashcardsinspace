@@ -80,20 +80,21 @@ const daysSinceRegistration = computed(() => {
 })
 
 const daysPhrases = [
-  (days: number) =>
-    `Floating in zero gravity for ${days} days (and somehow still haven't lost your keys)`,
-  (days: number) =>
-    `You've been floating with us for ${days} days - that's ${days} days without doing laundry!`,
-  (days: number) => `Floating majestically for ${days} days (like a graceful space walrus)`,
-  (days: number) =>
-    `You've survived ${days} days without a towel - impressive for a space traveler`,
-  (days: number) => `${days} days in space - congratulations, you're now 0.00001% closer to Mars`,
-  (days: number) => `${days} days in space - your Earth insurance probably doesn't cover this`,
+  (days: string) =>
+    `Floating in zero gravity for ${days} (and somehow still haven't lost your keys)`,
+  (days: string) =>
+    `You've been floating with us for ${days} - that's ${days} without doing laundry!`,
+  (days: string) => `Floating majestically for ${days} (like a graceful space walrus)`,
+  (days: string) =>
+    `You've survived ${days} without a towel - impressive for a space traveler`,
+  (days: string) => `${days} in space - congratulations, you're now 0.00001% closer to Mars`,
+  (days: string) => `${days} in space - your Earth insurance probably doesn't cover this`,
 ]
 
 const randomDayPhrase = computed(() => {
   const randomIndex = Math.floor(Math.random() * daysPhrases.length)
-  return daysPhrases[randomIndex](daysSinceRegistration.value)
+  const days = daysSinceRegistration.value
+  return daysPhrases[randomIndex](days === 1 ? '1 day' : `${days} days`)
 })
 
 function logout() {
