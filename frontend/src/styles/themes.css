@@ -163,37 +163,17 @@
 
   /* toasts */
 
-  /*--space-toast--bg: ;*/
-  /*--space-toast--icon-box--color: ;*/
-  /*--space-toast--icon-box--bg: ;*/
-  /*--space-toast--icon-box--glow: ;*/
-  /*--space-toast--title--color: ;*/
-  /*--space-toast--msg--color: ;*/
-  /*--space-toast--button--color: ;*/
-  /*--space-toast--button--hover--color: ;*/
-  /*--space-toast--button--hover--bg: ;*/
-  /*--space-toast--progressbar--bg-color: ;*/
-  /*--space-toast--starfield__star--color: ;*/
+  --space-toast--color: var(--control-bar--title--color);
+  --space-toast--bg: var(--control-bar--bg-color);
+  --space-toast--box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15), 0 8px 20px rgba(0, 0, 0, 0.3);
+  --space-toast--msg--color: rgb(from var(--space-toast--color) r g b / 0.8);
+  --space-toast--icon--color: white;
+  --space-toast--button--color: var(--control-bar--button--color);
 
-  --success-toast--from: var(--palette--success--light);
-  --success-toast--via: color-mix(in oklab, var(--palette--success), white 60%);
-  --success-toast--to: var(--palette--success);
-  --success-toast--glow: var(--palette--success--glow);
-
-  --error-toast--from: var(--palette--danger--light);
-  --error-toast--via: color-mix(in oklab, var(--palette--danger), white 60%);
-  --error-toast--to: var(--palette--danger);
-  --error-toast--glow: var(--palette--danger--glow);
-
-  --info-toast--from: var(--palette--primary--light);
-  --info-toast--via: color-mix(in oklab, var(--palette--primary), white 60%);
-  --info-toast--to: var(--palette--primary);
-  --info-toast--glow: var(--palette--primary--glow);
-
-  --warning-toast--from: var(--palette--warning--light);
-  --warning-toast--via: color-mix(in oklab, var(--palette--warning), white 60%);
-  --warning-toast--to: var(--palette--warning);
-  --warning-toast--glow: var(--palette--warning--glow);
+  --success-toast--color: var(--palette--success);
+  --error-toast--color: var(--palette--danger);
+  --info-toast--color: var(--palette--primary);
+  --warning-toast--color: var(--palette--warning);
 
   /* progress bars */
 

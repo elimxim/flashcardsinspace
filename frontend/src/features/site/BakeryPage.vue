@@ -89,26 +89,25 @@ function bake(type: ToastType) {
   }
 }
 
-/* a toast is its color at 40% on a dark background */
 .bakery-button {
   --smart-button--width: 150px;
-  --smart-button--bg: color-mix(in srgb, var(--toast-color) 40%, #313131);
-  --smart-button--bg--hover: color-mix(in srgb, var(--toast-color) 60%, #313131);
+  --smart-button--bg: var(--toast-color);
+  --smart-button--bg--hover: color-mix(in oklab, var(--toast-color), black 15%);
 }
 
 .bakery-button--success {
-  --toast-color: var(--success-toast--to);
+  --toast-color: var(--success-toast--color);
 }
 
 .bakery-button--error {
-  --toast-color: var(--error-toast--to);
+  --toast-color: var(--error-toast--color);
 }
 
 .bakery-button--info {
-  --toast-color: var(--info-toast--to);
+  --toast-color: var(--info-toast--color);
 }
 
 .bakery-button--warning {
-  --toast-color: var(--warning-toast--to);
+  --toast-color: var(--warning-toast--color);
 }
 </style>
