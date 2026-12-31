@@ -93,7 +93,7 @@ const { flashcardSet } = storeToRefs(flashcardStore)
 const { loadingStarted, resolvedLoading, startLoading, stopLoading, resetLoading } =
   useDeferredLoading()
 
-const flashcardSetName = ref<string>()
+const flashcardSetName = ref('')
 const newSetHovered = ref(false)
 
 const sidebar = ref<InstanceType<typeof FlashcardSetListSidebar>>()
@@ -110,7 +110,7 @@ async function onFlashcardSetChanged(setId: number): Promise<boolean> {
   const set = flashcardSetStore.findSet(setId)
   if (set) {
     try {
-      flashcardSetName.value = undefined
+      flashcardSetName.value = set.name
       resetLoading()
       startLoading()
       return await loadStoresForFlashcardSet(set)

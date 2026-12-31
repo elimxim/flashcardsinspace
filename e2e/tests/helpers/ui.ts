@@ -40,10 +40,11 @@ export function toast(page: Page, title: string) {
   return page.getByRole('alert').filter({ hasText: title }).first()
 }
 
-/** Collects the requests that the page sends to `path` from now on */
-export function sentTo(page: Page, path: string) {
+/** Collects the requests that the page sends to `path` from now on: all, or only those of one method */
+export function sentTo(page: Page, path: string, method?: string) {
   const urls: string[] = []
   page.on('request', (request) => {
+    if (method && request.method() !== method) return
     if (request.url().endsWith(path)) urls.push(request.url())
   })
   return urls

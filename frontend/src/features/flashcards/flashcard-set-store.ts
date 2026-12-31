@@ -46,7 +46,7 @@ export const useFlashcardSetStore = defineStore('flashcard-set', {
     addSet(flashcardSet: FlashcardSet) {
       Log.log(LogTag.STORE, `flashcard-set.addSet: FlashcardSet.id=${flashcardSet.id}`)
       this.checkStateLoaded()
-      this.flashcardSets.push(flashcardSet)
+      this.flashcardSets.unshift(flashcardSet)
     },
     removeSet(flashcardSet: FlashcardSet) {
       Log.log(LogTag.STORE, `flashcard-set.removeSet: FlashcardSet.id=${flashcardSet.id}`)

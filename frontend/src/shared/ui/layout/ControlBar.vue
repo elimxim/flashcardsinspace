@@ -3,11 +3,12 @@
     <div class="left-controls">
       <slot name="left" />
     </div>
-    <div v-if="resolvedLoading" class="skeleton skeleton--dark control-bar-title-skeleton" />
     <div
-      v-else-if="!isDelaying || !loadingStarted"
+      v-if="title"
       class="control-bar-title select-text"
       :class="{ centered: centerTitle }"
+      role="heading"
+      aria-level="1"
     >
       {{ title }}
     </div>
@@ -18,12 +19,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
-import { useDeferredLoading } from '@/shared/ui/loading/deferred-loading.ts'
+import { computed } from 'vue'
 
 const props = withDefaults(
   defineProps<{
-    title: string | undefined
+    title: string
     centerTitle?: boolean
     centerTitlePadding?: number
     shadow?: boolean
@@ -35,27 +35,7 @@ const props = withDefaults(
   },
 )
 
-const { isDelaying, loadingStarted, resolvedLoading, startLoading, stopLoading } =
-  useDeferredLoading()
-
 const centerTitlePaddingPx = computed(() => `${props.centerTitlePadding}px`)
-
-watch(
-  () => props.title,
-  (newVal) => {
-    if (newVal !== undefined) {
-      stopLoading()
-    } else {
-      startLoading()
-    }
-  },
-)
-
-onMounted(() => {
-  if (!props.title) {
-    startLoading()
-  }
-})
 </script>
 
 <style scoped>
@@ -113,12 +93,5 @@ onMounted(() => {
   grid-column: 1 / -1;
   text-align: center;
   padding-inline: v-bind(centerTitlePaddingPx);
-}
-
-.control-bar-title-skeleton {
-  grid-column: 2;
-  grid-row: 1;
-  height: 80%;
-  width: 60%;
 }
 </style>

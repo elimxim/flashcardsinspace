@@ -45,7 +45,14 @@
       </div>
     </div>
     <div class="modal-control-buttons">
-      <ThemedButton ref="cancelButton" variant="off" text="Cancel" :on-click="cancel" auto-blur />
+      <ThemedButton
+        ref="cancelButton"
+        variant="off"
+        text="Cancel"
+        :on-click="cancel"
+        :disabled="creating"
+        auto-blur
+      />
       <ThemedButton
         ref="createButton"
         variant="safe"
@@ -66,8 +73,6 @@ import FuzzySelect from '@/shared/ui/inputs/FuzzySelect.vue'
 import AwesomeContainer from '@/shared/ui/layout/AwesomeContainer.vue'
 import ErrorText from '@/shared/ui/hints/ErrorText.vue'
 import { computed, ref, watch } from 'vue'
-import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
-import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { helpers, maxLength, required } from '@vuelidate/validators'
 import { useVuelidate } from '@vuelidate/core'
 import type { Language } from '@/shared/language/language.ts'
@@ -75,29 +80,25 @@ import { storeToRefs } from 'pinia'
 import { useLanguageStore } from '@/shared/language/language-store.ts'
 import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { createFlashcardSet } from '@/features/flashcards/flashcard-logic.ts'
-import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
-import { sendChronoSyncRequest } from '@/features/flashcards/chrono/chrono-api.ts'
 import { sendFlashcardSetCreationRequest } from '@/features/flashcards/flashcard-set-api.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
-
-import { selectedSetIdCookie } from '@/features/flashcards/cookies-ref.ts'
+import { loadStoresForNewFlashcardSet } from '@/features/flashcards/flashcard-stores-loading.ts'
 
 const toggleStore = useFlashcardToggleStore()
 const toaster = useSpaceToaster()
-const flashcardSetStore = useFlashcardSetStore()
-const flashcardStore = useFlashcardStore()
-const chronoStore = useChronoStore()
 const languageStore = useLanguageStore()
 
 const { languages } = storeToRefs(languageStore)
 
 const name = ref('')
+const trimmedName = computed(() => name.value.trim())
 const nameInput = ref<HTMLElement>()
 const language = ref<Language>()
 const cancelButton = ref<InstanceType<typeof ThemedButton>>()
 const createButton = ref<InstanceType<typeof ThemedButton>>()
+const creating = ref(false)
 
 const validationRules = {
   name: {
@@ -109,7 +110,7 @@ const validationRules = {
 }
 
 const $v = useVuelidate(validationRules, {
-  name: name,
+  name: trimmedName,
   language: language,
 })
 
@@ -131,7 +132,9 @@ function cancel() {
 async function create() {
   $v.value.$touch()
   if (!formInvalid.value) {
+    creating.value = true
     const created = await createNewFlashcardSet()
+    creating.value = false
     if (created) {
       toggleStore.toggleFlashcardSetCreation()
       resetState()
@@ -140,29 +143,19 @@ async function create() {
 }
 
 async function createNewFlashcardSet(): Promise<boolean> {
-  if (!name.value || !language.value) return false
+  if (!trimmedName.value || !language.value) return false
 
-  const newSet = createFlashcardSet(name.value, language.value)
-  return await sendFlashcardSetCreationRequest(newSet)
-    .then((response) => {
-      selectedSetIdCookie.value = response.data.id
-      flashcardSetStore.addSet(response.data)
-      flashcardStore.loadState(response.data, [])
-      return sendChronoSyncRequest(response.data.id)
-    })
-    .then((response) => {
-      chronoStore.loadState(
-        response.data.chronodays,
-        response.data.currDay,
-        response.data.dayStreak,
-      )
-      return true
-    })
+  const newSet = createFlashcardSet(trimmedName.value, language.value)
+  const createdSet = await sendFlashcardSetCreationRequest(newSet)
+    .then((response) => response.data)
     .catch((error) => {
       Log.error(LogTag.LOGIC, `Failed to create FlashcardSet`, error.response?.data)
       toaster.bakeError(userApiErrors.FLASHCARD_SET__CREATION_FAILED, error.response?.data)
-      return false
     })
+  if (!createdSet) return false
+
+  await loadStoresForNewFlashcardSet(createdSet)
+  return true
 }
 
 function resetState() {

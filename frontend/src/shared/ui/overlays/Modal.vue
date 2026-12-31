@@ -119,6 +119,7 @@ function handleKeydown(event: KeyboardEvent) {
     event.stopPropagation()
     pressExit()
   } else if (event.key === 'Enter') {
+    if (event.target instanceof HTMLButtonElement) return
     if (event.ctrlKey || !(event.target instanceof HTMLTextAreaElement)) {
       event.preventDefault()
       event.stopPropagation()

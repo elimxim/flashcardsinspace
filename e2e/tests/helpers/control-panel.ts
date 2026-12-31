@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { daysPassed } from './e2e-api.ts'
 import { button, dialog, input, pickLanguage } from './ui.ts'
 import { expect } from './test.ts'
@@ -26,11 +26,27 @@ export async function addFlashcard(page: Page, front: string, back: string) {
 export async function createFlashcardSet(page: Page, name: string) {
   // the planet itself is a drawing, and this is its button for the keyboard
   await button(page, 'Create a new flashcard set').press('Enter')
-  const modal = dialog(page, 'New Flashcard Set')
-  await input(modal, 'Name').fill(name)
-  await pickLanguage(modal)
+  const modal = newSetWindow(page)
+  await fillNewSet(modal, name)
   await button(modal, 'Create').click()
   await expect(modal).toBeHidden()
+}
+
+export function newSetWindow(page: Page) {
+  return dialog(page, 'New Flashcard Set')
+}
+
+export async function fillNewSet(modal: Locator, name: string, language?: string) {
+  await input(modal, 'Name').fill(name)
+  await pickLanguage(modal, language)
+}
+
+/** Opens the sidebar and returns it */
+export async function openSidebar(page: Page) {
+  await button(page, 'Flashcard sets').click()
+  const sidebar = page.getByRole('complementary', { name: 'Flashcard sets' })
+  await expect(button(sidebar, 'New flashcard set')).toBeVisible()
+  return sidebar
 }
 
 /** Checks the learning stages widget: a stage that is not given has no flashcards */
