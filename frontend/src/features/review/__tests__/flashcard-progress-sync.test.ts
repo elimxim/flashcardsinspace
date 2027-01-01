@@ -211,6 +211,17 @@ describe('flashcard-progress-sync', () => {
       expect(sentIds(1)).toEqual([2])
     })
 
+    it('should not send the update of a dropped flashcard', async () => {
+      sync.enqueue(update(1))
+      sync.enqueue(update(2))
+      sync.drop(1)
+      expect(sync.pendingCount.value).toBe(1)
+
+      await vi.advanceTimersByTimeAsync(INTERVAL_MS)
+
+      expect(bulkUpdate.mock.calls).toEqual([[[update(2)]]])
+    })
+
     it('should send right away when a batch is full', async () => {
       sync.enqueue(update(1))
       sync.enqueue(update(2))

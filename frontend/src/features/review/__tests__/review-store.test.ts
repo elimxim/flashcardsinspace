@@ -159,6 +159,25 @@ describe('review-store media', () => {
     expect(store.frontSideAudio).toBe(secondBlob)
   })
 
+  it('should not count a removed flashcard, as seen or in total', async () => {
+    const store = useReviewStore(ReviewSessionType.OUTER_SPACE, flashcardSetRef)
+    store.loadState(new MonoStageReviewQueue([1, 2, 3].map(flashcard)))
+    await store.nextFlashcard()
+    const first = store.currFlashcard?.id
+    await store.removeCurrentFlashcard()
+    expect(store.currFlashcard?.id).not.toBe(first)
+    expect([store.flashcardsTotal, store.flashcardsSeen, store.flashcardsRemaining]).toEqual([2, 0, 2])
+    expect(store.noPrevAvailable).toBe(true)
+
+    await store.nextFlashcard()
+    expect(store.noPrevAvailable).toBe(false)
+    await store.removeCurrentFlashcard()
+    expect(store.noOneAvailable).toBe(true)
+    expect([store.flashcardsTotal, store.flashcardsSeen]).toEqual([1, 1])
+    await store.removeCurrentFlashcard()
+    expect(store.flashcardsTotal).toBe(1)
+  })
+
   it('should clear the media refs when the review runs out', async () => {
     loadFrontAudioMetadata([1])
     const store = reviewStore()

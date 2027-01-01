@@ -14,7 +14,7 @@
       v-model:back-text="backSide"
       v-model:back-audio="backSideAudio"
       v-model:back-picture="backSidePicture"
-      :inert="saving"
+      :inert="saving || removing"
     />
 
     <div class="modal-control-buttons">
@@ -23,7 +23,7 @@
         variant="off"
         text="Cancel"
         :on-click="cancel"
-        :disabled="saving"
+        :disabled="saving || removing"
         auto-blur
       />
       <ThemedButton
@@ -40,7 +40,7 @@
         variant="calm"
         text="Save"
         :on-click="update"
-        :disabled="!stateChanged || sidesRef?.invalid"
+        :disabled="!stateChanged || sidesRef?.invalid || removing"
         auto-blur
       />
     </div>
@@ -108,6 +108,7 @@ const removeButton = ref<InstanceType<typeof ThemedButton>>()
 const updateButton = ref<InstanceType<typeof ThemedButton>>()
 const sidesRef = ref<InstanceType<typeof FlashcardInput>>()
 const saving = ref(false)
+const removing = ref(false)
 
 const stateChanged = computed(() => {
   return (
@@ -446,13 +447,20 @@ async function cancel() {
 }
 
 async function remove() {
-  const done = await removeFlashcard()
-  if (done) {
-    toggleStore.toggleFlashcardEdit()
-    removed.value = true
-    audioChanged.value = false
-    pictureChanged.value = false
+  removing.value = true
+  let done: boolean
+  try {
+    done = await removeFlashcard()
+  } finally {
+    removing.value = false
   }
+  if (!done) return
+
+  toggleStore.toggleFlashcardEdit()
+  removed.value = true
+  audioChanged.value = false
+  pictureChanged.value = false
+  await resetState()
 }
 
 async function update() {
@@ -488,18 +496,6 @@ async function removeFlashcard(): Promise<boolean> {
   if (!flashcardSet.value || !flashcard.value) return false
   return await removeFlashcardEverywhere(flashcardSet.value.id, flashcard.value.id)
     .then(() => {
-      frontSideAudio.value = undefined
-      backSideAudio.value = undefined
-      frontSideAudioId.value = undefined
-      backSideAudioId.value = undefined
-      frontSideAudioSize.value = undefined
-      backSideAudioSize.value = undefined
-      frontSidePicture.value = undefined
-      backSidePicture.value = undefined
-      frontSidePictureId.value = undefined
-      backSidePictureId.value = undefined
-      frontSidePictureSize.value = undefined
-      backSidePictureSize.value = undefined
       toaster.bakeSuccess('Success', 'Flashcard removed', 200)
       return true
     })

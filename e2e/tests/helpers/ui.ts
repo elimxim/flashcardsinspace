@@ -57,21 +57,35 @@ export function sentTo(page: Page, path: string, method?: string) {
 
 type Point = { x: number; y: number }
 
-/** Swipes with a finger. Playwright can only tap, and its mouse isn't held by what it drags. */
-export async function swipe(page: Page, from: Point, to: Point) {
-  const STEPS = 10
+/** A finger that can be held and moved. Playwright can only tap, and its mouse isn't held by what it drags. */
+export async function newFinger(page: Page) {
   const session = await page.context().newCDPSession(page)
   const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: Point[]) =>
     session.send('Input.dispatchTouchEvent', { type, touchPoints })
-  await send('touchStart', [from])
+  return {
+    down: (point: Point) => send('touchStart', [point]),
+    move: (point: Point) => send('touchMove', [point]),
+    up: () => send('touchEnd', []),
+  }
+}
+
+export async function swipe(page: Page, from: Point, to: Point) {
+  const STEPS = 10
+  const finger = await newFinger(page)
+  await finger.down(from)
   for (let step = 1; step <= STEPS; step++) {
     const part = step / STEPS
-    await send('touchMove', [
-      { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part },
-    ])
+    await finger.move({ x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part })
   }
-  await send('touchEnd', [])
-  await session.detach()
+  await finger.up()
+}
+
+/** The middle of a button, for a finger */
+export async function middleOf(locator: Locator): Promise<Point> {
+  // clicks nothing, only waits until it has stopped moving
+  await locator.click({ trial: true })
+  const { x, y, width, height } = (await locator.boundingBox())!
+  return { x: x + width / 2, y: y + height / 2 }
 }
 
 /** Swipes a window down by its top, to close it on a phone */

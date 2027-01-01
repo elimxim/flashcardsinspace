@@ -74,6 +74,7 @@
               :on-slide-right="next"
               swipe-left-text="Prev"
               swipe-right-text="Next"
+              @removed="forgetFlashcard"
             />
             <div v-if="UXConfig.showNavButtons" class="review-nav">
               <ThemedButton
@@ -125,7 +126,7 @@
               :total="flashcardsTotal"
               :viewed="viewedFlashcardIds.size"
               :elapsed-time="elapsedTime"
-              :on-back="continueReview"
+              :on-back="canContinue ? continueReview : undefined"
               :on-finish="finishReviewAndLeave"
             />
           </template>
@@ -251,6 +252,10 @@ const exitRequested = ref(false)
 const sessionFailed = ref(false)
 const summaryVisible = computed(() => noOneAvailable.value || exitRequested.value)
 
+const canContinue = computed(
+  () => !noOneAvailable.value || reviewQueue.value.remainingFlashcards().length > 0,
+)
+
 // the flashcards can also run out outside the page's own steps (the last one removed in the deck)
 watch(noOneAvailable, (noneLeft) => {
   if (noneLeft) sessionAttendant.freeze()
@@ -367,6 +372,11 @@ async function next() {
     toStage: flashcard.stage,
   })
   await reviewStore.nextFlashcard()
+}
+
+function forgetFlashcard(flashcardId: number) {
+  viewedFlashcardIds.value.delete(flashcardId)
+  progressSync.drop(flashcardId)
 }
 
 async function moveBack() {

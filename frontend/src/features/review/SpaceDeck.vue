@@ -126,6 +126,8 @@ const props = withDefaults(
   },
 )
 
+const emit = defineEmits<{ removed: [flashcardId: number] }>()
+
 const slots = useSlots()
 const toggleStore = useFlashcardToggleStore()
 const overlayStore = useOverlayStore()
@@ -136,7 +138,6 @@ const { flashcardSet } = storeToRefs(flashcardStore)
 const reviewStore = useReviewStore(props.sessionType, flashcardSet)
 
 const {
-  reviewQueue,
   currFlashcard,
   autoPlayVoice,
   autoRepeatVoice,
@@ -628,10 +629,11 @@ defineExpose({
 
 watch(flashcardWasRemoved, (newVal) => {
   if (newVal) {
+    const flashcardId = currFlashcard.value?.id
     spaceCard.value?.flipToFront()
-    reviewQueue.value.removeCurrent()
-    reviewStore.nextFlashcard()
+    reviewStore.removeCurrentFlashcard()
     flashcardWasRemoved.value = false
+    if (flashcardId !== undefined) emit('removed', flashcardId)
   }
 })
 

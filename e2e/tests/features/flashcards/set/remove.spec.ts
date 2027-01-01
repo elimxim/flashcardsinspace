@@ -12,7 +12,16 @@ import {
 } from '../../../helpers/control-panel.ts'
 import { createSet } from '../../../helpers/flashcards.ts'
 import { expect, test } from '../../../helpers/test.ts'
-import { button, expectToast, input, pickLanguage, sentTo, toggle } from '../../../helpers/ui.ts'
+import {
+  button,
+  expectToast,
+  input,
+  middleOf,
+  newFinger,
+  pickLanguage,
+  sentTo,
+  toggle,
+} from '../../../helpers/ui.ts'
 
 const HOLD_TIME = 4_500
 const NEXT_SET_FLASHCARDS = /\/flashcards\?page=0$/
@@ -331,18 +340,14 @@ test.describe('on a phone', () => {
     const modal = setSettings(page)
     const remove = button(modal, 'Remove')
     await expect(remove).toBeInViewport({ ratio: 1 })
-    const box = (await remove.boundingBox())!
-    const x = box.x + box.width / 2
-    const y = box.y + box.height / 2
-    const finger = await page.context().newCDPSession(page)
-    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: object[]) =>
-      finger.send('Input.dispatchTouchEvent', { type, touchPoints: points as { x: number; y: number }[] })
+    const place = await middleOf(remove)
+    const finger = await newFinger(page)
 
-    await touch('touchStart', [{ x, y }])
+    await finger.down(place)
     await expect(modal.getByText('Hold…')).toBeVisible()
-    await touch('touchMove', [{ x, y: box.y - 40 }])
+    await finger.move({ ...place, y: place.y - 80 })
     await page.clock.runFor(HOLD_TIME)
-    await touch('touchEnd', [])
+    await finger.up()
     await button(modal, 'Cancel').tap()
     await expect(modal).toBeHidden()
     await expectOpen(page, 'Planets')
@@ -350,9 +355,9 @@ test.describe('on a phone', () => {
 
     await button(page, 'Edit Flashcard Set').tap()
     await expect(remove).toBeInViewport({ ratio: 1 })
-    await touch('touchStart', [{ x, y }])
+    await finger.down(await middleOf(remove))
     await expect(modal).toBeHidden({ timeout: 10_000 })
-    await touch('touchEnd', [])
+    await finger.up()
     await expectOpen(page, 'Stars')
   })
 })
