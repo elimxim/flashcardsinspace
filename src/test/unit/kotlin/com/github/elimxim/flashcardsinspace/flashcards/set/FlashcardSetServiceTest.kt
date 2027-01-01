@@ -1,6 +1,7 @@
 package com.github.elimxim.flashcardsinspace.flashcards.set
 
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
+import com.github.elimxim.flashcardsinspace.flashcards.chrono.Chronoday
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronodayStatus
 import com.github.elimxim.flashcardsinspace.language.Language
 import com.github.elimxim.flashcardsinspace.language.LanguageService
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.Optional
@@ -43,6 +45,7 @@ class FlashcardSetServiceTest {
         languageService = languageService,
         requestValidator = requestValidator,
         flashcardSetCleanups = listOf(cleanup),
+        transactionManager = mockk(relaxed = true),
     )
 
     private val english = language(1L)
@@ -181,6 +184,33 @@ class FlashcardSetServiceTest {
             assertThat(renamed.name).isEqualTo("Stars")
             assertThat(renamed.status).isEqualTo("SUSPENDED")
             assertThat(resumed.status).isEqualTo("ACTIVE")
+        }
+
+        @Test
+        fun `should add the days off that are missing when a set is resumed`() {
+            val today = LocalDate.now(ZoneId.of("UTC"))
+            flashcardSet.startedAt = ZonedDateTime.now()
+            flashcardSet.status = FlashcardSetStatus.SUSPENDED
+            flashcardSet.chronodays.add(
+                Chronoday(
+                    chronodate = today.minusDays(2),
+                    status = ChronodayStatus.COMPLETED,
+                    flashcardSet = flashcardSet,
+                )
+            )
+
+            requestUpdate(ValidFlashcardSetUpdateRequest(name = "Stars"))
+            service.update(SET_ID, FlashcardSetUpdateRequest())
+            assertThat(flashcardSet.chronodays).hasSize(1)
+
+            requestUpdate(ValidFlashcardSetUpdateRequest(status = FlashcardSetStatus.ACTIVE))
+            repeat(2) { service.update(SET_ID, FlashcardSetUpdateRequest()) }
+
+            assertThat(flashcardSet.chronodays.map { it.chronodate to it.status }).containsExactly(
+                today.minusDays(2) to ChronodayStatus.COMPLETED,
+                today.minusDays(1) to ChronodayStatus.OFF,
+                today to ChronodayStatus.OFF,
+            )
         }
 
         private fun requestUpdate(request: ValidFlashcardSetUpdateRequest) {

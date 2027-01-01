@@ -5,6 +5,7 @@ import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronoService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetStatus
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
@@ -104,6 +105,36 @@ class ReviewSessionServiceTest {
 
             assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.SMM400)
             verify(exactly = 0) { reviewSessionRepository.save(any()) }
+        }
+    }
+
+    @Nested
+    inner class CreateForSuspendedSet {
+
+        @BeforeEach
+        fun setUp() {
+            every { flashcardSet.status } returns FlashcardSetStatus.SUSPENDED
+        }
+
+        @Test
+        fun `should refuse a Lightspeed review`() {
+            givenRequest(null, ReviewSessionType.LIGHTSPEED)
+
+            val exception = assertThrows<HttpBadRequestException> {
+                service.createReviewSession(SET_ID, ReviewSessionCreateRequest())
+            }
+
+            assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.FSS400)
+            verify(exactly = 0) { reviewSessionRepository.save(any()) }
+        }
+
+        @Test
+        fun `should allow the other reviews`() {
+            givenRequest(null, ReviewSessionType.OUTER_SPACE)
+
+            service.createReviewSession(SET_ID, ReviewSessionCreateRequest())
+
+            assertThat(savedSession.captured.type).isEqualTo(ReviewSessionType.OUTER_SPACE)
         }
     }
 

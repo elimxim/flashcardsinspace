@@ -1,5 +1,5 @@
 import type { Chronoday, DayStreak } from '@/features/flashcards/chrono/chrono.ts'
-import { asIsoDateStr, dateMinusDays, parseIsoDate } from '@/shared/dates.ts'
+import { asIsoDateStr } from '@/shared/dates.ts'
 import { toSortedOrderNumbers } from '@/features/flashcards/flashcard-stages.ts'
 import { CalendarDay, chronodayStatuses } from '@/features/flashcards/chrono/chrono-logic.ts'
 
@@ -17,9 +17,7 @@ export function calcCalendarPage(
   const year = currMonth.getFullYear()
   const month = currMonth.getMonth()
 
-  const streakTo = parseIsoDate(dayStreak.lastDate)
-  const daysBack = dayStreak.streak - 1 < 0 ? 0 : dayStreak.streak - 1
-  const streakFrom = dateMinusDays(streakTo, daysBack)
+  const streakDates = calcStreakDates(chronodays, dayStreak)
 
   const firstMonthDay = new Date(year, month, 1)
   const firstWeekDay = firstMonthDay.getDay()
@@ -59,7 +57,7 @@ export function calcCalendarPage(
       isCurrMonth: true,
       isCreationDay: isoDateStr === creationDate,
       isCurrDay: isoDateStr === currDay.chronodate,
-      isStreak: date >= streakFrom && date <= streakTo && dayStreak.streak > 0,
+      isStreak: streakDates.has(isoDateStr),
     })
   }
 
@@ -101,6 +99,14 @@ export function calcCalendarPage(
   }
 
   return result
+}
+
+/** The last completed days: the days off between them don't break the streak, but aren't a part of it */
+function calcStreakDates(chronodays: Chronoday[], { streak, lastDate }: DayStreak): Set<string> {
+  const completedDates = chronodays
+    .filter((day) => day.status === chronodayStatuses.COMPLETED && day.chronodate <= lastDate)
+    .map((day) => day.chronodate)
+  return new Set(streak > 0 ? completedDates.slice(-streak) : [])
 }
 
 const dayFormatter = new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric' })

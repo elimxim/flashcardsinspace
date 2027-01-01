@@ -6,7 +6,6 @@ import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureT
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNoDuplicates
-import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.shared.validation.verifyOffset
 import org.slf4j.LoggerFactory
@@ -88,11 +87,8 @@ class FlashcardService(
     @Transactional
     fun moveBack(setId: Long, request: FlashcardMoveBackRequest): FlashcardMoveBackResponse {
         log.info("Moving ${request.ids?.size} flashcards back to the Waiting Room in set $setId")
-        val flashcardSet = flashcardSetService.getEntity(setId)
         val validRequest = requestValidator.validate(request, FlashcardMoveBackRequest::toValid)
         val flashcards = flashcardRepository.getAllInSet(setId, validRequest.ids)
-
-        flashcardSet.verifyNotSuspended()
 
         val move = ValidFlashcardReviewUpdateRequest(validRequest.reviewDate, FlashcardStage.SP, FlashcardStage.WR)
         val updatedFlashcards = flashcards.map {

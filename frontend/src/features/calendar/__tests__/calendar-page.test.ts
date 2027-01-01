@@ -33,6 +33,37 @@ describe('calcCalendarPage', () => {
   })
 })
 
+describe('the streak', () => {
+  const august = new Date(2025, 7, 1)
+  const chronodays = [
+    makeChronoday(1, 0, chronodayStatuses.INITIAL),
+    makeChronoday(2, 1, chronodayStatuses.COMPLETED),
+    makeChronoday(3, 2, chronodayStatuses.NOT_STARTED),
+    makeChronoday(4, 3, chronodayStatuses.COMPLETED),
+    makeChronoday(5, null, chronodayStatuses.OFF),
+    makeChronoday(6, null, chronodayStatuses.OFF),
+    makeChronoday(7, 4, chronodayStatuses.COMPLETED),
+    makeChronoday(8, 5, chronodayStatuses.NOT_STARTED),
+  ]
+
+  const streakDays = (streak: number, lastDate: string) =>
+    calcCalendarPage(august, chronodays[7], chronodays, { streak, lastDate })
+      .filter((day) => day.isStreak)
+      .map((day) => day.number)
+
+  it('should be the completed days on both sides of a vacation', () => {
+    expect(streakDays(2, '2025-08-17')).toEqual([14, 17])
+  })
+
+  it('should end on its last day', () => {
+    expect(streakDays(1, '2025-08-14')).toEqual([14])
+  })
+
+  it('should be empty without a streak', () => {
+    expect(streakDays(0, '2025-08-17')).toEqual([])
+  })
+})
+
 describe('describeCalendarDay', () => {
   const august = new Date(2025, 7, 1)
 
@@ -60,10 +91,12 @@ describe('describeCalendarDay', () => {
   })
 })
 
-const makeChronoday = (id: number, seqNumber: number | null, status: string): Chronoday => ({
-  id,
-  chronodate: `2025-08-${10 + id}`,
-  seqNumber,
-  status,
-  stages: [],
-})
+function makeChronoday(id: number, seqNumber: number | null, status: string): Chronoday {
+  return {
+    id,
+    chronodate: `2025-08-${10 + id}`,
+    seqNumber,
+    status,
+    stages: [],
+  }
+}

@@ -2,6 +2,8 @@ package com.github.elimxim.flashcardsinspace.flashcards.chrono
 
 import com.fasterxml.jackson.annotation.JsonFormat
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
+import com.github.elimxim.flashcardsinspace.flashcards.set.isNotStarted
+import com.github.elimxim.flashcardsinspace.flashcards.set.isSuspended
 import jakarta.persistence.*
 import java.time.LocalDate
 
@@ -43,6 +45,24 @@ val CHRONOLOGICAL_ORDER: Comparator<Chronoday> =
 
 fun Iterable<Chronoday>.sortedChronologically() = sortedWith(CHRONOLOGICAL_ORDER)
 fun Iterable<Chronoday>.lastChronoday() = maxWithOrNull(CHRONOLOGICAL_ORDER)
+
+/**
+ * Adds the days since the last one, up to and including [date].
+ * The state of the set decides what days they are.
+ */
+fun FlashcardSet.addDaysUntil(date: LocalDate) {
+    val lastDate = chronodays.lastChronoday()?.chronodate ?: return
+    if (!date.isAfter(lastDate)) return
+
+    val status = when {
+        isNotStarted() -> ChronodayStatus.PRELAUNCH
+        isSuspended() -> ChronodayStatus.OFF
+        else -> ChronodayStatus.NOT_STARTED
+    }
+    lastDate.plusDays(1).datesUntil(date.plusDays(1)).forEach {
+        chronodays.add(Chronoday(chronodate = it, status = status, flashcardSet = this))
+    }
+}
 
 /** A broken timeline rule, found at the day with [index]; [duplicateDate] when two days share a date. */
 class TimelineProblem(val index: Int, val duplicateDate: Boolean, val description: String)

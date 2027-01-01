@@ -145,8 +145,8 @@ const overwhelmedTips = [
   `Feeling overwhelmed with number of words? Don't add new words for a while.`,
 
   `You can always take a vacation 🌴 Don't forget to enable vacation mode until you ` +
-    `feel less overwhelmed and ready to continue. But please be aware that the vacation mode ` +
-    `ends your streak.`,
+    `feel less overwhelmed and ready to continue. Just finish the review you have started, ` +
+    `and your streak will wait for you.`,
 
   `Whoa, space cowboy. Your review pile is taller than a rocket. ` +
     `Stop adding "New Cards" immediately! Throw them out the airlock until you feel better.`,

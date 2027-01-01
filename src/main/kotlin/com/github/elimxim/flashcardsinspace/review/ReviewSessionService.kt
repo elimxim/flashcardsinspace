@@ -4,6 +4,7 @@ import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronoService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNotArchived
 import com.github.elimxim.flashcardsinspace.review.metadata.addQuizMetadata
 import com.github.elimxim.flashcardsinspace.review.metadata.addSelectedMetadata
@@ -42,6 +43,8 @@ class ReviewSessionService(
 
         val validRequest = requestValidator.validate(request, ReviewSessionCreateRequest::toValid)
         verifyNoForeignFlashcards(setId, validRequest.metadata.quizFlashcardIds())
+
+        if (validRequest.type == ReviewSessionType.LIGHTSPEED) flashcardSet.verifyNotSuspended()
 
         val session = createNewReviewSession(flashcardSet, validRequest)
         when (session.type) {

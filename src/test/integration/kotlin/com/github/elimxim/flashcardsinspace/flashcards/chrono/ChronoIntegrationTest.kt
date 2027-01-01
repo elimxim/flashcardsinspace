@@ -139,6 +139,21 @@ class ChronoIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `should count the whole vacation as days off although the set wasn't opened during it`() {
+        startYesterday()
+        complete()
+        repeat(2) { send(HttpMethod.POST, "/suspend").andExpect { status { isOk() } } }
+        testData.moveToPast(setId, days = 2)
+
+        send(HttpMethod.PATCH, "", "{\"status\": \"ACTIVE\"}").andExpect { status { isOk() } }
+        assertThat(timeline()).isEqualTo("CREATED INITIAL COMPLETED OFF OFF")
+
+        testData.moveToPast(setId, days = 1)
+        sync().andExpect { jsonPath("$.dayStreak.streak") { value(1) } }
+        complete().andExpect { jsonPath("$.dayStreak.streak") { value(2) } }
+    }
+
+    @Test
     fun `should not change the days before the schedule`() {
         startYesterday()
         val before = timeline()

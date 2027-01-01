@@ -34,12 +34,6 @@ export function dateNextMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth() + 1, 1)
 }
 
-export function dateMinusDays(date: Date, days: number): Date {
-  const newDate = new Date(date)
-  newDate.setDate(newDate.getDate() - days)
-  return newDate
-}
-
 export function tomorrowMidnight(date: Date) {
   const tomorrow = new Date(date)
   tomorrow.setDate(tomorrow.getDate() + 1)

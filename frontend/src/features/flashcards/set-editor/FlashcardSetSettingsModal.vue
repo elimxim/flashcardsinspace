@@ -123,7 +123,7 @@ const chronoStore = useChronoStore()
 
 const { languages } = storeToRefs(languageStore)
 const { flashcardSet, isStarted } = storeToRefs(flashcardStore)
-const { currDay } = storeToRefs(chronoStore)
+const { dayStreak } = storeToRefs(chronoStore)
 
 const language = computed(() => languageStore.getLanguage(flashcardSet.value?.languageId ?? -1))
 const cancelButton = ref<InstanceType<typeof ThemedButton>>()
@@ -241,10 +241,7 @@ async function updateFlashcardSet(): Promise<boolean> {
       .then((response) => {
         flashcardSetStore.updateSet(response.data.flashcardSet)
         flashcardStore.changeSet(response.data.flashcardSet)
-        chronoStore.loadState(response.data.chronodays, response.data.currDay, {
-          streak: 0,
-          lastDate: currDay.value.chronodate,
-        })
+        chronoStore.loadState(response.data.chronodays, response.data.currDay, dayStreak.value)
         return true
       })
       .catch((error) => {

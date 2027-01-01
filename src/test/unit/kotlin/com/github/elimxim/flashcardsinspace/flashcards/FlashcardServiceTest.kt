@@ -6,7 +6,6 @@ import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureT
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetStatus
-import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
@@ -247,14 +246,14 @@ class FlashcardServiceTest {
         }
 
         @Test
-        fun `should move nothing in a suspended set`() {
+        fun `should move flashcards in a suspended set`() {
             givenSuspendedSet()
             givenFlashcards(flashcard(10L, FlashcardStage.SP))
             givenMove(10L)
 
-            assertThrows<HttpBadRequestException> { service.moveBack(SET_ID, FlashcardMoveBackRequest()) }
+            val response = service.moveBack(SET_ID, FlashcardMoveBackRequest())
 
-            verifyNothingSaved()
+            assertThat(response.flashcards.single().stage).isEqualTo(FlashcardStage.WR.name)
         }
 
         private fun givenMove(vararg ids: Long) {

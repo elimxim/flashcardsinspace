@@ -94,7 +94,6 @@ const selectedFlashcards = computed(() =>
 )
 
 const moveBackUnavailableReason = computed(() => {
-  if (isSuspended.value) return 'The flashcard set is suspended'
   const allInOuterSpace = selectedFlashcards.value.every(
     (flashcard) => flashcard.stage === specialStages.OUTER_SPACE.name,
   )

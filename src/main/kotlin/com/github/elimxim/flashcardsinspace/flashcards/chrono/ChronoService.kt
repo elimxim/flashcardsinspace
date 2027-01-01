@@ -7,7 +7,6 @@ import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetRepository
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.flashcards.set.isNotStarted
-import com.github.elimxim.flashcardsinspace.flashcards.set.isSuspended
 import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
@@ -63,22 +62,7 @@ class ChronoService(
 
         // the last day can be ahead of today: the user moved to the next day or west since it was added
         val updatedFlashcardSet = if (currDate.isAfter(lastDate)) {
-            val status = when {
-                flashcardSet.isNotStarted() -> ChronodayStatus.PRELAUNCH
-                flashcardSet.isSuspended() -> ChronodayStatus.OFF
-                else -> ChronodayStatus.NOT_STARTED
-            }
-
-            lastDate.plusDays(1).datesUntil(currDate.plusDays(1)).forEach {
-                flashcardSet.chronodays.add(
-                    Chronoday(
-                        chronodate = it,
-                        status = status,
-                        flashcardSet = flashcardSet,
-                    )
-                )
-            }
-
+            flashcardSet.addDaysUntil(currDate)
             flashcardSetRepository.save(flashcardSet)
         } else flashcardSet
 

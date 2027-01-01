@@ -22,13 +22,16 @@ export async function answer(page: Page, frontSides: string[], { count = frontSi
   return frontSides.filter((it) => !left.includes(it))
 }
 
+/** Finds and reads it in one step, as the shown flashcard can change in between */
 async function shownFlashcard(page: Page, frontSides: string[]) {
   const shown = frontSides.map((it) => page.getByText(it, { exact: true }))
-  await expect(shown.reduce((all, it) => all.or(it))).toBeVisible()
-  for (const [i, locator] of shown.entries()) {
-    if (await locator.isVisible()) return frontSides[i]
-  }
-  throw new Error('No flashcard is shown')
+  const text = await shown
+    .reduce((all, it) => all.or(it))
+    .filter({ visible: true })
+    .innerText()
+  const frontSide = frontSides.find((it) => it === text.trim())
+  if (!frontSide) throw new Error(`An unexpected flashcard is shown: ${text}`)
+  return frontSide
 }
 
 export async function finishReview(page: Page) {
