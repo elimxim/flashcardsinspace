@@ -24,3 +24,8 @@ export async function openEditor(page: Page) {
   await expect(modal).toBeVisible()
   return modal
 }
+
+export async function editFromGallery(page: Page, text: string) {
+  await openFromGallery(page, text)
+  return openEditor(page)
+}

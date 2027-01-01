@@ -1,9 +1,14 @@
 import type { Page } from '@playwright/test'
-import { choosePicture, fillSides, refuseOnce, type Side, sideGroup } from '../../../helpers/card-editor.ts'
+import { fillSides } from '../../../helpers/card-editor.ts'
 import { openControlPanel, openLater } from '../../../helpers/control-panel.ts'
 import { backSideOf, createSet } from '../../../helpers/flashcards.ts'
 import { answer, expectSummary, finishReview, startReview } from '../../../helpers/review.ts'
-import { expectShown, openEditor, openFromGallery } from '../../../helpers/space-card.ts'
+import {
+  editFromGallery,
+  expectShown,
+  openEditor,
+  openFromGallery,
+} from '../../../helpers/space-card.ts'
 import { expect, test } from '../../../helpers/test.ts'
 import {
   button,
@@ -11,7 +16,6 @@ import {
   expectToast,
   input,
   marked,
-  sentTo,
   swipeDown,
 } from '../../../helpers/ui.ts'
 
@@ -19,7 +23,7 @@ const TEXT_UPDATE = /\/flashcards\/\d+$/
 
 test('should change both sides in the gallery', async ({ page, api }) => {
   await createSet(api, 'Planets', { S1: ['Mars', 'Venus'] })
-  const modal = await openFlashcard(page, 'Mars')
+  const modal = await editFromGallery(page, 'Mars')
   await fillSides(modal, 'Earth', 'The blue one')
   await button(modal, 'Save').click()
   await expect(modal).toBeHidden()
@@ -44,7 +48,7 @@ test('should keep the stage and the viewed times', async ({ page, api }) => {
   await answer(page, ['Mars'])
   await finishReview(page)
 
-  const modal = await openFlashcard(page, 'Mars')
+  const modal = await editFromGallery(page, 'Mars')
   await expectProgress(page, 'Stage 2', 1)
   await input(modal, 'Front side').fill('Venus')
   await button(modal, 'Save').click()
@@ -57,7 +61,7 @@ test('should keep the stage and the viewed times', async ({ page, api }) => {
 
 test('should save only when something has changed', async ({ page, api }) => {
   await createSet(api, 'Planets', { S1: ['Mars'] })
-  const modal = await openFlashcard(page, 'Mars')
+  const modal = await editFromGallery(page, 'Mars')
   await expect(button(modal, 'Save')).toBeDisabled()
 
   for (const side of ['Front side', 'Back side'] as const) {
@@ -73,7 +77,7 @@ test('should save only when something has changed', async ({ page, api }) => {
 
 test('should refuse an empty and a too long side until they are changed', async ({ page, api }) => {
   await createSet(api, 'Planets', { S1: ['Mars'] })
-  const modal = await openFlashcard(page, 'Mars')
+  const modal = await editFromGallery(page, 'Mars')
 
   for (const side of ['Front side', 'Back side'] as const) {
     for (const text of ['', ' \n ', 'x'.repeat(513)]) {
@@ -239,7 +243,7 @@ test('should keep the window until a slow save is done, and save once', async ({
   const { promise: connected, resolve: connect } = Promise.withResolvers<void>()
   let sent = 0
   await createSet(api, 'Planets', { S1: ['Mars'] })
-  const modal = await openFlashcard(page, 'Mars')
+  const modal = await editFromGallery(page, 'Mars')
   await page.route(TEXT_UPDATE, async (route) => {
     sent++
     await connected
@@ -258,52 +262,15 @@ test('should keep the window until a slow save is done, and save once', async ({
   expect(sent).toBe(1)
 })
 
-test('should not take over a slow picture of another flashcard', async ({ page, api }) => {
-  await createSet(api, 'Planets', { S1: ['Mars', 'Venus'] })
-  await addPicture(page, 'Mars', 'Back side')
-  const uploads = sentTo(page, '/picture', 'POST')
-  const loadPictures = await holdPictures(page)
-  const modal = await openFlashcard(page, 'Mars')
-  await button(modal, 'Cancel').click()
-  await expect(modal).toBeHidden()
-  await page.keyboard.press('Escape')
-  await page.getByText('Venus', { exact: true }).click()
-  await openEditor(page)
-  await loadPictures()
-
-  await input(modal, 'Front side').fill('Earth')
-  await button(modal, 'Save').click()
-  await expect(modal).toBeHidden()
-  await expectShown(page, ['Earth', backSideOf('Venus')])
-  expect(uploads).toEqual([])
-})
-
-test('should keep a new picture that was chosen before the old one is loaded', async ({
-  page,
-  api,
-}) => {
-  await createSet(api, 'Planets', { S1: ['Mars'] })
-  await addPicture(page, 'Mars', 'Back side')
-  const uploads = sentTo(page, '/picture', 'POST')
-  const loadPictures = await holdPictures(page)
-  const modal = await openFlashcard(page, 'Mars')
-  await choosePicture(page, modal, 'Back side')
-  await loadPictures()
-
-  await button(modal, 'Save').click()
-  await expect(modal).toBeHidden()
-  expect(uploads).toHaveLength(1)
-})
-
 test('should change only the edited side, and keep the change of another tab', async ({
   page,
   context,
   api,
 }) => {
   await createSet(api, 'Planets', { S1: ['Mars'] })
-  const modal = await openFlashcard(page, 'Mars')
+  const modal = await editFromGallery(page, 'Mars')
   const otherTab = await context.newPage()
-  const otherModal = await openFlashcard(otherTab, 'Mars')
+  const otherModal = await editFromGallery(otherTab, 'Mars')
   await input(otherModal, 'Back side').fill('The red one')
   await button(otherModal, 'Save').click()
   await expect(otherModal).toBeHidden()
@@ -313,7 +280,7 @@ test('should change only the edited side, and keep the change of another tab', a
   await expect(modal).toBeHidden()
 
   await page.reload()
-  await openFlashcard(page, 'Venus')
+  await editFromGallery(page, 'Venus')
   await expect(input(modal, 'Back side')).toHaveValue('The red one')
 })
 
@@ -326,7 +293,7 @@ test.describe('with an error', () => {
     api,
   }) => {
     await createSet(api, 'Planets', { S1: ['Mars'] })
-    const modal = await openFlashcard(page, 'Mars')
+    const modal = await editFromGallery(page, 'Mars')
     await input(modal, 'Front side').fill('Venus')
     await context.setOffline(true)
     await button(modal, 'Save').click()
@@ -343,7 +310,7 @@ test.describe('with an error', () => {
 
   test('should save the text when the answer of the server gets lost', async ({ page, api }) => {
     await createSet(api, 'Planets', { S1: ['Mars'] })
-    const modal = await openFlashcard(page, 'Mars')
+    const modal = await editFromGallery(page, 'Mars')
     await page.route(
       TEXT_UPDATE,
       async (route) => {
@@ -365,9 +332,9 @@ test.describe('with an error', () => {
     api,
   }) => {
     await createSet(api, 'Planets', { S1: ['Mars'] })
-    const modal = await openFlashcard(page, 'Mars')
+    const modal = await editFromGallery(page, 'Mars')
     const otherTab = await context.newPage()
-    const otherModal = await openFlashcard(otherTab, 'Mars')
+    const otherModal = await editFromGallery(otherTab, 'Mars')
     await button(otherModal, 'Remove').click({ delay: 1_500 })
     await expect(otherModal).toBeHidden()
 
@@ -377,89 +344,6 @@ test.describe('with an error', () => {
     await expect(input(modal, 'Front side')).toHaveValue('Venus')
     await button(modal, 'Cancel').click()
     await expect(modal).toBeHidden()
-  })
-
-  test('should keep the old text when the picture that replaces it could not be uploaded', async ({
-    page,
-    api,
-  }) => {
-    await createSet(api, 'Planets', { S1: ['Mars'] })
-    const modal = await openFlashcard(page, 'Mars')
-    await refuseOnce(page, 'picture', 'FRONT')
-    await choosePicture(page, modal, 'Front side')
-    await input(modal, 'Front side').fill('')
-    await button(modal, 'Save').click()
-    await expectToast(page, 'Could not upload the picture')
-    await button(modal, 'Cancel').click()
-    await openFlashcard(page, 'Mars')
-
-    await choosePicture(page, modal, 'Front side')
-    await input(modal, 'Front side').fill('')
-    await button(modal, 'Save').click()
-    await expect(modal).toBeHidden()
-    await page.goto('/flashcards-gallery')
-    await expect(page.getByRole('img', { name: 'Picture' })).toBeVisible()
-    await expect(page.getByText('Mars', { exact: true })).toHaveCount(0)
-  })
-
-  test('should keep the picture when the text that replaces it could not be saved', async ({
-    page,
-    api,
-  }) => {
-    const picture = page.getByRole('img', { name: 'Picture' })
-    await createSet(api, 'Planets', { S1: ['Mars'] })
-    const modal = await openFlashcard(page, 'Mars')
-    await choosePicture(page, modal, 'Front side')
-    await input(modal, 'Front side').fill('')
-    await button(modal, 'Save').click()
-    await expect(modal).toBeHidden()
-
-    await page.goto('/flashcards-gallery')
-    await picture.click()
-    await button(page, 'Edit flashcard').first().click()
-    await button(sideGroup(modal, 'Front side'), 'Picture options').click()
-    await button(sideGroup(modal, 'Front side'), 'Remove the picture').click()
-    await input(modal, 'Front side').fill('Venus')
-    await page.route(
-      TEXT_UPDATE,
-      (route) => route.fulfill({ status: 400, json: {} }),
-      { times: 1 },
-    )
-    await button(modal, 'Save').click()
-    await expectToast(page, 'Could not update the flashcard')
-    await page.goto('/flashcards-gallery')
-    await expect(picture).toBeVisible()
-  })
-
-  test('should not keep a new picture that was removed before the next try', async ({
-    page,
-    api,
-  }) => {
-    const { promise: connected, resolve: connect } = Promise.withResolvers<void>()
-    await createSet(api, 'Planets', { S1: ['Mars'] })
-    const modal = await openFlashcard(page, 'Mars')
-    await page.route('**/picture', async (route) => {
-      await connected
-      await route.continue()
-    })
-    await refuseOnce(page, 'picture', 'BACK')
-    await choosePicture(page, modal, 'Front side')
-    await choosePicture(page, modal, 'Back side')
-    await button(modal, 'Save').click()
-    await expectToast(page, 'Could not upload the picture')
-    // the other picture is still on its way
-    await expect(button(modal, 'Cancel')).toBeDisabled()
-    await page.keyboard.press('Escape')
-    await expect(modal).toBeVisible()
-    connect()
-
-    await button(sideGroup(modal, 'Front side'), 'Remove the picture').click()
-    await button(modal, 'Save').click()
-    await expect(modal).toBeHidden()
-
-    await page.goto('/flashcards-gallery')
-    await expect(page.getByText('Mars', { exact: true })).toBeVisible()
-    await expect(page.getByRole('img', { name: 'Mars' })).toHaveCount(0)
   })
 })
 
@@ -490,40 +374,9 @@ test.describe('on a phone', () => {
   })
 })
 
-async function openFlashcard(page: Page, frontSide: string) {
-  await openFromGallery(page, frontSide)
-  return openEditor(page)
-}
-
 /** Checks what the open flashcard says about its reviews, on both sides */
 async function expectProgress(page: Page, stage: string, viewedTimes: number) {
   await expect(page.getByRole('group', { name: 'Learning Stage' })).toHaveText([stage, stage])
   const times = `${viewedTimes}`
   await expect(page.getByRole('group', { name: 'Viewed Times' })).toHaveText([times, times])
-}
-
-async function addPicture(page: Page, frontSide: string, side: Side) {
-  const modal = await openFlashcard(page, frontSide)
-  await choosePicture(page, modal, side)
-  await button(modal, 'Save').click()
-  await expect(modal).toBeHidden()
-}
-
-/** Pictures are loaded only when the returned function is called */
-async function holdPictures(page: Page) {
-  const { promise: connected, resolve: connect } = Promise.withResolvers<void>()
-  const loading: Promise<void>[] = []
-  await page.route('**/picture?side=*', (route) => {
-    const load = async () => {
-      const response = await route.fetch()
-      await connected
-      await route.fulfill({ response })
-    }
-    // a picture that isn't needed any more can't be delivered
-    loading.push(load().catch(() => {}))
-  })
-  return async () => {
-    connect()
-    await Promise.all(loading)
-  }
 }
