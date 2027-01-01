@@ -73,3 +73,12 @@ export async function swipe(page: Page, from: Point, to: Point) {
   await send('touchEnd', [])
   await session.detach()
 }
+
+/** Swipes a window down by its top, to close it on a phone */
+export async function swipeDown(page: Page, modal: Locator) {
+  // clicks nothing, only waits until the window has stopped moving
+  await button(modal, 'Close').click({ trial: true })
+  const { y, height } = (await button(modal, 'Close').boundingBox())!
+  const x = page.viewportSize()!.width / 2
+  await swipe(page, { x, y: y + height / 2 }, { x, y: y + 500 })
+}

@@ -57,7 +57,7 @@
         :front-side="reversed ? currFlashcard.backSide : currFlashcard.frontSide"
         :back-side="reversed ? currFlashcard.frontSide : currFlashcard.backSide"
         :viewed-times="viewedTimes"
-        :on-edit="toggleStore.toggleFlashcardEdit"
+        :on-edit="openEdit"
         :front-side-audio="reversed ? backSideAudio : frontSideAudio"
         :back-side-audio="reversed ? frontSideAudio : backSideAudio"
         :front-side-picture="reversed ? backSidePicture : frontSidePicture"
@@ -511,6 +511,11 @@ const swipeTextStyle = computed(() => {
     opacity: progress,
   }
 })
+
+function openEdit() {
+  if (isAnimating.value) return
+  toggleStore.toggleFlashcardEdit()
+}
 
 function setDeckReady() {
   deckReady.value = true

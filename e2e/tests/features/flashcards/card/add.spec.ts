@@ -1,4 +1,4 @@
-import type { Locator, Page, Route } from '@playwright/test'
+import type { Locator, Route } from '@playwright/test'
 import { choosePicture, fillSides, refuseOnce, sideGroup } from '../../../helpers/card-editor.ts'
 import {
   addFlashcard,
@@ -10,8 +10,9 @@ import {
   setCard,
 } from '../../../helpers/control-panel.ts'
 import { backSideOf, createSet } from '../../../helpers/flashcards.ts'
+import { openEditor, openFromGallery, shownSide } from '../../../helpers/space-card.ts'
 import { expect, test } from '../../../helpers/test.ts'
-import { button, dialog, expectToast, input, marked, sentTo, swipe } from '../../../helpers/ui.ts'
+import { button, dialog, expectToast, input, marked, sentTo, swipeDown } from '../../../helpers/ui.ts'
 
 test('should put a new flashcard into the Waiting Room of the open set', async ({ page, api }) => {
   await createSet(api, 'Planets', { WR: ['Mars'], S1: ['Venus'] })
@@ -153,8 +154,7 @@ test('should show the text exactly as it was typed', async ({ page, api }) => {
   await expect.poll(() => shownSide(page, 'html').innerText()).toBe(front)
   await expect.poll(() => shownSide(page, 'עולם').innerText()).toBe(back)
 
-  await button(page, 'Edit flashcard').first().click()
-  const modal = dialog(page, 'Edit Flashcard')
+  const modal = await openEditor(page)
   await expect(input(modal, 'Front side')).toHaveValue(front)
   await expect(input(modal, 'Back side')).toHaveValue(back)
 })
@@ -533,25 +533,6 @@ test.describe('on a phone', () => {
     await expectWaiting(page, 1)
   })
 })
-
-async function openFromGallery(page: Page, text: string) {
-  await page.goto('/flashcards-gallery')
-  await page.getByText(text).click()
-  await expect(button(page, 'Edit flashcard').first()).toBeVisible()
-}
-
-/** A side of the open flashcard: both of them are on the page */
-function shownSide(page: Page, text: string) {
-  return page.getByRole('paragraph').filter({ hasText: text })
-}
-
-async function swipeDown(page: Page, modal: Locator) {
-  // clicks nothing, only waits until the window has stopped moving
-  await button(modal, 'Close').click({ trial: true })
-  const { y, height } = (await button(modal, 'Close').boundingBox())!
-  const x = page.viewportSize()!.width / 2
-  await swipe(page, { x, y: y + height / 2 }, { x, y: y + 500 })
-}
 
 function endsOnTheLeft(text: Locator) {
   return text.evaluate((element) => {

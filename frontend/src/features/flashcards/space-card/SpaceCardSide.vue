@@ -1,6 +1,11 @@
 <template>
   <div class="space-card-strip select-none">
-    <span v-if="!textOnly" class="space-card-strip-text">
+    <span
+      v-if="!textOnly"
+      class="space-card-strip-text"
+      role="group"
+      aria-label="Learning Stage"
+    >
       <Tooltip text="Learning Stage" position="bottom-right">
         {{ stageDisplayName }}
       </Tooltip>
@@ -47,7 +52,7 @@
     </div>
   </TotemScroll>
   <div class="space-card-strip select-none">
-    <span v-if="!textOnly">
+    <span v-if="!textOnly" role="group" aria-label="Viewed Times">
       <Tooltip text="Viewed Times" position="top-right">
         <font-awesome-icon icon="fa-regular fa-eye" />
       </Tooltip>
