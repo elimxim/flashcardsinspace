@@ -80,9 +80,10 @@ class FlashcardAudioIntegrationTest @Autowired constructor(
         val frontId = uploadedId("FRONT", byteArrayOf(1))
         val backId = uploadedId("BACK", byteArrayOf(2))
 
-        // a repeated request changes nothing
-        repeat(2) {
-            send(HttpMethod.DELETE, "$audios/$frontId").andExpect { status { isNoContent() } }
+        send(HttpMethod.DELETE, "$audios/$frontId").andExpect { status { isNoContent() } }
+        send(HttpMethod.DELETE, "$audios/$frontId").andExpect {
+            status { isNotFound() }
+            jsonPath("$.errorCode") { value("FAU404") }
         }
 
         get("$audios/$frontId").andExpect { status { isNotFound() } }

@@ -91,9 +91,10 @@ class FlashcardPictureIntegrationTest @Autowired constructor(
         val frontId = uploadedId("FRONT", testData.webp(1000, 500))
         val backId = uploadedId("BACK", testData.webp(500, 1000))
 
-        // a repeated request changes nothing
-        repeat(2) {
-            send(HttpMethod.DELETE, "$pictures/$frontId").andExpect { status { isNoContent() } }
+        send(HttpMethod.DELETE, "$pictures/$frontId").andExpect { status { isNoContent() } }
+        send(HttpMethod.DELETE, "$pictures/$frontId").andExpect {
+            status { isNotFound() }
+            jsonPath("$.errorCode") { value("FPI404") }
         }
 
         get("$pictures/$frontId").andExpect { status { isNotFound() } }

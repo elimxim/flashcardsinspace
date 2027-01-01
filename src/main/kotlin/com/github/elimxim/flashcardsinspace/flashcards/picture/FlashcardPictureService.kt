@@ -156,7 +156,7 @@ class FlashcardPictureService(
     fun removePicture(setId: Long, flashcardId: Long, pictureId: Long) {
         log.info("Removing picture $pictureId for flashcard $flashcardId in set $setId")
         flashcardRepository.getInSet(setId, flashcardId, draftAllowed = true)
-        val picture = flashcardPictureRepository.findByIdAndFlashcardId(pictureId, flashcardId) ?: return
+        val picture = getPicture(flashcardId, pictureId)
         flashcardPictureThumbnailRepository.deleteByFlashcardIdAndSide(flashcardId, picture.side.name)
         flashcardPictureRepository.delete(picture)
     }

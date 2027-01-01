@@ -55,8 +55,7 @@ class FlashcardAudioService(
     fun fetchAudio(setId: Long, flashcardId: Long, audioId: Long): FlashcardAudio {
         log.info("Fetching audio $audioId for flashcard $flashcardId in set $setId")
         flashcardRepository.getInSet(setId, flashcardId)
-        return flashcardAudioRepository.findByIdAndFlashcardId(audioId, flashcardId)
-            ?: throw HttpNotFoundException(ApiErrorCode.FAU404, "Audio $audioId of flashcard $flashcardId not found")
+        return getAudio(flashcardId, audioId)
     }
 
     fun saveOrUpdateAudio(
@@ -113,9 +112,13 @@ class FlashcardAudioService(
     fun removeAudio(setId: Long, flashcardId: Long, audioId: Long) {
         log.info("Removing audio $audioId for flashcard $flashcardId in set $setId")
         flashcardRepository.getInSet(setId, flashcardId, draftAllowed = true)
-        val audio = flashcardAudioRepository.findByIdAndFlashcardId(audioId, flashcardId) ?: return
+        val audio = getAudio(flashcardId, audioId)
         flashcardAudioRepository.delete(audio)
     }
+
+    private fun getAudio(flashcardId: Long, id: Long): FlashcardAudio =
+        flashcardAudioRepository.findByIdAndFlashcardId(id, flashcardId)
+            ?: throw HttpNotFoundException(ApiErrorCode.FAU404, "Audio $id of flashcard $flashcardId not found")
 
     private fun validateAudio(file: MultipartFile) {
         val mediaType = runCatching { MediaType.parseMediaType(file.contentType.orEmpty()) }.getOrNull()

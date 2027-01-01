@@ -6,7 +6,9 @@ import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardSide
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
+import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
+import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import io.mockk.every
 import io.mockk.mockk
@@ -117,11 +119,12 @@ class FlashcardPictureServiceTest {
         }
 
         @Test
-        fun `should remove nothing when the picture is already gone`() {
+        fun `should refuse to remove a picture that is already gone`() {
             every { flashcardPictureRepository.findByIdAndFlashcardId(5L, FLASHCARD_ID) } returns null
 
-            service.removePicture(SET_ID, FLASHCARD_ID, 5L)
+            val exception = assertThrows<HttpNotFoundException> { service.removePicture(SET_ID, FLASHCARD_ID, 5L) }
 
+            assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.FPI404)
             verify(exactly = 0) { flashcardPictureThumbnailRepository.deleteByFlashcardIdAndSide(any(), any()) }
             verify(exactly = 0) { flashcardPictureRepository.delete(any()) }
         }

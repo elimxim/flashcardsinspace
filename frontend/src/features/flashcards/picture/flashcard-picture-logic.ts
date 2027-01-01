@@ -97,6 +97,10 @@ export async function removeFlashcardPictureBlob(
   const toaster = useSpaceToaster()
 
   return await sendFlashcardPictureRemovalRequest(flashcardSet.id, flashcard.id, pictureId)
+    .catch((error) => {
+      // already removed: in another tab, or by a request whose response got lost
+      if (error.response?.status !== 404) throw error
+    })
     .then(() => {
       Log.log(LogTag.LOGIC, `Picture.id=${pictureId} removed`)
       pictureStore.removePictureId(flashcard.id, flashcardSide)

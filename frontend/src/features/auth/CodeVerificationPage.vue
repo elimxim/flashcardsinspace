@@ -115,11 +115,11 @@ import {
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import {
+  isLoggedIn,
   parseVerificationType,
   toVerificationCodeResult,
   VerificationResult,
   VerificationType,
-  whoAmI,
 } from '@/shared/auth/auth-logic.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
@@ -265,10 +265,6 @@ async function processVerificationResponse(response: VerificationIntentResponse)
       ccd.value?.triggerIdle()
       break
   }
-}
-
-async function isLoggedIn() {
-  return whoAmI().catch(() => false)
 }
 
 async function onSuccess() {

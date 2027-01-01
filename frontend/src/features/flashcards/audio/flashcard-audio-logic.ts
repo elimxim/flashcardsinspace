@@ -85,6 +85,10 @@ export async function removeFlashcardAudioBlob(
   const toaster = useSpaceToaster()
 
   return await sendFlashcardAudioRemovalRequest(flashcardSet.id, flashcard.id, audioId)
+    .catch((error) => {
+      // already removed: in another tab, or by a request whose response got lost
+      if (error.response?.status !== 404) throw error
+    })
     .then(() => {
       Log.log(LogTag.LOGIC, `Audio.id=${audioId} removed`)
       audioStore.removeAudioId(flashcard.id, flashcardSide)

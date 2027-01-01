@@ -107,8 +107,10 @@ class FlashcardAudioServiceTest {
     }
 
     @Test
-    fun `should remove an audio, and nothing when it is already gone`() {
-        service.removeAudio(SET_ID, FLASHCARD_ID, 404L)
+    fun `should remove an audio, and refuse when it is already gone`() {
+        every { flashcardAudioRepository.findByIdAndFlashcardId(404L, FLASHCARD_ID) } returns null
+        val exception = assertThrows<HttpNotFoundException> { service.removeAudio(SET_ID, FLASHCARD_ID, 404L) }
+        assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.FAU404)
         verify(exactly = 0) { flashcardAudioRepository.delete(any()) }
 
         service.removeAudio(SET_ID, FLASHCARD_ID, AUDIO_ID)

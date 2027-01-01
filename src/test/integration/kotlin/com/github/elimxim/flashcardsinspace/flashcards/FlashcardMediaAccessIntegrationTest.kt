@@ -46,11 +46,11 @@ class FlashcardMediaAccessIntegrationTest @Autowired constructor(
         assertNotFound(setId, ids[1], owner)
     }
 
-    /** A removal answers as if the file was already gone, and must leave it where it is */
     private fun assertNotFound(setId: Long, flashcardId: Long, by: User) {
         listOf(audio, picture).forEach { file ->
-            assertThat(status(HttpMethod.GET, setId, flashcardId, file, by)).describedAs("GET $file").isEqualTo(404)
-            assertThat(status(HttpMethod.DELETE, setId, flashcardId, file, by)).describedAs("DELETE $file").isEqualTo(204)
+            listOf(HttpMethod.GET, HttpMethod.DELETE).forEach { method ->
+                assertThat(status(method, setId, flashcardId, file, by)).describedAs("$method $file").isEqualTo(404)
+            }
         }
         assertThat(files()).isEqualTo("1 audio, 1 pictures, 1 thumbnails")
     }

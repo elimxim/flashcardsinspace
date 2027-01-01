@@ -58,6 +58,10 @@ export async function whoAmI() {
   return known
 }
 
+export async function isLoggedIn() {
+  return whoAmI().catch(() => false)
+}
+
 async function keepTimezoneCurrent() {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const user = useAuthStore().user

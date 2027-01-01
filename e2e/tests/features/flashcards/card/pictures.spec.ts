@@ -55,7 +55,7 @@ test('should keep a new picture that was chosen before the old one is loaded', a
 })
 
 test.describe('with an error', () => {
-  test.use({ allowedErrors: ['status of 400'] })
+  test.use({ allowedErrors: ['status of 400', 'status of 404', 'ERR_FAILED'] })
 
   test('should add the flashcard only when its picture is uploaded', async ({ page, api }) => {
     await createSet(api, 'Planets')
@@ -181,6 +181,33 @@ test.describe('with an error', () => {
     await expectToast(page, 'Could not update the flashcard')
     await page.goto('/flashcards-gallery')
     await expect(picture).toBeVisible()
+  })
+
+  test('should remove the picture although the answer of the server got lost', async ({
+    page,
+    api,
+  }) => {
+    await createSet(api, 'Planets', { S1: ['Mars'] })
+    await addPicture(page, 'Mars', 'Back side')
+    const modal = await editFromGallery(page, 'Mars')
+    const back = sideGroup(modal, 'Back side')
+    await button(back, 'Picture options').click()
+    await button(back, 'Remove the picture').click()
+    let sent = 0
+    await page.route(/\/picture\/\d+$/, async (route) => {
+      sent++
+      if (sent > 1) return route.fallback()
+      await route.fetch()
+      await route.abort()
+    })
+    await button(modal, 'Save').click()
+    await expect(modal).toBeHidden()
+    await expect(page.getByText(/^Could not/)).toHaveCount(0)
+    expect(sent).toBe(2)
+
+    await openFromGallery(page, 'Mars')
+    await expectShown(page, ['Mars', backSideOf('Mars')])
+    await expect(button(page, 'Open picture')).toHaveCount(0)
   })
 
   test('should not keep a new picture that was removed before the next try', async ({

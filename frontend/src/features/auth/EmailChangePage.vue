@@ -68,7 +68,11 @@ import { routeNames } from '@/router/route-names.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
-import { VerificationResult, VerificationType } from '@/shared/auth/auth-logic.ts'
+import {
+  isLoggedIn,
+  VerificationResult,
+  VerificationType,
+} from '@/shared/auth/auth-logic.ts'
 
 const router = useRouter()
 const toaster = useSpaceToaster()
@@ -127,8 +131,8 @@ async function changeEmail() {
     .catch(async (error) => {
       Log.error(LogTag.LOGIC, 'Failed to change the email', error)
       const data = error.response?.data
-      if (data?.errorCode === 'EAV409') {
-        authStore.setEmailVerified()
+      if (error.response?.status === 409 && (await isLoggedIn()) && authStore.isEmailVerified) {
+        // the email was verified in another tab
         await router.push({ name: routeNames.user })
       } else if (error.response?.status === 409) {
         toaster.bakeError(userApiErrors.USER__ALREADY_EXISTS, data)
