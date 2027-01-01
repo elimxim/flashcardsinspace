@@ -48,7 +48,7 @@
       </div>
     </div>
   </div>
-  <FlashcardSetSettingsModal @removed="removeReversedReviewsCookie" />
+  <FlashcardSetSettingsModal @removed="onFlashcardSetRemoved" />
   <FlashcardSetCreationModal />
   <FlashcardCreationModal />
   <CalendarModal />
@@ -74,9 +74,9 @@ import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 import {
+  getCurrFlashcardSet,
   loadFlashcardSetStore,
   loadStoresForCurrFlashcardSet,
-  loadStoresForFlashcardSet,
 } from '@/features/flashcards/flashcard-stores-loading.ts'
 import { useDeferredLoading } from '@/shared/ui/loading/deferred-loading.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
@@ -107,19 +107,24 @@ function openFlashcardSetSettings() {
 
 async function onFlashcardSetChanged(setId: number): Promise<boolean> {
   Log.log(LogTag.DEBUG, `onFlashcardSetChanged: ${setId}`)
-  const set = flashcardSetStore.findSet(setId)
-  if (set) {
-    try {
-      flashcardSetName.value = set.name
-      resetLoading()
-      startLoading()
-      return await loadStoresForFlashcardSet(set)
-    } finally {
-      flashcardSetName.value = flashcardSet.value?.name ?? ''
-      await stopLoading()
-    }
+  return await openCurrFlashcardSet()
+}
+
+async function onFlashcardSetRemoved(setId: number) {
+  removeReversedReviewsCookie(setId)
+  await openCurrFlashcardSet()
+}
+
+async function openCurrFlashcardSet(): Promise<boolean> {
+  try {
+    flashcardSetName.value = getCurrFlashcardSet()?.name ?? ''
+    resetLoading()
+    startLoading()
+    return await loadStoresForCurrFlashcardSet()
+  } finally {
+    flashcardSetName.value = flashcardSet.value?.name ?? ''
+    await stopLoading()
   }
-  return false
 }
 
 watch(flashcardSet, (newVal) => {

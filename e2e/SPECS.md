@@ -188,224 +188,235 @@
 | 182 | ✅ | Flashcards | Set: vacation mode | It was turned on in another tab: the old tab can't start the review, and the flashcards stay as they were |  | `should not start the review in an old tab` |
 | 183 | ✅ | Flashcards | Set: vacation mode | The answer of the server gets lost: the set is on vacation, without an error |  | `should go on vacation although the answer of the server got lost` |
 | 184 | ✅ | Flashcards | Set: vacation mode | Without connection the choice stays in the form, and is saved when it is back |  | `should keep the choice without connection, and save it when it is back` |
-| 185 | ⬜ | Flashcards | Set: remove | A short click on Remove does nothing, holding it for 4 seconds removes the set |  |  |
-| 186 | ⬜ | Flashcards | Set: remove | Another set is opened after the removal |  |  |
-| 187 | ⬜ | Flashcards | Set: remove | Removing the last set shows the planet scene again |  |  |
-| 188 | ⬜ | Flashcards | Set: remove | A removed set doesn't come back after a reload |  |  |
-| 189 | ⬜ | Flashcards | Card: add | Add one: it's in the Waiting Room, and the counts grow |  |  |
-| 190 | ⬜ | Flashcards | Card: add | Add several in a row |  |  |
-| 191 | ⬜ | Flashcards | Card: add | An empty side and a text over 512 characters are refused |  |  |
-| 192 | ✅ | Flashcards | Card: add | A flashcard that already exists in the set shows a hint with its stage |  | `should show where the same flashcard already is` |
-| 193 | ⬜ | Flashcards | Card: add | Line breaks, emoji, right-to-left text and `<b>html</b>` are shown exactly as typed |  |  |
-| 194 | ⬜ | Flashcards | Card: add | Cancel adds nothing |  |  |
-| 195 | ⬜ | Flashcards | Card: edit | Change both sides from the gallery, and see it after a reload |  |  |
-| 196 | ⬜ | Flashcards | Card: edit | Editing keeps the stage and the viewed times |  |  |
-| 197 | ⬜ | Flashcards | Card: edit | Save is disabled until something changes |  |  |
-| 198 | ⬜ | Flashcards | Card: edit | Edit during a review: the deck shows the new text at once |  |  |
-| 199 | ✅ | Flashcards | Card: edit | Two open tabs: saving changes only the edited side |  | `should change only the edited side, and keep the change of another tab` |
-| 200 | ⬜ | Flashcards | Card: remove | Holding Remove in the editor removes it, a short click doesn't |  |  |
-| 201 | ⬜ | Flashcards | Card: remove | Remove it during a review: the next one comes, and the total shrinks |  |  |
-| 202 | ⬜ | Flashcards | Card: remove | Remove the last one during a review: the summary comes, and the clock stops |  |  |
-| 203 | ⬜ | Flashcards | Card: pictures | Add a picture to each side, and see it in the gallery and in a review |  |  |
-| 204 | ⬜ | Flashcards | Card: pictures | Replace it and remove it |  |  |
-| 205 | ⬜ | Flashcards | Card: pictures | Create or Save right after choosing a large picture: the picture isn't lost |  |  |
-| 206 | ⬜ | Flashcards | Card: pictures | A file that is not a picture and one that is too large show an error, and the flashcard stays as it was |  |  |
-| 207 | ⬜ | Flashcards | Card: pictures | Open the picture in full size and close it |  |  |
-| 208 | ⬜ | Flashcards | Card: pictures | In a review, a flashcard without a picture never shows the previous one's picture |  |  |
-| 209 | ⬜ | Flashcards | Card: voice | Record, pause, continue, stop and listen (with the browser's fake microphone) |  |  |
-| 210 | ⬜ | Flashcards | Card: voice | The recording is saved, and plays in the gallery and in a review |  |  |
-| 211 | ⬜ | Flashcards | Card: voice | Replace it and remove it |  |  |
-| 212 | ⬜ | Flashcards | Card: voice | A forbidden microphone doesn't break the editor |  |  |
-| 213 | ⬜ | Flashcards | Card: voice | Auto play plays the voice after a flip, and Repeat repeats it |  |  |
-| 214 | ⬜ | Flashcards | File: export and import | Export to CSV and XLSX: the file has the set's name and all flashcards |  |  |
-| 215 | ⬜ | Flashcards | File: export and import | Import each of the files into an empty set: the same flashcards appear |  |  |
-| 216 | ⬜ | Flashcards | File: export and import | Commas, quotes, line breaks and emoji survive an export and import |  |  |
-| 217 | ⬜ | Flashcards | File: export and import | Duplicates are counted and skipped, both within the file and with the set |  |  |
-| 218 | ⬜ | Flashcards | File: export and import | A file with only duplicates, an empty file and a broken file show an error and can't be uploaded |  |  |
-| 219 | ⬜ | Flashcards | File: export and import | Cancel imports nothing, and the same file can be chosen again |  |  |
-| 220 | ⬜ | Flashcards | File: export and import | Import 500 flashcards |  |  |
-| 221 | ⬜ | Flashcards | Failures | When creating, editing or removing fails, an error is shown, and nothing changes on the screen |  |  |
-| 222 | ⬜ | Flashcards | Failures | A double click creates one flashcard and one schedule |  |  |
-| 223 | ⬜ | Control Panel | Sidebar | Every set shows its name, language and number of flashcards |  |  |
-| 224 | ⬜ | Control Panel | Sidebar | Switching shows the flashcards, counts, day and streak of the chosen set |  |  |
-| 225 | ⬜ | Control Panel | Sidebar | The chosen set stays chosen after a reload |  |  |
-| 226 | ⬜ | Control Panel | Sidebar | Switching quickly between sets ends with the data of the last one |  |  |
-| 227 | ⬜ | Control Panel | Sidebar | The sets can be reached and opened with the keyboard |  |  |
-| 228 | ⬜ | Control Panel | Sidebar | With 40 sets the list scrolls, and the last set and the "New flashcard set" card can be reached | 📱 |  |
-| 229 | ⬜ | Control Panel | Sidebar | A name of 64 characters doesn't break the list |  |  |
-| 230 | ⬜ | Control Panel | Sidebar | The number changes when a flashcard is added or removed |  |  |
-| 231 | ⬜ | Control Panel | Sidebar | The sidebar opens and closes, and stays that way after a reload |  |  |
-| 232 | ⬜ | Control Panel | Widgets: overview | An empty set: the review, Waiting Room, Attempted and Outer Space are disabled |  |  |
-| 233 | ⬜ | Control Panel | Widgets: overview | Every widget shows its count: Waiting Room, Attempted, Outer Space, learning stages |  |  |
-| 234 | ⬜ | Control Panel | Widgets: overview | The review list shows the stages and the total for today |  |  |
-| 235 | ⬜ | Control Panel | Widgets: overview | When the day is completed, the list shows tomorrow |  |  |
-| 236 | ⬜ | Control Panel | Widgets: overview | The learning stages widget opens and closes |  |  |
-| 237 | ⬜ | Control Panel | Widgets: overview | The sidebar's language and number of flashcards match the set |  |  |
-| 238 | ⬜ | Control Panel | Widgets: overview | The widgets of the control panel don't overlap | 📱 |  |
-| 239 | ⬜ | Control Panel | Widgets: actions | Every widget opens its page or window |  |  |
-| 240 | ⬜ | Control Panel | Widgets: actions | Before the first launch the day is "–", and the first review is on the next day |  |  |
-| 241 | ⬜ | Control Panel | Widgets: actions | A warning appears less than 6 hours before midnight if a review is left, and is gone after the review (with a fake clock) |  |  |
-| 242 | ⬜ | Control Panel | Widgets: actions | The page stays open after midnight: it shows the new day |  |  |
-| 243 | ⬜ | Control Panel | Widgets: reverse mode | Holding a review button turns the reverse mode on without starting the review, holding it again turns it off | 📱 |  |
-| 244 | ⬜ | Control Panel | Widgets: reverse mode | It's remembered after a reload, separately for each kind of review and each set |  |  |
-| 245 | ⬜ | Control Panel | Widgets: reverse mode | A reversed review shows the back side first |  |  |
-| 246 | ⬜ | Control Panel | Failures | A set that fails to load shows an error, and a reload helps |  |  |
-| 247 | ⬜ | Control Panel | Failures | When the sets can't be loaded, the page doesn't say that there are none |  |  |
-| 248 | ⬜ | Control Panel | Failures | A set that was removed in another tab shows an error in this one, and a reload helps |  |  |
-| 249 | ✅ | Review | Lightspeed: answers | "Know" moves a flashcard one stage up, "Don't know" sends it back to S1 |  | `should move known flashcards up and the others back to S1` |
-| 250 | ⬜ | Review | Lightspeed: answers | A flashcard flips with a click, Space and the arrows up and down |  |  |
-| 251 | ⬜ | Review | Lightspeed: answers | The counters and the progress bar follow the answers |  |  |
-| 252 | ⬜ | Review | Lightspeed: answers | The same flashcard doesn't come twice in one day |  |  |
-| 253 | ✅ | Review | Lightspeed: answers | The day is completed after the last answer, and the review is disabled |  | `should lead a flashcard from its creation to the first review` |
-| 254 | ⬜ | Review | Lightspeed: answers | The viewed times grow by one |  |  |
-| 255 | ✅ | Review | Lightspeed: summary | It shows how many were correct, incorrect and remaining |  | `should count the answers` |
-| 256 | ⬜ | Review | Lightspeed: summary | It shows the elapsed time |  |  |
-| 257 | ✅ | Review | Lightspeed: summary | The cross opens it early, and Continue returns to the review |  | `should open the summary early and continue` |
-| 258 | ⬜ | Review | Lightspeed: summary | Escape opens it early too, and the same flashcard is shown again after Continue |  |  |
-| 259 | ⬜ | Review | Lightspeed: summary | The clock doesn't run while the summary is open |  |  |
-| 260 | ✅ | Review | Lightspeed: summary | Finish early: the answers are saved, the day is in progress, and the rest can be reviewed later the same day |  | `should finish early and review the rest later` |
-| 261 | ✅ | Review | Lightspeed: interruptions | A reload in the middle keeps the answers and offers the rest |  | `should keep the answers after a reload` |
-| 262 | ⬜ | Review | Lightspeed: interruptions | The Back button of the browser saves the answers |  |  |
-| 263 | ✅ | Review | Lightspeed: interruptions | The server is unreachable for a moment: the review goes on, and no answer is lost |  | `should save the answers once the server is back` |
-| 264 | ✅ | Review | Lightspeed: interruptions | The answer of the server to the finish gets lost: the app repeats it, and no error shows up |  | `should finish the review without an error` |
-| 265 | ⬜ | Review | Lightspeed: interruptions | The server stays unreachable: an error tells that the progress isn't saved, and the day isn't completed |  |  |
-| 266 | ⬜ | Review | Lightspeed: interruptions | The review can't start without its session: "We couldn't take off", and the flashcards stay as they were |  |  |
-| 267 | ⬜ | Review | Lightspeed: interruptions | Hiding the tab pauses the review |  |  |
-| 268 | ⬜ | Review | Lightspeed: interruptions | The same review in two tabs counts every answer once |  |  |
-| 269 | ⬜ | Review | Lightspeed: stages | A flashcard that is always known goes through S1 to S7 and reaches Outer Space, day by day |  |  |
-| 270 | ⬜ | Review | Lightspeed: stages | One that is forgotten in a high stage starts again from S1 |  |  |
-| 271 | ⬜ | Review | Lightspeed: stages | Only the flashcards of today's stages come, the others wait |  |  |
-| 272 | ✅ | Review | Lightspeed: days | The streak grows with each completed day |  | `should grow the streak every day and start it again after a missed one` |
-| 273 | ✅ | Review | Lightspeed: days | A missed day starts it again |  | `should grow the streak every day and start it again after a missed one` |
-| 274 | ✅ | Review | Lightspeed: days | A day with nothing to review is completed by opening the set, and the streak grows |  | `should count a day with nothing to review as completed` |
-| 275 | ✅ | Review | Lightspeed: days | A flashcard from S3 on isn't due before it has rested long enough |  | `should let a flashcard rest in S3 before it is due again` |
-| 276 | ⬜ | Review | Special: attempted | A flashcard that is in S1 after today's review is counted as attempted |  |  |
-| 277 | ⬜ | Review | Special: attempted | Review them with Next and Prev: their stage and the day stay the same |  |  |
-| 278 | ⬜ | Review | Special: attempted | The next day they are due again and no longer attempted |  |  |
-| 279 | ⬜ | Review | Special: Outer Space | The widget says "Void" while it's empty |  |  |
-| 280 | ⬜ | Review | Special: Outer Space | Look through the flashcards with Next and Prev: nothing changes its stage |  |  |
-| 281 | ⬜ | Review | Special: Outer Space | Holding "Move back" returns a flashcard to the Waiting Room, a short click doesn't |  |  |
-| 282 | ⬜ | Review | Special: Outer Space | Moving the last one back shows the summary, and the widget is empty |  |  |
-| 283 | ⬜ | Review | Special: Outer Space | The summary shows the viewed and remaining ones, and Continue returns to the deck |  |  |
-| 284 | ⬜ | Review | Special: Outer Space | Move several back from the gallery |  |  |
-| 285 | ⬜ | Review | Special: Outer Space | A flashcard that was moved back can be launched and reviewed again |  |  |
-| 286 | ⬜ | Review | Quiz: start | From the control panel, with any combination of the Waiting Room, Attempted and Outer Space: Start shows the sum |  |  |
-| 287 | ⬜ | Review | Quiz: start | Start is disabled while nothing is chosen or the chosen stages are empty |  |  |
-| 288 | ⬜ | Review | Quiz: start | From the gallery and from the Waiting Room, with the selected flashcards |  |  |
-| 289 | ⬜ | Review | Quiz: start | Cancel forgets the choice |  |  |
-| 290 | ⬜ | Review | Quiz: rounds | The missed flashcards come back in the next round, the known ones don't |  |  |
-| 291 | ⬜ | Review | Quiz: rounds | Several rounds in a row until nothing is missed: only "Exit Quiz" is left |  |  |
-| 292 | ⬜ | Review | Quiz: rounds | A quiz without a mistake ends after the first round |  |  |
-| 293 | ⬜ | Review | Quiz: rounds | No quiz answer changes a stage |  |  |
-| 294 | ⬜ | Review | Quiz: summary | Round and overall numbers are right after each round |  |  |
-| 295 | ⬜ | Review | Quiz: summary | The total time is the sum of the rounds |  |  |
-| 296 | ⬜ | Review | Quiz: summary | The cross opens it early, and Continue returns to the quiz |  |  |
-| 297 | ⬜ | Review | Quiz: unfinished | Leave in the middle of a round: the control panel offers to continue, with the same round, flashcards and numbers |  |  |
-| 298 | ⬜ | Review | Quiz: unfinished | Leave between two rounds and continue with the missed ones |  |  |
-| 299 | ⬜ | Review | Quiz: unfinished | A reload in the middle continues the same quiz |  |  |
-| 300 | ⬜ | Review | Quiz: unfinished | The offer can be closed, and a new quiz can be started instead |  |  |
-| 301 | ⬜ | Review | Quiz: unfinished | A finished quiz isn't offered |  |  |
-| 302 | ⬜ | Review | Quiz: unfinished | A flashcard that was removed meanwhile is left out |  |  |
-| 303 | ⬜ | Review | Keyboard and gestures | A whole review with the keyboard: flip, answer, open the summary, leave |  |  |
-| 304 | ⬜ | Review | Keyboard and gestures | Arrows and Space in a text field don't move the review |  |  |
-| 305 | ⬜ | Review | Keyboard and gestures | Swipe right and left to answer; a short or vertical swipe returns the flashcard | 📱 |  |
-| 306 | ⬜ | Review | Keyboard and gestures | Swipe between flashcards in a review with Next and Prev | 📱 |  |
-| 307 | ⬜ | Review | Keyboard and gestures | A tap flips the flashcard | 📱 |  |
-| 308 | ⬜ | Gallery | Overview | Flashcards are grouped by stage, with a number for each |  |  |
-| 309 | ⬜ | Gallery | Overview | An empty set says that it has no flashcards |  |  |
-| 310 | ⬜ | Gallery | Overview | Pictures replace the text of a tile, and voices are marked |  |  |
-| 311 | ⬜ | Gallery | Overview | 500 flashcards load and scroll to the end |  |  |
-| 312 | ⬜ | Gallery | Overview | The zoom changes the size of the tiles and is kept after a reload |  |  |
-| 313 | ⬜ | Gallery | Overview | Open a flashcard, flip it, copy its text and close it with Escape |  |  |
-| 314 | ⬜ | Gallery | Overview | Removing the opened flashcard closes it |  |  |
-| 315 | ⬜ | Gallery | Overview | Pinch to zoom the gallery | 📱 |  |
-| 316 | ⬜ | Gallery | Filters | By text on both sides, in any letter case |  |  |
-| 317 | ⬜ | Gallery | Filters | By stage, several at once, and by the Waiting Room, Attempted and Outer Space |  |  |
-| 318 | ⬜ | Gallery | Filters | Due today and tomorrow match what the review offers |  |  |
-| 319 | ⬜ | Gallery | Filters | With pictures and with audio |  |  |
-| 320 | ⬜ | Gallery | Filters | Only the selected ones; the filter is gone when nothing is selected |  |  |
-| 321 | ⬜ | Gallery | Filters | Several filters together, and the numbers next to them |  |  |
-| 322 | ⬜ | Gallery | Filters | No match shows "No flashcards match the filters", and clearing them brings everything back |  |  |
-| 323 | ⬜ | Gallery | Sorting | Every sort option in both directions |  |  |
-| 324 | ⬜ | Gallery | Sorting | With and without groups, with and without badges |  |  |
-| 325 | ⬜ | Gallery | Sorting | The choice is kept after a reload |  |  |
-| 326 | ⬜ | Gallery | Sorting | The menu closes with Escape and a click outside |  |  |
-| 327 | ⬜ | Gallery | Selected flashcards | Select one by one, select all visible ones, and clear |  |  |
-| 328 | ⬜ | Gallery | Selected flashcards | Select, change the filter, and select more: both are selected |  |  |
-| 329 | ⬜ | Gallery | Selected flashcards | Preview and quiz, normal and reversed, and return to the gallery |  |  |
-| 330 | ⬜ | Gallery | Selected flashcards | Flashcards in S1 to S7 can't be reviewed from here, and a hint says why |  |  |
-| 331 | ⬜ | Gallery | Selected flashcards | Remove several by holding the button; a short click does nothing |  |  |
-| 332 | ⬜ | Gallery | Selected flashcards | Move back works only if all selected ones are in Outer Space, and a hint says why |  |  |
-| 333 | ⬜ | Gallery | Selected flashcards | When an action fails, everything stays selected and nothing changes |  |  |
-| 334 | ⬜ | Gallery | Waiting Room: overview | It shows only waiting flashcards and their number |  |  |
-| 335 | ⬜ | Gallery | Waiting Room: overview | When it's empty, it says so, and the actions are disabled |  |  |
-| 336 | ⬜ | Gallery | Waiting Room: overview | Open a flashcard, flip it, edit it and close it |  |  |
-| 337 | ⬜ | Gallery | Waiting Room: practice | Practice all, only the filtered and only the selected ones: the button shows the right number |  |  |
-| 338 | ⬜ | Gallery | Waiting Room: practice | It returns to the Waiting Room, and nothing was launched |  |  |
-| 339 | ⬜ | Gallery | Waiting Room: practice | Practice starts from the sidebar and from the actions of the selected ones, as a preview and as a quiz |  |  |
-| 340 | ⬜ | Gallery | Waiting Room: move to S1 | All, from the sidebar |  |  |
-| 341 | ⬜ | Gallery | Waiting Room: move to S1 | Only the filtered ones, from the sidebar |  |  |
-| 342 | ⬜ | Gallery | Waiting Room: move to S1 | Only the selected ones, from the sidebar and from their actions |  |  |
-| 343 | ⬜ | Gallery | Waiting Room: move to S1 | The window shows the number, and only a full slide launches | 📱 |  |
-| 344 | ⬜ | Gallery | Waiting Room: move to S1 | A slide that stops halfway goes back, and "Not now" launches nothing |  |  |
-| 345 | ⬜ | Gallery | Waiting Room: move to S1 | The first launch starts the set's schedule, the second one doesn't start it again |  |  |
-| 346 | ⬜ | Gallery | Waiting Room: move to S1 | A suspended set can't launch |  |  |
-| 347 | ⬜ | Gallery | Waiting Room: launch schedule | Create one: the sidebar shows the next launch and how long to wait |  |  |
-| 348 | ⬜ | Gallery | Waiting Room: launch schedule | Save needs at least one day and one time |  |  |
-| 349 | ⬜ | Gallery | Waiting Room: launch schedule | Choose days one by one, by dragging and with the presets |  |  |
-| 350 | ⬜ | Gallery | Waiting Room: launch schedule | Add and remove times; times too close to each other and too many times are refused |  |  |
-| 351 | ⬜ | Gallery | Waiting Room: launch schedule | Set the number with the field, the buttons and the slider, also above the slider's end |  |  |
-| 352 | ⬜ | Gallery | Waiting Room: launch schedule | It launches the right number in the chosen order: oldest, newest, A → Z, Z → A |  |  |
-| 353 | ⬜ | Gallery | Waiting Room: launch schedule | It skips the launch when S1 has more flashcards than the limit |  |  |
-| 354 | ⬜ | Gallery | Waiting Room: launch schedule | "Liftoff!" offers a reload in an open app, and the flashcards are in S1 after it |  |  |
-| 355 | ⬜ | Gallery | Waiting Room: launch schedule | "Liftoff!" doesn't interrupt a review |  |  |
-| 356 | ⬜ | Gallery | Waiting Room: launch schedule | A frozen schedule launches nothing, and works again once unfrozen |  |  |
-| 357 | ⬜ | Gallery | Waiting Room: launch schedule | Edit it and remove it (Remove needs a hold) |  |  |
-| 358 | ⬜ | Gallery | Waiting Room: launch schedule | Cancel keeps the saved schedule |  |  |
-| 359 | ✅ | Gallery | Waiting Room: launch schedule | Two open tabs: saving changes only what was edited, and the changes of the other tab show up |  | `should change only what was edited, and take over the changes of another tab` |
-| 360 | ⬜ | Gallery | Waiting Room: launch schedule | Switching to another set shows that set's schedule at once |  |  |
-| 361 | ⬜ | Gallery | Waiting Room: selecting, filters and sorting | Select, select all, clear and cancel |  |  |
-| 362 | ⬜ | Gallery | Waiting Room: selecting, filters and sorting | Remove the selected ones |  |  |
-| 363 | ⬜ | Gallery | Waiting Room: selecting, filters and sorting | Filter by text, pictures, audio and "Selected" |  |  |
-| 364 | ⬜ | Gallery | Waiting Room: selecting, filters and sorting | Sort A → Z, Z → A, oldest and newest, and keep the choice after a reload |  |  |
-| 365 | ⬜ | Calendar | Days | The days before the launch, the launch day, completed, unfinished, missed, coming and vacation days are marked differently |  |  |
-| 366 | ✅ | Calendar | Days | Today is marked, and the streak covers the right days |  | `should mark the days of the streak` |
-| 367 | ✅ | Calendar | Days | Days show their number and their stages, starting after the launch day |  | `should mark today as completed after the review` |
-| 368 | ✅ | Calendar | Days | A set launched on the day it was created marks both on one day |  | `should mark today as completed after the review` |
-| 369 | ✅ | Calendar | Days | After a review, today is marked as completed without a reload |  | `should mark today as completed after the review` |
-| 370 | ⬜ | Calendar | Days | Another set shows its own days |  |  |
-| 371 | ⬜ | Calendar | Browsing | The months change with the buttons, the arrow keys and a swipe | 📱 |  |
-| 372 | ⬜ | Calendar | Browsing | The buttons that move the day are hidden from a regular user |  |  |
-| 373 | ⬜ | Site | Home page | A visitor sees it, and a logged-in user is sent to the control panel |  |  |
-| 374 | ⬜ | Site | Home page | Its buttons lead to the sign-up, the login and the help |  |  |
-| 375 | ⬜ | Site | Home page | The sample of the Lightspeed Schedule works |  |  |
-| 376 | ⬜ | Site | Help and Website Guide | The help page leads to the emotional support and the Website Guide |  |  |
-| 377 | ⬜ | Site | Help and Website Guide | The Website Guide opens without a login |  |  |
-| 378 | ⬜ | Site | Emotional support | The mascot answers a click |  |  |
-| 379 | ⬜ | Site | Emotional support | Each of the three categories shows its own tips |  |  |
-| 380 | ⬜ | Site | Emotional support | The tips change with the buttons and a swipe | 📱 |  |
-| 381 | ⬜ | Site | Emotional support | Switching the category starts with its own tips |  |  |
-| 382 | ✅ | Site | Bakery | A commander bakes a toast of every type |  | `should bake a toast of every type for a commander` |
-| 383 | ✅ | Site | Bakery | Every tap bakes another toast with its own text |  | `should bake another toast on every tap` |
-| 384 | ✅ | Site | Bakery | The toasts don't cover the buttons | 📱 | `should leave the buttons free of toasts` |
-| 385 | ✅ | Site | Bakery | A visitor gets to the sign-up page and a user without the commander role to the control panel |  | `should keep everyone but a commander out of the bakery` |
-| 386 | ⬜ | Shared | Navigation | The menu shows other entries to a visitor than to a user, and each leads to its page |  |  |
-| 387 | ⬜ | Shared | Navigation | Back and Forward of the browser work between all pages |  |  |
-| 388 | ⬜ | Shared | Navigation | Every page opens by its address and survives a reload |  |  |
-| 389 | ⬜ | Shared | Navigation | Every public page has its own title |  |  |
-| 390 | ⬜ | Shared | Navigation | An unknown address answers with 404 |  |  |
-| 391 | ⬜ | Shared | Windows | In a window, Escape cancels, Enter confirms, and holding Delete removes |  |  |
-| 392 | ⬜ | Shared | Windows | The keys control only the topmost window, not the page under it |  |  |
-| 393 | ⬜ | Shared | Windows | Pull a window down to close it | 📱 |  |
-| 394 | ✅ | Shared | Toasts | A new toast appears on top and moves the others down, and they stay when the page changes |  | `should put the newest toast on top and keep the others after a page change` |
-| 395 | ✅ | Shared | Toasts | Every toast closes when its own time is over |  | `should close every toast when its own time is over` |
-| 396 | ✅ | Shared | Toasts | Dismiss one toast, and the others move up |  | `should dismiss one toast and move the others up` |
-| 397 | ✅ | Shared | Toasts | The same toast again moves to the top instead of being doubled |  | `should not double the same toast` |
-| 398 | ✅ | Shared | Toasts | All toasts wait while the mouse is over one of them |  | `should keep all toasts while the mouse is over one of them` |
-| 399 | ⬜ | Shared | Gestures | Open and close the sidebar over the page | 📱 |  |
-| 400 | ⬜ | Shared | Gestures | Hold and slide buttons work with a finger | 📱 |  |
-| 401 | ⬜ | Shared | Layout | No page scrolls sideways | 📱 |  |
-| 402 | ⬜ | Shared | Layout | The main buttons of every page and window are inside the screen | 📱 |  |
-| 403 | ⬜ | Shared | Layout | The longest name, the longest flashcard and three-digit counts fit | 📱 |  |
-| 404 | ⬜ | Shared | Layout | Rotating the phone keeps the page usable | 📱 |  |
-| 405 | ⬜ | Shared | Layout | The pages work with reduced motion | 📱 |  |
+| 185 | ✅ | Flashcards | Set: remove | A short click on Remove does nothing, holding it for 4 seconds removes the set |  | `should remove the set only when the button is held for 4 seconds` |
+| 186 | ✅ | Flashcards | Set: remove | The pointer leaves the button, or Escape closes the window during the hold: nothing is removed |  | `should not remove the set when the hold is interrupted` |
+| 187 | ✅ | Flashcards | Set: remove | Holding Delete removes it too, but not while the name is typed |  | `should remove the set by holding Delete, but not while typing` |
+| 188 | ✅ | Flashcards | Set: remove | The first set of the list is opened after the removal, and the removed one doesn't come back after a reload |  | `should open the first set of the list, and not bring the removed one back` |
+| 189 | ✅ | Flashcards | Set: remove | Two sets in a row: after the last one the planet scene is back, and a new set with the same name is empty |  | `should show the planet again after the last set, and let create a new one` |
+| 190 | ✅ | Flashcards | Set: remove | A set with 30 flashcards, which the server only archives, is gone too |  | `should remove a set with many flashcards` |
+| 191 | ✅ | Flashcards | Set: remove | A set on vacation can be removed, and the next one isn't on vacation |  | `should remove a set on vacation, and open the next one without it` |
+| 192 | ✅ | Flashcards | Set: remove | The name and the language typed before the removal don't show up in the next set |  | `should not carry what was typed over to the next set` |
+| 193 | ✅ | Flashcards | Set: remove | During a slow removal the window can't be closed nor saved, and it closes by itself after it |  | `should keep the window until a slow removal is done` |
+| 194 | ✅ | Flashcards | Set: remove | The next set loads slowly: its name is shown already, and no planet scene in between |  | `should close the window and show the next set while it is loading` |
+| 195 | ✅ | Flashcards | Set: remove | Without connection the set stays, and can be removed when it is back |  | `should keep the set without connection, and remove it when it is back` |
+| 196 | ✅ | Flashcards | Set: remove | The answer of the server gets lost: the set is removed, without an error |  | `should remove the set although the answer of the server got lost` |
+| 197 | ✅ | Flashcards | Set: remove | It was already removed in another tab: the old tab removes it too, without an error |  | `should remove a set that is already removed in another tab` |
+| 198 | ✅ | Flashcards | Set: remove | The next set fails to load: an error, the removed set is gone, and the next one can be opened again |  | `should remove the set although the next one fails to load` |
+| 199 | ✅ | Flashcards | Set: remove | Hold Remove with a finger; sliding off the button cancels it | 📱 | `should remove the set with a finger, but not when it slides off` |
+| 200 | ⬜ | Flashcards | Card: add | Add one: it's in the Waiting Room, and the counts grow |  |  |
+| 201 | ⬜ | Flashcards | Card: add | Add several in a row |  |  |
+| 202 | ⬜ | Flashcards | Card: add | An empty side and a text over 512 characters are refused |  |  |
+| 203 | ✅ | Flashcards | Card: add | A flashcard that already exists in the set shows a hint with its stage |  | `should show where the same flashcard already is` |
+| 204 | ⬜ | Flashcards | Card: add | Line breaks, emoji, right-to-left text and `<b>html</b>` are shown exactly as typed |  |  |
+| 205 | ⬜ | Flashcards | Card: add | Cancel adds nothing |  |  |
+| 206 | ⬜ | Flashcards | Card: edit | Change both sides from the gallery, and see it after a reload |  |  |
+| 207 | ⬜ | Flashcards | Card: edit | Editing keeps the stage and the viewed times |  |  |
+| 208 | ⬜ | Flashcards | Card: edit | Save is disabled until something changes |  |  |
+| 209 | ⬜ | Flashcards | Card: edit | Edit during a review: the deck shows the new text at once |  |  |
+| 210 | ✅ | Flashcards | Card: edit | Two open tabs: saving changes only the edited side |  | `should change only the edited side, and keep the change of another tab` |
+| 211 | ⬜ | Flashcards | Card: remove | Holding Remove in the editor removes it, a short click doesn't |  |  |
+| 212 | ⬜ | Flashcards | Card: remove | Remove it during a review: the next one comes, and the total shrinks |  |  |
+| 213 | ⬜ | Flashcards | Card: remove | Remove the last one during a review: the summary comes, and the clock stops |  |  |
+| 214 | ⬜ | Flashcards | Card: pictures | Add a picture to each side, and see it in the gallery and in a review |  |  |
+| 215 | ⬜ | Flashcards | Card: pictures | Replace it and remove it |  |  |
+| 216 | ⬜ | Flashcards | Card: pictures | Create or Save right after choosing a large picture: the picture isn't lost |  |  |
+| 217 | ⬜ | Flashcards | Card: pictures | A file that is not a picture and one that is too large show an error, and the flashcard stays as it was |  |  |
+| 218 | ⬜ | Flashcards | Card: pictures | Open the picture in full size and close it |  |  |
+| 219 | ⬜ | Flashcards | Card: pictures | In a review, a flashcard without a picture never shows the previous one's picture |  |  |
+| 220 | ⬜ | Flashcards | Card: voice | Record, pause, continue, stop and listen (with the browser's fake microphone) |  |  |
+| 221 | ⬜ | Flashcards | Card: voice | The recording is saved, and plays in the gallery and in a review |  |  |
+| 222 | ⬜ | Flashcards | Card: voice | Replace it and remove it |  |  |
+| 223 | ⬜ | Flashcards | Card: voice | A forbidden microphone doesn't break the editor |  |  |
+| 224 | ⬜ | Flashcards | Card: voice | Auto play plays the voice after a flip, and Repeat repeats it |  |  |
+| 225 | ⬜ | Flashcards | File: export and import | Export to CSV and XLSX: the file has the set's name and all flashcards |  |  |
+| 226 | ⬜ | Flashcards | File: export and import | Import each of the files into an empty set: the same flashcards appear |  |  |
+| 227 | ⬜ | Flashcards | File: export and import | Commas, quotes, line breaks and emoji survive an export and import |  |  |
+| 228 | ⬜ | Flashcards | File: export and import | Duplicates are counted and skipped, both within the file and with the set |  |  |
+| 229 | ⬜ | Flashcards | File: export and import | A file with only duplicates, an empty file and a broken file show an error and can't be uploaded |  |  |
+| 230 | ⬜ | Flashcards | File: export and import | Cancel imports nothing, and the same file can be chosen again |  |  |
+| 231 | ⬜ | Flashcards | File: export and import | Import 500 flashcards |  |  |
+| 232 | ⬜ | Flashcards | Failures | When creating, editing or removing fails, an error is shown, and nothing changes on the screen |  |  |
+| 233 | ⬜ | Flashcards | Failures | A double click creates one flashcard and one schedule |  |  |
+| 234 | ⬜ | Control Panel | Sidebar | Every set shows its name, language and number of flashcards |  |  |
+| 235 | ⬜ | Control Panel | Sidebar | Switching shows the flashcards, counts, day and streak of the chosen set |  |  |
+| 236 | ⬜ | Control Panel | Sidebar | The chosen set stays chosen after a reload |  |  |
+| 237 | ⬜ | Control Panel | Sidebar | Switching quickly between sets ends with the data of the last one |  |  |
+| 238 | ⬜ | Control Panel | Sidebar | The sets can be reached and opened with the keyboard |  |  |
+| 239 | ⬜ | Control Panel | Sidebar | With 40 sets the list scrolls, and the last set and the "New flashcard set" card can be reached | 📱 |  |
+| 240 | ⬜ | Control Panel | Sidebar | A name of 64 characters doesn't break the list |  |  |
+| 241 | ⬜ | Control Panel | Sidebar | The number changes when a flashcard is added or removed |  |  |
+| 242 | ⬜ | Control Panel | Sidebar | The sidebar opens and closes, and stays that way after a reload |  |  |
+| 243 | ⬜ | Control Panel | Widgets: overview | An empty set: the review, Waiting Room, Attempted and Outer Space are disabled |  |  |
+| 244 | ⬜ | Control Panel | Widgets: overview | Every widget shows its count: Waiting Room, Attempted, Outer Space, learning stages |  |  |
+| 245 | ⬜ | Control Panel | Widgets: overview | The review list shows the stages and the total for today |  |  |
+| 246 | ⬜ | Control Panel | Widgets: overview | When the day is completed, the list shows tomorrow |  |  |
+| 247 | ⬜ | Control Panel | Widgets: overview | The learning stages widget opens and closes |  |  |
+| 248 | ⬜ | Control Panel | Widgets: overview | The sidebar's language and number of flashcards match the set |  |  |
+| 249 | ⬜ | Control Panel | Widgets: overview | The widgets of the control panel don't overlap | 📱 |  |
+| 250 | ⬜ | Control Panel | Widgets: actions | Every widget opens its page or window |  |  |
+| 251 | ⬜ | Control Panel | Widgets: actions | Before the first launch the day is "–", and the first review is on the next day |  |  |
+| 252 | ⬜ | Control Panel | Widgets: actions | A warning appears less than 6 hours before midnight if a review is left, and is gone after the review (with a fake clock) |  |  |
+| 253 | ⬜ | Control Panel | Widgets: actions | The page stays open after midnight: it shows the new day |  |  |
+| 254 | ⬜ | Control Panel | Widgets: reverse mode | Holding a review button turns the reverse mode on without starting the review, holding it again turns it off | 📱 |  |
+| 255 | ⬜ | Control Panel | Widgets: reverse mode | It's remembered after a reload, separately for each kind of review and each set |  |  |
+| 256 | ⬜ | Control Panel | Widgets: reverse mode | A reversed review shows the back side first |  |  |
+| 257 | ⬜ | Control Panel | Failures | A set that fails to load shows an error, and a reload helps |  |  |
+| 258 | ⬜ | Control Panel | Failures | When the sets can't be loaded, the page doesn't say that there are none |  |  |
+| 259 | ⬜ | Control Panel | Failures | A set that was removed in another tab shows an error in this one, and a reload helps |  |  |
+| 260 | ✅ | Review | Lightspeed: answers | "Know" moves a flashcard one stage up, "Don't know" sends it back to S1 |  | `should move known flashcards up and the others back to S1` |
+| 261 | ⬜ | Review | Lightspeed: answers | A flashcard flips with a click, Space and the arrows up and down |  |  |
+| 262 | ⬜ | Review | Lightspeed: answers | The counters and the progress bar follow the answers |  |  |
+| 263 | ⬜ | Review | Lightspeed: answers | The same flashcard doesn't come twice in one day |  |  |
+| 264 | ✅ | Review | Lightspeed: answers | The day is completed after the last answer, and the review is disabled |  | `should lead a flashcard from its creation to the first review` |
+| 265 | ⬜ | Review | Lightspeed: answers | The viewed times grow by one |  |  |
+| 266 | ✅ | Review | Lightspeed: summary | It shows how many were correct, incorrect and remaining |  | `should count the answers` |
+| 267 | ⬜ | Review | Lightspeed: summary | It shows the elapsed time |  |  |
+| 268 | ✅ | Review | Lightspeed: summary | The cross opens it early, and Continue returns to the review |  | `should open the summary early and continue` |
+| 269 | ⬜ | Review | Lightspeed: summary | Escape opens it early too, and the same flashcard is shown again after Continue |  |  |
+| 270 | ⬜ | Review | Lightspeed: summary | The clock doesn't run while the summary is open |  |  |
+| 271 | ✅ | Review | Lightspeed: summary | Finish early: the answers are saved, the day is in progress, and the rest can be reviewed later the same day |  | `should finish early and review the rest later` |
+| 272 | ✅ | Review | Lightspeed: interruptions | A reload in the middle keeps the answers and offers the rest |  | `should keep the answers after a reload` |
+| 273 | ⬜ | Review | Lightspeed: interruptions | The Back button of the browser saves the answers |  |  |
+| 274 | ✅ | Review | Lightspeed: interruptions | The server is unreachable for a moment: the review goes on, and no answer is lost |  | `should save the answers once the server is back` |
+| 275 | ✅ | Review | Lightspeed: interruptions | The answer of the server to the finish gets lost: the app repeats it, and no error shows up |  | `should finish the review without an error` |
+| 276 | ⬜ | Review | Lightspeed: interruptions | The server stays unreachable: an error tells that the progress isn't saved, and the day isn't completed |  |  |
+| 277 | ⬜ | Review | Lightspeed: interruptions | The review can't start without its session: "We couldn't take off", and the flashcards stay as they were |  |  |
+| 278 | ⬜ | Review | Lightspeed: interruptions | Hiding the tab pauses the review |  |  |
+| 279 | ⬜ | Review | Lightspeed: interruptions | The same review in two tabs counts every answer once |  |  |
+| 280 | ⬜ | Review | Lightspeed: stages | A flashcard that is always known goes through S1 to S7 and reaches Outer Space, day by day |  |  |
+| 281 | ⬜ | Review | Lightspeed: stages | One that is forgotten in a high stage starts again from S1 |  |  |
+| 282 | ⬜ | Review | Lightspeed: stages | Only the flashcards of today's stages come, the others wait |  |  |
+| 283 | ✅ | Review | Lightspeed: days | The streak grows with each completed day |  | `should grow the streak every day and start it again after a missed one` |
+| 284 | ✅ | Review | Lightspeed: days | A missed day starts it again |  | `should grow the streak every day and start it again after a missed one` |
+| 285 | ✅ | Review | Lightspeed: days | A day with nothing to review is completed by opening the set, and the streak grows |  | `should count a day with nothing to review as completed` |
+| 286 | ✅ | Review | Lightspeed: days | A flashcard from S3 on isn't due before it has rested long enough |  | `should let a flashcard rest in S3 before it is due again` |
+| 287 | ⬜ | Review | Special: attempted | A flashcard that is in S1 after today's review is counted as attempted |  |  |
+| 288 | ⬜ | Review | Special: attempted | Review them with Next and Prev: their stage and the day stay the same |  |  |
+| 289 | ⬜ | Review | Special: attempted | The next day they are due again and no longer attempted |  |  |
+| 290 | ⬜ | Review | Special: Outer Space | The widget says "Void" while it's empty |  |  |
+| 291 | ⬜ | Review | Special: Outer Space | Look through the flashcards with Next and Prev: nothing changes its stage |  |  |
+| 292 | ⬜ | Review | Special: Outer Space | Holding "Move back" returns a flashcard to the Waiting Room, a short click doesn't |  |  |
+| 293 | ⬜ | Review | Special: Outer Space | Moving the last one back shows the summary, and the widget is empty |  |  |
+| 294 | ⬜ | Review | Special: Outer Space | The summary shows the viewed and remaining ones, and Continue returns to the deck |  |  |
+| 295 | ⬜ | Review | Special: Outer Space | Move several back from the gallery |  |  |
+| 296 | ⬜ | Review | Special: Outer Space | A flashcard that was moved back can be launched and reviewed again |  |  |
+| 297 | ⬜ | Review | Quiz: start | From the control panel, with any combination of the Waiting Room, Attempted and Outer Space: Start shows the sum |  |  |
+| 298 | ⬜ | Review | Quiz: start | Start is disabled while nothing is chosen or the chosen stages are empty |  |  |
+| 299 | ⬜ | Review | Quiz: start | From the gallery and from the Waiting Room, with the selected flashcards |  |  |
+| 300 | ⬜ | Review | Quiz: start | Cancel forgets the choice |  |  |
+| 301 | ⬜ | Review | Quiz: rounds | The missed flashcards come back in the next round, the known ones don't |  |  |
+| 302 | ⬜ | Review | Quiz: rounds | Several rounds in a row until nothing is missed: only "Exit Quiz" is left |  |  |
+| 303 | ⬜ | Review | Quiz: rounds | A quiz without a mistake ends after the first round |  |  |
+| 304 | ⬜ | Review | Quiz: rounds | No quiz answer changes a stage |  |  |
+| 305 | ⬜ | Review | Quiz: summary | Round and overall numbers are right after each round |  |  |
+| 306 | ⬜ | Review | Quiz: summary | The total time is the sum of the rounds |  |  |
+| 307 | ⬜ | Review | Quiz: summary | The cross opens it early, and Continue returns to the quiz |  |  |
+| 308 | ⬜ | Review | Quiz: unfinished | Leave in the middle of a round: the control panel offers to continue, with the same round, flashcards and numbers |  |  |
+| 309 | ⬜ | Review | Quiz: unfinished | Leave between two rounds and continue with the missed ones |  |  |
+| 310 | ⬜ | Review | Quiz: unfinished | A reload in the middle continues the same quiz |  |  |
+| 311 | ⬜ | Review | Quiz: unfinished | The offer can be closed, and a new quiz can be started instead |  |  |
+| 312 | ⬜ | Review | Quiz: unfinished | A finished quiz isn't offered |  |  |
+| 313 | ⬜ | Review | Quiz: unfinished | A flashcard that was removed meanwhile is left out |  |  |
+| 314 | ⬜ | Review | Keyboard and gestures | A whole review with the keyboard: flip, answer, open the summary, leave |  |  |
+| 315 | ⬜ | Review | Keyboard and gestures | Arrows and Space in a text field don't move the review |  |  |
+| 316 | ⬜ | Review | Keyboard and gestures | Swipe right and left to answer; a short or vertical swipe returns the flashcard | 📱 |  |
+| 317 | ⬜ | Review | Keyboard and gestures | Swipe between flashcards in a review with Next and Prev | 📱 |  |
+| 318 | ⬜ | Review | Keyboard and gestures | A tap flips the flashcard | 📱 |  |
+| 319 | ⬜ | Gallery | Overview | Flashcards are grouped by stage, with a number for each |  |  |
+| 320 | ⬜ | Gallery | Overview | An empty set says that it has no flashcards |  |  |
+| 321 | ⬜ | Gallery | Overview | Pictures replace the text of a tile, and voices are marked |  |  |
+| 322 | ⬜ | Gallery | Overview | 500 flashcards load and scroll to the end |  |  |
+| 323 | ⬜ | Gallery | Overview | The zoom changes the size of the tiles and is kept after a reload |  |  |
+| 324 | ⬜ | Gallery | Overview | Open a flashcard, flip it, copy its text and close it with Escape |  |  |
+| 325 | ⬜ | Gallery | Overview | Removing the opened flashcard closes it |  |  |
+| 326 | ⬜ | Gallery | Overview | Pinch to zoom the gallery | 📱 |  |
+| 327 | ⬜ | Gallery | Filters | By text on both sides, in any letter case |  |  |
+| 328 | ⬜ | Gallery | Filters | By stage, several at once, and by the Waiting Room, Attempted and Outer Space |  |  |
+| 329 | ⬜ | Gallery | Filters | Due today and tomorrow match what the review offers |  |  |
+| 330 | ⬜ | Gallery | Filters | With pictures and with audio |  |  |
+| 331 | ⬜ | Gallery | Filters | Only the selected ones; the filter is gone when nothing is selected |  |  |
+| 332 | ⬜ | Gallery | Filters | Several filters together, and the numbers next to them |  |  |
+| 333 | ⬜ | Gallery | Filters | No match shows "No flashcards match the filters", and clearing them brings everything back |  |  |
+| 334 | ⬜ | Gallery | Sorting | Every sort option in both directions |  |  |
+| 335 | ⬜ | Gallery | Sorting | With and without groups, with and without badges |  |  |
+| 336 | ⬜ | Gallery | Sorting | The choice is kept after a reload |  |  |
+| 337 | ⬜ | Gallery | Sorting | The menu closes with Escape and a click outside |  |  |
+| 338 | ⬜ | Gallery | Selected flashcards | Select one by one, select all visible ones, and clear |  |  |
+| 339 | ⬜ | Gallery | Selected flashcards | Select, change the filter, and select more: both are selected |  |  |
+| 340 | ⬜ | Gallery | Selected flashcards | Preview and quiz, normal and reversed, and return to the gallery |  |  |
+| 341 | ⬜ | Gallery | Selected flashcards | Flashcards in S1 to S7 can't be reviewed from here, and a hint says why |  |  |
+| 342 | ⬜ | Gallery | Selected flashcards | Remove several by holding the button; a short click does nothing |  |  |
+| 343 | ⬜ | Gallery | Selected flashcards | Move back works only if all selected ones are in Outer Space, and a hint says why |  |  |
+| 344 | ⬜ | Gallery | Selected flashcards | When an action fails, everything stays selected and nothing changes |  |  |
+| 345 | ⬜ | Gallery | Waiting Room: overview | It shows only waiting flashcards and their number |  |  |
+| 346 | ⬜ | Gallery | Waiting Room: overview | When it's empty, it says so, and the actions are disabled |  |  |
+| 347 | ⬜ | Gallery | Waiting Room: overview | Open a flashcard, flip it, edit it and close it |  |  |
+| 348 | ⬜ | Gallery | Waiting Room: practice | Practice all, only the filtered and only the selected ones: the button shows the right number |  |  |
+| 349 | ⬜ | Gallery | Waiting Room: practice | It returns to the Waiting Room, and nothing was launched |  |  |
+| 350 | ⬜ | Gallery | Waiting Room: practice | Practice starts from the sidebar and from the actions of the selected ones, as a preview and as a quiz |  |  |
+| 351 | ⬜ | Gallery | Waiting Room: move to S1 | All, from the sidebar |  |  |
+| 352 | ⬜ | Gallery | Waiting Room: move to S1 | Only the filtered ones, from the sidebar |  |  |
+| 353 | ⬜ | Gallery | Waiting Room: move to S1 | Only the selected ones, from the sidebar and from their actions |  |  |
+| 354 | ⬜ | Gallery | Waiting Room: move to S1 | The window shows the number, and only a full slide launches | 📱 |  |
+| 355 | ⬜ | Gallery | Waiting Room: move to S1 | A slide that stops halfway goes back, and "Not now" launches nothing |  |  |
+| 356 | ⬜ | Gallery | Waiting Room: move to S1 | The first launch starts the set's schedule, the second one doesn't start it again |  |  |
+| 357 | ⬜ | Gallery | Waiting Room: move to S1 | A suspended set can't launch |  |  |
+| 358 | ⬜ | Gallery | Waiting Room: launch schedule | Create one: the sidebar shows the next launch and how long to wait |  |  |
+| 359 | ⬜ | Gallery | Waiting Room: launch schedule | Save needs at least one day and one time |  |  |
+| 360 | ⬜ | Gallery | Waiting Room: launch schedule | Choose days one by one, by dragging and with the presets |  |  |
+| 361 | ⬜ | Gallery | Waiting Room: launch schedule | Add and remove times; times too close to each other and too many times are refused |  |  |
+| 362 | ⬜ | Gallery | Waiting Room: launch schedule | Set the number with the field, the buttons and the slider, also above the slider's end |  |  |
+| 363 | ⬜ | Gallery | Waiting Room: launch schedule | It launches the right number in the chosen order: oldest, newest, A → Z, Z → A |  |  |
+| 364 | ⬜ | Gallery | Waiting Room: launch schedule | It skips the launch when S1 has more flashcards than the limit |  |  |
+| 365 | ⬜ | Gallery | Waiting Room: launch schedule | "Liftoff!" offers a reload in an open app, and the flashcards are in S1 after it |  |  |
+| 366 | ⬜ | Gallery | Waiting Room: launch schedule | "Liftoff!" doesn't interrupt a review |  |  |
+| 367 | ⬜ | Gallery | Waiting Room: launch schedule | A frozen schedule launches nothing, and works again once unfrozen |  |  |
+| 368 | ⬜ | Gallery | Waiting Room: launch schedule | Edit it and remove it (Remove needs a hold) |  |  |
+| 369 | ⬜ | Gallery | Waiting Room: launch schedule | Cancel keeps the saved schedule |  |  |
+| 370 | ✅ | Gallery | Waiting Room: launch schedule | Two open tabs: saving changes only what was edited, and the changes of the other tab show up |  | `should change only what was edited, and take over the changes of another tab` |
+| 371 | ⬜ | Gallery | Waiting Room: launch schedule | Switching to another set shows that set's schedule at once |  |  |
+| 372 | ⬜ | Gallery | Waiting Room: selecting, filters and sorting | Select, select all, clear and cancel |  |  |
+| 373 | ⬜ | Gallery | Waiting Room: selecting, filters and sorting | Remove the selected ones |  |  |
+| 374 | ⬜ | Gallery | Waiting Room: selecting, filters and sorting | Filter by text, pictures, audio and "Selected" |  |  |
+| 375 | ⬜ | Gallery | Waiting Room: selecting, filters and sorting | Sort A → Z, Z → A, oldest and newest, and keep the choice after a reload |  |  |
+| 376 | ⬜ | Calendar | Days | The days before the launch, the launch day, completed, unfinished, missed, coming and vacation days are marked differently |  |  |
+| 377 | ✅ | Calendar | Days | Today is marked, and the streak covers the right days |  | `should mark the days of the streak` |
+| 378 | ✅ | Calendar | Days | Days show their number and their stages, starting after the launch day |  | `should mark today as completed after the review` |
+| 379 | ✅ | Calendar | Days | A set launched on the day it was created marks both on one day |  | `should mark today as completed after the review` |
+| 380 | ✅ | Calendar | Days | After a review, today is marked as completed without a reload |  | `should mark today as completed after the review` |
+| 381 | ⬜ | Calendar | Days | Another set shows its own days |  |  |
+| 382 | ⬜ | Calendar | Browsing | The months change with the buttons, the arrow keys and a swipe | 📱 |  |
+| 383 | ⬜ | Calendar | Browsing | The buttons that move the day are hidden from a regular user |  |  |
+| 384 | ⬜ | Site | Home page | A visitor sees it, and a logged-in user is sent to the control panel |  |  |
+| 385 | ⬜ | Site | Home page | Its buttons lead to the sign-up, the login and the help |  |  |
+| 386 | ⬜ | Site | Home page | The sample of the Lightspeed Schedule works |  |  |
+| 387 | ⬜ | Site | Help and Website Guide | The help page leads to the emotional support and the Website Guide |  |  |
+| 388 | ⬜ | Site | Help and Website Guide | The Website Guide opens without a login |  |  |
+| 389 | ⬜ | Site | Emotional support | The mascot answers a click |  |  |
+| 390 | ⬜ | Site | Emotional support | Each of the three categories shows its own tips |  |  |
+| 391 | ⬜ | Site | Emotional support | The tips change with the buttons and a swipe | 📱 |  |
+| 392 | ⬜ | Site | Emotional support | Switching the category starts with its own tips |  |  |
+| 393 | ✅ | Site | Bakery | A commander bakes a toast of every type |  | `should bake a toast of every type for a commander` |
+| 394 | ✅ | Site | Bakery | Every tap bakes another toast with its own text |  | `should bake another toast on every tap` |
+| 395 | ✅ | Site | Bakery | The toasts don't cover the buttons | 📱 | `should leave the buttons free of toasts` |
+| 396 | ✅ | Site | Bakery | A visitor gets to the sign-up page and a user without the commander role to the control panel |  | `should keep everyone but a commander out of the bakery` |
+| 397 | ⬜ | Shared | Navigation | The menu shows other entries to a visitor than to a user, and each leads to its page |  |  |
+| 398 | ⬜ | Shared | Navigation | Back and Forward of the browser work between all pages |  |  |
+| 399 | ⬜ | Shared | Navigation | Every page opens by its address and survives a reload |  |  |
+| 400 | ⬜ | Shared | Navigation | Every public page has its own title |  |  |
+| 401 | ⬜ | Shared | Navigation | An unknown address answers with 404 |  |  |
+| 402 | ⬜ | Shared | Windows | In a window, Escape cancels, Enter confirms, and holding Delete removes |  |  |
+| 403 | ⬜ | Shared | Windows | The keys control only the topmost window, not the page under it |  |  |
+| 404 | ⬜ | Shared | Windows | Pull a window down to close it | 📱 |  |
+| 405 | ✅ | Shared | Toasts | A new toast appears on top and moves the others down, and they stay when the page changes |  | `should put the newest toast on top and keep the others after a page change` |
+| 406 | ✅ | Shared | Toasts | Every toast closes when its own time is over |  | `should close every toast when its own time is over` |
+| 407 | ✅ | Shared | Toasts | Dismiss one toast, and the others move up |  | `should dismiss one toast and move the others up` |
+| 408 | ✅ | Shared | Toasts | The same toast again moves to the top instead of being doubled |  | `should not double the same toast` |
+| 409 | ✅ | Shared | Toasts | All toasts wait while the mouse is over one of them |  | `should keep all toasts while the mouse is over one of them` |
+| 410 | ⬜ | Shared | Gestures | Open and close the sidebar over the page | 📱 |  |
+| 411 | ⬜ | Shared | Gestures | Hold and slide buttons work with a finger | 📱 |  |
+| 412 | ⬜ | Shared | Layout | No page scrolls sideways | 📱 |  |
+| 413 | ⬜ | Shared | Layout | The main buttons of every page and window are inside the screen | 📱 |  |
+| 414 | ⬜ | Shared | Layout | The longest name, the longest flashcard and three-digit counts fit | 📱 |  |
+| 415 | ⬜ | Shared | Layout | Rotating the phone keeps the page usable | 📱 |  |
+| 416 | ⬜ | Shared | Layout | The pages work with reduced motion | 📱 |  |

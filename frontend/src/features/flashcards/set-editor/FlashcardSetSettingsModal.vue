@@ -57,7 +57,7 @@
         variant="off"
         text="Cancel"
         :on-click="cancel"
-        :disabled="saving"
+        :disabled="saving || removing"
         auto-blur
       />
       <ThemedButton
@@ -74,7 +74,7 @@
         variant="calm"
         text="Save"
         :on-click="update"
-        :disabled="!stateChanged || formInvalid"
+        :disabled="!stateChanged || formInvalid || removing"
         auto-blur
       />
     </div>
@@ -106,7 +106,6 @@ import {
   sendFlashcardSetUpdateRequest,
 } from '@/features/flashcards/flashcard-set-api.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
-import { loadStoresForCurrFlashcardSet } from '@/features/flashcards/flashcard-stores-loading.ts'
 import { flashcardSetStatuses } from '@/features/flashcards/flashcard-logic.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
@@ -136,6 +135,7 @@ const newLanguage = ref<Language | undefined>(language.value)
 const newSuspended = ref<boolean>(flashcardSet.value?.status === flashcardSetStatuses.SUSPENDED)
 const wasSuspended = computed(() => flashcardSet.value?.status === flashcardSetStatuses.SUSPENDED)
 const saving = ref(false)
+const removing = ref(false)
 const becameSuspended = computed(() => !wasSuspended.value && newSuspended.value)
 
 const nameChanged = computed(() => flashcardSet.value?.name !== trimmedName.value)
@@ -170,12 +170,21 @@ function cancel() {
 }
 
 async function remove() {
-  const removed = await removeFlashcardSet()
-  if (removed) {
-    await loadStoresForCurrFlashcardSet(true).then(() => {
+  if (!flashcardSet.value) return
+
+  const removedSet = flashcardSet.value
+  removing.value = true
+  try {
+    const removed = await removeFlashcardSet(removedSet.id)
+    if (removed) {
       toggleStore.toggleFlashcardSetSettings()
       resetState()
-    })
+      flashcardSetStore.removeSet(removedSet)
+      emit('removed', removedSet.id)
+      toaster.bakeSuccess('Success', 'Flashcard Set removed', 400)
+    }
+  } finally {
+    removing.value = false
   }
 }
 
@@ -204,19 +213,13 @@ function resetState() {
   newSuspended.value = flashcardSet.value?.status === flashcardSetStatuses.SUSPENDED
 }
 
-async function removeFlashcardSet(): Promise<boolean> {
-  if (!flashcardSet.value) return false
-
-  const removedSet = flashcardSet.value
-  return await sendFlashcardSetRemovalRequest(removedSet.id)
-    .then(() => {
-      flashcardSetStore.removeSet(removedSet)
-      emit('removed', removedSet.id)
-      toaster.bakeSuccess('Success', 'Flashcard Set removed', 400)
-      return true
-    })
+async function removeFlashcardSet(setId: number): Promise<boolean> {
+  return await sendFlashcardSetRemovalRequest(setId)
+    .then(() => true)
     .catch((error) => {
-      Log.error(LogTag.LOGIC, `Failed to remove FlashcardSet.id=${removedSet.id}`, error)
+      // already removed: in another tab, or by a request whose response got lost
+      if (error.response?.status === 404) return true
+      Log.error(LogTag.LOGIC, `Failed to remove FlashcardSet.id=${setId}`, error)
       toaster.bakeError(userApiErrors.FLASHCARD_SET__REMOVING_FAILED, error.response?.data)
       return false
     })
