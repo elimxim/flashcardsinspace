@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.post
+import org.springframework.test.web.servlet.put
 import java.time.LocalDate
 import kotlin.test.Test
 
@@ -148,7 +149,37 @@ class FlashcardControllerTest {
                 jsonPath("$.flashcard.id") { value(1) }
             }
 
-            then(flashcardService).should().add(eq(1L), argThat { stage == "S3" })
+            then(flashcardService).should().add(eq(1L), argThat { stage == "S3" && draft == null })
+        }
+
+        @Test
+        fun `should pass on that it is a draft`() {
+            given(flashcardService.add(anyLong(), any()))
+                .willReturn(FlashcardCreationResponse(flashcardDto(1L)))
+
+            mockMvc.post("/api/flashcard-sets/1/flashcards") {
+                with(user(mockUser))
+                with(csrf())
+                contentType = MediaType.APPLICATION_JSON
+                content = "{\"stage\":\"WR\",\"creationDate\":\"2025-01-01\",\"draft\":true}"
+            }.andExpect { status { isOk() } }
+
+            then(flashcardService).should().add(eq(1L), argThat { draft == true })
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /api/flashcard-sets/{setId}/flashcards/{id}/publish")
+    inner class PublishFlashcard {
+
+        @Test
+        fun `should publish the flashcard without a body`() {
+            mockMvc.put("/api/flashcard-sets/1/flashcards/2/publish") {
+                with(user(mockUser))
+                with(csrf())
+            }.andExpect { status { isNoContent() } }
+
+            then(flashcardService).should().publish(1L, 2L)
         }
     }
 

@@ -14,6 +14,7 @@
       v-model:back-text="backSide"
       v-model:back-audio="backSideAudio"
       v-model:back-picture="backSidePicture"
+      :inert="saving"
     />
 
     <div class="modal-control-buttons">
@@ -22,6 +23,7 @@
         variant="off"
         text="Cancel"
         :on-click="cancel"
+        :disabled="saving"
         auto-blur
       />
       <ThemedButton
@@ -30,6 +32,7 @@
         text="Remove"
         :hold-time="1.2"
         :on-click="remove"
+        :disabled="saving"
         auto-blur
       />
       <ThemedButton
@@ -104,6 +107,7 @@ const cancelButton = ref<InstanceType<typeof ThemedButton>>()
 const removeButton = ref<InstanceType<typeof ThemedButton>>()
 const updateButton = ref<InstanceType<typeof ThemedButton>>()
 const sidesRef = ref<InstanceType<typeof FlashcardInput>>()
+const saving = ref(false)
 
 const stateChanged = computed(() => {
   return (
@@ -194,7 +198,7 @@ async function fetchAudio() {
         })
       } else {
         backSideAudio.value = undefined
-        frontSideAudioSize.value = undefined
+        backSideAudioSize.value = undefined
       }
     })(),
   ])
@@ -218,6 +222,8 @@ async function uploadAudioIfRelevant(): Promise<boolean> {
         return uploadFlashcardAudioBlob(set, card, frontSideAudio.value, flashcardSides.FRONT).then(
           (success) => {
             if (success) {
+              frontSideAudioId.value = audioStore.getAudioId(card.id, flashcardSides.FRONT)
+              frontSideAudioSize.value = frontSideAudio.value?.size
               audioChanged.value = true
             }
             return success
@@ -232,6 +238,8 @@ async function uploadAudioIfRelevant(): Promise<boolean> {
         return uploadFlashcardAudioBlob(set, card, backSideAudio.value, flashcardSides.BACK).then(
           (success) => {
             if (success) {
+              backSideAudioId.value = audioStore.getAudioId(card.id, flashcardSides.BACK)
+              backSideAudioSize.value = backSideAudio.value?.size
               audioChanged.value = true
             }
             return success
@@ -373,6 +381,8 @@ async function uploadPictureIfRelevant(): Promise<boolean> {
           flashcardSides.FRONT,
         ).then((success) => {
           if (success) {
+            frontSidePictureId.value = pictureStore.getPictureId(card.id, flashcardSides.FRONT)
+            frontSidePictureSize.value = frontSidePicture.value?.size
             pictureChanged.value = true
           }
           return success
@@ -390,6 +400,8 @@ async function uploadPictureIfRelevant(): Promise<boolean> {
           flashcardSides.BACK,
         ).then((success) => {
           if (success) {
+            backSidePictureId.value = pictureStore.getPictureId(card.id, flashcardSides.BACK)
+            backSidePictureSize.value = backSidePicture.value?.size
             pictureChanged.value = true
           }
           return success
@@ -474,20 +486,32 @@ async function remove() {
 }
 
 async function update() {
-  if (stateChanged.value) {
-    sidesRef.value?.validate()
-    if (!sidesRef.value?.invalid) {
-      const updated = await updateFlashcard()
-      if (updated) {
-        const uploaded = await Promise.all([uploadAudioIfRelevant(), uploadPictureIfRelevant()])
-        const removed = await Promise.all([removeAudioIfRelevant(), removePictureIfRelevant()])
-        if (uploaded.every(Boolean) && removed.every(Boolean)) {
-          toggleStore.toggleFlashcardEdit()
-          await resetState()
-        }
-      }
-    }
+  if (!stateChanged.value) return
+  sidesRef.value?.validate()
+  if (sidesRef.value?.invalid) return
+  saving.value = true
+  let saved: boolean
+  try {
+    saved = await saveChanges()
+  } finally {
+    saving.value = false
   }
+  if (!saved) return
+
+  toggleStore.toggleFlashcardEdit()
+  await resetState()
+}
+
+/**
+ * In this order no side is empty if a step fails: a new picture comes before the text it replaces
+ * is gone, and an old one stays until the text that replaces it is saved
+ */
+async function saveChanges(): Promise<boolean> {
+  const uploaded = await Promise.all([uploadAudioIfRelevant(), uploadPictureIfRelevant()])
+  if (!uploaded.every(Boolean)) return false
+  if (!(await updateFlashcard())) return false
+  const removed = await Promise.all([removeAudioIfRelevant(), removePictureIfRelevant()])
+  return removed.every(Boolean)
 }
 
 async function removeFlashcard(): Promise<boolean> {

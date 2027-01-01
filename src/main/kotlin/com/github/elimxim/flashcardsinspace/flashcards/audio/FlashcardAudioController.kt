@@ -4,6 +4,7 @@ import com.github.elimxim.flashcardsinspace.shared.security.escapeJava
 import com.github.elimxim.flashcardsinspace.shared.security.normalize
 import com.github.elimxim.flashcardsinspace.shared.withLoggingContext
 import com.github.elimxim.flashcardsinspace.user.User
+import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -34,7 +35,7 @@ class FlashcardAudioController(
         @RequestParam file: MultipartFile,
     ): ResponseEntity<FlashcardAudioDto> = withLoggingContext(user) {
         val dto = flashcardAudioService.saveOrUpdateAudio(setId, flashcardId, side.normalize().escapeJava(), file)
-        return ResponseEntity.ok(dto)
+        return ResponseEntity.status(HttpStatus.CREATED).body(dto)
     }
 
     @GetMapping("/flashcards/{flashcardId:\\d+}/audio")
@@ -72,7 +73,7 @@ class FlashcardAudioController(
         @PathVariable audioId: Long,
     ): ResponseEntity<Unit> = withLoggingContext(user) {
         flashcardAudioService.removeAudio(setId, flashcardId, audioId)
-        return ResponseEntity.ok().build()
+        return ResponseEntity.noContent().build()
     }
 }
 

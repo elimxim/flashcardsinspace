@@ -71,6 +71,19 @@ class FlashcardServiceTest {
         }
 
         @Test
+        fun `should create a draft only when it is asked`() {
+            val saved = mutableListOf<Flashcard>()
+            every { flashcardRepository.save(capture(saved)) } answers { firstArg() }
+            every {
+                requestValidator.validate(any<FlashcardCreationRequest>(), FlashcardCreationRequest::toValid)
+            } returnsMany listOf(creation("front"), creation("front").copy(draft = true))
+
+            repeat(2) { service.add(SET_ID, FlashcardCreationRequest()) }
+
+            assertThat(saved.map { it.draft }).containsExactly(false, true)
+        }
+
+        @Test
         fun `should create every flashcard of a bulk in the Waiting Room whatever stage is asked`() {
             every {
                 requestValidator.validate(
@@ -321,8 +334,41 @@ class FlashcardServiceTest {
         }
     }
 
+    @Nested
+    inner class Publish {
+
+        @Test
+        fun `should publish a draft, and a published flashcard again`() {
+            val flashcard = flashcard(1L).apply { draft = true }
+            givenFlashcard(flashcard)
+
+            repeat(2) {
+                service.publish(SET_ID, 1L)
+                assertThat(flashcard.draft).isFalse()
+            }
+        }
+
+        @Test
+        fun `should change the text of a draft, but not find it otherwise`() {
+            val flashcard = flashcard(1L).apply { draft = true }
+            givenFlashcard(flashcard)
+            every {
+                requestValidator.validate(
+                    any<FlashcardContentUpdateRequest>(),
+                    FlashcardContentUpdateRequest::toValid
+                )
+            } returns ValidFlashcardContentUpdateRequest(frontSide = "Mars")
+
+            service.updateContent(SET_ID, 1L, FlashcardContentUpdateRequest())
+
+            assertThat(flashcard.frontSide).isEqualTo("Mars")
+            assertThat(flashcard.draft).isTrue()
+            assertThrows<HttpNotFoundException> { service.remove(SET_ID, 1L) }
+        }
+    }
+
     private fun givenFlashcards(vararg flashcards: Flashcard) {
-        every { flashcardRepository.findAllByIdInAndFlashcardSetId(any(), SET_ID) } returns flashcards.toList()
+        every { flashcardRepository.findAllByIdInAndFlashcardSetIdAndDraftFalse(any(), SET_ID) } returns flashcards.toList()
     }
 
     private fun givenFlashcard(flashcard: Flashcard) {

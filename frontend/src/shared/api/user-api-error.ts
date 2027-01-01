@@ -88,7 +88,7 @@ export const userApiErrors = {
   } as UserApiError,
   FLASHCARD__CREATION_FAILED: {
     title: 'Could not add the flashcard',
-    message: 'Please refresh the page and repeat the action.',
+    message: 'It isn’t in your set yet. Please press Create again.',
   } as UserApiError,
   FLASHCARD__UPDATING_FAILED: {
     title: 'Could not update the flashcard',

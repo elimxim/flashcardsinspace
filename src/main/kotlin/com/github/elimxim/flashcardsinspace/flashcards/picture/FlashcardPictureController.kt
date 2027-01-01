@@ -9,6 +9,7 @@ import org.springframework.core.io.ByteArrayResource
 import org.springframework.http.ContentDisposition
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -67,7 +68,7 @@ class FlashcardPictureController(
         @RequestParam file: MultipartFile,
     ): ResponseEntity<FlashcardPictureDto> = withLoggingContext(user) {
         val dto = flashcardPictureService.saveOrUpdatePicture(setId, flashcardId, side.normalize().escapeJava(), file)
-        return ResponseEntity.ok(dto)
+        return ResponseEntity.status(HttpStatus.CREATED).body(dto)
     }
 
     @GetMapping("/flashcards/{flashcardId:\\d+}/picture")
@@ -104,7 +105,7 @@ class FlashcardPictureController(
         @PathVariable pictureId: Long,
     ): ResponseEntity<Unit> = withLoggingContext(user) {
         flashcardPictureService.removePicture(setId, flashcardId, pictureId)
-        return ResponseEntity.ok().build()
+        return ResponseEntity.noContent().build()
     }
 }
 

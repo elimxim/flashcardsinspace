@@ -32,7 +32,8 @@ class FlashcardsLaunchTaskExecutor(
         }
 
         if (settings.s1Limit != null) {
-            val s1Count = flashcardRepository.countByFlashcardSetIdAndStage(flashcardSet.id, FlashcardStage.S1)
+            val s1Count =
+                flashcardRepository.countByFlashcardSetIdAndStageAndDraftFalse(flashcardSet.id, FlashcardStage.S1)
             if (s1Count > settings.s1Limit) {
                 return UserTaskOutcome.skipped(UserTaskRunReason.S1_LIMIT_EXCEEDED)
             }

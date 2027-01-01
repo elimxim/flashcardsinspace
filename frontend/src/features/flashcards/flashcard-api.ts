@@ -56,9 +56,17 @@ export async function sendFlashcardsGetPageRequest(setId: number, page: number) 
   return apiClient.get<Page<Flashcard>>(`/flashcard-sets/${setId}/flashcards`, { params: { page } })
 }
 
-export async function sendFlashcardCreationRequest(setId: number, flashcard: Flashcard) {
+export async function sendFlashcardDraftCreationRequest(setId: number, flashcard: Flashcard) {
   Log.log(LogTag.POST, `/flashcard-sets/${setId}/flashcards`)
-  return apiClient.post<FlashcardCreationResponse>(`/flashcard-sets/${setId}/flashcards`, flashcard)
+  return apiClient.post<FlashcardCreationResponse>(`/flashcard-sets/${setId}/flashcards`, {
+    ...flashcard,
+    draft: true,
+  })
+}
+
+export async function sendFlashcardPublishRequest(setId: number, id: number) {
+  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/${id}/publish`)
+  return apiClient.put(`/flashcard-sets/${setId}/flashcards/${id}/publish`)
 }
 
 export async function sendFlashcardBulkCreationRequest(setId: number, flashcards: Flashcard[]) {

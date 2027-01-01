@@ -31,7 +31,7 @@ class FlashcardService(
     fun getAll(setId: Long, pageable: Pageable): Page<FlashcardDto> {
         log.info("Retrieving flashcards from set $setId")
         pageable.verifyOffset()
-        return flashcardRepository.findAllByFlashcardSetId(setId, pageable).map { it.toDto() }
+        return flashcardRepository.findAllByFlashcardSetIdAndDraftFalse(setId, pageable).map { it.toDto() }
     }
 
     @Transactional
@@ -54,6 +54,14 @@ class FlashcardService(
         return FlashcardBulkCreationResponse(flashcards.map { it.toDto() })
     }
 
+    @Transactional
+    fun publish(setId: Long, id: Long) {
+        log.info("Publishing flashcard $id in set $setId")
+        val flashcard = flashcardRepository.getInSet(setId, id, draftAllowed = true)
+        flashcard.draft = false
+        flashcardRepository.save(flashcard)
+    }
+
     fun launch(setId: Long, request: FlashcardLaunchRequest): FlashcardLaunchResponse {
         log.info("Launching ${request.ids?.size} flashcards to S1 in set $setId")
         val validRequest = requestValidator.validate(request, FlashcardLaunchRequest::toValid)
@@ -63,7 +71,7 @@ class FlashcardService(
     @Transactional
     fun updateContent(setId: Long, id: Long, request: FlashcardContentUpdateRequest): FlashcardDto {
         log.info("Updating the content of flashcard $id in set $setId")
-        val flashcard = flashcardRepository.getInSet(setId, id)
+        val flashcard = flashcardRepository.getInSet(setId, id, draftAllowed = true)
         val validRequest = requestValidator.validate(request, FlashcardContentUpdateRequest::toValid)
         return updateContent(flashcard, validRequest).toDto()
     }
@@ -163,6 +171,7 @@ private fun newFlashcard(flashcardSet: FlashcardSet, request: ValidFlashcardCrea
         frontSide = request.frontSide,
         backSide = request.backSide,
         stage = request.stage,
+        draft = request.draft,
         timesReviewed = 0,
         creationDate = request.creationDate,
         flashcardSet = flashcardSet,

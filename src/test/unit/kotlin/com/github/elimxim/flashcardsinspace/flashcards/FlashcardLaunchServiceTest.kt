@@ -157,7 +157,7 @@ class FlashcardLaunchServiceTest {
     }
 
     private fun givenFlashcards(vararg flashcards: Flashcard) {
-        every { flashcardRepository.findAllByIdInAndFlashcardSetId(any(), SET_ID) } returns flashcards.toList()
+        every { flashcardRepository.findAllByIdInAndFlashcardSetIdAndDraftFalse(any(), SET_ID) } returns flashcards.toList()
     }
 
     private fun flashcard(

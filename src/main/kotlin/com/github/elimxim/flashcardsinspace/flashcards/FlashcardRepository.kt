@@ -12,10 +12,11 @@ import org.springframework.data.repository.Repository
 import java.time.LocalDate
 
 interface FlashcardRepository : Repository<Flashcard, Long> {
+    /** Finds drafts too, so use [getInSet] */
     @EntityGraph(attributePaths = ["flashcardSet"])
     fun findByIdAndFlashcardSetId(id: Long, flashcardSetId: Long): Flashcard?
 
-    fun findAllByIdInAndFlashcardSetId(ids: Collection<Long>, flashcardSetId: Long): List<Flashcard>
+    fun findAllByIdInAndFlashcardSetIdAndDraftFalse(ids: Collection<Long>, flashcardSetId: Long): List<Flashcard>
 
     @Query("SELECT f.id FROM Flashcard f WHERE f.id IN :ids AND f.flashcardSet.id <> :flashcardSetId")
     fun findIdsInOtherSets(ids: Collection<Long>, flashcardSetId: Long): List<Long>
@@ -26,29 +27,29 @@ interface FlashcardRepository : Repository<Flashcard, Long> {
 
     fun deleteAll(flashcards: Iterable<Flashcard>)
 
-    fun findAllByFlashcardSetId(flashcardSetId: Long, pageable: Pageable): Page<Flashcard>
+    fun findAllByFlashcardSetIdAndDraftFalse(flashcardSetId: Long, pageable: Pageable): Page<Flashcard>
 
-    fun countByFlashcardSet(flashcardSet: FlashcardSet): Int
+    fun countByFlashcardSetAndDraftFalse(flashcardSet: FlashcardSet): Int
 
-    fun countByFlashcardSetIdAndStage(flashcardSetId: Long, stage: FlashcardStage): Int
+    fun countByFlashcardSetIdAndStageAndDraftFalse(flashcardSetId: Long, stage: FlashcardStage): Int
 
     @Query("""
         SELECT f.id AS id, f.frontSide AS frontSide, f.creationDate AS creationDate
         FROM Flashcard f
-        WHERE f.flashcardSet.id = :flashcardSetId AND f.stage = :stage
+        WHERE f.flashcardSet.id = :flashcardSetId AND f.stage = :stage AND f.draft = FALSE
     """)
     fun findSortKeysByFlashcardSetIdAndStage(flashcardSetId: Long, stage: FlashcardStage): List<FlashcardSortKey>
 }
 
-fun FlashcardRepository.getInSet(setId: Long, id: Long): Flashcard {
-    val flashcard = findByIdAndFlashcardSetId(id, setId)
+fun FlashcardRepository.getInSet(setId: Long, id: Long, draftAllowed: Boolean = false): Flashcard {
+    val flashcard = findByIdAndFlashcardSetId(id, setId)?.takeIf { draftAllowed || !it.draft }
         ?: throw HttpNotFoundException(ApiErrorCode.FLA404, "Flashcard $id of flashcard set $setId not found")
     flashcard.flashcardSet.verifyNotArchived()
     return flashcard
 }
 
 fun FlashcardRepository.getAllInSet(setId: Long, ids: List<Long>): List<Flashcard> {
-    val flashcards = findAllByIdInAndFlashcardSetId(ids, setId)
+    val flashcards = findAllByIdInAndFlashcardSetIdAndDraftFalse(ids, setId)
     val missingIds = ids - flashcards.map { it.id }.toSet()
     if (missingIds.isNotEmpty()) {
         throw HttpNotFoundException(ApiErrorCode.FLA404, "Flashcards $missingIds of flashcard set $setId not found")

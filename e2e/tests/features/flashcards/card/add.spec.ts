@@ -1,5 +1,5 @@
-import type { Locator, Page } from '@playwright/test'
-import { choosePicture, fillSides, sideGroup } from '../../../helpers/card-editor.ts'
+import type { Locator, Page, Route } from '@playwright/test'
+import { choosePicture, fillSides, refuseOnce, sideGroup } from '../../../helpers/card-editor.ts'
 import {
   addFlashcard,
   expectStages,
@@ -342,33 +342,135 @@ test.describe('with an error', () => {
     await expectWaiting(page, 1)
   })
 
-  test('should not add the flashcard again when only its picture could not be uploaded', async ({
+  test('should add the flashcard only when its picture is uploaded', async ({ page, api }) => {
+    await createSet(api, 'Planets')
+    await openControlPanel(page)
+    await refuseOnce(page, 'picture', 'FRONT')
+    const modal = await openNewFlashcard(page)
+    await choosePicture(page, modal, 'Front side')
+    await input(modal, 'Back side').fill('The red one')
+    await button(modal, 'Create').click()
+    await expectToast(page, 'Could not upload the picture')
+    await expect(button(modal, 'Create')).toBeEnabled()
+    await expectWaiting(page, 0)
+
+    await input(modal, 'Back side').fill('The dusty one')
+    await button(modal, 'Create').click()
+    await expect(modal).toBeHidden()
+    await expectWaiting(page, 1)
+    await page.reload()
+    await expectWaiting(page, 1)
+    await button(page, 'Gallery').click()
+    await page.getByRole('img', { name: 'Picture' }).click()
+    await expect(shownSide(page, 'The dusty one')).toHaveCount(1)
+  })
+
+  test('should add nothing when the window is closed after a picture failed to upload', async ({
     page,
     api,
   }) => {
     await createSet(api, 'Planets')
     await openControlPanel(page)
-    await page.route(
-      /\/pictures?\b/,
-      (route) => route.fulfill({ status: 400, json: {} }),
-      { times: 1 },
-    )
+    await refuseOnce(page, 'picture', 'FRONT')
     const modal = await openNewFlashcard(page)
-    await fillSides(modal, 'Mars', 'The red one')
     await choosePicture(page, modal, 'Front side')
+    await input(modal, 'Back side').fill('The red one')
     await button(modal, 'Create').click()
     await expectToast(page, 'Could not upload the picture')
-    await expect(button(modal, 'Create')).toBeEnabled()
-    await input(modal, 'Back side').fill('The dusty one')
-    await button(modal, 'Create').click()
+    await button(modal, 'Cancel').click()
     await expect(modal).toBeHidden()
+    await expectWaiting(page, 0)
 
-    await expectWaiting(page, 1)
+    await addFlashcard(page, 'Venus', 'The bright one')
     await page.reload()
     await expectWaiting(page, 1)
     await button(page, 'Gallery').click()
-    await page.getByRole('img', { name: 'Mars' }).click()
-    await expect(shownSide(page, 'The dusty one')).toHaveCount(1)
+    await expect(page.getByText('Venus', { exact: true })).toBeVisible()
+    await expect(page.getByText('The red one')).toHaveCount(0)
+  })
+
+  test('should upload again only what is missing, and not keep a picture that was removed meanwhile', async ({
+    page,
+    api,
+  }) => {
+    const sent = sentTo(page, '/picture', 'POST')
+    await createSet(api, 'Planets')
+    await openControlPanel(page)
+    await refuseOnce(page, 'picture', 'BACK')
+    const modal = await openNewFlashcard(page)
+    await fillSides(modal, 'Mars', 'The red one')
+    await choosePicture(page, modal, 'Front side')
+    await choosePicture(page, modal, 'Back side')
+    await button(modal, 'Create').click()
+    await expectToast(page, 'Could not upload the picture')
+    await expect(button(modal, 'Create')).toBeEnabled()
+    expect(sent).toHaveLength(2)
+
+    await button(sideGroup(modal, 'Front side'), 'Remove the picture').click()
+    await button(modal, 'Create').click()
+    await expect(modal).toBeHidden()
+    expect(sent).toHaveLength(3)
+
+    // the tile shows a text only when its front side has no picture
+    await openFromGallery(page, 'Mars')
+    await expect(button(page, 'Open picture')).toHaveCount(1)
+  })
+
+  test('should add the flashcard with the next try when its last step fails', async ({
+    page,
+    api,
+  }) => {
+    await createSet(api, 'Planets')
+    await openControlPanel(page)
+    await refuseOnce(page, 'publish')
+    const modal = await openNewFlashcard(page)
+    await fillSides(modal, 'Mars', 'The red one')
+    await button(modal, 'Create').click()
+    await expectToast(page, 'Could not add the flashcard')
+    await expectWaiting(page, 0)
+
+    await button(modal, 'Create').click()
+    await expect(modal).toBeHidden()
+    await expectWaiting(page, 1)
+    await page.reload()
+    await expectWaiting(page, 1)
+  })
+})
+
+test.describe('with a lost answer', () => {
+  test.use({ allowedErrors: ['ERR_FAILED'] })
+
+  test('should add one flashcard when an answer of the server gets lost or comes too late', async ({
+    page,
+    api,
+  }) => {
+    const { promise: tooLate, resolve: finish } = Promise.withResolvers<void>()
+    await createSet(api, 'Planets')
+    await openControlPanel(page)
+    const saveWithoutAnswer = async (route: Route) => {
+      await route.fetch()
+      await route.abort()
+    }
+    await page.route('**/flashcards', saveWithoutAnswer, { times: 1 })
+    await addFlashcard(page, 'Mars', 'The red one')
+    await page.reload()
+    await expectWaiting(page, 1)
+
+    const saveTooLate = async (route: Route) => {
+      await route.fetch()
+      await tooLate
+      await route.abort()
+    }
+    await page.route('**/flashcards', saveTooLate, { times: 1 })
+    const modal = await openNewFlashcard(page)
+    await fillSides(modal, 'Venus', 'The bright one')
+    await button(modal, 'Create').click()
+    await expectToast(page, 'Could not add the flashcard', { timeout: 15_000 })
+    await button(modal, 'Create').click()
+    await expect(modal).toBeHidden()
+    finish()
+    await page.reload()
+    await expectWaiting(page, 2)
   })
 })
 

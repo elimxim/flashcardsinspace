@@ -65,6 +65,7 @@ class ArchivedFlashcardSetIntegrationTest @Autowired constructor(
             json(GET, "/flashcards"),
             json(POST, "/flashcards", flashcard),
             json(PATCH, "/flashcards/$id", text),
+            json(PUT, "/flashcards/$id/publish"),
             json(DELETE, "/flashcards/$id"),
             json(POST, "/flashcards/bulk", """{"requests": [$flashcard]}"""),
             json(PATCH, "/flashcards/bulk", """{"items": [{"id": "$id", "contentRequest": $text}]}"""),

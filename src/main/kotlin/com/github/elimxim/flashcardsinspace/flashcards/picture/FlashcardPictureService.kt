@@ -98,7 +98,7 @@ class FlashcardPictureService(
         file: MultipartFile,
     ): FlashcardPictureDto {
         log.info("Uploading picture file ${file.originalFilename} for flashcard $flashcardId in set $setId, size: ${file.size} bytes")
-        val flashcard = flashcardRepository.getInSet(setId, flashcardId)
+        val flashcard = flashcardRepository.getInSet(setId, flashcardId, draftAllowed = true)
 
         val flashcardSide = side.parseSideOrThrow {
             throw HttpBadRequestException(ApiErrorCode.WFS400, "Invalid side $side for uploading picture")
@@ -155,9 +155,8 @@ class FlashcardPictureService(
     @Transactional
     fun removePicture(setId: Long, flashcardId: Long, pictureId: Long) {
         log.info("Removing picture $pictureId for flashcard $flashcardId in set $setId")
-        flashcardRepository.getInSet(setId, flashcardId)
-
-        val picture = getPicture(flashcardId, pictureId)
+        flashcardRepository.getInSet(setId, flashcardId, draftAllowed = true)
+        val picture = flashcardPictureRepository.findByIdAndFlashcardId(pictureId, flashcardId) ?: return
         flashcardPictureThumbnailRepository.deleteByFlashcardIdAndSide(flashcardId, picture.side.name)
         flashcardPictureRepository.delete(picture)
     }

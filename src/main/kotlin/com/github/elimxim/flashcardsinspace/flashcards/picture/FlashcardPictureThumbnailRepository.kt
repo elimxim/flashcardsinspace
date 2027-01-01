@@ -17,6 +17,7 @@ interface FlashcardPictureThumbnailRepository : Repository<FlashcardPictureThumb
         WHERE t.flashcard.flashcardSet.id = :setId
           AND t.flashcard.id IN :flashcardIds
           AND t.side = :side
+          AND t.flashcard.draft = FALSE
     """
     )
     fun findAllInSet(

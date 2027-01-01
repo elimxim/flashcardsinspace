@@ -34,6 +34,7 @@ class FlashcardAudioServiceTest {
 
     private val flashcard = mockk<Flashcard> {
         every { id } returns FLASHCARD_ID
+        every { draft } returns false
         every { flashcardSet.status } returns FlashcardSetStatus.ACTIVE
     }
     private val uploadedAt = ZonedDateTime.now().minusDays(1)
@@ -106,9 +107,8 @@ class FlashcardAudioServiceTest {
     }
 
     @Test
-    fun `should remove only an audio that exists`() {
-        val exception = assertThrows<HttpNotFoundException> { service.removeAudio(SET_ID, FLASHCARD_ID, 404L) }
-        assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.FAU404)
+    fun `should remove an audio, and nothing when it is already gone`() {
+        service.removeAudio(SET_ID, FLASHCARD_ID, 404L)
         verify(exactly = 0) { flashcardAudioRepository.delete(any()) }
 
         service.removeAudio(SET_ID, FLASHCARD_ID, AUDIO_ID)

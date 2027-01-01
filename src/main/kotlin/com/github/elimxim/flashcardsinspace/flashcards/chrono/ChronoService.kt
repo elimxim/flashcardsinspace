@@ -93,7 +93,7 @@ class ChronoService(
         val lastChronoday = flashcardSet.chronodays.lastChronoday()
             ?: throw HttpBadRequestException(ApiErrorCode.CDN400, "Flashcard set $setId has no chronodays")
 
-        if (flashcardSet.flashcards.isEmpty()) {
+        if (flashcardSet.flashcards.all { it.draft }) {
             throw HttpBadRequestException(ApiErrorCode.FNC400, "Flashcard set $setId has no flashcards")
         }
 

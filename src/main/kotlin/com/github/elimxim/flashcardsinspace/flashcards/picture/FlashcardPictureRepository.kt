@@ -25,7 +25,7 @@ interface FlashcardPictureRepository : Repository<FlashcardPicture, Long> {
             fp.height AS height
         FROM flashcard_picture fp
         INNER JOIN flashcard f ON fp.flashcard_id = f.id
-        WHERE f.flashcard_set_id = :setId
+        WHERE f.flashcard_set_id = :setId AND f.draft = FALSE
     """, nativeQuery = true
     )
     fun findAllMetadata(@Param("setId") setId: Long): List<FlashcardPictureMetadata>

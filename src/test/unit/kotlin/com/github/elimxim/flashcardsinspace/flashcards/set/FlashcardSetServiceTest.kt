@@ -225,7 +225,7 @@ class FlashcardSetServiceTest {
 
         @Test
         fun `should delete a set of 29 flashcards after its cleanup`() {
-            every { flashcardRepository.countByFlashcardSet(flashcardSet) } returns 29
+            every { flashcardRepository.countByFlashcardSetAndDraftFalse(flashcardSet) } returns 29
 
             service.remove(SET_ID)
 
@@ -238,7 +238,7 @@ class FlashcardSetServiceTest {
 
         @Test
         fun `should archive a set of 30 flashcards`() {
-            every { flashcardRepository.countByFlashcardSet(flashcardSet) } returns 30
+            every { flashcardRepository.countByFlashcardSetAndDraftFalse(flashcardSet) } returns 30
 
             service.remove(SET_ID)
 

@@ -23,7 +23,7 @@ interface FlashcardAudioRepository : Repository<FlashcardAudio, Long> {
             fa.flashcard_id AS flashcardId
         FROM flashcard_audio fa
         INNER JOIN flashcard f ON fa.flashcard_id = f.id
-        WHERE f.flashcard_set_id = :setId
+        WHERE f.flashcard_set_id = :setId AND f.draft = FALSE
     """, nativeQuery = true
     )
     fun findAllMetadata(@Param("setId") setId: Long): List<FlashcardAudioMetadata>

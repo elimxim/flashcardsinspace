@@ -45,6 +45,16 @@ class FlashcardController(
         return ResponseEntity.ok(flashcardService.updateContent(setId, id, request.normalize()))
     }
 
+    @PutMapping("/{id:\\d+}/publish")
+    fun publishFlashcard(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+        @PathVariable id: Long,
+    ): ResponseEntity<Unit> = withLoggingContext(user) {
+        flashcardService.publish(setId, id)
+        return ResponseEntity.noContent().build()
+    }
+
     @DeleteMapping("/{id:\\d+}")
     fun removeFlashcard(
         @AuthenticationPrincipal user: User,

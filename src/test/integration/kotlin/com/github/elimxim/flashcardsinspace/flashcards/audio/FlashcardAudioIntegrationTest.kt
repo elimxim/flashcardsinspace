@@ -80,7 +80,10 @@ class FlashcardAudioIntegrationTest @Autowired constructor(
         val frontId = uploadedId("FRONT", byteArrayOf(1))
         val backId = uploadedId("BACK", byteArrayOf(2))
 
-        send(HttpMethod.DELETE, "$audios/$frontId").andExpect { status { isOk() } }
+        // a repeated request changes nothing
+        repeat(2) {
+            send(HttpMethod.DELETE, "$audios/$frontId").andExpect { status { isNoContent() } }
+        }
 
         get("$audios/$frontId").andExpect { status { isNotFound() } }
         get("$audios?side=FRONT").andExpect { status { isNoContent() } }
@@ -114,7 +117,7 @@ class FlashcardAudioIntegrationTest @Autowired constructor(
     fun `should save one audio when several are uploaded at the same moment`() {
         val statuses = simultaneously(times = 5) { upload("FRONT", byteArrayOf(1)).andReturn().response.status }
 
-        assertThat(statuses).containsOnly(200)
+        assertThat(statuses).containsOnly(201)
         assertThat(count()).isEqualTo(1)
     }
 
@@ -127,7 +130,7 @@ class FlashcardAudioIntegrationTest @Autowired constructor(
 
     private fun uploadedId(side: String, data: ByteArray, mimeType: String = "audio/webm"): Long {
         val response = upload(side, data, mimeType).andExpect {
-            status { isOk() }
+            status { isCreated() }
             jsonPath("$.side") { value(side) }
             jsonPath("$.audioSize") { value(data.size) }
         }.andReturn().response.contentAsString

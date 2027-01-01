@@ -115,6 +115,16 @@ class FlashcardPictureServiceTest {
 
             verify { flashcardPictureThumbnailRepository.deleteByFlashcardIdAndSide(FLASHCARD_ID, "BACK") }
         }
+
+        @Test
+        fun `should remove nothing when the picture is already gone`() {
+            every { flashcardPictureRepository.findByIdAndFlashcardId(5L, FLASHCARD_ID) } returns null
+
+            service.removePicture(SET_ID, FLASHCARD_ID, 5L)
+
+            verify(exactly = 0) { flashcardPictureThumbnailRepository.deleteByFlashcardIdAndSide(any(), any()) }
+            verify(exactly = 0) { flashcardPictureRepository.delete(any()) }
+        }
     }
 
     @Nested

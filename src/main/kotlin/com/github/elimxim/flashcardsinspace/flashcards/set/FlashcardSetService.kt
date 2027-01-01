@@ -154,7 +154,7 @@ class FlashcardSetService(
     fun remove(id: Long) {
         log.info("Removing flashcard set $id")
         val flashcardSet = flashcardSetRepository.getSet(id)
-        val flashcardCount = flashcardRepository.countByFlashcardSet(flashcardSet)
+        val flashcardCount = flashcardRepository.countByFlashcardSetAndDraftFalse(flashcardSet)
         if (flashcardCount >= ARCHIVE_THRESHOLD) {
             flashcardSet.status = FlashcardSetStatus.ARCHIVED
             // a repeated request keeps the first time

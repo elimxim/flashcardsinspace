@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 037-add-draft-to-flashcard
+      author: elimxim
+      changes:
+        - addColumn:
+            tableName: flashcard
+            columns:
+              - column:
+                  name: draft
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
