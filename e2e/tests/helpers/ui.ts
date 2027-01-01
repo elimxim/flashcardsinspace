@@ -8,6 +8,11 @@ export function button(parent: Page | Locator, name: string) {
   return parent.getByRole('button', { name, exact: true })
 }
 
+/** The switch itself is invisible, so click what is drawn around it: `toggle(…).locator('..')` */
+export function toggle(parent: Page | Locator, name: string | RegExp) {
+  return parent.getByRole('switch', { name })
+}
+
 export function dialog(page: Page, title: string) {
   return page.getByRole('dialog', { name: title, exact: true })
 }

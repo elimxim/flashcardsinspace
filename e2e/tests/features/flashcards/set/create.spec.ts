@@ -1,11 +1,14 @@
-import type { Locator, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import {
   createFlashcardSet,
+  expectOpen,
+  expectSets,
   expectStages,
   fillNewSet,
   newSetWindow,
   openControlPanel,
   openSidebar,
+  setCard,
 } from '../../../helpers/control-panel.ts'
 import { createSet } from '../../../helpers/flashcards.ts'
 import { expect, test } from '../../../helpers/test.ts'
@@ -396,17 +399,4 @@ async function create(page: Page, name: string, language?: string) {
   await fillNewSet(modal, name, language)
   await button(modal, 'Create').click()
   await expect(modal).toBeHidden()
-}
-
-async function expectOpen(page: Page, name: string) {
-  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
-}
-
-function setCard(page: Page, name: string) {
-  return page.getByRole('complementary').getByRole('button', { name: new RegExp(`^${name}\\b`) })
-}
-
-async function expectSets(sidebar: Locator, names: string[]) {
-  const cards = sidebar.getByRole('button').filter({ hasText: /English|German/ })
-  await expect(cards).toHaveText(names.map((name) => new RegExp(`^\\s*${name}\\s*(English|German)`)))
 }

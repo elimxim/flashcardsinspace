@@ -49,6 +49,32 @@ export async function openSidebar(page: Page) {
   return sidebar
 }
 
+export function setCard(page: Page, name: string) {
+  return page.getByRole('complementary').getByRole('button', { name: new RegExp(`^${name}\\b`) })
+}
+
+/** Checks the cards of the sidebar, in this order */
+export async function expectSets(sidebar: Locator, names: string[]) {
+  const cards = sidebar.getByRole('button').filter({ hasText: /English|German/ })
+  await expect(cards).toHaveText(names.map((name) => new RegExp(`^\\s*${name}\\s*(English|German)`)))
+}
+
+/** Checks which set is open, by the title */
+export async function expectOpen(page: Page, name: string) {
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+}
+
+export async function openSetSettings(page: Page) {
+  await button(page, 'Edit Flashcard Set').click()
+  const modal = setSettings(page)
+  await expect(modal).toBeVisible()
+  return modal
+}
+
+export function setSettings(page: Page) {
+  return dialog(page, 'Flashcard Set Settings')
+}
+
 /** Checks the learning stages widget: a stage that is not given has no flashcards */
 export async function expectStages(page: Page, expected: Record<number, number>) {
   const widget = page.getByText('Learning Stages').locator('..')

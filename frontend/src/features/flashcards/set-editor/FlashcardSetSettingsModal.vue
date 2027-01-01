@@ -36,7 +36,6 @@
             v-model="newLanguage"
             :options="languages"
             :option-label="(lang) => lang.name"
-            :invalid="curLanguageInvalid"
             option-placeholder="Language"
             search-placeholder="Search..."
             :right-edge-shift="2"
@@ -58,6 +57,7 @@
         variant="off"
         text="Cancel"
         :on-click="cancel"
+        :disabled="saving"
         auto-blur
       />
       <ThemedButton
@@ -66,6 +66,7 @@
         text="Remove"
         :hold-time="4"
         :on-click="remove"
+        :disabled="saving"
         auto-blur
       />
       <ThemedButton
@@ -99,13 +100,14 @@ import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-
 import { Language } from '@/shared/language/language.ts'
 import { useLanguageStore } from '@/shared/language/language-store.ts'
 import {
+  type FlashcardSetChanges,
   sendFlashcardSetRemovalRequest,
   sendFlashcardSetSuspendRequest,
   sendFlashcardSetUpdateRequest,
 } from '@/features/flashcards/flashcard-set-api.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { loadStoresForCurrFlashcardSet } from '@/features/flashcards/flashcard-stores-loading.ts'
-import { copyFlashcardSet, flashcardSetStatuses } from '@/features/flashcards/flashcard-logic.ts'
+import { flashcardSetStatuses } from '@/features/flashcards/flashcard-logic.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
@@ -129,18 +131,19 @@ const removeButton = ref<InstanceType<typeof ThemedButton>>()
 const updateButton = ref<InstanceType<typeof ThemedButton>>()
 const nameInput = ref<HTMLElement>()
 const newName = ref<string | undefined>(flashcardSet.value?.name)
+const trimmedName = computed(() => newName.value?.trim())
 const newLanguage = ref<Language | undefined>(language.value)
 const newSuspended = ref<boolean>(flashcardSet.value?.status === flashcardSetStatuses.SUSPENDED)
 const wasSuspended = computed(() => flashcardSet.value?.status === flashcardSetStatuses.SUSPENDED)
+const saving = ref(false)
 const becameSuspended = computed(() => !wasSuspended.value && newSuspended.value)
 
-const stateChanged = computed(() => {
-  return (
-    flashcardSet.value?.name !== newName.value ||
-    language.value !== newLanguage.value ||
-    wasSuspended.value !== newSuspended.value
-  )
-})
+const nameChanged = computed(() => flashcardSet.value?.name !== trimmedName.value)
+const languageChanged = computed(() => language.value !== newLanguage.value)
+const suspendedChanged = computed(() => wasSuspended.value !== newSuspended.value)
+const stateChanged = computed(
+  () => nameChanged.value || languageChanged.value || suspendedChanged.value,
+)
 
 const validationRules = {
   name: {
@@ -148,13 +151,9 @@ const validationRules = {
     maxLength: maxLength(64),
     regex: helpers.regex(/^[A-Za-z0-9 _-]+$/),
   },
-  language: { required },
 }
 
-const $v = useVuelidate(validationRules, {
-  name: newName,
-  language: newLanguage,
-})
+const $v = useVuelidate(validationRules, { name: trimmedName })
 
 const formInvalid = computed(() => $v.value.$errors.length > 0)
 const curNameInvalid = computed(() => $v.value.name.$errors.length > 0)
@@ -164,7 +163,6 @@ const curNameMaxLengthInvalid = computed(
 const curNameRegexMismatch = computed(
   () => $v.value.name.$errors.find((v) => v.$validator === 'regex') !== undefined,
 )
-const curLanguageInvalid = computed(() => $v.value.language.$errors.length > 0)
 
 function cancel() {
   toggleStore.toggleFlashcardSetSettings()
@@ -185,10 +183,15 @@ async function update() {
   if (stateChanged.value) {
     $v.value.$touch()
     if (!formInvalid.value) {
-      const updated = await updateFlashcardSet()
-      if (updated) {
-        toggleStore.toggleFlashcardSetSettings()
-        resetState()
+      saving.value = true
+      try {
+        const updated = await updateFlashcardSet()
+        if (updated) {
+          toggleStore.toggleFlashcardSetSettings()
+          resetState()
+        }
+      } finally {
+        saving.value = false
       }
     }
   }
@@ -222,15 +225,19 @@ async function removeFlashcardSet(): Promise<boolean> {
 async function updateFlashcardSet(): Promise<boolean> {
   if (!flashcardSet.value) return false
 
-  const updatedSet = copyFlashcardSet(flashcardSet.value)
-  updatedSet.name = newName.value ?? updatedSet.name
-  updatedSet.languageId = newLanguage.value?.id ?? updatedSet.languageId
-  updatedSet.status = newSuspended.value
-    ? flashcardSetStatuses.SUSPENDED
-    : flashcardSetStatuses.ACTIVE
+  // only what was edited, to keep what was changed in another tab
+  const setId = flashcardSet.value.id
+  const changes: FlashcardSetChanges = {}
+  if (nameChanged.value) changes.name = trimmedName.value
+  if (languageChanged.value) changes.languageId = newLanguage.value?.id
+  if (suspendedChanged.value) {
+    changes.status = newSuspended.value
+      ? flashcardSetStatuses.SUSPENDED
+      : flashcardSetStatuses.ACTIVE
+  }
 
   if (becameSuspended.value) {
-    return await sendFlashcardSetSuspendRequest(updatedSet.id, updatedSet)
+    return await sendFlashcardSetSuspendRequest(setId, changes)
       .then((response) => {
         flashcardSetStore.updateSet(response.data.flashcardSet)
         flashcardStore.changeSet(response.data.flashcardSet)
@@ -241,19 +248,19 @@ async function updateFlashcardSet(): Promise<boolean> {
         return true
       })
       .catch((error) => {
-        Log.error(LogTag.LOGIC, `Failed to suspend FlashcardSet.id=${updatedSet.id}`, error)
+        Log.error(LogTag.LOGIC, `Failed to suspend FlashcardSet.id=${setId}`, error)
         toaster.bakeError(userApiErrors.FLASHCARD_SET__SUSPENDING_FAILED, error.response?.data)
         return false
       })
   } else {
-    return await sendFlashcardSetUpdateRequest(updatedSet.id, updatedSet)
+    return await sendFlashcardSetUpdateRequest(setId, changes)
       .then((response) => {
         flashcardSetStore.updateSet(response.data)
         flashcardStore.changeSet(response.data)
         return true
       })
       .catch((error) => {
-        Log.error(LogTag.LOGIC, `Failed to update FlashcardSet.id=${updatedSet.id}`, error)
+        Log.error(LogTag.LOGIC, `Failed to update FlashcardSet.id=${setId}`, error)
         toaster.bakeError(userApiErrors.FLASHCARD_SET__UPDATING_FAILED, error.response?.data)
         return false
       })
@@ -272,12 +279,6 @@ watch(language, (newVal) => {
 watch(newName, () => {
   if (curNameInvalid.value) {
     $v.value.name.$reset()
-  }
-})
-
-watch(newLanguage, () => {
-  if (curLanguageInvalid.value) {
-    $v.value.language.$reset()
   }
 })
 </script>

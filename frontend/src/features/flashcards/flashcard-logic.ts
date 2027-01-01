@@ -55,10 +55,6 @@ export function changeFlashcardSides(
   return changed
 }
 
-export function copyFlashcardSet(value: FlashcardSet): FlashcardSet {
-  return JSON.parse(JSON.stringify(value))
-}
-
 export function copyFlashcard(value: Flashcard): Flashcard {
   return JSON.parse(JSON.stringify(value))
 }

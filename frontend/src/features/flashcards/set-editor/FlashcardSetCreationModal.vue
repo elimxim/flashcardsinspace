@@ -133,11 +133,14 @@ async function create() {
   $v.value.$touch()
   if (!formInvalid.value) {
     creating.value = true
-    const created = await createNewFlashcardSet()
-    creating.value = false
-    if (created) {
-      toggleStore.toggleFlashcardSetCreation()
-      resetState()
+    try {
+      const created = await createNewFlashcardSet()
+      if (created) {
+        toggleStore.toggleFlashcardSetCreation()
+        resetState()
+      }
+    } finally {
+      creating.value = false
     }
   }
 }
