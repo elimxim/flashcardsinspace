@@ -3,7 +3,7 @@
 Playwright (TypeScript) drives the whole app in Chromium: the real frontend, backend and PostgreSQL. `playwright.config.ts` starts the app from `app/`: the released one with its own database on port 8450 and a `Mailbox` that takes the emails instead of Brevo. It needs Docker, and the dev app isn't touched.
 
 - `SPECS.md` — every scenario, and which test covers it
-- `tests/features/<feature>/<spec>.spec.ts` — the tests, named as the Feature and Spec columns of `SPECS.md`. Features are named as in `frontend/src/features`, plus `shared` for what spans the whole app. A spec like "Lightspeed: answers" is in a subfolder: `review/lightspeed/answers.spec.ts`
+- `tests/features/<feature>/<spec>.spec.ts` — the tests, named as the Feature and Spec columns of `SPECS.md`. Features are named as in `frontend/src/features`, plus `shared` for what spans the whole app. The calendar is a widget, so it's in `control-panel/widgets`. A spec like "Lightspeed: answers" is in a subfolder: `review/lightspeed/answers.spec.ts`
 - `tests/helpers/` — what they share
 - `app/` — the app under test, with `E2eController`
 

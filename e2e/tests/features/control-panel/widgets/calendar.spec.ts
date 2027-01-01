@@ -1,10 +1,10 @@
 import type { Page } from '@playwright/test'
-import { daysFromToday, openCalendar } from '../../helpers/calendar.ts'
-import { openLater } from '../../helpers/control-panel.ts'
-import { createSet } from '../../helpers/flashcards.ts'
-import { answer, finishReview, startReview } from '../../helpers/review.ts'
-import { expect, test } from '../../helpers/test.ts'
-import { button } from '../../helpers/ui.ts'
+import { daysFromToday, openCalendar } from '../../../helpers/calendar.ts'
+import { openLater } from '../../../helpers/control-panel.ts'
+import { createSet } from '../../../helpers/flashcards.ts'
+import { answer, finishReview, startReview } from '../../../helpers/review.ts'
+import { expect, test } from '../../../helpers/test.ts'
+import { button } from '../../../helpers/ui.ts'
 
 const YESTERDAY = daysFromToday(-1)
 const TODAY = daysFromToday(0)
