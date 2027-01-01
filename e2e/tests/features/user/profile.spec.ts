@@ -6,7 +6,7 @@ import { button, expectToast, input, marked, openFromMenu, pickLanguage, sentTo 
 // the well-known user is shared, and these tests change the profile
 test.beforeEach(async ({ api }) => {
   const profile = { name: 'Stacy', languageId: await englishId(api) }
-  await expect(await api.put('/api/users', { data: profile })).toBeOK()
+  await expect(await api.patch('/api/users', { data: profile })).toBeOK()
 })
 
 test('should show who is logged in', async ({ page }) => {
@@ -200,6 +200,29 @@ test('should forget the changes that were not saved', async ({ page }) => {
   await expectGreeting(page, 'Stacy')
   await expect(input(page, 'Name')).toHaveValue('Stacy')
   await expect(input(page, 'Language')).toHaveValue('English')
+})
+
+test('should change only what was edited, and take over the changes of another tab', async ({
+  page,
+  context,
+}) => {
+  await openProfile(page)
+  const otherTab = await context.newPage()
+  await openProfile(otherTab)
+  await pickLanguage(otherTab, 'German')
+  await button(otherTab, 'Save').click()
+  await expect(button(otherTab, 'Save')).toBeDisabled()
+
+  await input(page, 'Name').fill('Nova')
+  await button(page, 'Save').click()
+  await expectGreeting(page, 'Nova')
+  await expect(input(page, 'Language')).toHaveValue('German')
+  await expect(button(page, 'Save')).toBeDisabled()
+
+  await pickLanguage(otherTab, 'French')
+  await button(otherTab, 'Save').click()
+  await expectGreeting(otherTab, 'Nova')
+  await expect(input(otherTab, 'Name')).toHaveValue('Nova')
 })
 
 test.describe('in another timezone', () => {

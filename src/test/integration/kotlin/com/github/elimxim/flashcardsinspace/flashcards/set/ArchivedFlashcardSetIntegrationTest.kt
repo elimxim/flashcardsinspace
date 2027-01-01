@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpMethod.DELETE
 import org.springframework.http.HttpMethod.GET
+import org.springframework.http.HttpMethod.PATCH
 import org.springframework.http.HttpMethod.POST
 import org.springframework.http.HttpMethod.PUT
 import org.springframework.http.MediaType
@@ -48,7 +49,7 @@ class ArchivedFlashcardSetIntegrationTest @Autowired constructor(
         val dayId = testData.lastChronodayId(setId)
         val sessionId = testData.reviewSession(setId)
         val taskId = testData.launchTask(setId)
-        val task = jsonMapper.writeValueAsString(testData.launchTaskRequest())
+        val task = jsonMapper.writeValueAsString(testData.launchTaskCreateRequest())
         val flashcard = """{"frontSide": "Mars", "stage": "WR", "creationDate": "2026-12-01"}"""
         val text = """{"frontSide": "Mars"}"""
         val session = """{"type": "LIGHTSPEED", "chronodayId": "$dayId"}"""
@@ -59,14 +60,14 @@ class ArchivedFlashcardSetIntegrationTest @Autowired constructor(
 
         val results = listOf(
             json(GET, ""),
-            json(PUT, "", """{"status": "ACTIVE"}"""),
+            json(PATCH, "", """{"status": "ACTIVE"}"""),
             json(POST, "/suspend", "{}"),
             json(GET, "/flashcards"),
             json(POST, "/flashcards", flashcard),
-            json(PUT, "/flashcards/$id", text),
+            json(PATCH, "/flashcards/$id", text),
             json(DELETE, "/flashcards/$id"),
             json(POST, "/flashcards/bulk", """{"requests": [$flashcard]}"""),
-            json(PUT, "/flashcards/bulk", """{"items": [{"id": "$id", "contentRequest": $text}]}"""),
+            json(PATCH, "/flashcards/bulk", """{"items": [{"id": "$id", "contentRequest": $text}]}"""),
             json(DELETE, "/flashcards/bulk?ids=$id"),
             json(POST, "/flashcards/launch", """{"ids": [{"id": "${ids[1]}"}]}"""),
             json(POST, "/flashcards/move-back", """{"ids": [{"id": "$id"}], "reviewDate": "2026-12-02"}"""),
@@ -84,10 +85,10 @@ class ArchivedFlashcardSetIntegrationTest @Autowired constructor(
             json(POST, "/chrono/sync"),
             json(POST, "/chrono/sync/next"),
             json(POST, "/chrono/sync/prev"),
-            json(PUT, "/chrono/bulk", """{"ids": [{"id": "$dayId"}], "status": "COMPLETED"}"""),
+            json(PATCH, "/chrono/bulk", """{"ids": [{"id": "$dayId"}], "status": "COMPLETED"}"""),
             json(POST, "/review-sessions", session),
             json(GET, "/review-sessions/$sessionId"),
-            json(PUT, "/review-sessions/$sessionId", sessionUpdate),
+            json(PATCH, "/review-sessions/$sessionId", sessionUpdate),
             json(POST, "/review-sessions/$sessionId/children", session),
             json(GET, "/review-sessions/latest-uncompleted-quiz"),
             json(
@@ -100,7 +101,7 @@ class ArchivedFlashcardSetIntegrationTest @Autowired constructor(
             ),
             json(GET, "/tasks"),
             json(POST, "/tasks", task),
-            json(PUT, "/tasks/$taskId", task),
+            json(PATCH, "/tasks/$taskId", task),
             json(DELETE, "/tasks/$taskId"),
             json(GET, "/tasks/$taskId/state"),
             json(GET, "/tasks/$taskId/runs"),

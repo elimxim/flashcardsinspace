@@ -77,7 +77,7 @@ test('should offer to save only a real change', async ({ page, api }) => {
 
 test('should bring the old values back when the window is closed', async ({ page, api }) => {
   const setId = await createSet(api, 'Planets')
-  const sent = sentTo(page, `/api/flashcard-sets/${setId}`, 'PUT')
+  const sent = sentTo(page, `/api/flashcard-sets/${setId}`, 'PATCH')
   await openControlPanel(page)
   const modal = setSettings(page)
   const ways = [
@@ -117,7 +117,7 @@ test('should refuse a wrong name until it is changed', async ({ page, api }) => 
     ['M'.repeat(65), 'Too long. Maximum 64 characters'],
   ] as const
   const setId = await createSet(api, 'Planets')
-  const sent = sentTo(page, `/api/flashcard-sets/${setId}`, 'PUT')
+  const sent = sentTo(page, `/api/flashcard-sets/${setId}`, 'PATCH')
   await openControlPanel(page)
   const modal = await openSetSettings(page)
 
@@ -187,7 +187,7 @@ test('should show the values of the other set after switching to it', async ({ p
 
 test('should save with Enter, but not while the language is chosen', async ({ page, api }) => {
   const setId = await createSet(api, 'Planets')
-  const sent = sentTo(page, `/api/flashcard-sets/${setId}`, 'PUT')
+  const sent = sentTo(page, `/api/flashcard-sets/${setId}`, 'PATCH')
   await openControlPanel(page)
   const modal = await openSetSettings(page)
   await expect(input(modal, 'Name')).toBeFocused()
@@ -232,7 +232,7 @@ test('should keep the window until a slow change is saved', async ({ page, api }
 
 test('should open the window and save once on a double click', async ({ page, api }) => {
   const setId = await createSet(api, 'Planets')
-  const sent = sentTo(page, `/api/flashcard-sets/${setId}`, 'PUT')
+  const sent = sentTo(page, `/api/flashcard-sets/${setId}`, 'PATCH')
   await openControlPanel(page)
   await button(page, 'Edit Flashcard Set').dblclick()
   const modal = setSettings(page)

@@ -104,13 +104,9 @@ const trimmedName = computed(() => username.value.trim())
 const userEmail = ref(props.user?.email ?? 'Unknown')
 const language = ref<Language | undefined>(languageStore.getLanguage(props.user?.languageId ?? -1))
 
-const stateChanged = computed(() => {
-  return (
-    trimmedName.value !== props.user?.name ||
-    userEmail.value !== props.user?.email ||
-    language.value?.id !== props.user?.languageId
-  )
-})
+const nameChanged = computed(() => trimmedName.value !== props.user?.name)
+const languageChanged = computed(() => language.value?.id !== props.user?.languageId)
+const stateChanged = computed(() => nameChanged.value || languageChanged.value)
 
 const $v = useVuelidate(
   {
@@ -152,10 +148,17 @@ async function save() {
   }
 
   const typedName = username.value
-  await sendUserUpdateRequest(trimmedName.value, userEmail.value, language.value?.id)
+  const pickedLanguage = language.value
+  await sendUserUpdateRequest({
+    name: nameChanged.value ? trimmedName.value : undefined,
+    languageId: languageChanged.value ? language.value?.id : undefined,
+  })
     .then((response) => {
       authStore.setUser(response.data)
       if (username.value === typedName) username.value = response.data.name
+      if (language.value === pickedLanguage) {
+        language.value = languageStore.getLanguage(response.data.languageId)
+      }
       Log.log(LogTag.LOGIC, `User.id=${response.data.id} info saved`)
     })
     .catch((error) => {

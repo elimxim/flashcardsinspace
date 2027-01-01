@@ -14,8 +14,13 @@ import com.github.elimxim.flashcardsinspace.language.LanguageRepository
 import com.github.elimxim.flashcardsinspace.review.ReviewSessionCreateRequest
 import com.github.elimxim.flashcardsinspace.review.ReviewSessionMetadataRequest
 import com.github.elimxim.flashcardsinspace.review.ReviewSessionService
-import com.github.elimxim.flashcardsinspace.tasks.UserTaskRequest
+import com.github.elimxim.flashcardsinspace.tasks.FlashcardsLaunchOrderRequest
+import com.github.elimxim.flashcardsinspace.tasks.FlashcardsLaunchSettingsRequest
+import com.github.elimxim.flashcardsinspace.tasks.UserTaskCreateRequest
+import com.github.elimxim.flashcardsinspace.tasks.UserTaskScheduleDayRequest
+import com.github.elimxim.flashcardsinspace.tasks.UserTaskScheduleRequest
 import com.github.elimxim.flashcardsinspace.tasks.UserTaskService
+import com.github.elimxim.flashcardsinspace.tasks.UserTaskUpdateRequest
 import com.github.elimxim.flashcardsinspace.user.User
 import com.github.elimxim.flashcardsinspace.user.UserRepository
 import org.springframework.boot.test.context.TestComponent
@@ -108,19 +113,22 @@ class TestData(
     ).id
 
     fun launchTask(setId: Long, count: Int = 2): Long =
-        userTaskService.create(setId, launchTaskRequest(count)).id
+        userTaskService.create(setId, launchTaskCreateRequest(count)).id
 
-    fun launchTaskRequest(count: Int = 2, time: String = "12:00") = UserTaskRequest(
+    fun launchTaskCreateRequest(count: Int = 2, time: String = "12:00") = UserTaskCreateRequest(
         type = "FLASHCARDS_LAUNCH",
-        schedule = UserTaskRequest.Schedule(
+        schedule = UserTaskScheduleRequest(
             listOf("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
-                .map { UserTaskRequest.Day(it, listOf(time)) }
+                .map { UserTaskScheduleDayRequest(it, listOf(time)) }
         ),
-        settings = UserTaskRequest.FlashcardsLaunchSettings(
+        settings = FlashcardsLaunchSettingsRequest(
             count = count.toString(),
-            order = UserTaskRequest.FlashcardsLaunchOrder("CREATED", "ASC"),
+            order = FlashcardsLaunchOrderRequest("CREATED", "ASC"),
         ),
     )
+
+    fun launchTaskUpdateRequest(count: Int = 2, time: String = "12:00") =
+        launchTaskCreateRequest(count, time).let { UserTaskUpdateRequest(type = it.type, schedule = it.schedule, settings = it.settings) }
 
     /** The task engine is off in the tests, so nothing else adds runs */
     fun taskRun(taskId: Long) {

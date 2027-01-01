@@ -25,8 +25,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.post
-import org.springframework.test.web.servlet.put
 import java.time.LocalDate
 import kotlin.test.Test
 
@@ -104,14 +104,14 @@ class FlashcardControllerTest {
     }
 
     @Nested
-    @DisplayName("PUT /api/flashcard-sets/{setId}/flashcards/{id}")
+    @DisplayName("PATCH /api/flashcard-sets/{setId}/flashcards/{id}")
     inner class UpdateFlashcardContent {
 
         @Test
         fun `should return the updated flashcard`() {
             given(flashcardService.updateContent(anyLong(), anyLong(), any())).willReturn(flashcardDto(1L))
 
-            mockMvc.put("/api/flashcard-sets/1/flashcards/1") {
+            mockMvc.patch("/api/flashcard-sets/1/flashcards/1") {
                 with(user(mockUser))
                 with(csrf())
                 contentType = MediaType.APPLICATION_JSON
@@ -236,7 +236,7 @@ class FlashcardControllerTest {
     }
 
     @Nested
-    @DisplayName("PUT /api/flashcard-sets/{setId}/flashcards/bulk")
+    @DisplayName("PATCH /api/flashcard-sets/{setId}/flashcards/bulk")
     inner class UpdateFlashcardsContentBulk {
 
         @Test
@@ -244,7 +244,7 @@ class FlashcardControllerTest {
             given(flashcardService.updateContentBulk(anyLong(), any()))
                 .willReturn(FlashcardContentBulkUpdateResponse(listOf(flashcardDto(1L), flashcardDto(2L))))
 
-            mockMvc.put("/api/flashcard-sets/1/flashcards/bulk") {
+            mockMvc.patch("/api/flashcard-sets/1/flashcards/bulk") {
                 with(user(mockUser))
                 with(csrf())
                 contentType = MediaType.APPLICATION_JSON

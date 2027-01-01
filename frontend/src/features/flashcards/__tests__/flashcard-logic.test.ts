@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  changeFlashcardSides,
+  changedSides,
   findExactDuplicateFlashcard,
   findDuplicates,
 } from '@/features/flashcards/flashcard-logic.ts'
@@ -111,27 +111,26 @@ describe('findExactDuplicateFlashcard', () => {
   })
 })
 
-describe('changeFlashcardSides', () => {
+describe('changedSides', () => {
+  const flashcard = makeFlashcard(1, 'Hello', 'World')
+
+  it('should name only the edited side', () => {
+    expect(changedSides(flashcard, 'Hi', 'World')).toEqual({ frontSide: 'Hi' })
+    expect(changedSides(flashcard, 'Hello', 'Mars')).toEqual({ backSide: 'Mars' })
+    expect(changedSides(flashcard, 'Hi', 'Mars')).toEqual({ frontSide: 'Hi', backSide: 'Mars' })
+  })
+
+  it('should name nothing when both sides are as before', () => {
+    expect(changedSides(flashcard, 'Hello', 'World')).toEqual({})
+  })
+
+  it('should send an empty text for a cleared side, as a missing one is kept', () => {
+    expect(changedSides(flashcard, '', 'World')).toEqual({ frontSide: '' })
+  })
+
   it('should NOT count an empty input over a side without text as a change', () => {
-    const flashcard = makeFlashcard(1, null, 'World')
-
-    expect(changeFlashcardSides(flashcard, '', 'World')).toBe(false)
-    expect(flashcard.frontSide).toBeNull()
-    expect(flashcard.lastUpdatedAt).toBeNull()
-  })
-
-  it('should add text to a side without text', () => {
-    const flashcard = makeFlashcard(1, null, 'World')
-
-    expect(changeFlashcardSides(flashcard, 'Hello', 'World')).toBe(true)
-    expect(flashcard.frontSide).toBe('Hello')
-  })
-
-  it('should clear the text of a side', () => {
-    const flashcard = makeFlashcard(1, 'Hello', 'World')
-
-    expect(changeFlashcardSides(flashcard, '', 'World')).toBe(true)
-    expect(flashcard.frontSide).toBe('')
+    expect(changedSides(makeFlashcard(1, null, 'World'), '', 'World')).toEqual({})
+    expect(changedSides(makeFlashcard(1, null, 'World'), 'Hello', 'World')).toEqual({ frontSide: 'Hello' })
   })
 })
 

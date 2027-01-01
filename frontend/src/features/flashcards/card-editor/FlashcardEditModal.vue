@@ -55,11 +55,7 @@ import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
 import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
-import {
-  flashcardSides,
-  changeFlashcardSides,
-  copyFlashcard,
-} from '@/features/flashcards/flashcard-logic.ts'
+import { changedSides, flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
 import { storeToRefs } from 'pinia'
 import { sendFlashcardContentUpdateRequest } from '@/features/flashcards/flashcard-api.ts'
 import { removeFlashcard as removeFlashcardEverywhere } from '@/features/flashcards/flashcard-operations.ts'
@@ -522,15 +518,18 @@ async function removeFlashcard(): Promise<boolean> {
 async function updateFlashcard(): Promise<boolean> {
   if (!flashcardSet.value || !flashcard.value) return false
 
-  const flashcardCopy = copyFlashcard(flashcard.value)
-  const changed = changeFlashcardSides(flashcardCopy, frontSide.value, backSide.value)
-  if (!changed) return true // consider it is updated
+  const id = flashcard.value.id
+  const changes = changedSides(flashcard.value, frontSide.value, backSide.value)
+  if (Object.keys(changes).length === 0) return true // consider it is updated
 
-  return await sendFlashcardContentUpdateRequest(flashcardSet.value.id, flashcardCopy.id, {
-    frontSide: flashcardCopy.frontSide,
-    backSide: flashcardCopy.backSide,
-  })
+  return await sendFlashcardContentUpdateRequest(flashcardSet.value.id, id, changes)
     .then((response) => {
+      if (flashcard.value) {
+        // another tab may have changed a side that isn't edited here
+        const edited = changedSides(flashcard.value, frontSide.value, backSide.value)
+        if (edited.frontSide === undefined) frontSide.value = response.data.frontSide ?? ''
+        if (edited.backSide === undefined) backSide.value = response.data.backSide ?? ''
+      }
       flashcardStore.changeFlashcard(response.data)
       if (flashcard.value) {
         flashcard.value.frontSide = response.data.frontSide
@@ -539,11 +538,7 @@ async function updateFlashcard(): Promise<boolean> {
       return true
     })
     .catch((error) => {
-      Log.error(
-        LogTag.LOGIC,
-        `Failed to update Flashcard.id=${flashcardCopy.id}`,
-        error.response?.data,
-      )
+      Log.error(LogTag.LOGIC, `Failed to update Flashcard.id=${id}`, error.response?.data)
       toaster.bakeError(userApiErrors.FLASHCARD__UPDATING_FAILED, error.response?.data)
       return false
     })

@@ -42,7 +42,7 @@ class ChronoController(
         return ResponseEntity.ok().build()
     }
 
-    @PutMapping("/bulk")
+    @PatchMapping("/bulk")
     fun bulkUpdateChronodays(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,

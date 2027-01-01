@@ -11,7 +11,7 @@ function requestError(method: string, code: string | undefined, status?: number)
 }
 
 describe('isRetryableRequestError', () => {
-  it.each(['get', 'put', 'delete'])('should retry a timed-out %s', (method) => {
+  it.each(['get', 'put', 'patch', 'delete'])('should retry a timed-out %s', (method) => {
     expect(isRetryableRequestError(requestError(method, 'ECONNABORTED'))).toBe(true)
     expect(isRetryableRequestError(requestError(method, 'ETIMEDOUT'))).toBe(true)
   })
@@ -20,10 +20,19 @@ describe('isRetryableRequestError', () => {
     expect(isRetryableRequestError(requestError('post', 'ECONNABORTED'))).toBe(false)
   })
 
-  it('should keep the axios-retry default for everything else', () => {
+  it.each(['get', 'put', 'patch', 'delete'])('should retry a %s after a server error', (method) => {
+    expect(isRetryableRequestError(requestError(method, 'ERR_BAD_RESPONSE', 503))).toBe(true)
+    expect(isRetryableRequestError(requestError(method, 'ERR_BAD_REQUEST', 429))).toBe(true)
+  })
+
+  it.each(['get', 'put', 'patch', 'delete'])('should not retry a refused %s', (method) => {
+    for (const status of [400, 401, 403, 404, 409]) {
+      expect(isRetryableRequestError(requestError(method, 'ERR_BAD_REQUEST', status))).toBe(false)
+    }
+  })
+
+  it('should retry a post only when it did not reach the server', () => {
     expect(isRetryableRequestError(requestError('post', 'ERR_NETWORK'))).toBe(true)
-    expect(isRetryableRequestError(requestError('put', 'ERR_BAD_RESPONSE', 503))).toBe(true)
     expect(isRetryableRequestError(requestError('post', 'ERR_BAD_RESPONSE', 503))).toBe(false)
-    expect(isRetryableRequestError(requestError('put', 'ERR_BAD_REQUEST', 400))).toBe(false)
   })
 })

@@ -13,6 +13,7 @@ import org.springframework.http.MediaType
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
+import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.put
 
 @IntegrationTest
@@ -129,10 +130,14 @@ class FlashcardReviewIntegrationTest @Autowired constructor(
     }
 
     private fun finishSession() {
-        put("/review-sessions/$sessionId", sessionRequest(emptyList())).andExpect { status { isOk() } }
+        mockMvc.patch("/api/flashcard-sets/$setId/review-sessions/$sessionId") {
+            with(user(owner))
+            contentType = MediaType.APPLICATION_JSON
+            content = sessionRequest(emptyList())
+        }.andExpect { status { isOk() } }
     }
 
-    /** A session can be finished only once */
+    /** A review can't finish a session that is finished already */
     private fun sessionRequest(ids: List<Long>, finished: Boolean = true): String {
         val flashcardIds = ids.joinToString { """{"id": "$it"}""" }
         return """{"elapsedTime": 1000, "flashcardIds": [$flashcardIds], "finished": $finished}"""

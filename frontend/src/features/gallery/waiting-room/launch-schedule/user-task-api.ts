@@ -2,12 +2,13 @@ import apiClient from '@/shared/api/clients/api-client.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import type {
   UserTask,
+  UserTaskCreateRequest,
   UserTaskLimits,
-  UserTaskRequest,
   UserTaskRun,
   UserTaskRunStatus,
   UserTaskState,
   UserTaskType,
+  UserTaskUpdateRequest,
 } from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
 import type { Page } from '@/shared/api/page.ts'
 
@@ -21,7 +22,7 @@ export async function sendUserTasksGetRequest(setId: number) {
   return apiClient.get<UserTask[]>(`/flashcard-sets/${setId}/tasks`)
 }
 
-export async function sendUserTaskCreateRequest(setId: number, request: UserTaskRequest) {
+export async function sendUserTaskCreateRequest(setId: number, request: UserTaskCreateRequest) {
   Log.log(LogTag.POST, `/flashcard-sets/${setId}/tasks`)
   return apiClient.post<UserTask>(`/flashcard-sets/${setId}/tasks`, request)
 }
@@ -29,10 +30,10 @@ export async function sendUserTaskCreateRequest(setId: number, request: UserTask
 export async function sendUserTaskUpdateRequest(
   setId: number,
   id: number,
-  request: UserTaskRequest,
+  request: UserTaskUpdateRequest,
 ) {
-  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/tasks/${id}`)
-  return apiClient.put<UserTask>(`/flashcard-sets/${setId}/tasks/${id}`, request)
+  Log.log(LogTag.PATCH, `/flashcard-sets/${setId}/tasks/${id}`)
+  return apiClient.patch<UserTask>(`/flashcard-sets/${setId}/tasks/${id}`, request)
 }
 
 export async function sendUserTaskRemovalRequest(setId: number, id: number) {

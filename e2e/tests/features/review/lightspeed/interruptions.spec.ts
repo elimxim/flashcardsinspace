@@ -30,6 +30,35 @@ test('should keep the answers after a reload', async ({ page, api }) => {
   await expectNothingToReview(page)
 })
 
+test.describe('with a lost answer of the server', () => {
+  test.use({ allowedErrors: ['ERR_TIMED_OUT'] })
+
+  test('should finish the review without an error', async ({ page, api }) => {
+    const setId = await createSet(api, 'Planets', { S1: PLANETS })
+    await openLater(page, setId)
+    await startReview(page)
+    const finish = /\/review-sessions\/\d+$/
+    const statuses: number[] = []
+    page.on('response', (it) => finish.test(it.url()) && statuses.push(it.status()))
+    await page.route(
+      finish,
+      async (route) => {
+        expect((await route.fetch()).ok()).toBe(true)
+        await route.abort('timedout')
+      },
+      { times: 1 },
+    )
+
+    await answer(page, PLANETS)
+    await finishReview(page)
+    await expect.poll(() => statuses).toEqual([204])
+    await expect(page.getByRole('alert')).toHaveCount(0)
+
+    await openControlPanel(page)
+    await expectStages(page, { 2: 3 })
+  })
+})
+
 test.describe('without a connection', () => {
   test.use({ allowedErrors: ['ERR_INTERNET_DISCONNECTED', 'Network Error'] })
 

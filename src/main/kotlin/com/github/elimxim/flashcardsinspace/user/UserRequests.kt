@@ -9,25 +9,21 @@ import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 
 data class UserUpdateRequest(
-    @field:NotNull
-    @field:NotBlank
     @field:Size(max = 64)
-    @field:Pattern(regexp = "^[A-Za-z0-9 _-]+$")
+    @field:Pattern(regexp = "^(?=.*[A-Za-z0-9_-])[A-Za-z0-9 _-]+$")
     var name: String? = null,
-    @field:NotNull
-    @field:NotBlank
     @field:Pattern(regexp = NUMBER_PATTERN)
     var languageId: String? = null,
 )
 
 data class ValidUserUpdateRequest(
-    val name: String,
-    val languageId: Long,
+    val name: String? = null,
+    val languageId: Long? = null,
 )
 
 fun UserUpdateRequest.toValid() = ValidUserUpdateRequest(
-    name = name!!,
-    languageId = languageId!!.toLong(),
+    name = name,
+    languageId = languageId?.toLong(),
 )
 
 fun UserUpdateRequest.normalize() = UserUpdateRequest(

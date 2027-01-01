@@ -30,17 +30,17 @@ class UserTaskController(
     fun createTask(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
-        @RequestBody request: UserTaskRequest,
+        @RequestBody request: UserTaskCreateRequest,
     ): ResponseEntity<UserTaskDto> = withLoggingContext(user) {
         return ResponseEntity.ok(userTaskService.create(setId, request.normalize()))
     }
 
-    @PutMapping("/{id:\\d+}")
+    @PatchMapping("/{id:\\d+}")
     fun updateTask(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
         @PathVariable id: Long,
-        @RequestBody request: UserTaskRequest,
+        @RequestBody request: UserTaskUpdateRequest,
     ): ResponseEntity<UserTaskDto> = withLoggingContext(user) {
         return ResponseEntity.ok(userTaskService.update(setId, id, request.normalize()))
     }

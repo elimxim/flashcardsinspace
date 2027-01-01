@@ -28,12 +28,11 @@ class FlashcardSetUpdateRequestValidatorTest {
 
     @Test
     fun `should pass validation if optional fields are null`() {
-        val request = validRequest().apply {
-            startedAt = null
-        }
+        val validRequest = validator.validate(FlashcardSetUpdateRequest(), FlashcardSetUpdateRequest::toValid)
 
-        val validRequest = validator.validate(request, FlashcardSetUpdateRequest::toValid)
-
+        assertThat(validRequest.name).isNull()
+        assertThat(validRequest.status).isNull()
+        assertThat(validRequest.languageId).isNull()
         assertThat(validRequest.startedAt).isNull()
     }
 

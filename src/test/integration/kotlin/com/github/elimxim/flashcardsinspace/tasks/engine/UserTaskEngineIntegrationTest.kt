@@ -40,7 +40,7 @@ class UserTaskEngineIntegrationTest @Autowired constructor(
 
     // far from now, so that it never comes before a retry
     private val time = LocalTime.now(ZoneOffset.UTC).plusHours(12).truncatedTo(ChronoUnit.HOURS)
-    private val taskId = userTaskService.create(setId, testData.launchTaskRequest(count = 2, time.toString())).id
+    private val taskId = userTaskService.create(setId, testData.launchTaskCreateRequest(count = 2, time.toString())).id
 
     @Test
     fun `should launch flashcards once when a task is due`() {
@@ -114,7 +114,7 @@ class UserTaskEngineIntegrationTest @Autowired constructor(
     @Test
     fun `should move the next run when the schedule or the user's timezone changes`() {
         val newTime = time.plusHours(1).toString()
-        userTaskService.update(setId, taskId, testData.launchTaskRequest(count = 2, newTime))
+        userTaskService.update(setId, taskId, testData.launchTaskUpdateRequest(time = newTime))
         val shown = userTaskService.getState(setId, taskId).nextRunAt
 
         engine.poll()

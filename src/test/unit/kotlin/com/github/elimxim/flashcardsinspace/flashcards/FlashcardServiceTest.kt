@@ -184,6 +184,7 @@ class FlashcardServiceTest {
 
             assertThat(response.flashcards.map { it.id }).containsExactly(11L, 10L)
             assertThat(response.flashcards.map { it.frontSide }).containsExactly("eleven", "ten")
+            assertThat(response.flashcards.map { it.backSide }).containsExactly("back 11", "back 10")
         }
 
         @Test

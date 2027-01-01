@@ -33,8 +33,8 @@ export async function sendFlashcardSetGetRequest(id: number) {
 }
 
 export async function sendFlashcardSetUpdateRequest(id: number, changes: FlashcardSetChanges) {
-  Log.log(LogTag.PUT, `flashcard-sets/${id}`)
-  return apiClient.put<FlashcardSet>(`/flashcard-sets/${id}`, changes)
+  Log.log(LogTag.PATCH, `flashcard-sets/${id}`)
+  return apiClient.patch<FlashcardSet>(`/flashcard-sets/${id}`, changes)
 }
 
 export async function sendFlashcardSetRemovalRequest(id: number) {

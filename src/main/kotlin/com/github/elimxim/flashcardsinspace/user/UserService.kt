@@ -55,11 +55,11 @@ class UserService(
 
     private fun mergeUser(user: User, request: ValidUserUpdateRequest): Boolean {
         var changed = false
-        if (request.name != user.name) {
+        if (request.name != null && request.name != user.name) {
             user.name = request.name
             changed = true
         }
-        if (request.languageId != user.language.id) {
+        if (request.languageId != null && request.languageId != user.language.id) {
             user.language = languageService.getEntity(request.languageId)
             changed = true
         }

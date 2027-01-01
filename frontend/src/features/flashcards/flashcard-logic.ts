@@ -33,30 +33,15 @@ export function newFlashcard(
   }
 }
 
-export function changeFlashcardSides(
-  flashcard: Flashcard,
+export function changedSides(
+  flashcard: FlashcardContent,
   frontSide: string,
   backSide: string,
-): boolean {
-  let changed = false
-  if ((flashcard.frontSide ?? '') !== frontSide) {
-    flashcard.frontSide = frontSide
-    changed = true
-  }
-  if ((flashcard.backSide ?? '') !== backSide) {
-    flashcard.backSide = backSide
-    changed = true
-  }
-
-  if (changed) {
-    flashcard.lastUpdatedAt = new Date()
-  }
-
-  return changed
-}
-
-export function copyFlashcard(value: Flashcard): Flashcard {
-  return JSON.parse(JSON.stringify(value))
+): Partial<FlashcardContent> {
+  const changes: Partial<FlashcardContent> = {}
+  if ((flashcard.frontSide ?? '') !== frontSide) changes.frontSide = frontSide
+  if ((flashcard.backSide ?? '') !== backSide) changes.backSide = backSide
+  return changes
 }
 
 export function sortFlashcardSets(flashcardSets: FlashcardSet[]): FlashcardSet[] {

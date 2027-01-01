@@ -53,10 +53,15 @@ class ReviewSessionService(
         return savedSession.toDto()
     }
 
-    fun updateReviewSession(setId: Long, id: Long, request: ReviewSessionUpdateRequest): ReviewSessionDto {
+    fun updateReviewSession(setId: Long, id: Long, request: ReviewSessionUpdateRequest): ReviewSessionDto? {
         val validRequest = requestValidator.validate(request, ReviewSessionUpdateRequest::toValid)
         return withFlashcardSetLock(setId) {
-            transactionTemplate.executeNotNull { updateReviewSession(setId, id, validRequest) }
+            transactionTemplate.execute {
+                if (validRequest.finished && getEntity(setId, id).finishedAt != null) {
+                    log.info("Review session $id is already finished")
+                    null
+                } else updateReviewSession(setId, id, validRequest)
+            }
         }
     }
 

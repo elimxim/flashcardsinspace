@@ -46,7 +46,7 @@ class FlashcardSetController(
         return ResponseEntity.ok(dto)
     }
 
-    @PutMapping("/{id:\\d+}")
+    @PatchMapping("/{id:\\d+}")
     fun updateFlashcardSet(
         @AuthenticationPrincipal user: User,
         @PathVariable id: Long,

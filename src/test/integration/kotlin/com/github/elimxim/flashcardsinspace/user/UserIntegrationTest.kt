@@ -10,6 +10,7 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.put
 
 @IntegrationTest
@@ -41,7 +42,7 @@ class UserIntegrationTest @Autowired constructor(
         val languageId = testData.number("SELECT max(id) FROM language")
         assertThat(languageId).isNotEqualTo(stacy.language.id)
 
-        put("/api/users", """{"name": "Anastasia", "languageId": "$languageId"}""").andExpect {
+        patch("/api/users", """{"name": "Anastasia", "languageId": "$languageId"}""").andExpect {
             status { isOk() }
             jsonPath("$.name") { value("Anastasia") }
             jsonPath("$.languageId") { value(languageId) }
@@ -49,6 +50,17 @@ class UserIntegrationTest @Autowired constructor(
 
         assertThat(row(stacy)).isEqualTo("Anastasia|$languageId|UTC")
         assertThat(row(anotherUser)).isEqualTo(anotherUserRow)
+    }
+
+    @Test
+    fun `should keep the values that are not sent`() {
+        val languageId = testData.number("SELECT max(id) FROM language")
+
+        patch("/api/users", """{"languageId": "$languageId"}""").andExpect { status { isOk() } }
+        assertThat(row(stacy)).isEqualTo("Stacy|$languageId|UTC")
+
+        patch("/api/users", """{"name": "Anastasia"}""").andExpect { status { isOk() } }
+        assertThat(row(stacy)).isEqualTo("Anastasia|$languageId|UTC")
     }
 
     @Test
@@ -68,14 +80,22 @@ class UserIntegrationTest @Autowired constructor(
     fun `should save nothing from an invalid request`() {
         val rowBefore = row(stacy)
 
-        put("/api/users", """{"name": "<b>Stacy</b>", "languageId": "${stacy.language.id}"}""")
+        patch("/api/users", """{"name": "<b>Stacy</b>", "languageId": "${stacy.language.id}"}""")
             .andExpect { status { isBadRequest() } }
-        put("/api/users", """{"name": "Anastasia", "languageId": "0"}""")
+        patch("/api/users", """{"name": " "}""")
+            .andExpect { status { isBadRequest() } }
+        patch("/api/users", """{"name": "Anastasia", "languageId": "0"}""")
             .andExpect { status { isNotFound() } }
         put("/api/users/me/timezone", """{"timezone": "Mars/Olympus"}""")
             .andExpect { status { isBadRequest() } }
 
         assertThat(row(stacy)).isEqualTo(rowBefore)
+    }
+
+    private fun patch(url: String, json: String): ResultActionsDsl = mockMvc.patch(url) {
+        with(user(stacy))
+        contentType = MediaType.APPLICATION_JSON
+        content = json
     }
 
     private fun put(url: String, json: String): ResultActionsDsl = mockMvc.put(url) {

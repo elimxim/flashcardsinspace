@@ -69,6 +69,32 @@ class UserServiceTest {
         }
 
         @Test
+        fun `should keep the values that are not sent`() {
+            val user = user()
+            every { languageService.getEntity(2) } returns french
+            every { userRepository.save(user) } returns user
+
+            givenUpdate(name = "Stacy")
+            service.update(user, UserUpdateRequest())
+            assertThat(user.name to user.language).isEqualTo("Stacy" to english)
+
+            givenUpdate(languageId = 2)
+            service.update(user, UserUpdateRequest())
+            assertThat(user.name to user.language).isEqualTo("Stacy" to french)
+        }
+
+        @Test
+        fun `should save nothing when nothing is sent`() {
+            val user = user()
+            givenUpdate()
+
+            service.update(user, UserUpdateRequest())
+
+            assertThat(user.lastUpdatedAt).isNull()
+            verify(exactly = 0) { userRepository.save(any()) }
+        }
+
+        @Test
         fun `should save nothing when the language is unknown`() {
             givenUpdate(name = "Stacy", languageId = 3)
             every { languageService.getEntity(3) } throws HttpNotFoundException(ApiErrorCode.LAN404, "Unknown")
@@ -78,7 +104,7 @@ class UserServiceTest {
             verify(exactly = 0) { userRepository.save(any()) }
         }
 
-        private fun givenUpdate(name: String, languageId: Long) {
+        private fun givenUpdate(name: String? = null, languageId: Long? = null) {
             every { requestValidator.validate(any<UserUpdateRequest>(), UserUpdateRequest::toValid) } returns
                     ValidUserUpdateRequest(name, languageId)
         }

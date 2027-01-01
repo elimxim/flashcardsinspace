@@ -35,7 +35,7 @@ class FlashcardController(
         return ResponseEntity.ok(dto)
     }
 
-    @PutMapping("/{id:\\d+}")
+    @PatchMapping("/{id:\\d+}")
     fun updateFlashcardContent(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
@@ -65,7 +65,7 @@ class FlashcardController(
         return ResponseEntity.ok(result)
     }
 
-    @PutMapping("/bulk")
+    @PatchMapping("/bulk")
     fun updateFlashcardsContentBulk(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,

@@ -111,8 +111,8 @@ export async function sendReviewSessionUpdateRequest(
   id: number,
   request: ReviewSessionUpdateRequest,
 ) {
-  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/review-sessions/${id}`)
-  return apiClient.put<ReviewSession>(`/flashcard-sets/${setId}/review-sessions/${id}`, request)
+  Log.log(LogTag.PATCH, `/flashcard-sets/${setId}/review-sessions/${id}`)
+  return apiClient.patch<ReviewSession>(`/flashcard-sets/${setId}/review-sessions/${id}`, request)
 }
 
 export async function sendFlashcardSessionUpdateRequest(

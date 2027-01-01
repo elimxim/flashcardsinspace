@@ -23,7 +23,7 @@ class ReviewSessionController(
         return ResponseEntity.ok(dto)
     }
 
-    @PutMapping("/{id:\\d+}")
+    @PatchMapping("/{id:\\d+}")
     fun updateReviewSession(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
@@ -31,7 +31,7 @@ class ReviewSessionController(
         @RequestBody request: ReviewSessionUpdateRequest,
     ): ResponseEntity<ReviewSessionDto> = withLoggingContext(user) {
         val dto = reviewSessionService.updateReviewSession(setId, id, request.normalize())
-        return ResponseEntity.ok(dto)
+        return if (dto != null) ResponseEntity.ok(dto) else ResponseEntity.noContent().build()
     }
 
     @PostMapping("/{parentId:\\d+}/children")

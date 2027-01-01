@@ -1,6 +1,6 @@
 import apiClient from '@/shared/api/clients/api-client.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import type { Flashcard } from '@/features/flashcards/flashcard-model.ts'
+import type { Flashcard, FlashcardContent } from '@/features/flashcards/flashcard-model.ts'
 import type { Page } from '@/shared/api/page.ts'
 
 export interface FlashcardId {
@@ -32,11 +32,6 @@ export interface FlashcardMoveBackRequest {
 
 export interface FlashcardMoveBackResponse {
   flashcards: Flashcard[]
-}
-
-export interface FlashcardContentUpdateRequest {
-  frontSide: string | null
-  backSide: string | null
 }
 
 export async function sendFlashcardsGetRequest(setId: number): Promise<Flashcard[]> {
@@ -98,10 +93,10 @@ export async function sendFlashcardMoveBackRequest(
 export async function sendFlashcardContentUpdateRequest(
   setId: number,
   id: number,
-  request: FlashcardContentUpdateRequest,
+  changes: Partial<FlashcardContent>,
 ) {
-  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/${id}`)
-  return apiClient.put<Flashcard>(`/flashcard-sets/${setId}/flashcards/${id}`, request)
+  Log.log(LogTag.PATCH, `/flashcard-sets/${setId}/flashcards/${id}`)
+  return apiClient.patch<Flashcard>(`/flashcard-sets/${setId}/flashcards/${id}`, changes)
 }
 
 export async function sendFlashcardBulkRemovalRequest(setId: number, ids: number[]) {

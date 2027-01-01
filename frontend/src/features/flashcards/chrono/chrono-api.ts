@@ -42,11 +42,11 @@ export async function sendChronoBulkUpdateRequest(
   status: string,
   days: Chronoday[],
 ) {
-  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/chrono/bulk`)
+  Log.log(LogTag.PATCH, `/flashcard-sets/${setId}/chrono/bulk`)
   const request: ChronoBulkUpdateRequest = {
     ids: days.map((v): ChronodayId => ({ id: v.id })),
     status: status,
   }
 
-  return apiClient.put<ChronoUpdateResponse>(`/flashcard-sets/${setId}/chrono/bulk`, request)
+  return apiClient.patch<ChronoUpdateResponse>(`/flashcard-sets/${setId}/chrono/bulk`, request)
 }

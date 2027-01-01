@@ -124,7 +124,7 @@ class SecurityConfig(
     private fun corsConfigurationSource() = UrlBasedCorsConfigurationSource().apply {
         val configuration = CorsConfiguration()
         configuration.allowedOrigins = securityProperties.cors.allowedOrigins
-        configuration.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS")
+        configuration.allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
         configuration.allowedHeaders = listOf("*")
         configuration.allowCredentials = true
         registerCorsConfiguration("/**", configuration)
