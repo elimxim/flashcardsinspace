@@ -21,6 +21,7 @@
         :aria-label="placeholder"
         v-bind="$attrs"
         type="text"
+        dir="auto"
         :rows="rows"
       />
       <FloatingPlaceholder :text="inputPlaceholder" :floating="!!model" />

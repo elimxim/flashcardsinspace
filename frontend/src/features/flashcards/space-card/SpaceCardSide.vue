@@ -259,6 +259,7 @@ defineExpose({
   color: var(--space-card--color);
   font-size: clamp(1.4rem, 2vw, 1.8rem);
   text-align: center;
+  unicode-bidi: plaintext;
   white-space: pre-wrap;
   word-break: break-word;
   overflow-wrap: anywhere;

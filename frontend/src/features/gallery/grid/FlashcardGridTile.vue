@@ -166,6 +166,7 @@ onBeforeUnmount(() => {
   font-size: clamp(0.5rem, 11cqi, 1.3rem);
   line-height: 1.25;
   text-align: center;
+  unicode-bidi: plaintext;
   overflow-wrap: anywhere;
 }
 </style>

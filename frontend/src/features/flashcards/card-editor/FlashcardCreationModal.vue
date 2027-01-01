@@ -26,6 +26,7 @@
       v-model:back-audio="backSideAudioBlob"
       v-model:back-picture="backSidePictureBlob"
       :echo="echoText"
+      :inert="creating"
     />
 
     <div class="modal-control-buttons">
@@ -34,6 +35,7 @@
         variant="off"
         text="Cancel"
         :on-click="cancel"
+        :disabled="creating"
         auto-blur
       />
       <ThemedButton
@@ -53,13 +55,14 @@ import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import FlashcardInput from '@/features/flashcards/card-editor/FlashcardInput.vue'
 import Modal from '@/shared/ui/overlays/Modal.vue'
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import {
+  changedSides,
   findExactDuplicateFlashcard,
   flashcardSides,
   newFlashcard,
@@ -68,7 +71,10 @@ import { specialStages, stageNameMap } from '@/features/flashcards/flashcard-sta
 import { uploadFlashcardAudioBlob } from '@/features/flashcards/audio/flashcard-audio-logic.ts'
 import { uploadFlashcardPictureBlob } from '@/features/flashcards/picture/flashcard-picture-logic.ts'
 import { storeToRefs } from 'pinia'
-import { sendFlashcardCreationRequest } from '@/features/flashcards/flashcard-api.ts'
+import {
+  sendFlashcardContentUpdateRequest,
+  sendFlashcardCreationRequest,
+} from '@/features/flashcards/flashcard-api.ts'
 import { Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
@@ -93,6 +99,7 @@ const infiniteLoopButtonRef = ref<InstanceType<typeof AwesomeButton>>()
 const cancelButton = ref<InstanceType<typeof ThemedButton>>()
 const createButton = ref<InstanceType<typeof ThemedButton>>()
 const createdFlashcard = ref<Flashcard | undefined>()
+const creating = ref(false)
 const duplicateFlashcard = ref<Flashcard | undefined>()
 
 const ECHO_DELAY_MS = 300
@@ -200,16 +207,51 @@ async function cancel() {
 async function create() {
   flashcardSidesRef.value?.validate()
   if (flashcardSidesRef.value?.invalid) return
-  const added = await addNewFlashcard()
-  if (added) {
-    const uploaded = await Promise.all([uploadAudioIfRelevant(), uploadPictureIfRelevant()])
-    if (uploaded.every(Boolean)) {
-      if (!infiniteLoopButtonRef.value?.isPressed()) {
-        toggleStore.toggleFlashcardCreation()
-      }
-      resetState()
-    }
+  creating.value = true
+  let created: boolean
+  try {
+    created = await saveFlashcard()
+  } finally {
+    creating.value = false
   }
+  if (!created) return
+
+  const repeat = infiniteLoopButtonRef.value?.isPressed()
+  if (!repeat) toggleStore.toggleFlashcardCreation()
+  resetState()
+  if (repeat) {
+    await nextTick()
+    flashcardSidesRef.value?.focus()
+  }
+}
+
+async function saveFlashcard(): Promise<boolean> {
+  // it's there already when only its voice or picture failed to upload
+  const saved = createdFlashcard.value
+    ? await updateNewFlashcard(createdFlashcard.value)
+    : await addNewFlashcard()
+  if (!saved) return false
+
+  const uploaded = await Promise.all([uploadAudioIfRelevant(), uploadPictureIfRelevant()])
+  return uploaded.every(Boolean)
+}
+
+async function updateNewFlashcard(flashcard: Flashcard): Promise<boolean> {
+  if (!flashcardSet.value) return false
+  const changes = changedSides(flashcard, frontSide.value ?? '', backSide.value ?? '')
+  if (Object.keys(changes).length === 0) return true
+
+  return await sendFlashcardContentUpdateRequest(flashcardSet.value.id, flashcard.id, changes)
+    .then((response) => {
+      createdFlashcard.value = response.data
+      flashcardStore.changeFlashcard(response.data)
+      return true
+    })
+    .catch((error) => {
+      Log.error(LogTag.LOGIC, `Failed to update Flashcard.id=${flashcard.id}`, error.response?.data)
+      toaster.bakeError(userApiErrors.FLASHCARD__UPDATING_FAILED, error.response?.data)
+      return false
+    })
 }
 
 async function addNewFlashcard(): Promise<boolean> {

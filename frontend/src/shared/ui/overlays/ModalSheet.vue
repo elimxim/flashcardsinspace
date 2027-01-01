@@ -174,6 +174,11 @@ function dismiss() {
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* The sheet starts below the navbar, and what is fixed in it is placed from its top. */
+:slotted(.modal-body) {
+  --navbar-height: 0px;
+}
+
 /* The sheet follows the finger exactly while dragged. */
 .modal-overlay--dragging .modal-sheet,
 .modal-overlay--dragging .modal-backdrop {

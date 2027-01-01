@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { fillSides } from './card-editor.ts'
 import { daysPassed } from './e2e-api.ts'
 import { button, dialog, input, pickLanguage } from './ui.ts'
 import { expect } from './test.ts'
@@ -15,12 +16,23 @@ export async function openLater(page: Page, setId: number, days = 1) {
 }
 
 export async function addFlashcard(page: Page, front: string, back: string) {
-  await button(page, 'Add Flashcard').click()
-  const modal = dialog(page, 'New Flashcard')
-  await input(modal, 'Front side').fill(front)
-  await input(modal, 'Back side').fill(back)
+  const modal = await openNewFlashcard(page)
+  await fillSides(modal, front, back)
   await button(modal, 'Create').click()
   await expect(modal).toBeHidden()
+}
+
+export async function openNewFlashcard(page: Page) {
+  await button(page, 'Add Flashcard').click()
+  const modal = dialog(page, 'New Flashcard')
+  await expect(modal).toBeVisible()
+  return modal
+}
+
+/** Checks the number on the Waiting Room widget */
+export async function expectWaiting(page: Page, count: number) {
+  const widget = page.getByRole('group', { name: 'Waiting Room' })
+  await expect(widget).toHaveText(new RegExp(`Waiting\\s*Room\\s*${count}$`))
 }
 
 export async function createFlashcardSet(page: Page, name: string) {

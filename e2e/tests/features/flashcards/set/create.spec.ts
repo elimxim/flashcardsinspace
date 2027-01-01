@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { choosePicture, fillSides } from '../../../helpers/card-editor.ts'
 import {
   createFlashcardSet,
   expectOpen,
@@ -7,12 +8,13 @@ import {
   fillNewSet,
   newSetWindow,
   openControlPanel,
+  openNewFlashcard,
   openSidebar,
   setCard,
 } from '../../../helpers/control-panel.ts'
 import { createSet } from '../../../helpers/flashcards.ts'
 import { expect, test } from '../../../helpers/test.ts'
-import { button, dialog, expectToast, input, marked, pickLanguage, sentTo } from '../../../helpers/ui.ts'
+import { button, expectToast, input, marked, pickLanguage, sentTo } from '../../../helpers/ui.ts'
 
 test('should create the first set with a click on the planet', async ({ page }) => {
   await openPlanet(page)
@@ -275,20 +277,9 @@ test('should not go back to the old set when its data arrives late', async ({ pa
 test('should show a picture that is added right after creating the first set', async ({ page }) => {
   await openPlanet(page)
   await createFlashcardSet(page, 'Planets')
-  await button(page, 'Add Flashcard').click()
-  const modal = dialog(page, 'New Flashcard')
-  const frontSide = modal.getByRole('group', { name: 'Front side' })
-  await input(modal, 'Front side').fill('Mars')
-  await input(modal, 'Back side').fill('The red one')
-  await button(frontSide, 'Picture options').click()
-  const chooser = page.waitForEvent('filechooser')
-  await button(frontSide, 'Choose a picture').click()
-  await (await chooser).setFiles({
-    name: 'mars.png',
-    mimeType: 'image/png',
-    buffer: await page.screenshot(),
-  })
-  await expect(button(frontSide, 'View the picture')).toBeEnabled()
+  const modal = await openNewFlashcard(page)
+  await fillSides(modal, 'Mars', 'The red one')
+  await choosePicture(page, modal, 'Front side')
   await button(modal, 'Create').click()
   await expect(modal).toBeHidden()
 

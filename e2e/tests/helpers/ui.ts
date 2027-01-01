@@ -54,3 +54,22 @@ export function sentTo(page: Page, path: string, method?: string) {
   })
   return urls
 }
+
+type Point = { x: number; y: number }
+
+/** Swipes with a finger. Playwright can only tap, and its mouse isn't held by what it drags. */
+export async function swipe(page: Page, from: Point, to: Point) {
+  const STEPS = 10
+  const session = await page.context().newCDPSession(page)
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: Point[]) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints })
+  await send('touchStart', [from])
+  for (let step = 1; step <= STEPS; step++) {
+    const part = step / STEPS
+    await send('touchMove', [
+      { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part },
+    ])
+  }
+  await send('touchEnd', [])
+  await session.detach()
+}

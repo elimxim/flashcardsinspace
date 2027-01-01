@@ -1,5 +1,5 @@
 <template>
-  <div class="waiting-room-widget">
+  <div class="waiting-room-widget" role="group" aria-label="Waiting Room">
     <AwesomeButton
       class="cp-widget"
       :icon="ICON"

@@ -81,6 +81,7 @@ const pictureUploaderExpanded = ref<boolean>(false)
 const firstMedia = ref<'voice' | 'picture'>('voice')
 
 const pictureAbsent = computed(() => !picture.value)
+const trimmedText = computed(() => text.value?.trim())
 
 const $v = useVuelidate(
   {
@@ -89,7 +90,7 @@ const $v = useVuelidate(
       maxLength: maxLength(512),
     },
   },
-  { text },
+  { text: trimmedText },
 )
 
 const invalid = computed(() => $v.value.text.$errors.length > 0)
@@ -121,6 +122,8 @@ function scrollIntoView() {
 
 function validate() {
   $v.value.$touch()
+  // the full size would hide an error of the other side
+  if (!invalid.value) expandedFull.value = false
 }
 
 function resetState() {
