@@ -163,15 +163,15 @@ const pictureLoader = {
   error: userApiErrors.PICTURE__FETCHING_FAILED,
 }
 
-async function loadMedia() {
-  // a file of the previous flashcard must not end up in this one
+async function loadFlashcardMedias() {
+  // a media of the previous flashcard must not end up in this one
   mediaController?.abort()
   mediaController = new AbortController()
   const { signal } = mediaController
   const { FRONT, BACK } = flashcardSides
 
   await Promise.all([
-    loadFile(
+    loadMedia(
       audioLoader,
       FRONT,
       frontSideAudioId.value,
@@ -179,8 +179,8 @@ async function loadMedia() {
       frontSideAudioSize,
       signal,
     ),
-    loadFile(audioLoader, BACK, backSideAudioId.value, backSideAudio, backSideAudioSize, signal),
-    loadFile(
+    loadMedia(audioLoader, BACK, backSideAudioId.value, backSideAudio, backSideAudioSize, signal),
+    loadMedia(
       pictureLoader,
       FRONT,
       frontSidePictureId.value,
@@ -188,7 +188,7 @@ async function loadMedia() {
       frontSidePictureSize,
       signal,
     ),
-    loadFile(
+    loadMedia(
       pictureLoader,
       BACK,
       backSidePictureId.value,
@@ -199,31 +199,31 @@ async function loadMedia() {
   ])
 }
 
-async function loadFile(
+async function loadMedia(
   loader: typeof audioLoader | typeof pictureLoader,
   side: string,
-  fileId: number | undefined,
-  file: Ref<Blob | undefined>,
+  mediaId: number | undefined,
+  media: Ref<Blob | undefined>,
   size: Ref<number | undefined>,
   signal: AbortSignal,
 ) {
-  file.value = undefined
+  media.value = undefined
   size.value = undefined
   const set = flashcardSet.value
   const card = flashcard.value
-  if (!set || !card || !fileId) return
+  if (!set || !card || !mediaId) return
 
   try {
     const loaded = await loader.request(set.id, card.id, side, signal)
     if (signal.aborted) return
     size.value = loaded?.size
     // the user may have added a new one meanwhile
-    file.value ??= loaded
+    media.value ??= loaded
   } catch (error) {
     if (signal.aborted) return
     Log.error(
       LogTag.LOGIC,
-      `Failed to fetch a file of Flashcard.id=${card.id}, side=${side}`,
+      `Failed to fetch a media of Flashcard.id=${card.id}, side=${side}`,
       error,
     )
     toaster.bakeError(loader.error, errorResponseData(error))
@@ -547,7 +547,7 @@ async function resetState() {
   backSide.value = flashcard.value?.backSide ?? ''
   backSideAudioId.value = audioStore.getAudioId(flashcard.value?.id, flashcardSides.BACK)
   backSidePictureId.value = pictureStore.getPictureId(flashcard.value?.id, flashcardSides.BACK)
-  await loadMedia()
+  await loadFlashcardMedias()
 }
 
 watch(flashcard, async (newVal) => {
@@ -558,11 +558,11 @@ watch(flashcard, async (newVal) => {
   backSide.value = newVal?.backSide ?? ''
   backSideAudioId.value = audioStore.getAudioId(newVal?.id, flashcardSides.BACK)
   backSidePictureId.value = pictureStore.getPictureId(newVal?.id, flashcardSides.BACK)
-  await loadMedia()
+  await loadFlashcardMedias()
 })
 
 onMounted(async () => {
-  await loadMedia()
+  await loadFlashcardMedias()
 })
 
 onUnmounted(() => mediaController?.abort())
