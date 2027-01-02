@@ -10,7 +10,7 @@
     ]"
   >
     <div class="auth-container" :class="{ 'auth-container--error': formInvalid }">
-      <form class="auth-form" novalidate @submit.prevent="changeEmail">
+      <form class="auth-form" novalidate @submit.prevent>
         <SmartInput
           id="email"
           v-model="newEmail"
@@ -36,6 +36,7 @@
           variant="calm"
           text="Send Code"
           type="submit"
+          :on-click="changeEmail"
           :disabled="formInvalid"
           auto-blur
           fill-width
@@ -51,11 +52,9 @@
       </form>
     </div>
   </div>
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import ErrorText from '@/shared/ui/hints/ErrorText.vue'
@@ -69,7 +68,11 @@ import { routeNames } from '@/router/route-names.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
-import { VerificationResult, VerificationType } from '@/shared/auth/auth-logic.ts'
+import {
+  isLoggedIn,
+  VerificationResult,
+  VerificationType,
+} from '@/shared/auth/auth-logic.ts'
 
 const router = useRouter()
 const toaster = useSpaceToaster()
@@ -128,8 +131,8 @@ async function changeEmail() {
     .catch(async (error) => {
       Log.error(LogTag.LOGIC, 'Failed to change the email', error)
       const data = error.response?.data
-      if (data?.errorCode === 'EAV409') {
-        authStore.setEmailVerified()
+      if (error.response?.status === 409 && (await isLoggedIn()) && authStore.isEmailVerified) {
+        // the email was verified in another tab
         await router.push({ name: routeNames.user })
       } else if (error.response?.status === 409) {
         toaster.bakeError(userApiErrors.USER__ALREADY_EXISTS, data)

@@ -11,6 +11,7 @@
         <template #left>
           <AwesomeButton
             icon="fa-solid fa-bars"
+            label="Flashcard sets"
             class="control-bar-button"
             :on-click="sidebar?.toggle"
             :hidden="controlPanelSidebarExpandedCookie && !isSidebarOverlay"
@@ -47,13 +48,12 @@
       </div>
     </div>
   </div>
-  <FlashcardSetSettingsModal @removed="removeReversedReviewsCookie" />
+  <FlashcardSetSettingsModal @removed="onFlashcardSetRemoved" />
   <FlashcardSetCreationModal />
   <FlashcardCreationModal />
   <CalendarModal />
   <QuizModal />
   <FlashcardSetUploadModal />
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
@@ -69,15 +69,14 @@ import FlashcardCreationModal from '@/features/flashcards/card-editor/FlashcardC
 import CalendarModal from '@/features/calendar/CalendarModal.vue'
 import QuizModal from '@/features/review/quiz/QuizModal.vue'
 import FlashcardSetUploadModal from '@/features/flashcards/file/FlashcardSetUploadModal.vue'
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 import {
+  getCurrFlashcardSet,
   loadFlashcardSetStore,
   loadStoresForCurrFlashcardSet,
-  loadStoresForFlashcardSet,
 } from '@/features/flashcards/flashcard-stores-loading.ts'
 import { useDeferredLoading } from '@/shared/ui/loading/deferred-loading.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
@@ -94,7 +93,7 @@ const { flashcardSet } = storeToRefs(flashcardStore)
 const { loadingStarted, resolvedLoading, startLoading, stopLoading, resetLoading } =
   useDeferredLoading()
 
-const flashcardSetName = ref<string>()
+const flashcardSetName = ref('')
 const newSetHovered = ref(false)
 
 const sidebar = ref<InstanceType<typeof FlashcardSetListSidebar>>()
@@ -108,19 +107,24 @@ function openFlashcardSetSettings() {
 
 async function onFlashcardSetChanged(setId: number): Promise<boolean> {
   Log.log(LogTag.DEBUG, `onFlashcardSetChanged: ${setId}`)
-  const set = flashcardSetStore.findSet(setId)
-  if (set) {
-    try {
-      flashcardSetName.value = undefined
-      resetLoading()
-      startLoading()
-      return await loadStoresForFlashcardSet(set)
-    } finally {
-      flashcardSetName.value = flashcardSet.value?.name ?? ''
-      await stopLoading()
-    }
+  return await openCurrFlashcardSet()
+}
+
+async function onFlashcardSetRemoved(setId: number) {
+  removeReversedReviewsCookie(setId)
+  await openCurrFlashcardSet()
+}
+
+async function openCurrFlashcardSet(): Promise<boolean> {
+  try {
+    flashcardSetName.value = getCurrFlashcardSet()?.name ?? ''
+    resetLoading()
+    startLoading()
+    return await loadStoresForCurrFlashcardSet()
+  } finally {
+    flashcardSetName.value = flashcardSet.value?.name ?? ''
+    await stopLoading()
   }
-  return false
 }
 
 watch(flashcardSet, (newVal) => {

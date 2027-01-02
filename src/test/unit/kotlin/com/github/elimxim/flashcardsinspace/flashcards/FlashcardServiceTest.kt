@@ -6,7 +6,6 @@ import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureT
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetStatus
-import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpInvalidRequestFieldsException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
@@ -69,6 +68,19 @@ class FlashcardServiceTest {
 
             assertThat(response.flashcard.frontSide).isEqualTo("front")
             assertThat(response.flashcard.stage).isEqualTo(FlashcardStage.WR.name)
+        }
+
+        @Test
+        fun `should create a draft only when it is asked`() {
+            val saved = mutableListOf<Flashcard>()
+            every { flashcardRepository.save(capture(saved)) } answers { firstArg() }
+            every {
+                requestValidator.validate(any<FlashcardCreationRequest>(), FlashcardCreationRequest::toValid)
+            } returnsMany listOf(creation("front"), creation("front").copy(draft = true))
+
+            repeat(2) { service.add(SET_ID, FlashcardCreationRequest()) }
+
+            assertThat(saved.map { it.draft }).containsExactly(false, true)
         }
 
         @Test
@@ -184,6 +196,7 @@ class FlashcardServiceTest {
 
             assertThat(response.flashcards.map { it.id }).containsExactly(11L, 10L)
             assertThat(response.flashcards.map { it.frontSide }).containsExactly("eleven", "ten")
+            assertThat(response.flashcards.map { it.backSide }).containsExactly("back 11", "back 10")
         }
 
         @Test
@@ -246,14 +259,14 @@ class FlashcardServiceTest {
         }
 
         @Test
-        fun `should move nothing in a suspended set`() {
+        fun `should move flashcards in a suspended set`() {
             givenSuspendedSet()
             givenFlashcards(flashcard(10L, FlashcardStage.SP))
             givenMove(10L)
 
-            assertThrows<HttpBadRequestException> { service.moveBack(SET_ID, FlashcardMoveBackRequest()) }
+            val response = service.moveBack(SET_ID, FlashcardMoveBackRequest())
 
-            verifyNothingSaved()
+            assertThat(response.flashcards.single().stage).isEqualTo(FlashcardStage.WR.name)
         }
 
         private fun givenMove(vararg ids: Long) {
@@ -321,8 +334,41 @@ class FlashcardServiceTest {
         }
     }
 
+    @Nested
+    inner class Publish {
+
+        @Test
+        fun `should publish a draft, and a published flashcard again`() {
+            val flashcard = flashcard(1L).apply { draft = true }
+            givenFlashcard(flashcard)
+
+            repeat(2) {
+                service.publish(SET_ID, 1L)
+                assertThat(flashcard.draft).isFalse()
+            }
+        }
+
+        @Test
+        fun `should change the text of a draft, but not find it otherwise`() {
+            val flashcard = flashcard(1L).apply { draft = true }
+            givenFlashcard(flashcard)
+            every {
+                requestValidator.validate(
+                    any<FlashcardContentUpdateRequest>(),
+                    FlashcardContentUpdateRequest::toValid
+                )
+            } returns ValidFlashcardContentUpdateRequest(frontSide = "Mars")
+
+            service.updateContent(SET_ID, 1L, FlashcardContentUpdateRequest())
+
+            assertThat(flashcard.frontSide).isEqualTo("Mars")
+            assertThat(flashcard.draft).isTrue()
+            assertThrows<HttpNotFoundException> { service.remove(SET_ID, 1L) }
+        }
+    }
+
     private fun givenFlashcards(vararg flashcards: Flashcard) {
-        every { flashcardRepository.findAllByIdInAndFlashcardSetId(any(), SET_ID) } returns flashcards.toList()
+        every { flashcardRepository.findAllByIdInAndFlashcardSetIdAndDraftFalse(any(), SET_ID) } returns flashcards.toList()
     }
 
     private fun givenFlashcard(flashcard: Flashcard) {

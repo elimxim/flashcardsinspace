@@ -2,6 +2,9 @@ import { sendUserGetRequest, sendUserTimezoneUpdateRequest } from '@/shared/auth
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { attemptTokenRefresh } from '@/shared/api/token-refresh.ts'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
+import { saveUserSignedUpToCookies } from '@/shared/auth/cookies.ts'
+import { announceLogin } from '@/shared/auth/session-broadcast.ts'
+import type { User } from '@/shared/auth/user.ts'
 
 export enum VerificationResult {
   SUCCESS = 'SUCCESS',
@@ -32,11 +35,19 @@ export function parseVerificationType(value?: unknown): VerificationType | undef
   return Object.values(VerificationType).find((v) => v === value)
 }
 
+export function startSession(user: User) {
+  useAuthStore().setUser(user)
+  saveUserSignedUpToCookies(true)
+  announceLogin(user.id)
+}
+
+/** Throws if the server can't tell at the moment */
 export async function whoAmI() {
   const known = await sendUserGetRequest().then(async (response) => {
     if (response.status === 200) {
       Log.log(LogTag.API, `Who Am I: ${response.data}`)
       useAuthStore().setUser(response.data)
+      saveUserSignedUpToCookies(true)
       return true
     } else {
       Log.log(LogTag.API, `Who Am I: ${response.status}`)
@@ -45,6 +56,10 @@ export async function whoAmI() {
   })
   if (known) await keepTimezoneCurrent()
   return known
+}
+
+export async function isLoggedIn() {
+  return whoAmI().catch(() => false)
 }
 
 async function keepTimezoneCurrent() {

@@ -99,11 +99,16 @@ export interface UserTaskRun {
   result: FlashcardsLaunchRunResult | null
 }
 
-export interface FlashcardsLaunchTaskRequest {
+interface TypedFlashcardsLaunchSettings {
   type: UserTaskType.FLASHCARDS_LAUNCH
-  status: UserTaskSettableStatus
-  schedule: UserTaskSchedule
   settings: FlashcardsLaunchSettings
 }
 
-export type UserTaskRequest = FlashcardsLaunchTaskRequest
+export interface UserTaskCreateRequest extends TypedFlashcardsLaunchSettings {
+  status: UserTaskSettableStatus
+  schedule: UserTaskSchedule
+}
+
+/** The server keeps the values that are left out. The settings need their type */
+export type UserTaskUpdateRequest = Partial<Pick<UserTaskCreateRequest, 'status' | 'schedule'>> &
+  (TypedFlashcardsLaunchSettings | { type?: never; settings?: never })

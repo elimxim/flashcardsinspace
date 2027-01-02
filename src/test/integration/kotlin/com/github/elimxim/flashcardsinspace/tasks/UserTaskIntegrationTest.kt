@@ -48,7 +48,7 @@ class UserTaskIntegrationTest @Autowired constructor(
         }
         send(HttpMethod.GET, "/$id/state").andExpect { jsonPath("$.nextRunAt") { isNotEmpty() } }
 
-        send(HttpMethod.PUT, "/$id", request(name = "Changed", status = "FROZEN", count = 7)).andExpect {
+        send(HttpMethod.PATCH, "/$id", request(name = "Changed", status = "FROZEN", count = 7)).andExpect {
             status { isOk() }
             jsonPath("$.name") { value("Changed") }
             jsonPath("$.settings.count") { value(7) }
@@ -65,6 +65,30 @@ class UserTaskIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `should keep the values of a schedule that are not sent`() {
+        val id = createdId()
+
+        send(HttpMethod.PATCH, "/$id", """{"status": "FROZEN"}""").andExpect { status { isOk() } }
+        send(HttpMethod.GET, "").andExpect {
+            jsonPath("$[0].status") { value("FROZEN") }
+            jsonPath("$[0].name") { value("Launch") }
+            jsonPath("$[0].schedule.days[0].times[0]") { value("09:00") }
+            jsonPath("$[0].settings.count") { value(5) }
+            jsonPath("$[0].settings.s1Limit") { value(20) }
+        }
+
+        val settings = """{"count": "7", "order": {"field": "CREATED", "direction": "ASC"}}"""
+        send(HttpMethod.PATCH, "/$id", """{"type": "FLASHCARDS_LAUNCH", "settings": $settings}""").andExpect { status { isOk() } }
+        send(HttpMethod.GET, "").andExpect {
+            jsonPath("$[0].status") { value("FROZEN") }
+            jsonPath("$[0].schedule.days[0].day") { value("MONDAY") }
+            jsonPath("$[0].settings.count") { value(7) }
+            // replaced as a whole, and without a limit means no limit
+            jsonPath("$[0].settings.s1Limit") { value(null) }
+        }
+    }
+
+    @Test
     fun `should keep the runs of a removed task and let the set have a new one`() {
         val id = createdId()
         testData.taskRun(id)
@@ -73,7 +97,7 @@ class UserTaskIntegrationTest @Autowired constructor(
         assertThat(testData.text("SELECT status FROM user_task WHERE id = ?", id)).isEqualTo("ARCHIVED")
         assertThat(testData.text("SELECT archived_at FROM user_task WHERE id = ?", id)).isNotNull()
         send(HttpMethod.GET, "").andExpect { jsonPath("$.length()") { value(0) } }
-        assertRefused(send(HttpMethod.PUT, "/$id", request()), 400, "UTA400")
+        assertRefused(send(HttpMethod.PATCH, "/$id", request()), 400, "UTA400")
 
         createdId()
         send(HttpMethod.GET, "/$id/runs").andExpect {
@@ -98,9 +122,9 @@ class UserTaskIntegrationTest @Autowired constructor(
 
         assertThatThrownBy {
             transactionTemplate.executeWithoutResult {
-                userTaskService.update(setId, id, testData.launchTaskRequest(count = 9))
+                userTaskService.update(setId, id, testData.launchTaskUpdateRequest(count = 9))
                 // saved before the change above is
-                CompletableFuture.supplyAsync { send(HttpMethod.PUT, "/$id", request(count = 8)) }.join()
+                CompletableFuture.supplyAsync { send(HttpMethod.PATCH, "/$id", request(count = 8)) }.join()
                     .andExpect { status { isOk() } }
             }
         }.isInstanceOf(ObjectOptimisticLockingFailureException::class.java)
@@ -118,7 +142,9 @@ class UserTaskIntegrationTest @Autowired constructor(
             request(time = "09:05"),
             request(day = "SOMEDAY"),
             """{"type": "FLASHCARDS_LAUNCH"}""",
-        ).forEach { assertRefused(send(HttpMethod.PUT, "/$id", it), 400, "IRF400") }
+            """{"status": "FROZEN", "settings": {"count": "7", "order": {"field": "CREATED"}}}""",
+            """{"type": "FLASHCARDS_LAUNCH", "settings": {"count": "7"}}""",
+        ).forEach { assertRefused(send(HttpMethod.PATCH, "/$id", it), 400, "IRF400") }
 
         send(HttpMethod.GET, "").andExpect {
             jsonPath("$[0].status") { value("ACTIVE") }
@@ -131,7 +157,7 @@ class UserTaskIntegrationTest @Autowired constructor(
     fun `should refuse another user and a task of another set`() {
         val id = createdId()
         val requests = listOf(
-            HttpMethod.PUT to "/$id", HttpMethod.DELETE to "/$id", HttpMethod.GET to "/$id/state", HttpMethod.GET to "/$id/runs",
+            HttpMethod.PATCH to "/$id", HttpMethod.DELETE to "/$id", HttpMethod.GET to "/$id/state", HttpMethod.GET to "/$id/runs",
         )
 
         val another = testData.user()

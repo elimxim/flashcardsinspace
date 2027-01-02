@@ -4,6 +4,7 @@
       v-if="readonly"
       ref="readonlyInput"
       v-model="model"
+      :aria-label="placeholder"
       v-bind="$attrs"
       :type="inputType"
       :readonly="readonly"
@@ -12,6 +13,7 @@
       v-else
       ref="input"
       v-model="model"
+      :aria-label="placeholder"
       v-bind="$attrs"
       :type="inputType"
     />
@@ -20,6 +22,7 @@
       v-if="isPassword"
       ref="secretButton"
       class="secret-button"
+      :aria-label="showPassword ? 'Hide the password' : 'Show the password'"
       type="button"
       tabindex="-1"
       @click="toggleShowPassword"

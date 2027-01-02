@@ -50,6 +50,7 @@
               :on-slide-right="() => quizAnswer(true)"
               swipe-left-text="Don't know"
               swipe-right-text="Know"
+              @removed="finishRoundIfEmpty"
             />
             <div v-if="UXConfig.showNavButtons" class="review-nav">
               <ThemedButton
@@ -93,7 +94,6 @@
       </template>
     </div>
   </div>
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
@@ -104,7 +104,6 @@ import ReviewUnavailable from '@/features/review/ReviewUnavailable.vue'
 import SpaceDeck from '@/features/review/SpaceDeck.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import QuizSummary from '@/features/review/quiz/QuizSummary.vue'
 import SlideUpOverlay from '@/shared/ui/overlays/SlideUpOverlay.vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
@@ -260,7 +259,8 @@ async function startReview() {
       return
     }
     await reviewStore.nextFlashcard()
-    if (resumed) pauseReview()
+    if (noOneAvailable.value) sessionAttendant.freeze()
+    else if (resumed) pauseReview()
 
     Log.log(LogTag.LOGIC, `Flashcards TOTAL: ${flashcardsTotal.value}`)
   } finally {
@@ -325,11 +325,7 @@ async function quizAnswer(know: boolean) {
     incorrectFlashcards.value.push(flashcard)
   }
 
-  const metadata: QuizMetadata = {
-    nextRoundFlashcardIds: incorrectFlashcards.value.map((f) => f.id),
-    overallCorrectCount: quizOverallCorrect.value,
-    overallIncorrectCount: quizOverallIncorrect.value,
-  }
+  const metadata = roundMetadata()
   progressSync.enqueue({
     flashcardId: flashcard.id,
     reviewDate: currDay.value.chronodate,
@@ -342,6 +338,18 @@ async function quizAnswer(know: boolean) {
   }
 
   await reviewStore.nextFlashcard()
+}
+
+function roundMetadata(): QuizMetadata {
+  return {
+    nextRoundFlashcardIds: incorrectFlashcards.value.map((f) => f.id),
+    overallCorrectCount: quizOverallCorrect.value,
+    overallIncorrectCount: quizOverallIncorrect.value,
+  }
+}
+
+function finishRoundIfEmpty() {
+  if (noOneAvailable.value) roundFinishing = finishRound(roundMetadata())
 }
 
 async function finishRound(metadata: QuizMetadata) {

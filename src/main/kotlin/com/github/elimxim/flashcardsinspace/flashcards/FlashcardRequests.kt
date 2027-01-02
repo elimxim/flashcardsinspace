@@ -31,6 +31,7 @@ class FlashcardCreationRequest(
     @field:NotBlank
     @field:IsoLocalDate
     var creationDate: String? = null,
+    var draft: Boolean? = null,
 )
 
 data class ValidFlashcardCreationRequest(
@@ -38,6 +39,7 @@ data class ValidFlashcardCreationRequest(
     val backSide: String? = null,
     val stage: FlashcardStage,
     val creationDate: LocalDate,
+    val draft: Boolean = false,
 )
 
 fun FlashcardCreationRequest.toValid() = ValidFlashcardCreationRequest(
@@ -45,6 +47,7 @@ fun FlashcardCreationRequest.toValid() = ValidFlashcardCreationRequest(
     backSide = backSide,
     stage = FlashcardStage.valueOf(stage!!),
     creationDate = LocalDate.parse(creationDate!!, DateTimeFormatter.ISO_LOCAL_DATE),
+    draft = draft ?: false,
 )
 
 fun FlashcardCreationRequest.normalize() = FlashcardCreationRequest(
@@ -52,6 +55,7 @@ fun FlashcardCreationRequest.normalize() = FlashcardCreationRequest(
     backSide = backSide?.normalize(),
     stage = stage?.normalize(),
     creationDate = creationDate?.normalize(),
+    draft = draft,
 )
 
 data class FlashcardCreationResponse(

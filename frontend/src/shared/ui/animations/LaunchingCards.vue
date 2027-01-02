@@ -10,12 +10,8 @@
     aria-hidden="true"
   >
     <svg class="launching-cards-svg" viewBox="0 0 340 200" preserveAspectRatio="xMidYMax meet">
-      <g class="launching-cards-tower">
-        <path d="M231 188V74M247 188V74M231 80l16 20-16 20 16 20-16 20 16 20" />
-        <path d="M226 74h26M239 74V62" />
-        <circle class="launching-cards-lamp" cx="239" cy="60" r="3" />
-        <rect class="launching-cards-arm" x="192" y="117" width="39" height="3" rx="1.5" />
-      </g>
+      <PadTower />
+      <rect class="launching-cards-arm" x="192" y="117" width="39" height="3" rx="1.5" />
 
       <circle
         v-for="(puff, index) in TRAIL"
@@ -51,18 +47,7 @@
         <rect x="-300" y="188" width="940" height="4" rx="2" fill="#494a6c" />
       </g>
 
-      <g @animationiteration="emitSteam">
-        <circle
-          v-for="n in STEAM_PARTICLES"
-          :key="n"
-          class="launching-cards-particle launching-cards-particle--steam"
-          cx="170"
-          cy="177"
-          :r="STEAM_RADIUS"
-          :fill="n <= STEAM_PARTICLES / 2 ? STEAM_SHADE : STEAM_LIGHT"
-          :style="{ '--phase': phase(n, STEAM_PARTICLES) }"
-        />
-      </g>
+      <PadSteam :x="170" :ground="190" :power="steamPower" />
       <g @animationiteration="emitFire">
         <circle
           v-for="n in FIRE_PARTICLES"
@@ -79,11 +64,11 @@
 </template>
 
 <script setup lang="ts">
+import PadSteam, { STEAM_LIGHT, STEAM_SHADE } from '@/shared/ui/animations/PadSteam.vue'
+import PadTower from '@/shared/ui/animations/PadTower.vue'
 import { computed, nextTick, ref } from 'vue'
 
 const COLORS = ['#033270', '#1368aa', '#4091c9', '#9dcee2']
-const STEAM_SHADE = '#cfe0eb'
-const STEAM_LIGHT = '#e6f0f6'
 
 // left behind by the rising card; start is the share of one launch after which the puff appears
 const TRAIL = [
@@ -95,9 +80,6 @@ const TRAIL = [
 
 // the engine: each particle runs in an endless loop and is thrown anew, with
 // the power of that moment, every time its loop starts over
-const STEAM_PARTICLES = 80
-const STEAM_RADIUS = 15
-const STEAM_REACH = 145
 const FIRE_PARTICLES = 16
 const FIRE_RADIUS = 4
 const FIRE_REACH = 42
@@ -165,6 +147,10 @@ function enginePower(share: number): number {
   return Math.max(0, 1 - (moment - LIFTOFF_AT) / (FLIGHT_SHARE * share))
 }
 
+function steamPower(): number {
+  return Math.max(IDLE_STEAM, enginePower(0.7))
+}
+
 function rise(moment: number, from: number, to: number): number {
   return (moment - from) / (to - from)
 }
@@ -176,20 +162,8 @@ function emit(event: AnimationEvent, x: number, y: number, size: number) {
   style.setProperty('--size', `${size}`)
 }
 
-// taken in turns, as random sides would leave the cloud lopsided
-let steamSide = 1
+// taken in turns, as random sides would leave the fire lopsided
 let fireSide = 1
-
-function emitSteam(event: AnimationEvent) {
-  const power = Math.max(IDLE_STEAM, enginePower(0.7))
-  const shown = Math.random() < 0.3 + power
-  const size = shown ? (0.25 + 0.75 * power) * (0.7 + 0.6 * Math.random()) : 0
-  const reach = STEAM_REACH * (0.12 + 0.88 * power) * (0.15 + 0.85 * Math.random())
-  // rolls along the ground, the bigger the puff the higher its center
-  const y = 13 - STEAM_RADIUS * size - 5 * power * Math.random()
-  steamSide = -steamSide
-  emit(event, steamSide * reach, y, size)
-}
 
 function emitFire(event: AnimationEvent) {
   const power = enginePower(0.35)
@@ -223,22 +197,10 @@ defineExpose({ launch })
   height: 100%;
 }
 
-.launching-cards-tower path {
-  fill: none;
-  stroke: #b8c4d6;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .launching-cards-arm {
   fill: #b8c4d6;
   transform-box: fill-box;
   transform-origin: 100% 50%;
-}
-
-.launching-cards-lamp {
-  fill: #e0245e;
 }
 
 /* at rest the first card waits on the pad and the others are out of sight */
@@ -280,10 +242,6 @@ defineExpose({ launch })
   animation: launching-cards-release v-bind(launchSeconds) ease-in-out infinite;
 }
 
-.launching-cards--playing .launching-cards-lamp {
-  animation: launching-cards-blink 1s step-end infinite;
-}
-
 .launching-cards--playing .launching-cards-puff {
   animation: launching-cards-billow v-bind(launchSeconds) infinite;
   animation-delay: calc(v-bind(launchSeconds) * var(--start));
@@ -312,11 +270,6 @@ defineExpose({ launch })
   transform: scale(0);
 }
 
-.launching-cards-particle--steam {
-  animation: launching-cards-roll 1.6s linear infinite;
-  animation-delay: calc(var(--phase) * -1.6s);
-}
-
 .launching-cards-particle--fire {
   fill: #f5a524;
   animation: launching-cards-spit 0.42s linear infinite;
@@ -326,11 +279,6 @@ defineExpose({ launch })
 .launching-cards--held .launching-cards-flicker,
 .launching-cards--launched .launching-cards-flicker {
   animation: launching-cards-flicker 0.14s ease-in-out infinite alternate;
-}
-
-.launching-cards--held .launching-cards-lamp,
-.launching-cards--launched .launching-cards-lamp {
-  animation: launching-cards-blink 1s step-end infinite;
 }
 
 /* let go: the same flight as in a whole launch, from the ignited pad */
@@ -374,22 +322,6 @@ defineExpose({ launch })
   80% {
     transform: translate(calc(var(--power) * 1.8px), calc(var(--power) * -0.8px))
       rotate(calc(var(--power) * 0.9deg));
-  }
-}
-
-@keyframes launching-cards-roll {
-  0% {
-    transform: translate(0, 0) scale(0);
-  }
-  12% {
-    transform: translate(calc(var(--x, 0px) * 0.25), calc(var(--y, 0px) * 0.5))
-      scale(calc(var(--size, 0) * 0.65));
-  }
-  40% {
-    transform: translate(calc(var(--x, 0px) * 0.7), var(--y, 0px)) scale(var(--size, 0));
-  }
-  100% {
-    transform: translate(var(--x, 0px), calc(var(--y, 0px) - 4px)) scale(0);
   }
 }
 
@@ -517,15 +449,6 @@ defineExpose({ launch })
   44%,
   100% {
     transform: scaleX(0.2);
-  }
-}
-
-@keyframes launching-cards-blink {
-  0% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.25;
   }
 }
 

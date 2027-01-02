@@ -14,7 +14,7 @@
         hero
         dpr
       />
-      <div class="nav-text nav-text--title" @click="navigateToControlPanel">
+      <div role="button" class="nav-text nav-text--title" @click="navigateToControlPanel">
         Flashcards in&nbsp;Space
       </div>
     </div>
@@ -26,6 +26,7 @@
             v-if="isAuthenticated"
             class="navigation-button"
             icon="fa-solid fa-rocket"
+            label="Control Panel"
             :on-click="navigateToControlPanel"
             :active="controlPanelActive"
             :scale-factor="1.2"
@@ -36,6 +37,7 @@
             v-else
             class="navigation-button"
             icon="fa-solid fa-house"
+            label="Home"
             :on-click="navigateToHome"
             :active="homeActive"
             :scale-factor="1.2"
@@ -45,6 +47,7 @@
         </div>
         <div v-else key="text" class="nav-item-text">
           <div
+            role="button"
             class="nav-text nav-text--item"
             :class="{ 'nav-text--active': homeActive || controlPanelActive }"
             @click="isAuthenticated ? navigateToControlPanel() : navigateToHome()"
@@ -62,6 +65,7 @@
           <AwesomeButton
             class="navigation-button"
             icon="fa-solid fa-heart-pulse"
+            label="Get Help"
             :on-click="navigateToGetHelp"
             :active="supportActive"
             :scale-factor="1.2"
@@ -71,6 +75,7 @@
         </div>
         <div v-else key="text" class="nav-item-text">
           <div
+            role="button"
             class="nav-text nav-text--item"
             :class="{ 'nav-text--active': supportActive }"
             @click="navigateToGetHelp"
@@ -88,6 +93,7 @@
           <AwesomeButton
             class="navigation-button"
             icon="fa-solid fa-user-astronaut"
+            label="User"
             :on-click="navigateToUser"
             :active="userActive"
             :scale-factor="1.2"
@@ -97,6 +103,7 @@
         </div>
         <div v-else key="text" class="nav-item-text">
           <div
+            role="button"
             class="nav-text nav-text--item"
             :class="{ 'nav-text--active': userActive }"
             @click="navigateToUser"

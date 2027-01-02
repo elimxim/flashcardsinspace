@@ -2,6 +2,7 @@ package com.github.elimxim.flashcardsinspace.review
 
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.flashcards.FlashcardService
+import com.github.elimxim.flashcardsinspace.flashcards.FlashcardStage
 import com.github.elimxim.flashcardsinspace.flashcards.getAllInSet
 import com.github.elimxim.flashcardsinspace.flashcards.getInSet
 import com.github.elimxim.flashcardsinspace.flashcards.toDto
@@ -49,9 +50,11 @@ class FlashcardReviewService(
         val validRequest = requestValidator.validate(request, FlashcardSessionUpdateRequest::toValid)
 
         checkSessionHasFlashcards(validRequest.sessionRequest, listOf(id))
-        flashcard.flashcardSet.verifyNotSuspended()
+        val move = validRequest.reviewRequest
+        val isMoveBack = move.fromStage == FlashcardStage.SP && move.toStage == FlashcardStage.WR
+        if (!isMoveBack) flashcard.flashcardSet.verifyNotSuspended()
 
-        val updatedFlashcard = flashcardService.moveToStage(flashcard, validRequest.reviewRequest)
+        val updatedFlashcard = flashcardService.moveToStage(flashcard, move)
         val session = reviewSessionService.updateReviewSession(setId, sessionId, validRequest.sessionRequest)
         return FlashcardSessionUpdateResponse(updatedFlashcard.toDto(), session)
     }

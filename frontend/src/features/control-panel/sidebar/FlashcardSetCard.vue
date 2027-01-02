@@ -1,5 +1,7 @@
 <template>
   <div
+    role="button"
+    :aria-current="active || undefined"
     class="flashcard-set-card"
     :class="{
       'flashcard-set-card--new': !set,

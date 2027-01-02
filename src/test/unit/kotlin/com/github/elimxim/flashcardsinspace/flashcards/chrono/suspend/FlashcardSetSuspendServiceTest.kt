@@ -42,6 +42,7 @@ class FlashcardSetSuspendServiceTest {
             languageService = mockk(),
             requestValidator = requestValidator,
             flashcardSetCleanups = emptyList(),
+            transactionManager = mockk(relaxed = true),
         ),
         flashcardSetRepository = flashcardSetRepository,
         requestValidator = requestValidator,
@@ -122,11 +123,16 @@ class FlashcardSetSuspendServiceTest {
     }
 
     @Test
-    fun `should refuse a set that is already suspended`() {
-        addDay(today, ChronodayStatus.INITIAL)
-        flashcardSet.status = FlashcardSetStatus.SUSPENDED
+    fun `should accept a repeated request`() {
+        addDay(today.minusDays(1), ChronodayStatus.INITIAL)
+        addDay(today, ChronodayStatus.NOT_STARTED)
 
-        assertRefused(ApiErrorCode.FAS400)
+        val first = suspendSet()
+        val second = suspendSet()
+
+        assertThat(second.flashcardSet.status).isEqualTo("SUSPENDED")
+        assertThat(second.currDay).isEqualTo(first.currDay)
+        assertThat(second.chronodays).isEqualTo(first.chronodays)
     }
 
     @Test

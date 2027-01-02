@@ -48,8 +48,20 @@ class ReviewSessionIntegrationTest @Autowired constructor(
             jsonPath("$.elapsedTime") { value(2000) }
             jsonPath("$.finishedAt") { isNotEmpty() }
         }
-        assertRefused(update(id, emptyList(), elapsedTime = 3000, finished = true), 400, "SAF400")
-        assertThat(testData.number("SELECT elapsed_time FROM review_session WHERE id = ?", id)).isEqualTo(2000)
+    }
+
+    @Test
+    fun `should accept a repeated finish and change nothing`() {
+        val id = createdId("LIGHTSPEED")
+        update(id, ids.take(1), elapsedTime = 2000, finished = true).andExpect { status { isOk() } }
+        val finished = row(id)
+
+        update(id, ids, elapsedTime = 3000, finished = true).andExpect {
+            status { isNoContent() }
+            content { string("") }
+        }
+
+        assertThat(row(id)).isEqualTo(finished)
     }
 
     @Test
@@ -140,7 +152,7 @@ class ReviewSessionIntegrationTest @Autowired constructor(
 
         listOf(
             send(HttpMethod.GET, "/$id", null, owner, anotherSetId),
-            send(HttpMethod.PUT, "/$id", update, owner, anotherSetId),
+            send(HttpMethod.PATCH, "/$id", update, owner, anotherSetId),
             send(HttpMethod.POST, "/$id/children", createRequest("LIGHTSPEED"), owner, anotherSetId),
             send(
                 HttpMethod.PUT, "/$id/flashcards/$flashcardId",
@@ -208,7 +220,7 @@ class ReviewSessionIntegrationTest @Autowired constructor(
         }
 
         assertThat(statuses).containsOnlyOnce(200)
-        assertThat(statuses - 200).hasSize(4).containsOnly(400)
+        assertThat(statuses - 200).hasSize(4).containsOnly(204)
     }
 
     @Test
@@ -261,7 +273,7 @@ class ReviewSessionIntegrationTest @Autowired constructor(
     ): ResultActionsDsl {
         val flashcards = flashcardIds.joinToString { """{"id": "$it"}""" }
         return send(
-            HttpMethod.PUT,
+            HttpMethod.PATCH,
             "/$id",
             """{"elapsedTime": $elapsedTime, "flashcardIds": [$flashcards], "finished": $finished, "metadata": $metadata}""",
             by,
@@ -290,6 +302,9 @@ class ReviewSessionIntegrationTest @Autowired constructor(
     private fun startDaysAgo(id: Long, days: Int) {
         jdbcTemplate.update("UPDATE review_session SET started_at = now() - make_interval(days => ?) WHERE id = ?", days, id)
     }
+
+    private fun row(id: Long) =
+        testData.text("SELECT concat_ws('|', elapsed_time, flashcard_ids, finished_at, last_updated_at) FROM review_session WHERE id = ?", id)
 
     private fun count() = testData.number("SELECT count(*) FROM review_session WHERE flashcard_set_id = ?", setId)
 

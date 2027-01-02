@@ -1,6 +1,12 @@
 <template>
   <Teleport to="#app">
-    <component :is="frame" :visible="visible" :focus-on="focusOn" v-bind="frameProps">
+    <component
+      :is="frame"
+      :visible="visible"
+      :focus-on="focusOn"
+      :aria-label="label || title || undefined"
+      v-bind="frameProps"
+    >
       <template #header>
         <div class="modal-topline">
           <div class="modal-controls modal-controls--left">
@@ -11,7 +17,7 @@
           </div>
           <div class="modal-controls modal-controls--right">
             <slot name="controls-right" />
-            <AwesomeButton icon="fa-solid fa-circle-xmark" :on-click="pressExit" />
+            <AwesomeButton icon="fa-solid fa-circle-xmark" label="Close" :on-click="pressExit" />
           </div>
         </div>
       </template>
@@ -39,6 +45,7 @@ const props = withDefaults(
   defineProps<{
     visible: boolean
     title?: string
+    label?: string
     focusOn?: Pick<HTMLElement, 'focus'>
     overflow?: string
     exitButton?: Pick<InstanceType<typeof SmartButton>, 'click'>
@@ -50,6 +57,7 @@ const props = withDefaults(
   }>(),
   {
     title: '',
+    label: undefined,
     focusOn: undefined,
     overflow: 'auto',
     exitButton: undefined,
@@ -61,7 +69,7 @@ const props = withDefaults(
   },
 )
 
-useOpenOverlay(() => props.visible)
+const { isTopmost } = useOpenOverlay(() => props.visible)
 
 // The frame is picked while the modal is closed and kept while it's open:
 // switching it on a rotation would rebuild the content and lose what's in it
@@ -104,13 +112,14 @@ onUnmounted(() => {
 })
 
 function handleKeydown(event: KeyboardEvent) {
-  if (!props.visible) return
+  if (!props.visible || !isTopmost()) return
 
   if (event.key === 'Escape') {
     event.preventDefault()
     event.stopPropagation()
     pressExit()
   } else if (event.key === 'Enter') {
+    if (event.target instanceof HTMLButtonElement) return
     if (event.ctrlKey || !(event.target instanceof HTMLTextAreaElement)) {
       event.preventDefault()
       event.stopPropagation()

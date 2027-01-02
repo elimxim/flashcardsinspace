@@ -118,6 +118,22 @@ class FlashcardReviewServiceTest {
         }
 
         @Test
+        fun `should only move a flashcard back from Outer space in a suspended set`() {
+            givenSuspendedSet()
+            givenFlashcard(flashcard(10L, FlashcardStage.SP))
+            givenUpdate(FlashcardStage.S1, sessionFlashcardIds = setOf(10L), fromStage = FlashcardStage.SP)
+            assertThrows<HttpBadRequestException> {
+                service.updateInSession(SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
+            }
+            verifyNothingSaved()
+
+            givenUpdate(FlashcardStage.WR, sessionFlashcardIds = setOf(10L), fromStage = FlashcardStage.SP)
+            val response = service.updateInSession(SET_ID, 10L, SESSION_ID, FlashcardSessionUpdateRequest())
+
+            assertThat(response.flashcard.stage).isEqualTo(FlashcardStage.WR.name)
+        }
+
+        @Test
         fun `should change nothing when the session update misses the flashcard`() {
             givenFlashcard(flashcard(10L))
             givenUpdate(FlashcardStage.S2, sessionFlashcardIds = setOf(11L))
@@ -291,7 +307,7 @@ class FlashcardReviewServiceTest {
     }
 
     private fun givenFlashcards(vararg flashcards: Flashcard) {
-        every { flashcardRepository.findAllByIdInAndFlashcardSetId(any(), SET_ID) } returns flashcards.toList()
+        every { flashcardRepository.findAllByIdInAndFlashcardSetIdAndDraftFalse(any(), SET_ID) } returns flashcards.toList()
     }
 
     private fun givenFlashcard(flashcard: Flashcard) {

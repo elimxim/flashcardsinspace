@@ -12,7 +12,7 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.post
-import org.springframework.test.web.servlet.put
+import org.springframework.test.web.servlet.patch
 
 @IntegrationTest
 class FlashcardSetRemovalIntegrationTest @Autowired constructor(
@@ -68,7 +68,7 @@ class FlashcardSetRemovalIntegrationTest @Autowired constructor(
         val setId = usedSet(flashcards = 30)
         remove(setId, owner).andExpect { status { isOk() } }
 
-        mockMvc.put("/api/flashcard-sets/$setId") {
+        mockMvc.patch("/api/flashcard-sets/$setId") {
             with(user(owner))
             contentType = MediaType.APPLICATION_JSON
             content = """{"status": "ACTIVE"}"""

@@ -7,8 +7,12 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { applyFaSolidIcons } from '@/shared/ui/fa-icons/fa-solid.ts'
 import { applyFaRegularIcons } from '@/shared/ui/fa-icons/fa-regular.ts'
 import { setSessionExpiredHandler } from '@/shared/api/token-refresh.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
+import { useAuthStore } from '@/shared/auth/auth-store.ts'
+import { onSessionChangedInAnotherTab } from '@/shared/auth/session-broadcast.ts'
 import { whoAmI } from '@/shared/auth/auth-logic.ts'
-import { PiniaResetPlugin } from '@/shared/pinia/pinia-reset-plugin.ts'
+import { PiniaResetPlugin, resetAllPiniaStores } from '@/shared/pinia/pinia-reset-plugin.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 declare global {
@@ -25,7 +29,21 @@ async function bootstrap() {
   applyFaRegularIcons()
   applyFaSolidIcons()
 
-  setSessionExpiredHandler(redirectToLoginPage)
+  setSessionExpiredHandler(async () => {
+    await redirectToLoginPage()
+    resetAllPiniaStores()
+    useSpaceToaster().bakeError(userApiErrors.AUTH_EXPIRED)
+  })
+
+  onSessionChangedInAnotherTab((userId) => {
+    const user = useAuthStore().user
+    if (!user || user.id === userId) return
+    if (userId === null) {
+      window.location.reload()
+    } else {
+      window.location.href = '/'
+    }
+  })
 
   const app = createApp(App)
   app.component('FontAwesomeIcon', FontAwesomeIcon)
@@ -34,12 +52,15 @@ async function bootstrap() {
   pinia.use(PiniaResetPlugin)
   app.use(pinia)
 
+  let serverReached = true
   try {
     await whoAmI()
-    app.use(router)
   } catch (error) {
+    serverReached = false
     Log.info(LogTag.SYSTEM, 'Could not determine user status', error)
   }
+
+  app.use(router)
 
   if (loader && loaderAppearedAt) {
     clearTimeout(window.loaderTimerId)
@@ -53,6 +74,7 @@ async function bootstrap() {
   }
 
   app.mount('#app')
+  if (!serverReached) useSpaceToaster().bakeError(userApiErrors.DATA_LOADING)
   Log.log(LogTag.SYSTEM, 'App mounted to #app')
   loader?.remove()
 }

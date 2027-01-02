@@ -1,0 +1,25 @@
+{
+  "name": "fins-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "module",
+  "scripts": {
+    "build-app": "cd .. && ./gradlew :e2e:installDist",
+    "test": "npm run build-app && playwright test",
+    "ui": "npm run build-app && playwright test --ui",
+    "report": "playwright show-report build/report",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint-fix": "eslint . --fix"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^26.4.0",
+    "eslint": "^10.9.1",
+    "jiti": "^2.7.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.69.0"
+  }
+}

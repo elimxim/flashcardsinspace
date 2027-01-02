@@ -2,6 +2,7 @@
   <div class="voice-recorder voice-recorder--theme">
     <AwesomeButton
       icon="fa-solid fa-microphone"
+      label="Voice options"
       class="voice-recorder-button voice-recorder-button--mic"
       style="height: 100%"
       :on-click="toggleControls"
@@ -17,17 +18,20 @@
           <AwesomeButton
             v-if="!isRecording || isPaused"
             icon="fa-solid fa-play"
+            :label="isPaused ? 'Continue recording' : 'Record'"
             class="voice-recorder-button"
-            :on-click="!isRecording ? startRecording : isPaused ? resumeRecording : pauseRecording"
+            :on-click="isPaused ? resumeRecording : startRecording"
           />
           <AwesomeButton
             v-if="isRecording && !isPaused"
             icon="fa-solid fa-pause"
+            label="Pause recording"
             class="voice-recorder-button"
             :on-click="pauseRecording"
           />
           <AwesomeButton
             icon="fa-solid fa-stop"
+            label="Stop recording"
             class="voice-recorder-button"
             :disabled="!isRecording"
             :on-click="stopRecording"
@@ -37,8 +41,9 @@
           </div>
           <AwesomeButton
             icon="fa-solid fa-trash"
+            label="Remove the voice"
             class="voice-recorder-button"
-            :disabled="!audioBlob"
+            :disabled="!audioBlob || isRecording"
             :on-click="removeRecording"
           />
         </div>
@@ -46,7 +51,7 @@
     </transition>
     <VoicePlayer
       class="voice-recorder-button voice-recorder-button--play"
-      :audio-blob="audioBlob"
+      :audio-blob="isRecording ? undefined : audioBlob"
     />
   </div>
 </template>
@@ -54,8 +59,16 @@
 <script lang="ts" setup>
 import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import VoicePlayer from '@/features/flashcards/audio/VoicePlayer.vue'
-import { ref, computed, onBeforeUnmount, watch } from 'vue'
+import { ref, computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
+import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
+import { userApiErrors } from '@/shared/api/user-api-error.ts'
+
+interface Recording {
+  recorder: MediaRecorder
+  finished: Promise<void>
+  discard: () => void
+}
 
 const audioBlob = defineModel<Blob | undefined>('audio-blob', { required: true })
 const expanded = defineModel<boolean>('expanded', { default: false })
@@ -68,15 +81,17 @@ const props = withDefaults(
     maxDuration: 20 * 1000,
   },
 )
-const isRecording = ref(false)
+
+const toaster = useSpaceToaster()
+
+const recording = shallowRef<Recording>()
+const isRecording = computed(() => !!recording.value)
 const isPaused = ref(false)
 
-const mediaStream = ref<MediaStream>()
-const mediaRecorder = ref<MediaRecorder>()
-const blobChunks = ref<BlobPart[]>([])
 const startTime = ref<number>(0)
 const elapsedMs = ref<number>(0)
 let timerIntervalId: number | undefined
+let microphoneRequest: AbortController | undefined
 
 const mimeCandidates: string[] = [
   'audio/mp4',
@@ -114,9 +129,7 @@ function pickAudioMimeType(): string | undefined {
   }
 }
 
-async function ensureStream(): Promise<MediaStream> {
-  if (mediaStream.value) return mediaStream.value
-
+async function openMicrophone(): Promise<MediaStream> {
   const constraints: MediaStreamConstraints = {
     audio: {
       echoCancellation: true,
@@ -127,15 +140,17 @@ async function ensureStream(): Promise<MediaStream> {
   }
 
   try {
-    const stream = await navigator.mediaDevices.getUserMedia(constraints)
-    mediaStream.value = stream
-    return stream
+    return await navigator.mediaDevices.getUserMedia(constraints)
   } catch (error) {
+    // a second request would only ask the user again
+    if (error instanceof DOMException && error.name === 'NotAllowedError') throw error
     Log.error(LogTag.SYSTEM, 'Advanced constraints failed, falling back to basic audio', error)
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-    mediaStream.value = stream
-    return stream
+    return await navigator.mediaDevices.getUserMedia({ audio: true })
   }
+}
+
+function closeMicrophone(stream: MediaStream) {
+  stream.getTracks().forEach((track) => track.stop())
 }
 
 function startTimer() {
@@ -154,84 +169,113 @@ function stopTimer() {
 }
 
 function toggleControls() {
+  cancelMicrophoneRequest()
   if (isRecording.value) pauseRecording()
   expanded.value = !expanded.value
 }
 
 async function startRecording() {
-  if (!isSupported.value) return
+  if (!isSupported.value || microphoneRequest || isRecording.value) return
 
-  audioBlob.value = undefined
-
-  const stream = await ensureStream()
-  const mimeType = pickAudioMimeType()
-
-  blobChunks.value = []
-
-  const options: MediaRecorderOptions = {
-    audioBitsPerSecond: 128000,
-  }
-
-  if (mimeType) {
-    options.mimeType = mimeType
-  }
-
+  const request = new AbortController()
+  microphoneRequest = request
+  let stream: MediaStream | undefined
   try {
-    mediaRecorder.value = new MediaRecorder(stream, options)
+    stream = await openMicrophone()
+    // the window may be closed while the browser asks the user
+    if (request.signal.aborted) {
+      closeMicrophone(stream)
+      return
+    }
+    recording.value = record(stream)
+    elapsedMs.value = 0
+    startTimer()
+  } catch (error) {
+    if (stream) closeMicrophone(stream)
+    if (request.signal.aborted) return
+    Log.error(LogTag.SYSTEM, 'Failed to start recording', error)
+    toaster.bakeError(userApiErrors.AUDIO__RECORDING_FAILED)
+  } finally {
+    if (microphoneRequest === request) microphoneRequest = undefined
+  }
+}
+
+function cancelMicrophoneRequest() {
+  microphoneRequest?.abort()
+  microphoneRequest = undefined
+}
+
+function createRecorder(stream: MediaStream): MediaRecorder {
+  const mimeType = pickAudioMimeType()
+  try {
+    return new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 128000 })
   } catch (error) {
     Log.error(LogTag.SYSTEM, 'High bitrate not supported, falling back to default', error)
-    mediaRecorder.value = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
+    return new MediaRecorder(stream, { mimeType })
+  }
+}
+
+function record(stream: MediaStream): Recording {
+  const recorder = createRecorder(stream)
+  const chunks: Blob[] = []
+
+  recorder.ondataavailable = (e: BlobEvent) => {
+    if (e.data.size > 0) chunks.push(e.data)
   }
 
-  mediaRecorder.value.ondataavailable = (e: BlobEvent) => {
-    if (e.data && e.data.size > 0) blobChunks.value.push(e.data)
+  recorder.onstop = () => {
+    closeMicrophone(stream)
+    endRecording()
+    // without any sound the previous voice stays
+    if (chunks.length > 0) audioBlob.value = new Blob(chunks, { type: recorder.mimeType })
+    Log.log(LogTag.LOGIC, `Audio recorded: ${audioSize()} KB`)
   }
 
-  mediaRecorder.value.onstop = () => {
-    const finalMime = mediaRecorder.value?.mimeType || mimeType
-    audioBlob.value = new Blob(blobChunks.value, { type: finalMime })
-  }
+  recorder.start(1000)
 
-  mediaRecorder.value.start(1000)
-  isRecording.value = true
+  return {
+    recorder,
+    // comes after onstop, so the voice is already there
+    finished: new Promise((resolve) => {
+      recorder.addEventListener('stop', () => resolve(), { once: true })
+    }),
+    discard: () => {
+      recorder.onstop = null
+      recorder.stop()
+      closeMicrophone(stream)
+    },
+  }
+}
+
+function endRecording() {
+  recording.value = undefined
   isPaused.value = false
-  elapsedMs.value = 0
-  startTimer()
+  stopTimer()
 }
 
 function pauseRecording() {
-  if (!mediaRecorder.value) return
-  mediaRecorder.value.pause()
+  if (!recording.value) return
+  recording.value.recorder.pause()
   isPaused.value = true
   stopTimer()
 }
 
 function resumeRecording() {
-  if (!mediaRecorder.value) return
-  mediaRecorder.value.resume()
+  if (!recording.value) return
+  recording.value.recorder.resume()
   isPaused.value = false
   startTimer()
 }
 
-function stopRecording() {
-  if (!mediaRecorder.value) return
-
-  mediaRecorder.value.stop()
-  isRecording.value = false
-  isPaused.value = false
-  stopTimer()
-
-  if (mediaStream.value) {
-    mediaStream.value.getTracks().forEach((track) => track.stop())
-    mediaStream.value = undefined
-  }
-
-  Log.log(LogTag.LOGIC, `Audio recorded: ${audioSize()} KB`)
+async function stopRecording() {
+  if (!recording.value) return
+  const { recorder, finished } = recording.value
+  if (recorder.state !== 'inactive') recorder.stop()
+  await finished
 }
 
 function removeRecording() {
   audioBlob.value = undefined
-  blobChunks.value = []
   elapsedMs.value = 0
 }
 
@@ -240,14 +284,10 @@ function audioSize() {
 }
 
 function resetState() {
-  mediaStream.value?.getTracks().forEach((t) => t.stop())
-  mediaStream.value = undefined
-  blobChunks.value = []
+  cancelMicrophoneRequest()
+  recording.value?.discard()
+  endRecording()
   elapsedMs.value = 0
-  mediaRecorder.value?.stop()
-  isRecording.value = false
-  isPaused.value = false
-  stopTimer()
 }
 
 watch(elapsedMs, (newVal) => {
@@ -256,14 +296,14 @@ watch(elapsedMs, (newVal) => {
   }
 })
 
-watch(audioBlob, (newVal) => {
-  if (!newVal && !isRecording.value) {
-    resetState()
-  }
-})
-
 onBeforeUnmount(() => {
   resetState()
+})
+
+defineExpose({
+  isRecording,
+  stopRecording,
+  resetState,
 })
 </script>
 

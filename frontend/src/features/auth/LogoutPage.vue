@@ -1,111 +1,78 @@
 <template>
   <div :class="['page', 'page--bg--light', 'flex-column', 'padding-auto', 'scrollbar-hidden']">
-    <Progressbar
-      class="logout-progressbar"
-      :duration="redirectDelay"
-      :track-rounded="true"
-      :bar-rounded="true"
-      height="6px"
-    />
-
     <section class="logout-card" aria-live="polite">
-      <h1>Mission complete — you’re safely logged out</h1>
-      <p>
-        Your session has re-entered the atmosphere and touched down at Mission Control. Your
-        progress is stowed securely in the cargo bay, ready for your next launch. When you’re ready
-        to explore again, head back to the login pad to lift off.
-      </p>
-      <span class="logout-redirect">
-        Preparing next launch window… redirecting to Login in {{ secondsLeft }}s
-      </span>
+      <template v-if="status === 'logging-out'">
+        <h1>Returning to Earth…</h1>
+        <p>We’re logging you out. Please stay on board until we touch down.</p>
+      </template>
+      <template v-else-if="status === 'failed'">
+        <h1>Houston, we have a problem — you’re still logged in</h1>
+        <p>
+          We couldn’t reach Mission Control to log you out. Please check your connection and try
+          again.
+        </p>
+        <SmartButton class="logout-button" text="Try again" :on-click="logOut" />
+      </template>
+      <template v-else>
+        <h1>Mission complete — you’re safely logged out</h1>
+        <FilmCountdown v-model="secondsLeft" @done="goToLogin" />
+        <span class="logout-redirect" role="timer">
+          Preparing next launch window… redirecting to Login in {{ secondsLeft }}s
+        </span>
+        <SmartButton class="logout-button" text="Log in now" :on-click="goToLogin" />
+      </template>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
+import { announceLogout } from '@/shared/auth/session-broadcast.ts'
 import { sendLogoutRequest } from '@/features/auth/auth-api.ts'
-import Progressbar from '@/shared/ui/gauges/Progressbar.vue'
+import FilmCountdown from '@/features/auth/FilmCountdown.vue'
+import SmartButton from '@/shared/ui/buttons/SmartButton.vue'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { resetAllPiniaStores } from '@/shared/pinia/pinia-reset-plugin.ts'
 
 const authStore = useAuthStore()
 
-const redirectDelay = 10000
-const secondsLeft = ref(Math.ceil(redirectDelay / 1000))
-let redirectTimeout: number | undefined
-let tickerInterval: number | undefined
+const secondsLeft = ref(10)
+const status = ref<'logging-out' | 'logged-out' | 'failed'>('logging-out')
 
-function startCountdown() {
-  const start = Date.now()
-  tickerInterval = window.setInterval(() => {
-    const elapsed = Date.now() - start
-    const left = Math.max(0, redirectDelay - elapsed)
-    secondsLeft.value = Math.ceil(left / 1000)
-    if (left <= 0) {
-      clearInterval(tickerInterval)
-      tickerInterval = undefined
-    }
-  }, 200)
-}
-
-function scheduleRedirect() {
-  redirectTimeout = window.setTimeout(goToLogin, redirectDelay)
-}
-
-function clearTimers() {
-  if (redirectTimeout) {
-    clearTimeout(redirectTimeout)
-    redirectTimeout = undefined
-  }
-  if (tickerInterval) {
-    clearInterval(tickerInterval)
-    tickerInterval = undefined
-  }
-}
-
-async function goToLogin() {
-  clearTimers()
+function goToLogin() {
   window.location.href = '/login'
 }
 
-onMounted(() => {
-  console.info('Logging out...')
-  sendLogoutRequest()
-    .then(() => {
-      console.info('Successfully logged out')
-      authStore.resetUser()
-      resetAllPiniaStores()
-    })
-    .catch((error) => {
-      Log.error(LogTag.LOGIC, 'Failed to log out: ', error)
-    })
-    .finally(() => {
-      startCountdown()
-      scheduleRedirect()
-    })
-})
+async function logOut() {
+  status.value = 'logging-out'
+  const wasLoggedIn = authStore.isAuthenticated
+  try {
+    await sendLogoutRequest()
+  } catch (error) {
+    Log.error(LogTag.LOGIC, 'Failed to log out: ', error)
+    status.value = 'failed'
+    return
+  }
 
-onBeforeUnmount(clearTimers)
+  if (wasLoggedIn) {
+    announceLogout()
+    window.location.reload()
+    return
+  }
+
+  status.value = 'logged-out'
+}
+
+onMounted(logOut)
 </script>
 
 <style scoped>
-.logout-progressbar {
-  flex: 1;
-  width: 100%;
-  --progressbar--from: var(--logout-progressbar--from);
-  --progressbar--via: var(--logout-progressbar--via);
-  --progressbar--to: var(--logout-progressbar--to);
-  --progressbar--bg-color: var(--logout-progressbar--bg-color);
-}
-
 .logout-card {
-  flex: 99;
+  margin: auto;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  text-align: justify;
+  align-items: center;
+  text-align: center;
   padding: 0.25rem;
   background: transparent;
 }
@@ -122,10 +89,22 @@ onBeforeUnmount(clearTimers)
   letter-spacing: 0.02em;
 }
 
+.logout-button {
+  --smart-button--width: 140px;
+  --smart-button--title--color: var(--film-countdown--bg);
+  --smart-button--title--color--hover: var(--film-countdown--bg);
+  --smart-button--bg: var(--film-countdown--color);
+  --smart-button--bg--hover: var(--film-countdown--color--hover);
+  --smart-button--bg--loading: var(--film-countdown--color--muted);
+  --smart-button--spinner--color: var(--film-countdown--color);
+  margin-top: 1rem;
+}
+
 .logout-redirect {
-  font-size: clamp(0.7rem, 1.5vw, 0.9rem);
-  margin: 0.5rem 0 0 0;
+  margin-top: 1rem;
+  font-size: clamp(0.8rem, 1.5vw, 0.9rem);
   font-weight: 500;
   letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 </style>

@@ -1,5 +1,10 @@
 ﻿<template>
-  <div class="side" :class="{ 'side--fullscreen': expandedFull, 'side--echo': echo }">
+  <div
+    class="side"
+    :class="{ 'side--fullscreen': expandedFull, 'side--echo': echo }"
+    role="group"
+    :aria-label="placeholder"
+  >
     <TextInput
       ref="textInputRef"
       v-model="text"
@@ -12,7 +17,7 @@
     />
     <ErrorText
       :when="maxLengthInvalid"
-      text="Your text has its own gravity! Maximum 512 characters."
+      :text="`Your text has its own gravity! Maximum ${MAX_SIDE_LENGTH} characters.`"
     />
     <ErrorText class="echo-text" :when="echo && !invalid" :text="echoText" />
     <div class="side-media">
@@ -23,6 +28,7 @@
       >
         <VoiceRecorder
           v-show="!pictureUploaderExpanded"
+          ref="voiceRecorderRef"
           v-model:audio-blob="audio"
           v-model:expanded="voiceRecorderExpanded"
           :class="{ 'side-media--reorder': firstMedia === 'voice' }"
@@ -37,6 +43,7 @@
           v-show="!voiceRecorderExpanded"
           v-model:picture-blob="picture"
           v-model:expanded="pictureUploaderExpanded"
+          v-model:processing="pictureProcessing"
           :class="{ 'side-media--reorder': firstMedia === 'picture' }"
         />
       </Transition>
@@ -45,6 +52,7 @@
 </template>
 
 <script setup lang="ts">
+import { MAX_SIDE_LENGTH } from '@/features/flashcards/flashcard-logic.ts'
 import TextInput from '@/shared/ui/inputs/TextInput.vue'
 import ErrorText from '@/shared/ui/hints/ErrorText.vue'
 import VoiceRecorder from '@/features/flashcards/audio/VoiceRecorder.vue'
@@ -53,15 +61,17 @@ import { useVuelidate } from '@vuelidate/core'
 import { maxLength, requiredIf } from '@vuelidate/validators'
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     placeholder: string
     echo?: boolean
     echoText?: string
+    pictureNotLoaded?: boolean
   }>(),
   {
     echo: false,
     echoText: undefined,
+    pictureNotLoaded: false,
   },
 )
 
@@ -73,18 +83,20 @@ const expandedDown = defineModel<boolean>('expanded-down', { default: false })
 
 const voiceRecorderExpanded = ref<boolean>(false)
 const pictureUploaderExpanded = ref<boolean>(false)
+const pictureProcessing = ref<boolean>(false)
 const firstMedia = ref<'voice' | 'picture'>('voice')
 
-const pictureAbsent = computed(() => !picture.value)
+const pictureAbsent = computed(() => !picture.value && !props.pictureNotLoaded)
+const trimmedText = computed(() => text.value?.trim())
 
 const $v = useVuelidate(
   {
     text: {
       requiredWhenNoPicture: requiredIf(pictureAbsent),
-      maxLength: maxLength(512),
+      maxLength: maxLength(MAX_SIDE_LENGTH),
     },
   },
-  { text },
+  { text: trimmedText },
 )
 
 const invalid = computed(() => $v.value.text.$errors.length > 0)
@@ -105,6 +117,9 @@ watch(picture, () => {
 })
 
 const textInputRef = ref<InstanceType<typeof TextInput>>()
+const voiceRecorderRef = ref<InstanceType<typeof VoiceRecorder>>()
+
+const recording = computed(() => voiceRecorderRef.value?.isRecording ?? false)
 
 function focus() {
   textInputRef.value?.focus()
@@ -116,10 +131,17 @@ function scrollIntoView() {
 
 function validate() {
   $v.value.$touch()
+  // the full size would hide an error of the other side
+  if (!invalid.value) expandedFull.value = false
+}
+
+async function finishRecording() {
+  await voiceRecorderRef.value?.stopRecording()
 }
 
 function resetState() {
   $v.value.$reset()
+  voiceRecorderRef.value?.resetState()
   text.value = ''
   audio.value = undefined
   picture.value = undefined
@@ -149,6 +171,9 @@ defineExpose({
   validate,
   resetState,
   invalid,
+  processing: pictureProcessing,
+  recording,
+  finishRecording,
 })
 
 watch(expandedFull, (newVal) => {

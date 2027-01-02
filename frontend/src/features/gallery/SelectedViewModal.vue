@@ -1,6 +1,7 @@
 <template>
   <Modal
     :visible="selectedReviewOpen"
+    label="Review Selected"
     :exit-button="cancelButton"
     :enter-button="startButton"
   >

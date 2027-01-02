@@ -4,6 +4,7 @@ import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronoService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNotArchived
 import com.github.elimxim.flashcardsinspace.review.metadata.addQuizMetadata
 import com.github.elimxim.flashcardsinspace.review.metadata.addSelectedMetadata
@@ -43,6 +44,8 @@ class ReviewSessionService(
         val validRequest = requestValidator.validate(request, ReviewSessionCreateRequest::toValid)
         verifyNoForeignFlashcards(setId, validRequest.metadata.quizFlashcardIds())
 
+        if (validRequest.type == ReviewSessionType.LIGHTSPEED) flashcardSet.verifyNotSuspended()
+
         val session = createNewReviewSession(flashcardSet, validRequest)
         when (session.type) {
             ReviewSessionType.QUIZ -> addQuizMetadata(session, validRequest)
@@ -53,10 +56,15 @@ class ReviewSessionService(
         return savedSession.toDto()
     }
 
-    fun updateReviewSession(setId: Long, id: Long, request: ReviewSessionUpdateRequest): ReviewSessionDto {
+    fun updateReviewSession(setId: Long, id: Long, request: ReviewSessionUpdateRequest): ReviewSessionDto? {
         val validRequest = requestValidator.validate(request, ReviewSessionUpdateRequest::toValid)
         return withFlashcardSetLock(setId) {
-            transactionTemplate.executeNotNull { updateReviewSession(setId, id, validRequest) }
+            transactionTemplate.execute {
+                if (validRequest.finished && getEntity(setId, id).finishedAt != null) {
+                    log.info("Review session $id is already finished")
+                    null
+                } else updateReviewSession(setId, id, validRequest)
+            }
         }
     }
 

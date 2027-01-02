@@ -67,14 +67,14 @@ class UserTaskService(
         return healedStateCopy(state, task, ZonedDateTime.now()).toDto()
     }
 
-    fun create(setId: Long, request: UserTaskRequest): UserTaskDto = withFlashcardSetLock(setId) {
+    fun create(setId: Long, request: UserTaskCreateRequest): UserTaskDto = withFlashcardSetLock(setId) {
         transactionTemplate.executeNotNull { createInternal(setId, request) }
     }
 
-    private fun createInternal(setId: Long, request: UserTaskRequest): UserTaskDto {
+    private fun createInternal(setId: Long, request: UserTaskCreateRequest): UserTaskDto {
         log.info("Creating a ${request.type?.escapeJava()} task for set $setId")
 
-        val validRequest = requestValidator.validate(request, UserTaskRequest::toValid)
+        val validRequest = requestValidator.validate(request, UserTaskCreateRequest::toValid)
         val flashcardSet = flashcardSetService.getEntity(setId)
 
         checkIfTaskExists(flashcardSet, validRequest)
@@ -101,22 +101,22 @@ class UserTaskService(
     }
 
     @Transactional
-    fun update(setId: Long, id: Long, request: UserTaskRequest): UserTaskDto {
+    fun update(setId: Long, id: Long, request: UserTaskUpdateRequest): UserTaskDto {
         log.info("Updating task $id for set $setId")
 
-        val validRequest = requestValidator.validate(request, UserTaskRequest::toValid)
+        val validRequest = requestValidator.validate(request, UserTaskUpdateRequest::toValid)
         val task = getUserTask(setId, id)
 
         task.verifyNotArchived()
 
-        if (validRequest.type != task.type) {
+        if (validRequest.type != null && validRequest.type != task.type) {
             throw HttpInvalidRequestFieldsException(
                 listOf("type"),
                 "Task $id is ${task.type}, not ${validRequest.type}",
             )
         }
 
-        checkIfScheduleIsCorrect(validRequest.schedule, task.type, userTaskProperties)
+        validRequest.schedule?.let { checkIfScheduleIsCorrect(it, task.type, userTaskProperties) }
 
         val changed = mergeUserTask(task, validRequest)
         if (changed) {
@@ -126,7 +126,7 @@ class UserTaskService(
         return task.toDto()
     }
 
-    private fun mergeUserTask(task: UserTask, req: ValidUserTaskRequest): Boolean {
+    private fun mergeUserTask(task: UserTask, req: ValidUserTaskUpdateRequest): Boolean {
         var changed = false
         if (req.name != null && task.name != req.name) {
             task.name = req.name
@@ -138,16 +138,16 @@ class UserTaskService(
             changed = true
         }
 
-        val schedule = req.schedule.toEntity()
-        if (task.schedule != schedule) {
+        val schedule = req.schedule?.toEntity()
+        if (schedule != null && task.schedule != schedule) {
             task.schedule = schedule
             changed = true
         }
 
         when (task) {
             is FlashcardsLaunchUserTask -> {
-                val settings = (req.settings as FlashcardsLaunchSettingsDto).toEntity()
-                if (task.settings != settings) {
+                val settings = (req.settings as FlashcardsLaunchSettingsDto?)?.toEntity()
+                if (settings != null && task.settings != settings) {
                     task.settings = settings
                     changed = true
                 }
@@ -199,7 +199,7 @@ class UserTaskService(
         return task
     }
 
-    private fun checkIfTaskExists(flashcardSet: FlashcardSet, req: ValidUserTaskRequest) {
+    private fun checkIfTaskExists(flashcardSet: FlashcardSet, req: ValidUserTaskCreateRequest) {
         val exists = userTaskRepository.existsByFlashcardSetAndTypeAndStatusNot(
             flashcardSet, req.type, UserTaskStatus.ARCHIVED
         )

@@ -3,6 +3,7 @@
     <AwesomeButton
       icon="fa-solid fa-volume-high"
       class="voice-player-button"
+      :label="isPlaying ? 'Stop the voice' : 'Play the voice'"
       :disabled="!audioUrl"
       :active="isPlaying"
       :fade="isPlaying"
@@ -99,8 +100,8 @@ function revokeAudio() {
 }
 
 function updateAudioUrl(blob: Blob | undefined) {
+  revokeAudio()
   if (blob && blob.size > 0) {
-    revokeAudio()
     try {
       audioUrl.value = URL.createObjectURL(blob)
     } catch (error) {
@@ -108,7 +109,6 @@ function updateAudioUrl(blob: Blob | undefined) {
       audioUrl.value = undefined
     }
   } else {
-    audioUrl.value = undefined
     isPlaying.value = false
     isLooping.value = false
     if (blob) {

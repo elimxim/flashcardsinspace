@@ -24,7 +24,7 @@ class UserTaskRequestValidatorTest {
             settings = settings(s1Limit = "20", order = order("FRONT_SIDE", "DESC")),
         )
 
-        val validRequest = validator.validate(request, UserTaskRequest::toValid)
+        val validRequest = validator.validate(request, UserTaskCreateRequest::toValid)
 
         assertThat(validRequest.type).isEqualTo(UserTaskType.FLASHCARDS_LAUNCH)
         assertThat(validRequest.name).isEqualTo("Morning Launch")
@@ -41,7 +41,7 @@ class UserTaskRequestValidatorTest {
 
     @Test
     fun `should leave optional fields empty`() {
-        val validRequest = validator.validate(request(settings = settings(order = order("CREATED", null))), UserTaskRequest::toValid)
+        val validRequest = validator.validate(request(settings = settings(order = order("CREATED", null))), UserTaskCreateRequest::toValid)
 
         assertThat(validRequest.name).isNull()
         assertThat(validRequest.settings).isEqualTo(
@@ -57,7 +57,7 @@ class UserTaskRequestValidatorTest {
     fun `should accept untrimmed values once normalized`() {
         val request = request(schedule = schedule(day(" FRIDAY ", " 18:30 "))).normalize()
 
-        val validRequest = validator.validate(request, UserTaskRequest::toValid)
+        val validRequest = validator.validate(request, UserTaskCreateRequest::toValid)
 
         assertThat(validRequest.schedule.days)
             .containsExactly(UserTaskScheduleDayDto(DayOfWeek.FRIDAY, listOf(LocalTime.of(18, 30))))
@@ -80,10 +80,10 @@ class UserTaskRequestValidatorTest {
     fun `should accept only a status a user can set`() {
         val frozen = request().apply { status = " FROZEN " }.normalize()
 
-        assertThat(validator.validate(frozen, UserTaskRequest::toValid).status).isEqualTo(UserTaskStatus.FROZEN)
-        assertThat(validator.validate(request().apply { status = "ACTIVE" }, UserTaskRequest::toValid).status)
+        assertThat(validator.validate(frozen, UserTaskCreateRequest::toValid).status).isEqualTo(UserTaskStatus.FROZEN)
+        assertThat(validator.validate(request().apply { status = "ACTIVE" }, UserTaskCreateRequest::toValid).status)
             .isEqualTo(UserTaskStatus.ACTIVE)
-        assertThat(validator.validate(request(), UserTaskRequest::toValid).status).isNull()
+        assertThat(validator.validate(request(), UserTaskCreateRequest::toValid).status).isNull()
         assertInvalid(request().apply { status = "ARCHIVED" }, "status")
         assertInvalid(request().apply { status = "" }, "status")
     }
@@ -91,7 +91,7 @@ class UserTaskRequestValidatorTest {
     @Test
     fun `should fail validation if schedule is missing or has no days`() {
         assertInvalid(request(schedule = null), "schedule")
-        assertInvalid(request(schedule = UserTaskRequest.Schedule(days = null)), "days")
+        assertInvalid(request(schedule = UserTaskScheduleRequest(days = null)), "days")
         assertInvalid(request(schedule = schedule()), "days")
     }
 
@@ -103,7 +103,7 @@ class UserTaskRequestValidatorTest {
 
     @Test
     fun `should fail validation if a day has no times or a time isn't HH mm`() {
-        assertInvalid(request(schedule = schedule(UserTaskRequest.Day("MONDAY", null))), "times")
+        assertInvalid(request(schedule = schedule(UserTaskScheduleDayRequest("MONDAY", null))), "times")
         assertInvalid(request(schedule = schedule(day("MONDAY"))), "times")
         assertInvalid(request(schedule = schedule(day("MONDAY", "24:00"))), "times")
         assertInvalid(request(schedule = schedule(day("MONDAY", "09:00", "9:00"))), "times")
@@ -112,7 +112,7 @@ class UserTaskRequestValidatorTest {
     @Test
     fun `should leave the marks a time sits on to the service`() {
         // the schedule step is config, checked by UserTaskService
-        val validRequest = validator.validate(request(schedule = schedule(day("MONDAY", "09:15"))), UserTaskRequest::toValid)
+        val validRequest = validator.validate(request(schedule = schedule(day("MONDAY", "09:15"))), UserTaskCreateRequest::toValid)
 
         assertThat(validRequest.schedule.days.single().times).containsExactly(LocalTime.of(9, 15))
     }
@@ -144,9 +144,37 @@ class UserTaskRequestValidatorTest {
         assertInvalid(request(settings = settings(order = order("CREATED", "UP"))), "direction")
     }
 
-    private fun assertInvalid(request: UserTaskRequest, field: String) {
+    @Test
+    fun `should leave out what an update doesn't send`() {
+        assertThat(validateUpdate(UserTaskUpdateRequest(status = "FROZEN")))
+            .isEqualTo(ValidUserTaskUpdateRequest(status = UserTaskStatus.FROZEN))
+        assertThat(validateUpdate(UserTaskUpdateRequest("FLASHCARDS_LAUNCH", settings = settings())).settings)
+            .isEqualTo(validator.validate(request(), UserTaskCreateRequest::toValid).settings)
+        assertThat(validateUpdate(UserTaskUpdateRequest(schedule = schedule(day(" MONDAY ", " 09:00 "))).normalize()).schedule)
+            .isEqualTo(validator.validate(request(), UserTaskCreateRequest::toValid).schedule)
+    }
+
+    @Test
+    fun `should fail validation if an update sends something incorrect`() {
+        assertInvalidUpdate(UserTaskUpdateRequest(type = "LAUNDRY"), "type")
+        assertInvalidUpdate(UserTaskUpdateRequest(name = "   "), "name")
+        assertInvalidUpdate(UserTaskUpdateRequest(status = "ARCHIVED"), "status")
+        assertInvalidUpdate(UserTaskUpdateRequest(schedule = schedule()), "days")
+        assertInvalidUpdate(UserTaskUpdateRequest(settings = settings(count = null)), "count")
+    }
+
+    private fun validateUpdate(request: UserTaskUpdateRequest) =
+        validator.validate(request, UserTaskUpdateRequest::toValid)
+
+    private fun assertInvalidUpdate(request: UserTaskUpdateRequest, field: String) {
+        val exception = assertThrows<HttpInvalidRequestFieldsException> { validateUpdate(request) }
+
+        assertThat(exception.fields).containsExactly(field)
+    }
+
+    private fun assertInvalid(request: UserTaskCreateRequest, field: String) {
         val exception = assertThrows<HttpInvalidRequestFieldsException> {
-            validator.validate(request, UserTaskRequest::toValid)
+            validator.validate(request, UserTaskCreateRequest::toValid)
         }
 
         assertThat(exception.fields).containsExactly(field)
@@ -155,28 +183,28 @@ class UserTaskRequestValidatorTest {
     private fun request(
         type: String? = "FLASHCARDS_LAUNCH",
         name: String? = null,
-        schedule: UserTaskRequest.Schedule? = schedule(day("MONDAY", "09:00")),
-        settings: UserTaskRequest.FlashcardsLaunchSettings? = settings(),
-    ) = UserTaskRequest(
+        schedule: UserTaskScheduleRequest? = schedule(day("MONDAY", "09:00")),
+        settings: FlashcardsLaunchSettingsRequest? = settings(),
+    ) = UserTaskCreateRequest(
         type = type,
         name = name,
         schedule = schedule,
         settings = settings,
     )
 
-    private fun schedule(vararg days: UserTaskRequest.Day) = UserTaskRequest.Schedule(days = days.toList())
+    private fun schedule(vararg days: UserTaskScheduleDayRequest) = UserTaskScheduleRequest(days = days.toList())
 
-    private fun day(day: String?, vararg times: String) = UserTaskRequest.Day(day = day, times = times.toList())
+    private fun day(day: String?, vararg times: String) = UserTaskScheduleDayRequest(day = day, times = times.toList())
 
     private fun settings(
         count: String? = "10",
         s1Limit: String? = null,
-        order: UserTaskRequest.FlashcardsLaunchOrder? = order("RANDOM", null),
-    ) = UserTaskRequest.FlashcardsLaunchSettings(
+        order: FlashcardsLaunchOrderRequest? = order("RANDOM", null),
+    ) = FlashcardsLaunchSettingsRequest(
         count = count,
         s1Limit = s1Limit,
         order = order,
     )
 
-    private fun order(field: String?, direction: String?) = UserTaskRequest.FlashcardsLaunchOrder(field = field, direction = direction)
+    private fun order(field: String?, direction: String?) = FlashcardsLaunchOrderRequest(field = field, direction = direction)
 }

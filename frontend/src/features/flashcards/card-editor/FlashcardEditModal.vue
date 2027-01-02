@@ -14,6 +14,9 @@
       v-model:back-text="backSide"
       v-model:back-audio="backSideAudio"
       v-model:back-picture="backSidePicture"
+      :front-picture-not-loaded="!!frontSidePictureId && !savedFrontSidePicture"
+      :back-picture-not-loaded="!!backSidePictureId && !savedBackSidePicture"
+      :inert="saving || removing"
     />
 
     <div class="modal-control-buttons">
@@ -22,6 +25,7 @@
         variant="off"
         text="Cancel"
         :on-click="cancel"
+        :disabled="saving || removing"
         auto-blur
       />
       <ThemedButton
@@ -30,6 +34,7 @@
         text="Remove"
         :hold-time="1.2"
         :on-click="remove"
+        :disabled="saving"
         auto-blur
       />
       <ThemedButton
@@ -37,31 +42,25 @@
         variant="calm"
         text="Save"
         :on-click="update"
-        :disabled="!stateChanged || sidesRef?.invalid"
+        :disabled="!changed || sidesRef?.invalid || sidesRef?.processing || removing"
         auto-blur
       />
     </div>
   </Modal>
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
 import Modal from '@/shared/ui/overlays/Modal.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import FlashcardInput from '@/features/flashcards/card-editor/FlashcardInput.vue'
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, type Ref, ref, watch } from 'vue'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { useAudioStore } from '@/features/flashcards/audio/audio-store.ts'
 import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
-import {
-  flashcardSides,
-  changeFlashcardSides,
-  copyFlashcard,
-} from '@/features/flashcards/flashcard-logic.ts'
+import { changedSides, flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
 import { storeToRefs } from 'pinia'
 import { sendFlashcardContentUpdateRequest } from '@/features/flashcards/flashcard-api.ts'
 import { removeFlashcard as removeFlashcardEverywhere } from '@/features/flashcards/flashcard-operations.ts'
@@ -95,21 +94,23 @@ const { flashcardSet } = storeToRefs(flashcardStore)
 const frontSide = ref(flashcard.value?.frontSide ?? '')
 const frontSideAudioId = ref(audioStore.getAudioId(flashcard.value?.id, flashcardSides.FRONT))
 const frontSideAudio = ref<Blob | undefined>()
-const frontSideAudioSize = ref<number | undefined>()
+const savedFrontSideAudio = ref<Blob | undefined>()
 const frontSidePicture = ref<Blob | undefined>()
 const frontSidePictureId = ref(pictureStore.getPictureId(flashcard.value?.id, flashcardSides.FRONT))
-const frontSidePictureSize = ref<number | undefined>()
+const savedFrontSidePicture = ref<Blob | undefined>()
 const backSide = ref(flashcard.value?.backSide ?? '')
 const backSideAudioId = ref(audioStore.getAudioId(flashcard.value?.id, flashcardSides.BACK))
 const backSideAudio = ref<Blob | undefined>()
-const backSideAudioSize = ref<number | undefined>()
+const savedBackSideAudio = ref<Blob | undefined>()
 const backSidePicture = ref<Blob | undefined>()
 const backSidePictureId = ref(pictureStore.getPictureId(flashcard.value?.id, flashcardSides.BACK))
-const backSidePictureSize = ref<number | undefined>()
+const savedBackSidePicture = ref<Blob | undefined>()
 const cancelButton = ref<InstanceType<typeof ThemedButton>>()
 const removeButton = ref<InstanceType<typeof ThemedButton>>()
 const updateButton = ref<InstanceType<typeof ThemedButton>>()
 const sidesRef = ref<InstanceType<typeof FlashcardInput>>()
+const saving = ref(false)
+const removing = ref(false)
 
 const stateChanged = computed(() => {
   return (
@@ -122,11 +123,13 @@ const stateChanged = computed(() => {
   )
 })
 
+const changed = computed(() => stateChanged.value || sidesRef.value?.recording)
+
 const isFrontSideAudioChanged = computed(() => {
   if (!frontSideAudioId.value) {
     return frontSideAudio.value !== undefined && frontSideAudio.value?.size > 0
   } else {
-    return frontSideAudioSize.value !== frontSideAudio.value?.size
+    return savedFrontSideAudio.value !== frontSideAudio.value
   }
 })
 
@@ -134,7 +137,7 @@ const isBackSideAudioChanged = computed(() => {
   if (!backSideAudioId.value) {
     return backSideAudio.value !== undefined && backSideAudio.value?.size > 0
   } else {
-    return backSideAudioSize.value !== backSideAudio.value?.size
+    return savedBackSideAudio.value !== backSideAudio.value
   }
 })
 
@@ -142,7 +145,7 @@ const isFrontSidePictureChanged = computed(() => {
   if (!frontSidePictureId.value) {
     return frontSidePicture.value !== undefined && frontSidePicture.value?.size > 0
   } else {
-    return frontSidePictureSize.value !== frontSidePicture.value?.size
+    return savedFrontSidePicture.value !== frontSidePicture.value
   }
 })
 
@@ -150,60 +153,81 @@ const isBackSidePictureChanged = computed(() => {
   if (!backSidePictureId.value) {
     return backSidePicture.value !== undefined && backSidePicture.value?.size > 0
   } else {
-    return backSidePictureSize.value !== backSidePicture.value?.size
+    return savedBackSidePicture.value !== backSidePicture.value
   }
 })
 
-async function fetchFlashcardAudioBlob(
-  flashcardSetId: number,
-  flashcardId: number,
-  flashcardSide: string,
-): Promise<Blob | undefined> {
-  const toaster = useSpaceToaster()
+let mediaController: AbortController | undefined
 
-  try {
-    return await requestFlashcardAudioBlob(flashcardSetId, flashcardId, flashcardSide)
-  } catch (error) {
-    Log.error(
-      LogTag.LOGIC,
-      `Failed to fetch audio for Flashcard.id=${flashcardId}, Flashcard.side=${flashcardSide}`,
-      error,
-    )
-    toaster.bakeError(userApiErrors.AUDIO__FETCHING_FAILED, errorResponseData(error))
-    return undefined
-  }
+const audioLoader = {
+  request: requestFlashcardAudioBlob,
+  error: userApiErrors.AUDIO__FETCHING_FAILED,
+}
+const pictureLoader = {
+  request: requestFlashcardPictureBlob,
+  error: userApiErrors.PICTURE__FETCHING_FAILED,
 }
 
-async function fetchAudio() {
-  const set = flashcardSet.value
-  const card = flashcard.value
-
-  if (!set || !card) return
+async function loadFlashcardMedias() {
+  // a media of the previous flashcard must not end up in this one
+  mediaController?.abort()
+  mediaController = new AbortController()
+  const { signal } = mediaController
+  const { FRONT, BACK } = flashcardSides
 
   await Promise.all([
-    (async function () {
-      if (frontSideAudioId.value) {
-        return await fetchFlashcardAudioBlob(set.id, card.id, flashcardSides.FRONT).then((blob) => {
-          frontSideAudio.value = blob
-          frontSideAudioSize.value = blob?.size
-        })
-      } else {
-        frontSideAudio.value = undefined
-        frontSideAudioSize.value = undefined
-      }
-    })(),
-    (async function () {
-      if (backSideAudioId.value) {
-        return await fetchFlashcardAudioBlob(set.id, card.id, flashcardSides.BACK).then((blob) => {
-          backSideAudio.value = blob
-          backSideAudioSize.value = blob?.size
-        })
-      } else {
-        backSideAudio.value = undefined
-        frontSideAudioSize.value = undefined
-      }
-    })(),
+    loadMedia(audioLoader, FRONT, frontSideAudioId, frontSideAudio, savedFrontSideAudio, signal),
+    loadMedia(audioLoader, BACK, backSideAudioId, backSideAudio, savedBackSideAudio, signal),
+    loadMedia(
+      pictureLoader,
+      FRONT,
+      frontSidePictureId,
+      frontSidePicture,
+      savedFrontSidePicture,
+      signal,
+    ),
+    loadMedia(
+      pictureLoader,
+      BACK,
+      backSidePictureId,
+      backSidePicture,
+      savedBackSidePicture,
+      signal,
+    ),
   ])
+}
+
+async function loadMedia(
+  loader: typeof audioLoader | typeof pictureLoader,
+  side: string,
+  mediaId: Ref<number | undefined>,
+  media: Ref<Blob | undefined>,
+  saved: Ref<Blob | undefined>,
+  signal: AbortSignal,
+) {
+  media.value = undefined
+  saved.value = undefined
+  const set = flashcardSet.value
+  const card = flashcard.value
+  if (!set || !card || !mediaId.value) return
+
+  try {
+    const loaded = await loader.request(set.id, card.id, side, signal)
+    if (signal.aborted) return
+    // removed in another tab
+    if (!loaded) mediaId.value = undefined
+    saved.value = loaded
+    // the user may have added a new one meanwhile
+    media.value ??= loaded
+  } catch (error) {
+    if (signal.aborted) return
+    Log.error(
+      LogTag.LOGIC,
+      `Failed to fetch a media of Flashcard.id=${card.id}, side=${side}`,
+      error,
+    )
+    toaster.bakeError(loader.error, errorResponseData(error))
+  }
 }
 
 async function uploadAudioIfRelevant(): Promise<boolean> {
@@ -224,6 +248,8 @@ async function uploadAudioIfRelevant(): Promise<boolean> {
         return uploadFlashcardAudioBlob(set, card, frontSideAudio.value, flashcardSides.FRONT).then(
           (success) => {
             if (success) {
+              frontSideAudioId.value = audioStore.getAudioId(card.id, flashcardSides.FRONT)
+              savedFrontSideAudio.value = frontSideAudio.value
               audioChanged.value = true
             }
             return success
@@ -238,6 +264,8 @@ async function uploadAudioIfRelevant(): Promise<boolean> {
         return uploadFlashcardAudioBlob(set, card, backSideAudio.value, flashcardSides.BACK).then(
           (success) => {
             if (success) {
+              backSideAudioId.value = audioStore.getAudioId(card.id, flashcardSides.BACK)
+              savedBackSideAudio.value = backSideAudio.value
               audioChanged.value = true
             }
             return success
@@ -264,7 +292,7 @@ async function removeAudioIfRelevant(): Promise<boolean> {
 
   return await Promise.all([
     (async function () {
-      if (frontSideAudioId.value && !frontSideAudio.value && frontSideAudioSize.value) {
+      if (frontSideAudioId.value && !frontSideAudio.value && savedFrontSideAudio.value) {
         return removeFlashcardAudioBlob(
           set,
           card,
@@ -273,7 +301,7 @@ async function removeAudioIfRelevant(): Promise<boolean> {
         ).then((result) => {
           if (result) {
             frontSideAudioId.value = undefined
-            frontSideAudioSize.value = undefined
+            savedFrontSideAudio.value = undefined
             audioChanged.value = true
           }
           return result
@@ -283,12 +311,12 @@ async function removeAudioIfRelevant(): Promise<boolean> {
       }
     })(),
     (async function () {
-      if (backSideAudioId.value && !backSideAudio.value && backSideAudioSize.value) {
+      if (backSideAudioId.value && !backSideAudio.value && savedBackSideAudio.value) {
         return removeFlashcardAudioBlob(set, card, backSideAudioId.value, flashcardSides.BACK).then(
           (result) => {
             if (result) {
               backSideAudioId.value = undefined
-              backSideAudioSize.value = undefined
+              savedBackSideAudio.value = undefined
               audioChanged.value = true
             }
             return result
@@ -299,62 +327,6 @@ async function removeAudioIfRelevant(): Promise<boolean> {
       }
     })(),
   ]).then((result) => result.every((v) => v))
-}
-
-async function fetchFlashcardPictureBlob(
-  flashcardSetId: number,
-  flashcardId: number,
-  flashcardSide: string,
-): Promise<Blob | undefined> {
-  const toaster = useSpaceToaster()
-
-  try {
-    return await requestFlashcardPictureBlob(flashcardSetId, flashcardId, flashcardSide)
-  } catch (error) {
-    Log.error(
-      LogTag.LOGIC,
-      `Failed to fetch picture for Flashcard.id=${flashcardId}, Flashcard.side=${flashcardSide}`,
-      error,
-    )
-    toaster.bakeError(userApiErrors.PICTURE__FETCHING_FAILED, errorResponseData(error))
-    return undefined
-  }
-}
-
-async function fetchPicture() {
-  const set = flashcardSet.value
-  const card = flashcard.value
-
-  if (!set || !card) return
-
-  await Promise.all([
-    (async function () {
-      if (frontSidePictureId.value) {
-        return await fetchFlashcardPictureBlob(set.id, card.id, flashcardSides.FRONT).then(
-          (blob) => {
-            frontSidePicture.value = blob
-            frontSidePictureSize.value = blob?.size
-          },
-        )
-      } else {
-        frontSidePicture.value = undefined
-        frontSidePictureSize.value = undefined
-      }
-    })(),
-    (async function () {
-      if (backSidePictureId.value) {
-        return await fetchFlashcardPictureBlob(set.id, card.id, flashcardSides.BACK).then(
-          (blob) => {
-            backSidePicture.value = blob
-            backSidePictureSize.value = blob?.size
-          },
-        )
-      } else {
-        backSidePicture.value = undefined
-        backSidePictureSize.value = undefined
-      }
-    })(),
-  ])
 }
 
 async function uploadPictureIfRelevant(): Promise<boolean> {
@@ -379,6 +351,8 @@ async function uploadPictureIfRelevant(): Promise<boolean> {
           flashcardSides.FRONT,
         ).then((success) => {
           if (success) {
+            frontSidePictureId.value = pictureStore.getPictureId(card.id, flashcardSides.FRONT)
+            savedFrontSidePicture.value = frontSidePicture.value
             pictureChanged.value = true
           }
           return success
@@ -396,6 +370,8 @@ async function uploadPictureIfRelevant(): Promise<boolean> {
           flashcardSides.BACK,
         ).then((success) => {
           if (success) {
+            backSidePictureId.value = pictureStore.getPictureId(card.id, flashcardSides.BACK)
+            savedBackSidePicture.value = backSidePicture.value
             pictureChanged.value = true
           }
           return success
@@ -421,7 +397,7 @@ async function removePictureIfRelevant(): Promise<boolean> {
 
   return await Promise.all([
     (async function () {
-      if (frontSidePictureId.value && !frontSidePicture.value && frontSidePictureSize.value) {
+      if (frontSidePictureId.value && !frontSidePicture.value && savedFrontSidePicture.value) {
         return removeFlashcardPictureBlob(
           set,
           card,
@@ -430,7 +406,7 @@ async function removePictureIfRelevant(): Promise<boolean> {
         ).then((result) => {
           if (result) {
             frontSidePictureId.value = undefined
-            frontSidePictureSize.value = undefined
+            savedFrontSidePicture.value = undefined
             pictureChanged.value = true
           }
           return result
@@ -440,7 +416,7 @@ async function removePictureIfRelevant(): Promise<boolean> {
       }
     })(),
     (async function () {
-      if (backSidePictureId.value && !backSidePicture.value && backSidePictureSize.value) {
+      if (backSidePictureId.value && !backSidePicture.value && savedBackSidePicture.value) {
         return removeFlashcardPictureBlob(
           set,
           card,
@@ -449,7 +425,7 @@ async function removePictureIfRelevant(): Promise<boolean> {
         ).then((result) => {
           if (result) {
             backSidePictureId.value = undefined
-            backSidePictureSize.value = undefined
+            savedBackSidePicture.value = undefined
             pictureChanged.value = true
           }
           return result
@@ -470,48 +446,56 @@ async function cancel() {
 }
 
 async function remove() {
-  const done = await removeFlashcard()
-  if (done) {
-    toggleStore.toggleFlashcardEdit()
-    removed.value = true
-    audioChanged.value = false
-    pictureChanged.value = false
+  removing.value = true
+  let done: boolean
+  try {
+    done = await removeFlashcard()
+  } finally {
+    removing.value = false
   }
+  if (!done) return
+
+  toggleStore.toggleFlashcardEdit()
+  removed.value = true
+  audioChanged.value = false
+  pictureChanged.value = false
+  await resetState()
 }
 
 async function update() {
-  if (stateChanged.value) {
-    sidesRef.value?.validate()
-    if (!sidesRef.value?.invalid) {
-      const updated = await updateFlashcard()
-      if (updated) {
-        const uploaded = await Promise.all([uploadAudioIfRelevant(), uploadPictureIfRelevant()])
-        const removed = await Promise.all([removeAudioIfRelevant(), removePictureIfRelevant()])
-        if (uploaded.every(Boolean) && removed.every(Boolean)) {
-          toggleStore.toggleFlashcardEdit()
-          await resetState()
-        }
-      }
-    }
+  if (!changed.value) return
+  sidesRef.value?.validate()
+  if (sidesRef.value?.invalid) return
+  saving.value = true
+  let saved: boolean
+  try {
+    await sidesRef.value?.finishRecording()
+    saved = await saveChanges()
+  } finally {
+    saving.value = false
   }
+  if (!saved) return
+
+  toggleStore.toggleFlashcardEdit()
+  await resetState()
+}
+
+/**
+ * In this order no side is empty if a step fails: a new picture comes before the text it replaces
+ * is gone, and an old one stays until the text that replaces it is saved
+ */
+async function saveChanges(): Promise<boolean> {
+  const uploaded = await Promise.all([uploadAudioIfRelevant(), uploadPictureIfRelevant()])
+  if (!uploaded.every(Boolean)) return false
+  if (!(await updateFlashcard())) return false
+  const removed = await Promise.all([removeAudioIfRelevant(), removePictureIfRelevant()])
+  return removed.every(Boolean)
 }
 
 async function removeFlashcard(): Promise<boolean> {
   if (!flashcardSet.value || !flashcard.value) return false
   return await removeFlashcardEverywhere(flashcardSet.value.id, flashcard.value.id)
     .then(() => {
-      frontSideAudio.value = undefined
-      backSideAudio.value = undefined
-      frontSideAudioId.value = undefined
-      backSideAudioId.value = undefined
-      frontSideAudioSize.value = undefined
-      backSideAudioSize.value = undefined
-      frontSidePicture.value = undefined
-      backSidePicture.value = undefined
-      frontSidePictureId.value = undefined
-      backSidePictureId.value = undefined
-      frontSidePictureSize.value = undefined
-      backSidePictureSize.value = undefined
       toaster.bakeSuccess('Success', 'Flashcard removed', 200)
       return true
     })
@@ -524,15 +508,18 @@ async function removeFlashcard(): Promise<boolean> {
 async function updateFlashcard(): Promise<boolean> {
   if (!flashcardSet.value || !flashcard.value) return false
 
-  const flashcardCopy = copyFlashcard(flashcard.value)
-  const changed = changeFlashcardSides(flashcardCopy, frontSide.value, backSide.value)
-  if (!changed) return true // consider it is updated
+  const id = flashcard.value.id
+  const changes = changedSides(flashcard.value, frontSide.value, backSide.value)
+  if (Object.keys(changes).length === 0) return true // consider it is updated
 
-  return await sendFlashcardContentUpdateRequest(flashcardSet.value.id, flashcardCopy.id, {
-    frontSide: flashcardCopy.frontSide,
-    backSide: flashcardCopy.backSide,
-  })
+  return await sendFlashcardContentUpdateRequest(flashcardSet.value.id, id, changes)
     .then((response) => {
+      if (flashcard.value) {
+        // another tab may have changed a side that isn't edited here
+        const edited = changedSides(flashcard.value, frontSide.value, backSide.value)
+        if (edited.frontSide === undefined) frontSide.value = response.data.frontSide ?? ''
+        if (edited.backSide === undefined) backSide.value = response.data.backSide ?? ''
+      }
       flashcardStore.changeFlashcard(response.data)
       if (flashcard.value) {
         flashcard.value.frontSide = response.data.frontSide
@@ -541,11 +528,7 @@ async function updateFlashcard(): Promise<boolean> {
       return true
     })
     .catch((error) => {
-      Log.error(
-        LogTag.LOGIC,
-        `Failed to update Flashcard.id=${flashcardCopy.id}`,
-        error.response?.data,
-      )
+      Log.error(LogTag.LOGIC, `Failed to update Flashcard.id=${id}`, error.response?.data)
       toaster.bakeError(userApiErrors.FLASHCARD__UPDATING_FAILED, error.response?.data)
       return false
     })
@@ -560,7 +543,7 @@ async function resetState() {
   backSide.value = flashcard.value?.backSide ?? ''
   backSideAudioId.value = audioStore.getAudioId(flashcard.value?.id, flashcardSides.BACK)
   backSidePictureId.value = pictureStore.getPictureId(flashcard.value?.id, flashcardSides.BACK)
-  await Promise.all([fetchAudio(), fetchPicture()])
+  await loadFlashcardMedias()
 }
 
 watch(flashcard, async (newVal) => {
@@ -571,12 +554,14 @@ watch(flashcard, async (newVal) => {
   backSide.value = newVal?.backSide ?? ''
   backSideAudioId.value = audioStore.getAudioId(newVal?.id, flashcardSides.BACK)
   backSidePictureId.value = pictureStore.getPictureId(newVal?.id, flashcardSides.BACK)
-  await Promise.all([fetchAudio(), fetchPicture()])
+  await loadFlashcardMedias()
 })
 
 onMounted(async () => {
-  await Promise.all([fetchAudio(), fetchPicture()])
+  await loadFlashcardMedias()
 })
+
+onUnmounted(() => mediaController?.abort())
 </script>
 
 <style scoped>

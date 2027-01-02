@@ -1,5 +1,5 @@
 <template>
-  <div class="user-info">
+  <form class="user-info" novalidate @submit.prevent>
     <div class="user-info-item">
       <AwesomeContainer icon="fa-solid fa-user-astronaut" class="user-info-icon">
         <SmartInput
@@ -53,21 +53,21 @@
         />
       </AwesomeContainer>
     </div>
+    <ThemedButton
+      text="Save"
+      variant="calm"
+      type="submit"
+      class="user-info-save"
+      :on-click="save"
+      :disabled="!stateChanged || validationFailed"
+      auto-blur
+      fill-width
+    />
     <div class="user-info-item select-text">
       Registered at: {{ user?.registeredAt ?? 'Unknown' }}
     </div>
     <div class="user-info-item select-text">Timezone: {{ user?.timezone ?? 'Unknown' }}</div>
-    <div class="user-controls">
-      <ThemedButton text="Logout" variant="off" :on-click="logout" fill-width auto-blur />
-      <ThemedButton
-        text="Save"
-        variant="calm"
-        :on-click="save"
-        :disabled="!stateChanged || validationFailed"
-        auto-blur
-      />
-    </div>
-  </div>
+  </form>
 </template>
 
 <script setup lang="ts">
@@ -85,8 +85,6 @@ import { useVuelidate } from '@vuelidate/core'
 import { email, helpers, maxLength, required } from '@vuelidate/validators'
 import { sendUserUpdateRequest } from '@/shared/auth/user-api.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
-import { routeNames } from '@/router/route-names.ts'
-import { useRouter } from 'vue-router'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import { User } from '@/shared/auth/user.ts'
@@ -98,21 +96,17 @@ const props = defineProps<{
 const authStore = useAuthStore()
 const languageStore = useLanguageStore()
 const toaster = useSpaceToaster()
-const router = useRouter()
 
 const { languages } = storeToRefs(languageStore)
 
 const username = ref(props.user?.name ?? 'Unknown')
+const trimmedName = computed(() => username.value.trim())
 const userEmail = ref(props.user?.email ?? 'Unknown')
 const language = ref<Language | undefined>(languageStore.getLanguage(props.user?.languageId ?? -1))
 
-const stateChanged = computed(() => {
-  return (
-    username.value !== props.user?.name ||
-    userEmail.value !== props.user?.email ||
-    language.value?.id !== props.user?.languageId
-  )
-})
+const nameChanged = computed(() => trimmedName.value !== props.user?.name)
+const languageChanged = computed(() => language.value?.id !== props.user?.languageId)
+const stateChanged = computed(() => nameChanged.value || languageChanged.value)
 
 const $v = useVuelidate(
   {
@@ -125,7 +119,7 @@ const $v = useVuelidate(
     language: { required },
   },
   {
-    username: username,
+    username: trimmedName,
     userEmail: userEmail,
     language: language,
   },
@@ -153,19 +147,24 @@ async function save() {
     return
   }
 
-  await sendUserUpdateRequest(username.value, userEmail.value, language.value?.id)
+  const typedName = username.value
+  const pickedLanguage = language.value
+  await sendUserUpdateRequest({
+    name: nameChanged.value ? trimmedName.value : undefined,
+    languageId: languageChanged.value ? language.value?.id : undefined,
+  })
     .then((response) => {
       authStore.setUser(response.data)
+      if (username.value === typedName) username.value = response.data.name
+      if (language.value === pickedLanguage) {
+        language.value = languageStore.getLanguage(response.data.languageId)
+      }
       Log.log(LogTag.LOGIC, `User.id=${response.data.id} info saved`)
     })
     .catch((error) => {
       Log.error(LogTag.LOGIC, 'Failed to save user info: ', error)
       toaster.bakeError(userApiErrors.USER__UPDATING_FAILED, error.response?.data)
     })
-}
-
-function logout() {
-  router.push({ name: routeNames.logout })
 }
 
 watch(username, () => {
@@ -212,12 +211,11 @@ watch(language, () => {
   --awesome-container--icon--color: var(--u-page--icon--color);
 }
 
-.user-controls {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-top: 20px;
+/* as wide as the inputs, next to the icons */
+.user-info-save {
+  --smart-button--width: auto;
+  --smart-button--bg--disabled: rgb(from var(--palette--neutral) r g b / 0.12);
+  margin-left: calc(40px + 1rem);
+  margin-bottom: 10px;
 }
 </style>

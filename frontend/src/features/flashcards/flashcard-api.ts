@@ -1,6 +1,7 @@
 import apiClient from '@/shared/api/clients/api-client.ts'
+import { LONG_TIMEOUT_MS } from '@/shared/api/retry-config.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import type { Flashcard } from '@/features/flashcards/flashcard-model.ts'
+import type { Flashcard, FlashcardContent } from '@/features/flashcards/flashcard-model.ts'
 import type { Page } from '@/shared/api/page.ts'
 
 export interface FlashcardId {
@@ -34,11 +35,6 @@ export interface FlashcardMoveBackResponse {
   flashcards: Flashcard[]
 }
 
-export interface FlashcardContentUpdateRequest {
-  frontSide: string | null
-  backSide: string | null
-}
-
 export async function sendFlashcardsGetRequest(setId: number): Promise<Flashcard[]> {
   const first = await sendFlashcardsGetPageRequest(setId, 0)
   const all: Flashcard[] = [...first.data.content]
@@ -61,16 +57,27 @@ export async function sendFlashcardsGetPageRequest(setId: number, page: number) 
   return apiClient.get<Page<Flashcard>>(`/flashcard-sets/${setId}/flashcards`, { params: { page } })
 }
 
-export async function sendFlashcardCreationRequest(setId: number, flashcard: Flashcard) {
+export async function sendFlashcardDraftCreationRequest(setId: number, flashcard: Flashcard) {
   Log.log(LogTag.POST, `/flashcard-sets/${setId}/flashcards`)
-  return apiClient.post<FlashcardCreationResponse>(`/flashcard-sets/${setId}/flashcards`, flashcard)
+  return apiClient.post<FlashcardCreationResponse>(`/flashcard-sets/${setId}/flashcards`, {
+    ...flashcard,
+    draft: true,
+  })
+}
+
+export async function sendFlashcardPublishRequest(setId: number, id: number) {
+  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/${id}/publish`)
+  return apiClient.put(`/flashcard-sets/${setId}/flashcards/${id}/publish`)
 }
 
 export async function sendFlashcardBulkCreationRequest(setId: number, flashcards: Flashcard[]) {
   Log.log(LogTag.POST, `/flashcard-sets/${setId}/flashcards/bulk`)
-  return apiClient.post<FlashcardBulkCreationResponse>(`/flashcard-sets/${setId}/flashcards/bulk`, {
-    requests: flashcards,
-  })
+  return apiClient.post<FlashcardBulkCreationResponse>(
+    `/flashcard-sets/${setId}/flashcards/bulk`,
+    { requests: flashcards },
+    // after a lost answer a retry would add the flashcards twice
+    { timeout: LONG_TIMEOUT_MS, 'axios-retry': { retries: 0 } },
+  )
 }
 
 export async function sendFlashcardLaunchRequest(setId: number, ids: number[]) {
@@ -98,10 +105,10 @@ export async function sendFlashcardMoveBackRequest(
 export async function sendFlashcardContentUpdateRequest(
   setId: number,
   id: number,
-  request: FlashcardContentUpdateRequest,
+  changes: Partial<FlashcardContent>,
 ) {
-  Log.log(LogTag.PUT, `/flashcard-sets/${setId}/flashcards/${id}`)
-  return apiClient.put<Flashcard>(`/flashcard-sets/${setId}/flashcards/${id}`, request)
+  Log.log(LogTag.PATCH, `/flashcard-sets/${setId}/flashcards/${id}`)
+  return apiClient.patch<Flashcard>(`/flashcard-sets/${setId}/flashcards/${id}`, changes)
 }
 
 export async function sendFlashcardBulkRemovalRequest(setId: number, ids: number[]) {

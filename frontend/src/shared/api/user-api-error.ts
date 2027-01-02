@@ -17,6 +17,10 @@ export const userApiErrors = {
     message:
       'There was a glitch in our identity scanners. Please try to establish a connection again.',
   } as UserApiError,
+  AUTH_EXPIRED: {
+    title: 'Your login has expired',
+    message: 'Please log in again.',
+  } as UserApiError,
   VERIFICATION__CONTEXT_FAILED: {
     title: 'Could not load the verification context',
     message: 'Please reload the page and try again.',
@@ -39,16 +43,15 @@ export const userApiErrors = {
   } as UserApiError,
   VERIFICATION__TOO_MANY_REQUESTS: {
     title: 'Too many requests',
-    message:
-      'You have reached the maximum number of verification codes per hour. Please try again later.',
+    message: 'You have requested too many verification codes. Please try again in a few hours.',
   } as UserApiError,
   PASSWORD_RESET__FAILED: {
     title: "Couldn't reset the password",
     message: 'Please try again.',
   } as UserApiError,
-  USER__UNAUTHORIZED: {
-    title: "We couldn't recognize you",
-    message: 'Please try again later.',
+  PASSWORD_RESET__EXPIRED: {
+    title: 'Your password reset has expired',
+    message: 'Please request a new code.',
   } as UserApiError,
   USER__NOT_FOUND: {
     title: 'We have an Unidentified Flying Object...',
@@ -85,7 +88,7 @@ export const userApiErrors = {
   } as UserApiError,
   FLASHCARD__CREATION_FAILED: {
     title: 'Could not add the flashcard',
-    message: 'Please refresh the page and repeat the action.',
+    message: 'It isn’t in your set yet. Please press Create again.',
   } as UserApiError,
   FLASHCARD__UPDATING_FAILED: {
     title: 'Could not update the flashcard',
@@ -131,6 +134,10 @@ export const userApiErrors = {
     title: 'Could not update the schedule',
     message: 'Please refresh the page and repeat the action.',
   } as UserApiError,
+  AUDIO__RECORDING_FAILED: {
+    title: 'Could not record your voice',
+    message: 'Make sure a microphone is connected and your browser may use it.',
+  } as UserApiError,
   AUDIO__UPLOADING_FAILED: {
     title: 'Could not upload the audio',
     message: 'Please try to repeat the action.',
@@ -153,7 +160,7 @@ export const userApiErrors = {
   } as UserApiError,
   PICTURE__TOO_LARGE: {
     title: 'Could not process the picture',
-    message: 'Make sure the file is no larger than 8 MB, and try again.',
+    message: 'Make sure the file is no larger than 30 MB, and try again.',
   } as UserApiError,
   PICTURE__TOO_LARGE_AFTER_COMPRESSION: {
     title: 'Picture is too large',
@@ -174,7 +181,15 @@ export const userApiErrors = {
   } as UserApiError,
   FLASHCARD__FILE_PARSE_FAILED: {
     title: 'Could not parse the file',
-    message: 'Please check the file format and try again.',
+    message: 'Please choose an XLSX file, or a CSV file in the UTF-8 encoding.',
+  } as UserApiError,
+  FLASHCARD__FILE_EMPTY: {
+    title: 'No flashcards in the file',
+    message: 'The first column is for the front sides, the second one for the back sides.',
+  } as UserApiError,
+  FLASHCARD__NOTHING_TO_UPLOAD: {
+    title: 'No flashcards to upload',
+    message: 'They are too long or already exist. A side can have 512 characters at most.',
   } as UserApiError,
   FLASHCARD__ALL_DUPLICATES: {
     title: 'All flashcards are duplicates',

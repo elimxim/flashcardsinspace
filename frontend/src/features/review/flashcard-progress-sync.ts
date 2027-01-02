@@ -14,6 +14,8 @@ export interface ProgressSync<T> {
 
   enqueue(item: T): void
 
+  drop(flashcardId: number): void
+
   flush(): Promise<boolean>
 }
 
@@ -47,6 +49,11 @@ export function createProgressSync<T extends { flashcardId: number }>(
     } else {
       schedule()
     }
+  }
+
+  function drop(flashcardId: number) {
+    queue.delete(flashcardId)
+    countPending()
   }
 
   function flush(): Promise<boolean> {
@@ -172,6 +179,7 @@ export function createProgressSync<T extends { flashcardId: number }>(
     pendingCount: readonly(pendingCount),
     failedCount: readonly(failedCount),
     enqueue,
+    drop,
     flush,
   }
 }

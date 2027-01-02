@@ -216,10 +216,11 @@ import {
 import {
   type FlashcardsLaunchOrder,
   type FlashcardsLaunchTask,
-  type FlashcardsLaunchTaskRequest,
+  type UserTaskCreateRequest,
   type UserTaskState,
   UserTaskStatus,
   UserTaskType,
+  type UserTaskUpdateRequest,
   type Weekday,
   weekdays,
 } from '@/features/gallery/waiting-room/launch-schedule/user-task.ts'
@@ -401,18 +402,27 @@ const timesValid = computed(
 
 const valid = computed(() => scheduledDays.value.length > 0 && timesValid.value)
 
-const changed = computed(() => {
+const statusChanged = computed(() => frozen.value !== initial.value.frozen)
+
+const scheduleChanged = computed(
+  () =>
+    scheduledDays.value.join() !== daysInOrder(initial.value.days).join() ||
+    times.value.join() !== initial.value.times.join(),
+)
+
+const settingsChanged = computed(() => {
   const init = initial.value
   return (
-    scheduledDays.value.join() !== daysInOrder(init.days).join() ||
-    times.value.join() !== init.times.join() ||
     count.value !== init.count ||
     s1LimitEnabled.value !== init.s1LimitEnabled ||
     (s1LimitEnabled.value && s1Limit.value !== init.s1Limit) ||
-    !sameLaunchOrder(order.value, init.order) ||
-    frozen.value !== init.frozen
+    !sameLaunchOrder(order.value, init.order)
   )
 })
+
+const changed = computed(
+  () => statusChanged.value || scheduleChanged.value || settingsChanged.value,
+)
 
 const savable = computed(() => valid.value && (!task.value || changed.value))
 
@@ -533,7 +543,7 @@ function daysInOrder(picked: Weekday[]): Weekday[] {
   return weekdays.filter((day) => picked.includes(day))
 }
 
-function request(): FlashcardsLaunchTaskRequest {
+function createRequest(): UserTaskCreateRequest {
   return {
     type: UserTaskType.FLASHCARDS_LAUNCH,
     status: frozen.value ? UserTaskStatus.FROZEN : UserTaskStatus.ACTIVE,
@@ -546,6 +556,15 @@ function request(): FlashcardsLaunchTaskRequest {
       order: order.value,
     },
   }
+}
+
+function updateRequest(): UserTaskUpdateRequest {
+  const { type, status, schedule, settings } = createRequest()
+  const changes = {
+    ...(statusChanged.value && { status }),
+    ...(scheduleChanged.value && { schedule }),
+  }
+  return settingsChanged.value ? { ...changes, type, settings } : changes
 }
 
 function close() {
@@ -573,8 +592,8 @@ async function save() {
 
 async function sendChanges(setId: number): Promise<FlashcardsLaunchTask> {
   const response = task.value
-    ? await sendUserTaskUpdateRequest(setId, task.value.id, request())
-    : await sendUserTaskCreateRequest(setId, request())
+    ? await sendUserTaskUpdateRequest(setId, task.value.id, updateRequest())
+    : await sendUserTaskCreateRequest(setId, createRequest())
   return response.data
 }
 

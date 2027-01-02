@@ -66,7 +66,8 @@ class UserTaskServiceTest {
         every { status } returns FlashcardSetStatus.ACTIVE
         every { user.timezone } returns "UTC"
     }
-    private val request = UserTaskRequest()
+    private val request = UserTaskCreateRequest()
+    private val updateRequest = UserTaskUpdateRequest()
 
     @BeforeEach
     fun setUp() {
@@ -198,7 +199,7 @@ class UserTaskServiceTest {
         val task = givenTask(task())
         givenRequest(count = 10, schedule = listOf(DayOfWeek.FRIDAY to listOf("18:00")))
 
-        service.update(SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, updateRequest)
 
         assertThat(task.settings.count).isEqualTo(10)
         assertThat(task.schedule.days.keys).containsExactly(DayOfWeek.FRIDAY)
@@ -223,7 +224,7 @@ class UserTaskServiceTest {
         val task = givenTask(task())
         givenRequest(count = 10, status = UserTaskStatus.FROZEN)
 
-        service.update(SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, updateRequest)
 
         assertThat(task.settings.count).isEqualTo(10)
         assertThat(task.status).isEqualTo(UserTaskStatus.FROZEN)
@@ -235,13 +236,13 @@ class UserTaskServiceTest {
         val task = givenTask(task())
 
         givenRequest(count = 5, status = UserTaskStatus.FROZEN)
-        service.update(SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, updateRequest)
 
         assertThat(task.status).isEqualTo(UserTaskStatus.FROZEN)
         assertThat(task.lastUpdatedAt).isNotNull()
 
         givenRequest(count = 5, status = UserTaskStatus.ACTIVE)
-        service.update(SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, updateRequest)
 
         assertThat(task.status).isEqualTo(UserTaskStatus.ACTIVE)
         verify(exactly = 0) { userTaskStateRepository.save(any()) }
@@ -252,7 +253,7 @@ class UserTaskServiceTest {
         val task = givenTask(task().apply { status = UserTaskStatus.FROZEN })
         givenRequest(count = 10)
 
-        service.update(SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, updateRequest)
 
         assertThat(task.status).isEqualTo(UserTaskStatus.FROZEN)
     }
@@ -261,7 +262,7 @@ class UserTaskServiceTest {
     fun `should not touch a task when nothing changed`() {
         val task = givenTask(task())
 
-        service.update(SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, updateRequest)
 
         assertThat(task.lastUpdatedAt).isNull()
     }
@@ -271,7 +272,55 @@ class UserTaskServiceTest {
         val task = givenTask(task())
         givenRequest(count = 5, name = null)
 
-        service.update(SET_ID, TASK_ID, request)
+        service.update(SET_ID, TASK_ID, updateRequest)
+
+        assertThat(task.name).isEqualTo("Autopilot")
+        assertThat(task.lastUpdatedAt).isNull()
+    }
+
+    @Test
+    fun `should keep the schedule and the settings when the update leaves them out`() {
+        val task = givenTask(task())
+        val (schedule, settings) = task.schedule to task.settings
+        givenUpdate(name = "Evening Launch")
+
+        service.update(SET_ID, TASK_ID, updateRequest)
+
+        assertThat(task.name).isEqualTo("Evening Launch")
+        assertThat(task.schedule).isEqualTo(schedule)
+        assertThat(task.settings).isEqualTo(settings)
+        assertThat(task.lastUpdatedAt).isNotNull()
+    }
+
+    @Test
+    fun `should not touch a task when nothing is sent`() {
+        val task = givenTask(task())
+        givenUpdate()
+
+        service.update(SET_ID, TASK_ID, updateRequest)
+
+        assertThat(task.lastUpdatedAt).isNull()
+    }
+
+    @Test
+    fun `should replace the settings as a whole`() {
+        val task = givenTask(task().apply { settings = settings.copy(s1Limit = 20) })
+        val order = FlashcardsLaunchOrderDto(FlashcardsLaunchOrderField.CREATED, SortDirection.ASC)
+        givenUpdate(settings = FlashcardsLaunchSettingsDto(count = 5, s1Limit = null, order = order))
+
+        service.update(SET_ID, TASK_ID, updateRequest)
+
+        assertThat(task.settings.s1Limit).isNull()
+        assertThat(task.lastUpdatedAt).isNotNull()
+    }
+
+    @Test
+    fun `should refuse an incorrect schedule in an update and change nothing`() {
+        val task = givenTask(task())
+        val day = UserTaskScheduleDayDto(MONDAY, listOf(LocalTime.parse("10:00")))
+        givenUpdate(name = "Evening Launch", schedule = UserTaskScheduleDto(listOf(day, day)))
+
+        assertThrows<HttpInvalidRequestFieldsException> { service.update(SET_ID, TASK_ID, updateRequest) }
 
         assertThat(task.name).isEqualTo("Autopilot")
         assertThat(task.lastUpdatedAt).isNull()
@@ -282,7 +331,7 @@ class UserTaskServiceTest {
         givenTask(task().apply { status = UserTaskStatus.ARCHIVED })
 
         val exception = assertThrows<HttpBadRequestException> {
-            service.update(SET_ID, TASK_ID, request)
+            service.update(SET_ID, TASK_ID, updateRequest)
         }
 
         assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.UTA400)
@@ -485,7 +534,7 @@ class UserTaskServiceTest {
         every { userTaskRepository.findByIdAndFlashcardSetId(TASK_ID, SET_ID) } returns null
 
         val exception = assertThrows<HttpNotFoundException> {
-            service.update(SET_ID, TASK_ID, request)
+            service.update(SET_ID, TASK_ID, updateRequest)
         }
 
         assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.UTN404)
@@ -526,17 +575,25 @@ class UserTaskServiceTest {
         order: FlashcardsLaunchOrderDto = FlashcardsLaunchOrderDto(FlashcardsLaunchOrderField.CREATED, null),
         status: UserTaskStatus? = null,
     ) {
-        every { requestValidator.validate(request, UserTaskRequest::toValid) } returns ValidUserTaskRequest(
-            type = UserTaskType.FLASHCARDS_LAUNCH,
-            name = name,
-            status = status,
-            schedule = UserTaskScheduleDto(
-                days = schedule.map { (day, times) ->
-                    UserTaskScheduleDayDto(day, times.map { LocalTime.parse(it) })
-                },
-            ),
-            settings = FlashcardsLaunchSettingsDto(count = count, s1Limit = null, order = order),
+        val scheduleDto = UserTaskScheduleDto(
+            days = schedule.map { (day, times) ->
+                UserTaskScheduleDayDto(day, times.map { LocalTime.parse(it) })
+            },
         )
+        val settings = FlashcardsLaunchSettingsDto(count = count, s1Limit = null, order = order)
+        every { requestValidator.validate(request, UserTaskCreateRequest::toValid) } returns
+                ValidUserTaskCreateRequest(UserTaskType.FLASHCARDS_LAUNCH, name, status, scheduleDto, settings)
+        givenUpdate(name, status, scheduleDto, settings)
+    }
+
+    private fun givenUpdate(
+        name: String? = null,
+        status: UserTaskStatus? = null,
+        schedule: UserTaskScheduleDto? = null,
+        settings: UserTaskSettingsDto? = null,
+    ) {
+        every { requestValidator.validate(updateRequest, UserTaskUpdateRequest::toValid) } returns
+                ValidUserTaskUpdateRequest(settings?.let { UserTaskType.FLASHCARDS_LAUNCH }, name, status, schedule, settings)
     }
 
     private fun task() = FlashcardsLaunchUserTask(

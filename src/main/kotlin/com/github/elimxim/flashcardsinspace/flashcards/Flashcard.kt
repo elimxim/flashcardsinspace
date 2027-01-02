@@ -28,6 +28,9 @@ class Flashcard(
     var stage: FlashcardStage,
 
     @Column(nullable = false)
+    var draft: Boolean = false,
+
+    @Column(nullable = false)
     var timesReviewed: Int,
 
     @Column(nullable = false)

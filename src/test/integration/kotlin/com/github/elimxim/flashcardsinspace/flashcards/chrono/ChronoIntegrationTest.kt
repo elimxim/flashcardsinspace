@@ -79,7 +79,7 @@ class ChronoIntegrationTest @Autowired constructor(
 
     @Test
     fun `should not suspend a set through its settings`() {
-        send(HttpMethod.PUT, "", """{"status": "SUSPENDED"}""").andExpect {
+        send(HttpMethod.PATCH, "", """{"status": "SUSPENDED"}""").andExpect {
             status { isBadRequest() }
             jsonPath("$.errorCode") { value("IRF400") }
         }
@@ -132,9 +132,24 @@ class ChronoIntegrationTest @Autowired constructor(
             send(HttpMethod.POST, "/flashcards/launch", """{"ids": [{"id": "$waitingId"}]}"""), "FSS400",
         )
 
-        send(HttpMethod.PUT, "", """{"status": "ACTIVE"}""").andExpect { status { isOk() } }
+        send(HttpMethod.PATCH, "", """{"status": "ACTIVE"}""").andExpect { status { isOk() } }
         testData.moveToPast(setId, days = 1)
         sync().andExpect { jsonPath("$.currDay.status") { value("NOT_STARTED") } }
+        complete().andExpect { jsonPath("$.dayStreak.streak") { value(2) } }
+    }
+
+    @Test
+    fun `should count the whole vacation as days off although the set wasn't opened during it`() {
+        startYesterday()
+        complete()
+        repeat(2) { send(HttpMethod.POST, "/suspend").andExpect { status { isOk() } } }
+        testData.moveToPast(setId, days = 2)
+
+        send(HttpMethod.PATCH, "", "{\"status\": \"ACTIVE\"}").andExpect { status { isOk() } }
+        assertThat(timeline()).isEqualTo("CREATED INITIAL COMPLETED OFF OFF")
+
+        testData.moveToPast(setId, days = 1)
+        sync().andExpect { jsonPath("$.dayStreak.streak") { value(1) } }
         complete().andExpect { jsonPath("$.dayStreak.streak") { value(2) } }
     }
 
@@ -219,7 +234,7 @@ class ChronoIntegrationTest @Autowired constructor(
     private fun complete() = update(testData.lastChronodayId(setId), "COMPLETED")
 
     private fun update(dayId: Long, status: String, by: User = owner) =
-        send(HttpMethod.PUT, "/chrono/bulk", """{"ids": [{"id": "$dayId"}], "status": "$status"}""", by = by)
+        send(HttpMethod.PATCH, "/chrono/bulk", """{"ids": [{"id": "$dayId"}], "status": "$status"}""", by = by)
 
     private fun assertRefused(result: ResultActionsDsl, code: String) {
         result.andExpect {

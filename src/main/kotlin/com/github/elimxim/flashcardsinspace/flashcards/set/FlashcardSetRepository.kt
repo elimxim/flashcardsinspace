@@ -20,7 +20,7 @@ interface FlashcardSetRepository : JpaRepository<FlashcardSet, Long> {
     @Query("""
         SELECT fs.id AS id, COUNT(f) AS flashcardCount
         FROM FlashcardSet fs
-        LEFT JOIN fs.flashcards f
+        LEFT JOIN fs.flashcards f ON f.draft = FALSE
         WHERE fs.user = :user AND fs.status IN :status
         GROUP BY fs.id
     """)

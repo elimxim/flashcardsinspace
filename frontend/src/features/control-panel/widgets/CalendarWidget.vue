@@ -24,6 +24,7 @@
       v-if="isUserCloseToLoseDayStreak"
       class="calendar-info-button"
       icon="fa-solid fa-circle-exclamation"
+      label="Review reminder"
       :on-hover="UXConfig.toggleCalendarAlarmPopupOnHover ? toggleAlarmPopup : undefined"
       :on-click="UXConfig.toggleCalendarAlarmPopupOnHover ? undefined : toggleAlarmPopup"
     />
@@ -80,7 +81,11 @@ const currDayNumber = computed(() => {
 })
 
 const isUserCloseToLoseDayStreak = computed(() => {
-  if (currDay.value.status === chronodayStatuses.COMPLETED || reviewQueueIsEmpty.value) {
+  if (
+    isOnVacation.value ||
+    currDay.value.status === chronodayStatuses.COMPLETED ||
+    reviewQueueIsEmpty.value
+  ) {
     return false
   } else {
     const minutes = minutesBeforeMidnight.value

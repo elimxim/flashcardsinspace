@@ -48,7 +48,7 @@ class FlashcardsLaunchTaskExecutorTest {
     @BeforeEach
     fun setUp() {
         every { flashcardSetService.getEntity(SET_ID) } returns flashcardSet
-        every { flashcardRepository.countByFlashcardSetIdAndStage(SET_ID, FlashcardStage.S1) } returns 0
+        every { flashcardRepository.countByFlashcardSetIdAndStageAndDraftFalse(SET_ID, FlashcardStage.S1) } returns 0
         every { flashcardLaunchService.launch(SET_ID, any()) } answers {
             FlashcardLaunchResponse(
                 flashcards = secondArg<List<Long>>().map { flashcardDto(it) },
@@ -95,7 +95,7 @@ class FlashcardsLaunchTaskExecutorTest {
 
     @Test
     fun `should skip when S1 has more flashcards than the limit`() {
-        every { flashcardRepository.countByFlashcardSetIdAndStage(SET_ID, FlashcardStage.S1) } returns 11
+        every { flashcardRepository.countByFlashcardSetIdAndStageAndDraftFalse(SET_ID, FlashcardStage.S1) } returns 11
         givenWaiting(key(1, "a"))
 
         val outcome = executor.execute(task(s1Limit = 10))
@@ -106,7 +106,7 @@ class FlashcardsLaunchTaskExecutorTest {
 
     @Test
     fun `should run when S1 is exactly at the limit`() {
-        every { flashcardRepository.countByFlashcardSetIdAndStage(SET_ID, FlashcardStage.S1) } returns 10
+        every { flashcardRepository.countByFlashcardSetIdAndStageAndDraftFalse(SET_ID, FlashcardStage.S1) } returns 10
         givenWaiting(key(1, "a"))
 
         val outcome = executor.execute(task(s1Limit = 10))

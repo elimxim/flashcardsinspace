@@ -9,7 +9,6 @@ import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetStatus
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetUpdateRequest
 import com.github.elimxim.flashcardsinspace.flashcards.set.isNotStarted
-import com.github.elimxim.flashcardsinspace.flashcards.set.isSuspended
 import com.github.elimxim.flashcardsinspace.flashcards.set.toDto
 import com.github.elimxim.flashcardsinspace.flashcards.set.toValid
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
@@ -48,10 +47,6 @@ class FlashcardSetSuspendService(
         log.info("Suspending flashcard set $id")
         val flashcardSet = flashcardSetService.getEntity(id)
         val validRequest = requestValidator.validate(request, FlashcardSetUpdateRequest::toValid)
-
-        if (flashcardSet.isSuspended()) {
-            throw HttpBadRequestException(ApiErrorCode.FAS400, "Flashcard set $id is already suspended")
-        }
 
         if (flashcardSet.isNotStarted()) {
             throw HttpBadRequestException(ApiErrorCode.FSI400, "Flashcard set $id is not started")

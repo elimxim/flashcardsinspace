@@ -79,7 +79,7 @@ class VerificationCodeService(
         log.info(
             """
             Sending verification code, 
-            user: ${user?.id},
+            on behalf of user: ${user?.id},
             email: ${maskSecret(request?.email?.escapeJava())},
             type: ${request?.type?.escapeJava()},
             verification token: ${maskSecret(verificationToken?.escapeJava())}
@@ -89,7 +89,12 @@ class VerificationCodeService(
         val target = checkNotNull(transactionTemplate.execute {
             if (request != null) {
                 val (email, type) = requestValidator.validate(request, VerificationIntentRequest::toValid)
-                VerificationTarget(user ?: userService.getEntity(email), email, type)
+                // the code belongs to the owner of the email, even if someone else is logged in
+                val owner = userService.getEntity(email)
+                if (user != null && user.id != owner.id) {
+                    log.warn("User ${user.id} requested a code for the email of another user: ${owner.id}, type: $type")
+                }
+                VerificationTarget(owner, email, type)
             } else if (verificationToken == null) {
                 if (user != null && !user.emailVerified) {
                     VerificationTarget(user, user.email, VerificationType.REGISTRATION_REQUEST)
@@ -291,7 +296,7 @@ class VerificationCodeService(
             log.info("Verification code is correct, email: $secretEmail, type: ${intent.type}")
             clearVerificationTokenCookie(response, securityProperties.secureCookies)
             completeVerification(intent.user, intent.email, intent.type, response)
-            return VerificationIntentResponse(VerificationResult.SUCCESS.name)
+            return VerificationIntentResponse(VerificationResult.SUCCESS.name, intent.type.name)
         }
     }
 
@@ -314,6 +319,15 @@ class VerificationCodeService(
 
                 VerificationIntentResponse(result.verificationResult.name, result.type?.name)
             }
+        }
+    }
+
+    /** Someone else could sign up in this browser before, and their code must not mix with the user's one */
+    fun dropTokenOfAnotherUser(user: User, verificationToken: String?, response: HttpServletResponse) {
+        val owner = findTokenUser(verificationToken) ?: return
+        if (owner.id != user.id) {
+            log.info("Dropping the verification token of another user, user: ${user.id}, owner: ${owner.id}")
+            clearVerificationTokenCookie(response, securityProperties.secureCookies)
         }
     }
 

@@ -15,9 +15,11 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.mock.web.MockHttpServletResponse
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.context.TestPropertySource
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.post
 
 private const val PASSWORD = "Password-1"
@@ -81,6 +83,25 @@ class PasswordResetIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `should reset the password of the email's owner, even if someone else is logged in`() {
+        val loggedIn = testData.user()
+
+        val response = requestCode(VerificationType.PASSWORD_RESET_REQUEST, loggedIn)
+
+        assertThat(response.status).isEqualTo(200)
+        assertThat(codeOwner()).isEqualTo(user.id)
+    }
+
+    @Test
+    fun `should not verify a user with a code sent to someone else's email`() {
+        val loggedIn = testData.user()
+
+        requestCode(VerificationType.REGISTRATION_REQUEST, loggedIn)
+
+        assertThat(codeOwner()).isEqualTo(user.id)
+    }
+
+    @Test
     fun `should not give access without a code`() {
         val response = requestCode(VerificationType.PASSWORD_RESET_ACCESS)
 
@@ -116,6 +137,40 @@ class PasswordResetIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `should not reset the password after it was cancelled`() {
+        val resetToken = resetToken()
+
+        val response = cancelReset(resetToken)
+
+        assertThat(response.status).isEqualTo(200)
+        assertThat(response.getCookie(PASSWORD_RESET_TOKEN_COOKIE)?.maxAge).isEqualTo(0)
+        assertThat(reset(resetToken, PASSWORD)).isEqualTo(401)
+        assertThat(login(PASSWORD)).isNotEqualTo(200)
+    }
+
+    @Test
+    fun `should cancel nothing without a reset token`() {
+        assertThat(cancelReset(null).status).isEqualTo(200)
+    }
+
+    @Test
+    fun `should not cancel a code that was not entered yet`() {
+        val verificationToken = verificationToken(requestCode(VerificationType.PASSWORD_RESET_REQUEST))
+
+        cancelReset(verificationToken)
+
+        assertThat(testData.number("SELECT count(*) FROM verification_intent WHERE user_id = ? AND used_at IS NOT NULL", user.id)).isZero()
+    }
+
+    @Test
+    fun `should clear the reset cookie at a successful login`() {
+        reset(resetToken(), PASSWORD)
+
+        assertThat(sendLogin(PASSWORD).getCookie(PASSWORD_RESET_TOKEN_COOKIE)?.maxAge).isEqualTo(0)
+        assertThat(sendLogin(OTHER_PASSWORD).getCookie(PASSWORD_RESET_TOKEN_COOKIE)).isNull()
+    }
+
+    @Test
     fun `should not exchange a reset token for a new one`() {
         val resetToken = resetToken()
 
@@ -127,8 +182,12 @@ class PasswordResetIntegrationTest @Autowired constructor(
         assertThat(response.getCookie(VERIFICATION_TOKEN_COOKIE)).isNull()
     }
 
-    private fun requestCode(type: VerificationType): MockHttpServletResponse =
+    private fun codeOwner(): Long =
+        testData.number("SELECT user_id FROM verification_intent WHERE email = ? ORDER BY id DESC LIMIT 1", user.email)
+
+    private fun requestCode(type: VerificationType, loggedIn: User? = null): MockHttpServletResponse =
         mockMvc.post("/auth/verification/request") {
+            loggedIn?.let { with(user(it)) }
             contentType = MediaType.APPLICATION_JSON
             content = """{"email": "${user.email}", "type": "$type"}"""
         }.andReturn().response
@@ -156,9 +215,16 @@ class PasswordResetIntegrationTest @Autowired constructor(
             cookie(Cookie(PASSWORD_RESET_TOKEN_COOKIE, resetToken))
         }.andReturn().response
 
-    private fun login(password: String): Int =
+    private fun cancelReset(resetToken: String?): MockHttpServletResponse =
+        mockMvc.delete("/auth/password-reset") {
+            resetToken?.let { cookie(Cookie(PASSWORD_RESET_TOKEN_COOKIE, it)) }
+        }.andReturn().response
+
+    private fun login(password: String): Int = sendLogin(password).status
+
+    private fun sendLogin(password: String): MockHttpServletResponse =
         mockMvc.post("/auth/login") {
             contentType = MediaType.APPLICATION_JSON
             content = """{"email": "${user.email}", "secret": "$password", "timezone": "UTC"}"""
-        }.andReturn().response.status
+        }.andReturn().response
 }

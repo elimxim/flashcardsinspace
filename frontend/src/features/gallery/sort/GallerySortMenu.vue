@@ -48,7 +48,13 @@
                 <font-awesome-icon icon="fa-solid fa-layer-group" class="sort-menu-row-icon" />
                 <span class="sort-menu-row-label">By category</span>
               </button>
-              <Toggle v-model="grouped" class="sort-menu-toggle" size="L" track-length="S" />
+              <Toggle
+                v-model="grouped"
+                label="By category"
+                class="sort-menu-toggle"
+                size="L"
+                track-length="S"
+              />
             </div>
             <div
               v-for="option in options"
@@ -86,7 +92,13 @@
                 <font-awesome-icon icon="fa-solid fa-tag" class="sort-menu-row-icon" />
                 <span class="sort-menu-row-label">Sort badges</span>
               </button>
-              <Toggle v-model="badges" class="sort-menu-toggle" size="L" track-length="S" />
+              <Toggle
+                v-model="badges"
+                label="Sort badges"
+                class="sort-menu-toggle"
+                size="L"
+                track-length="S"
+              />
             </div>
           </div>
         </div>

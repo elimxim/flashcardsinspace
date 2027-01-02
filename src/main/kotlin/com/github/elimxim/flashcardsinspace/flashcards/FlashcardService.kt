@@ -6,7 +6,6 @@ import com.github.elimxim.flashcardsinspace.flashcards.picture.FlashcardPictureT
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
 import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNoDuplicates
-import com.github.elimxim.flashcardsinspace.flashcards.set.verifyNotSuspended
 import com.github.elimxim.flashcardsinspace.shared.validation.RequestValidator
 import com.github.elimxim.flashcardsinspace.shared.validation.verifyOffset
 import org.slf4j.LoggerFactory
@@ -32,7 +31,7 @@ class FlashcardService(
     fun getAll(setId: Long, pageable: Pageable): Page<FlashcardDto> {
         log.info("Retrieving flashcards from set $setId")
         pageable.verifyOffset()
-        return flashcardRepository.findAllByFlashcardSetId(setId, pageable).map { it.toDto() }
+        return flashcardRepository.findAllByFlashcardSetIdAndDraftFalse(setId, pageable).map { it.toDto() }
     }
 
     @Transactional
@@ -55,6 +54,14 @@ class FlashcardService(
         return FlashcardBulkCreationResponse(flashcards.map { it.toDto() })
     }
 
+    @Transactional
+    fun publish(setId: Long, id: Long) {
+        log.info("Publishing flashcard $id in set $setId")
+        val flashcard = flashcardRepository.getInSet(setId, id, draftAllowed = true)
+        flashcard.draft = false
+        flashcardRepository.save(flashcard)
+    }
+
     fun launch(setId: Long, request: FlashcardLaunchRequest): FlashcardLaunchResponse {
         log.info("Launching ${request.ids?.size} flashcards to S1 in set $setId")
         val validRequest = requestValidator.validate(request, FlashcardLaunchRequest::toValid)
@@ -64,7 +71,7 @@ class FlashcardService(
     @Transactional
     fun updateContent(setId: Long, id: Long, request: FlashcardContentUpdateRequest): FlashcardDto {
         log.info("Updating the content of flashcard $id in set $setId")
-        val flashcard = flashcardRepository.getInSet(setId, id)
+        val flashcard = flashcardRepository.getInSet(setId, id, draftAllowed = true)
         val validRequest = requestValidator.validate(request, FlashcardContentUpdateRequest::toValid)
         return updateContent(flashcard, validRequest).toDto()
     }
@@ -88,11 +95,8 @@ class FlashcardService(
     @Transactional
     fun moveBack(setId: Long, request: FlashcardMoveBackRequest): FlashcardMoveBackResponse {
         log.info("Moving ${request.ids?.size} flashcards back to the Waiting Room in set $setId")
-        val flashcardSet = flashcardSetService.getEntity(setId)
         val validRequest = requestValidator.validate(request, FlashcardMoveBackRequest::toValid)
         val flashcards = flashcardRepository.getAllInSet(setId, validRequest.ids)
-
-        flashcardSet.verifyNotSuspended()
 
         val move = ValidFlashcardReviewUpdateRequest(validRequest.reviewDate, FlashcardStage.SP, FlashcardStage.WR)
         val updatedFlashcards = flashcards.map {
@@ -167,6 +171,7 @@ private fun newFlashcard(flashcardSet: FlashcardSet, request: ValidFlashcardCrea
         frontSide = request.frontSide,
         backSide = request.backSide,
         stage = request.stage,
+        draft = request.draft,
         timesReviewed = 0,
         creationDate = request.creationDate,
         flashcardSet = flashcardSet,

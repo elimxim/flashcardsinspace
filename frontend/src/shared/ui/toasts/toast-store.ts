@@ -10,6 +10,7 @@ export enum ToastType {
 }
 
 export interface Toast {
+  id: number
   type: ToastType
   title: string
   message?: string
@@ -19,38 +20,33 @@ export interface Toast {
 }
 
 export interface ToastState {
-  toast: Toast | null
-  show: boolean
+  toasts: Toast[]
   paused: boolean
-  timeout: number | null
-  remaining: number
-  startedAt: number
 }
+
+const MAX_TOASTS = 4
+
+let lastId = 0
 
 export const useSpaceToaster = defineStore('space-toaster', {
   state: (): ToastState => {
     return {
-      toast: null,
-      show: false,
+      toasts: [],
       paused: false,
-      timeout: null,
-      remaining: 0,
-      startedAt: 0,
     }
   },
   actions: {
     bakeError(apiError: UserApiError, error?: ErrorResponseBody) {
-      const toast: Toast = {
+      this.bake({
         type: ToastType.ERROR,
         title: apiError.title,
         message: apiError.message,
         footer: error?.errorCode,
         duration: 4000,
-      }
-      this.bake(toast)
+      })
     },
     bakeSuccess(title: string, message: string, delay?: number) {
-      const toast: Toast = {
+      const toast: Omit<Toast, 'id'> = {
         type: ToastType.SUCCESS,
         title: title,
         message: message,
@@ -62,66 +58,29 @@ export const useSpaceToaster = defineStore('space-toaster', {
         this.bake(toast)
       }
     },
-    bakeWithDelay(toast: Toast, delay: number) {
+    bakeWithDelay(toast: Omit<Toast, 'id'>, delay: number) {
       setTimeout(() => {
         this.bake(toast)
       }, delay)
     },
-    bake(toast: Toast) {
-      const wasShowing = this.show
-      this.$reset()
-      const showNow = () => {
-        this.toast = toast
-        this.show = true
-        this.start()
-      }
-      if (wasShowing) {
-        requestAnimationFrame(showNow)
-      } else {
-        showNow()
-      }
-    },
-    start() {
-      if (this.toast !== null) {
-        if (this.toast.persistent) return
-        this.remaining = this.toast.duration
-        this.startedAt = performance.now()
-        this.timeout = window.setTimeout(() => (this.show = false), this.remaining)
-      }
+    bake(toast: Omit<Toast, 'id'>) {
+      const others = this.toasts.filter(
+        ({ title, message }) => title !== toast.title || message !== toast.message,
+      )
+      this.toasts = [{ ...toast, id: ++lastId }, ...others].slice(0, MAX_TOASTS)
     },
     pause() {
-      if (this.toast !== null) {
-        if (this.toast.persistent || this.timeout === null) return
-        this.paused = true
-        this.remaining -= performance.now() - this.startedAt
-        window.clearTimeout(this.timeout)
-        this.timeout = null
-      }
+      this.paused = true
     },
     resume() {
-      if (this.toast !== null) {
-        if (this.toast.persistent || this.timeout !== null) return
-        this.paused = false
-        this.startedAt = performance.now()
-        this.timeout = window.setTimeout(() => (this.show = false), this.remaining)
-      }
+      this.paused = false
     },
-    dismiss() {
+    dismiss(id: number) {
+      this.toasts = this.toasts.filter((toast) => toast.id !== id)
+      if (this.toasts.length === 0) this.paused = false
+    },
+    dismissAll() {
       this.$reset()
-    },
-    $reset() {
-      if (this.timeout != null) {
-        window.clearTimeout(this.timeout)
-      }
-
-      this.$patch((state: ToastState) => {
-        state.toast = null
-        state.show = false
-        state.paused = false
-        state.timeout = null
-        state.remaining = 0
-        state.startedAt = 0
-      })
     },
   },
 })

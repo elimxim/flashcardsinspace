@@ -57,7 +57,7 @@
         :front-side="reversed ? currFlashcard.backSide : currFlashcard.frontSide"
         :back-side="reversed ? currFlashcard.frontSide : currFlashcard.backSide"
         :viewed-times="viewedTimes"
-        :on-edit="toggleStore.toggleFlashcardEdit"
+        :on-edit="openEdit"
         :front-side-audio="reversed ? backSideAudio : frontSideAudio"
         :back-side-audio="reversed ? frontSideAudio : backSideAudio"
         :front-side-picture="reversed ? backSidePicture : frontSidePicture"
@@ -126,6 +126,8 @@ const props = withDefaults(
   },
 )
 
+const emit = defineEmits<{ removed: [flashcardId: number] }>()
+
 const slots = useSlots()
 const toggleStore = useFlashcardToggleStore()
 const overlayStore = useOverlayStore()
@@ -136,7 +138,6 @@ const { flashcardSet } = storeToRefs(flashcardStore)
 const reviewStore = useReviewStore(props.sessionType, flashcardSet)
 
 const {
-  reviewQueue,
   currFlashcard,
   autoPlayVoice,
   autoRepeatVoice,
@@ -512,6 +513,11 @@ const swipeTextStyle = computed(() => {
   }
 })
 
+function openEdit() {
+  if (isAnimating.value) return
+  toggleStore.toggleFlashcardEdit()
+}
+
 function setDeckReady() {
   deckReady.value = true
   enterAnimation.value = 'drop-down'
@@ -623,10 +629,11 @@ defineExpose({
 
 watch(flashcardWasRemoved, (newVal) => {
   if (newVal) {
+    const flashcardId = currFlashcard.value?.id
     spaceCard.value?.flipToFront()
-    reviewQueue.value.removeCurrent()
-    reviewStore.nextFlashcard()
+    reviewStore.removeCurrentFlashcard()
     flashcardWasRemoved.value = false
+    if (flashcardId !== undefined) emit('removed', flashcardId)
   }
 })
 

@@ -1,5 +1,5 @@
 import { AxiosError, AxiosInstance } from 'axios'
-import axiosRetry, { exponentialDelay, isNetworkOrIdempotentRequestError } from 'axios-retry'
+import axiosRetry, { exponentialDelay, isNetworkError, isRetryableError } from 'axios-retry'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 export const DEFAULT_TIMEOUT_MS = 4_000
@@ -8,15 +8,14 @@ export const LONG_TIMEOUT_MS = 30_000
 const MAX_RETRIES = 3
 const BASE_DELAY_MS = 300
 
-const IDEMPOTENT_METHODS = new Set(['get', 'head', 'options', 'put', 'delete'])
+const IDEMPOTENT_METHODS = new Set(['get', 'head', 'options', 'put', 'patch', 'delete'])
 const TIMEOUT_CODES = new Set(['ECONNABORTED', 'ETIMEDOUT'])
 
 /**
  * Configure transient-failure retries on an axios instance.
  *
- * Uses axios-retry's default condition (network errors + idempotent 4xx/5xx),
- * which never retries 401 — it belongs to token-refresh.ts — or 403, plus timeouts of
- * idempotent requests, which it leaves out.
+ * Retries network errors, and the timeouts, 429 and 5xx of idempotent requests. Never 401,
+ * which belongs to token-refresh.ts, or 403.
  */
 export function configureRetry(axiosInstance: AxiosInstance) {
   axiosRetry(axiosInstance, {
@@ -34,13 +33,16 @@ export function configureRetry(axiosInstance: AxiosInstance) {
 }
 
 export function isRetryableRequestError(error: AxiosError): boolean {
-  return isNetworkOrIdempotentRequestError(error) || isIdempotentTimeout(error)
+  return isNetworkError(error) || (isIdempotent(error) && (isRetryableError(error) || isTimeout(error)))
 }
 
-function isIdempotentTimeout(error: AxiosError): boolean {
-  if (error.response || !error.code || !TIMEOUT_CODES.has(error.code)) return false
+function isIdempotent(error: AxiosError): boolean {
   const method = error.config?.method?.toLowerCase()
   return method !== undefined && IDEMPOTENT_METHODS.has(method)
+}
+
+function isTimeout(error: AxiosError): boolean {
+  return !error.response && error.code !== undefined && TIMEOUT_CODES.has(error.code)
 }
 
 function describeError(error: AxiosError): string {

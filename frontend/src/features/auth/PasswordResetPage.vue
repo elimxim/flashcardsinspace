@@ -10,7 +10,7 @@
     ]"
   >
     <div class="auth-container" :class="{ 'auth-container--error': formInvalid }">
-      <form class="auth-form" novalidate @submit.prevent="changePassword">
+      <form class="auth-form" novalidate @submit.prevent>
         <SmartInput
           id="password"
           v-model="newPassword"
@@ -53,18 +53,21 @@
           variant="calm"
           text="Submit"
           type="submit"
+          :on-click="changePassword"
           :disabled="formInvalid"
           auto-blur
           fill-width
         />
+        <p class="auth-link">
+          Changed your mind mid-flight?
+          <router-link to="/login" @click="cancelReset">Login</router-link>
+        </p>
       </form>
     </div>
   </div>
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import ErrorText from '@/shared/ui/hints/ErrorText.vue'
@@ -72,7 +75,10 @@ import { computed, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { helpers, maxLength, minLength, required } from '@vuelidate/validators'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { sendPasswordResetRequest } from '@/features/auth/auth-api.ts'
+import {
+  sendPasswordResetCancelRequest,
+  sendPasswordResetRequest,
+} from '@/features/auth/auth-api.ts'
 import { useRouter } from 'vue-router'
 import { routeNames } from '@/router/route-names.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
@@ -100,7 +106,7 @@ const $v = useVuelidate(
     confirmPassword: { required, passwordConfirmed },
   },
   {
-    newPassword: newPassword,
+    newPassword: computed(() => newPassword.value.trim()),
     confirmPassword: confirmedPassword,
   },
 )
@@ -131,12 +137,23 @@ async function changePassword() {
   }
 
   await sendPasswordResetRequest(newPassword.value)
-    .then(() => {
-      router.push({ name: routeNames.login })
+    .then(async () => {
+      await router.push({ name: routeNames.login })
     })
-    .catch((error) => {
+    .catch(async (error) => {
       Log.error(LogTag.LOGIC, 'Failed to reset the password', error)
-      toaster.bakeError(userApiErrors.PASSWORD_RESET__FAILED, error.response?.data)
+      if (error.response?.status === 401) {
+        toaster.bakeError(userApiErrors.PASSWORD_RESET__EXPIRED, error.response?.data)
+        await router.push({ name: routeNames.emailConfirmation })
+      } else {
+        toaster.bakeError(userApiErrors.PASSWORD_RESET__FAILED, error.response?.data)
+      }
     })
+}
+
+function cancelReset() {
+  sendPasswordResetCancelRequest().catch((error) => {
+    Log.error(LogTag.LOGIC, 'Failed to cancel the password reset', error)
+  })
 }
 </script>

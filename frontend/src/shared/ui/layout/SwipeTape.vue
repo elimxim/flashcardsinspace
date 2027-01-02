@@ -31,7 +31,12 @@
           'tape-navigation--dark': navigationTheme === 'dark',
         }"
       >
-        <div class="navigation-button" @click.stop="triggerSwipe('right')">
+        <div
+          role="button"
+          aria-label="Previous"
+          class="navigation-button"
+          @click.stop="triggerSwipe('right')"
+        >
           <font-awesome-icon icon="fa-solid fa-chevron-left" class="navigation-icon" />
         </div>
       </div>
@@ -43,7 +48,12 @@
           'tape-navigation--dark': navigationTheme === 'dark',
         }"
       >
-        <div class="navigation-button" @click.stop="triggerSwipe('left')">
+        <div
+          role="button"
+          aria-label="Next"
+          class="navigation-button"
+          @click.stop="triggerSwipe('left')"
+        >
           <font-awesome-icon icon="fa-solid fa-chevron-right" class="navigation-icon" />
         </div>
       </div>

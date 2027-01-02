@@ -70,7 +70,7 @@ class FlashcardIntegrationTest @Autowired constructor(
 
         val firstPage = page("?page=0").ids()
         ids.take(100).forEach {
-            send(HttpMethod.PUT, "/$it", """{"frontSide": "Mars"}""").andExpect { status { isOk() } }
+            send(HttpMethod.PATCH, "/$it", """{"frontSide": "Mars"}""").andExpect { status { isOk() } }
         }
         val otherPages = (1..2).flatMap { page("?page=$it").ids() }
 
@@ -82,12 +82,12 @@ class FlashcardIntegrationTest @Autowired constructor(
         val (first, second, third) = testData.flashcards(setId, 3)
         testData.launch(setId, listOf(first))
 
-        send(HttpMethod.PUT, "/$first", """{"frontSide": "Mars"}""").andExpect {
+        send(HttpMethod.PATCH, "/$first", """{"frontSide": "Mars"}""").andExpect {
             status { isOk() }
             jsonPath("$.frontSide") { value("Mars") }
         }
         send(
-            HttpMethod.PUT, "/bulk",
+            HttpMethod.PATCH, "/bulk",
             """{"items": [
                 {"id": "$third", "contentRequest": {"backSide": "Earth"}},
                 {"id": "$second", "contentRequest": {"frontSide": "Venus"}}
@@ -127,7 +127,7 @@ class FlashcardIntegrationTest @Autowired constructor(
         val ids = """[{"id": "$id"}, {"id": "$anotherId"}]"""
 
         send(
-            HttpMethod.PUT, "/bulk",
+            HttpMethod.PATCH, "/bulk",
             """{"items": [
                 {"id": "$id", "contentRequest": {"frontSide": "Mars"}},
                 {"id": "$anotherId", "contentRequest": {"frontSide": "Mars"}}
@@ -208,8 +208,8 @@ class FlashcardIntegrationTest @Autowired constructor(
             Triple(HttpMethod.GET, "", ""),
             Triple(HttpMethod.POST, "", flashcardJson("Mars")),
             Triple(HttpMethod.POST, "/bulk", """{"requests": [${flashcardJson("Mars")}]}"""),
-            Triple(HttpMethod.PUT, "/$id", """{"frontSide": "Mars"}"""),
-            Triple(HttpMethod.PUT, "/bulk", """{"items": [{"id": "$id", "contentRequest": {"frontSide": "Mars"}}]}"""),
+            Triple(HttpMethod.PATCH, "/$id", """{"frontSide": "Mars"}"""),
+            Triple(HttpMethod.PATCH, "/bulk", """{"items": [{"id": "$id", "contentRequest": {"frontSide": "Mars"}}]}"""),
             Triple(HttpMethod.DELETE, "/$id", ""),
             Triple(HttpMethod.DELETE, "/bulk?ids=$id", ""),
             Triple(HttpMethod.POST, "/launch", """{"ids": $ids}"""),

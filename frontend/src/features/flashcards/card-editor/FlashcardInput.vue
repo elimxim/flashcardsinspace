@@ -15,6 +15,7 @@
         v-model:picture="frontPicture"
         v-model:expanded-down="frontExpandedDown"
         placeholder="Front side"
+        :picture-not-loaded="frontPictureNotLoaded"
         :echo="!!echo"
       />
     </div>
@@ -26,6 +27,7 @@
         v-model:picture="backPicture"
         v-model:expanded-down="backExpandedDown"
         placeholder="Back side"
+        :picture-not-loaded="backPictureNotLoaded"
         :echo="!!echo"
         :echo-text="echo"
       />
@@ -39,6 +41,8 @@ import { ref, computed, watch } from 'vue'
 
 defineProps<{
   echo?: string
+  frontPictureNotLoaded?: boolean
+  backPictureNotLoaded?: boolean
 }>()
 
 const frontText = defineModel<string | undefined>('frontText', { required: true })
@@ -97,12 +101,24 @@ const invalid = computed(
   () => (frontRef.value?.invalid ?? false) || (backRef.value?.invalid ?? false),
 )
 
+const processing = computed(
+  () => (frontRef.value?.processing ?? false) || (backRef.value?.processing ?? false),
+)
+
+const recording = computed(
+  () => (frontRef.value?.recording ?? false) || (backRef.value?.recording ?? false),
+)
+
 const EXPANSION_TRANSITION_MS = 300
 const expansionTransitionMs = `${EXPANSION_TRANSITION_MS}ms`
 
 function validate() {
   frontRef.value?.validate()
   backRef.value?.validate()
+}
+
+async function finishRecording() {
+  await Promise.all([frontRef.value?.finishRecording(), backRef.value?.finishRecording()])
 }
 
 function resetState() {
@@ -114,7 +130,15 @@ function focus() {
   frontRef.value?.focus()
 }
 
-defineExpose({ validate, resetState, invalid, focus })
+defineExpose({
+  validate,
+  resetState,
+  invalid,
+  processing,
+  recording,
+  finishRecording,
+  focus,
+})
 </script>
 
 <style scoped>

@@ -71,7 +71,7 @@ class FlashcardSetIntegrationTest @Autowired constructor(
         val anotherLanguageId = testData.number("SELECT max(id) FROM language")
         assertThat(anotherLanguageId).isNotEqualTo(languageId)
 
-        send(HttpMethod.PUT, "/$setId", """{"name": "Stars", "languageId": "$anotherLanguageId"}""").andExpect {
+        send(HttpMethod.PATCH, "/$setId", """{"name": "Stars", "languageId": "$anotherLanguageId"}""").andExpect {
             status { isOk() }
             jsonPath("$.name") { value("Stars") }
             jsonPath("$.languageId") { value(anotherLanguageId) }
@@ -82,14 +82,29 @@ class FlashcardSetIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `should keep the values that are not sent`() {
+        val setId = testData.flashcardSet(owner)
+        val anotherLanguageId = testData.number("SELECT max(id) FROM language")
+
+        send(HttpMethod.PATCH, "/$setId", """{"languageId": "$anotherLanguageId"}""").andExpect { status { isOk() } }
+        assertThat(row(setId)).isEqualTo("Planets|ACTIVE|$anotherLanguageId")
+
+        send(HttpMethod.PATCH, "/$setId", """{"name": "Stars"}""").andExpect { status { isOk() } }
+        assertThat(row(setId)).isEqualTo("Stars|ACTIVE|$anotherLanguageId")
+
+        send(HttpMethod.PATCH, "/$setId", "{}").andExpect { status { isOk() } }
+        assertThat(row(setId)).isEqualTo("Stars|ACTIVE|$anotherLanguageId")
+    }
+
+    @Test
     fun `should save nothing from an invalid request`() {
         val setId = testData.flashcardSet(owner)
 
         send(HttpMethod.POST, "", """{"name": "", "languageId": "$languageId"}""")
             .andExpect { status { isBadRequest() } }
-        send(HttpMethod.PUT, "/$setId", """{"name": "<b>Stars</b>"}""")
+        send(HttpMethod.PATCH, "/$setId", """{"name": "<b>Stars</b>"}""")
             .andExpect { status { isBadRequest() } }
-        send(HttpMethod.PUT, "/$setId", """{"name": "Stars", "languageId": "0"}""")
+        send(HttpMethod.PATCH, "/$setId", """{"name": "Stars", "languageId": "0"}""")
             .andExpect { status { isNotFound() } }
 
         assertThat(testData.number("SELECT count(*) FROM flashcard_set WHERE user_id = ?", owner.id)).isEqualTo(1)
@@ -102,7 +117,7 @@ class FlashcardSetIntegrationTest @Autowired constructor(
         val anotherUser = testData.user()
 
         send(HttpMethod.GET, "/$setId", by = anotherUser).andExpect { status { isForbidden() } }
-        send(HttpMethod.PUT, "/$setId", """{"name": "Stars"}""", anotherUser)
+        send(HttpMethod.PATCH, "/$setId", """{"name": "Stars"}""", anotherUser)
             .andExpect { status { isForbidden() } }
 
         assertThat(row(setId)).isEqualTo("Planets|ACTIVE|$languageId")

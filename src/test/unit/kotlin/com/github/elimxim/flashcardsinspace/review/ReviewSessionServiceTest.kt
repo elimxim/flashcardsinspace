@@ -5,6 +5,7 @@ import com.github.elimxim.flashcardsinspace.flashcards.FlashcardRepository
 import com.github.elimxim.flashcardsinspace.flashcards.chrono.ChronoService
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSet
 import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetService
+import com.github.elimxim.flashcardsinspace.flashcards.set.FlashcardSetStatus
 import com.github.elimxim.flashcardsinspace.shared.exception.ApiErrorCode
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpBadRequestException
 import com.github.elimxim.flashcardsinspace.shared.exception.HttpNotFoundException
@@ -108,6 +109,36 @@ class ReviewSessionServiceTest {
     }
 
     @Nested
+    inner class CreateForSuspendedSet {
+
+        @BeforeEach
+        fun setUp() {
+            every { flashcardSet.status } returns FlashcardSetStatus.SUSPENDED
+        }
+
+        @Test
+        fun `should refuse a Lightspeed review`() {
+            givenRequest(null, ReviewSessionType.LIGHTSPEED)
+
+            val exception = assertThrows<HttpBadRequestException> {
+                service.createReviewSession(SET_ID, ReviewSessionCreateRequest())
+            }
+
+            assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.FSS400)
+            verify(exactly = 0) { reviewSessionRepository.save(any()) }
+        }
+
+        @Test
+        fun `should allow the other reviews`() {
+            givenRequest(null, ReviewSessionType.OUTER_SPACE)
+
+            service.createReviewSession(SET_ID, ReviewSessionCreateRequest())
+
+            assertThat(savedSession.captured.type).isEqualTo(ReviewSessionType.OUTER_SPACE)
+        }
+    }
+
+    @Nested
     inner class Update {
 
         @Test
@@ -134,17 +165,32 @@ class ReviewSessionServiceTest {
         }
 
         @Test
-        fun `should finish a session only once`() {
+        fun `should change nothing when the finish is repeated`() {
             val session = givenSession()
 
-            service.updateReviewSession(SET_ID, SESSION_ID, update(elapsedTime = 1, finished = true))
+            val first = patch(update(elapsedTime = 1, 10L, finished = true))
             val finishedAt = session.finishedAt
+            val lastUpdatedAt = session.lastUpdatedAt
+            val repeated = patch(update(elapsedTime = 2, 10L, 11L, finished = true))
+
+            assertThat(first?.finishedAt).isNotNull()
+            assertThat(repeated).isNull()
+            assertThat(session.finishedAt).isEqualTo(finishedAt)
+            assertThat(session.lastUpdatedAt).isEqualTo(lastUpdatedAt)
+            assertThat(session.elapsedTime).isEqualTo(1)
+            assertThat(session.flashcardIds).containsExactly(10L)
+            verify(exactly = 1) { reviewSessionRepository.save(any()) }
+        }
+
+        @Test
+        fun `should refuse a review that finishes a finished session`() {
+            givenSession()
+            service.updateReviewSession(SET_ID, SESSION_ID, update(elapsedTime = 1, finished = true))
+
             val exception = assertThrows<HttpBadRequestException> {
-                service.updateReviewSession(SET_ID, SESSION_ID, update(elapsedTime = 2, finished = true))
+                service.updateReviewSession(SET_ID, SESSION_ID, update(elapsedTime = 2, 10L, finished = true))
             }
 
-            assertThat(finishedAt).isNotNull()
-            assertThat(session.finishedAt).isEqualTo(finishedAt)
             assertThat(exception.apiErrorCode).isEqualTo(ApiErrorCode.SAF400)
         }
 
@@ -161,6 +207,13 @@ class ReviewSessionServiceTest {
             assertThat(session.flashcardIds).containsExactly(10L)
             assertThat(session.elapsedTime).isEqualTo(500)
             verify(exactly = 0) { reviewSessionRepository.save(any()) }
+        }
+
+        private fun patch(request: ValidReviewSessionUpdateRequest): ReviewSessionDto? {
+            every {
+                requestValidator.validate(any<ReviewSessionUpdateRequest>(), ReviewSessionUpdateRequest::toValid)
+            } returns request
+            return service.updateReviewSession(SET_ID, SESSION_ID, ReviewSessionUpdateRequest())
         }
 
         private fun update(elapsedTime: Long, vararg flashcardIds: Long, finished: Boolean = false) =

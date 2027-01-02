@@ -71,6 +71,7 @@
     <ZoomOverlay v-model:open="zoomOpen" :z-index="850">
       <div v-if="zoomedFlashcard" class="viewer-zoomed-card">
         <SpaceCard
+          ref="spaceCard"
           :key="zoomedFlashcard.id"
           v-model:auto-play-voice="autoPlayVoice"
           v-model:auto-repeat-voice="autoRepeatVoice"
@@ -80,7 +81,11 @@
           :front-side-audio="zoomedMedia.frontAudio"
           :back-side-audio="zoomedMedia.backAudio"
           :front-side-picture="zoomedMedia.frontPicture"
+          :front-side-picture-loading="zoomedMediaLoading && !!pictureRatio(flashcardSides.FRONT)"
+          :front-side-picture-ratio="pictureRatio(flashcardSides.FRONT)"
           :back-side-picture="zoomedMedia.backPicture"
+          :back-side-picture-loading="zoomedMediaLoading && !!pictureRatio(flashcardSides.BACK)"
+          :back-side-picture-ratio="pictureRatio(flashcardSides.BACK)"
           :viewed-times="zoomedFlashcard.timesReviewed"
           fill-pictures
           :on-edit="openEdit"
@@ -114,7 +119,7 @@ import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { useFlashcardSetLoading } from '@/features/gallery/flashcard-set-loading.ts'
 import { storeToRefs } from 'pinia'
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { allStages } from '@/features/flashcards/flashcard-stages.ts'
 import {
   type GalleryFilter,
@@ -137,6 +142,7 @@ import {
 } from '@/features/flashcards/flashcard-media-prefetch.ts'
 import { errorResponseData } from '@/shared/api/api-error.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
+import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { usePictureCache } from '@/features/flashcards/picture/picture-cache.ts'
 import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
@@ -178,6 +184,7 @@ const props = withDefaults(
 
 const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()
+const pictureStore = usePictureStore()
 const toggleStore = useFlashcardToggleStore()
 
 const { flashcardSet, flashcards: setFlashcards } = storeToRefs(flashcardStore)
@@ -267,9 +274,11 @@ const infoText = computed(() => {
   return `${count} selected`
 })
 
+const spaceCard = ref<InstanceType<typeof SpaceCard>>()
 const zoomOpen = ref(false)
 const zoomedFlashcard = ref<Flashcard>()
 const zoomedMedia = ref<FlashcardMedia>(NO_MEDIA)
+const zoomedMediaLoading = ref(false)
 
 let zoomedMediaFlashcardId: number | undefined
 let mediaController: AbortController | undefined
@@ -318,7 +327,8 @@ function onTileClick(flashcard: Flashcard) {
 async function loadZoomedMedia(flashcardId: number) {
   mediaController?.abort()
   // refetching the same flashcard keeps showing its current media until the new one arrives
-  if (zoomedMediaFlashcardId !== flashcardId) {
+  const refetching = zoomedMediaFlashcardId === flashcardId
+  if (!refetching) {
     // the original if it's cached, otherwise the grid's thumbnail until the original arrives
     const frontPicture =
       usePictureCache().getPicture(flashcardId, flashcardSides.FRONT) ??
@@ -333,9 +343,11 @@ async function loadZoomedMedia(flashcardId: number) {
 
   const controller = new AbortController()
   mediaController = controller
+  zoomedMediaLoading.value = true
   const media = await fetchFlashcardMedia(setId, flashcardId, controller.signal)
   // the user closed it or opened another flashcard while this was in flight
   if (controller.signal.aborted || zoomedFlashcard.value?.id !== flashcardId) return
+  zoomedMediaLoading.value = false
 
   // a failed fetch keeps the front picture already shown (the thumbnail or the cached original)
   zoomedMedia.value =
@@ -343,12 +355,22 @@ async function loadZoomedMedia(flashcardId: number) {
 
   zoomedMediaFlashcardId = flashcardId
 
+  if (!refetching) {
+    await nextTick()
+    spaceCard.value?.onCardAnimationComplete()
+  }
+
   if (media.error !== undefined) {
     useSpaceToaster().bakeError(
       userApiErrors.MEDIA__FETCHING_FAILED,
       errorResponseData(media.error),
     )
   }
+}
+
+function pictureRatio(side: string): number | undefined {
+  if (!zoomedFlashcard.value || !pictureStore.loaded) return undefined
+  return pictureStore.getPictureRatio(zoomedFlashcard.value.id, side)
 }
 
 // The zoomed flashcard stays open under the edit modal and shows the result

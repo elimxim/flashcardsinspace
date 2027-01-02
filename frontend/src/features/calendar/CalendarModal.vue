@@ -1,5 +1,5 @@
 <template>
-  <Modal :visible="toggleStore.calendarOpen" :on-exit="exit">
+  <Modal :visible="toggleStore.calendarOpen" label="Calendar" :on-exit="exit">
     <template #controls-center>
       <AwesomeButton
         v-if="hasAccess"

@@ -4,16 +4,26 @@
       <AwesomeButton
         v-if="showExpandDown"
         :icon="expandedDown ? 'fa-solid fa-angles-up' : 'fa-solid fa-angles-down'"
+        :label="expandedDown ? 'Collapse' : 'Expand'"
         :on-click="toggleExpandedDown"
       />
       <AwesomeButton
         v-if="showExpandFull"
         :icon="expandedFull ? 'fa-solid fa-compress' : 'fa-solid fa-expand'"
+        :label="expandedFull ? 'Leave full size' : 'Full size'"
         :on-click="toggleExpandedFull"
       />
     </div>
     <div class="text-input-field">
-      <textarea ref="textArea" v-model="model" v-bind="$attrs" type="text" :rows="rows" />
+      <textarea
+        ref="textArea"
+        v-model="model"
+        :aria-label="placeholder"
+        v-bind="$attrs"
+        type="text"
+        dir="auto"
+        :rows="rows"
+      />
       <FloatingPlaceholder :text="inputPlaceholder" :floating="!!model" />
     </div>
   </div>

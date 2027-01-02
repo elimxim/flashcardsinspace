@@ -16,7 +16,10 @@ import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-
 import { reloadInitializedFlashcardSet } from '@/features/flashcards/flashcard-stores-loading.ts'
 
 export async function removeFlashcard(setId: number, flashcardId: number): Promise<void> {
-  await sendFlashcardRemovalRequest(setId, flashcardId)
+  await sendFlashcardRemovalRequest(setId, flashcardId).catch((error) => {
+    // already removed: in another tab, or by a request whose response got lost
+    if (error.response?.status !== 404) throw error
+  })
   forgetFlashcards(setId, [flashcardId])
 }
 

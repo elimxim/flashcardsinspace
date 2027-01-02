@@ -91,7 +91,11 @@ class FlashcardPictureIntegrationTest @Autowired constructor(
         val frontId = uploadedId("FRONT", testData.webp(1000, 500))
         val backId = uploadedId("BACK", testData.webp(500, 1000))
 
-        send(HttpMethod.DELETE, "$pictures/$frontId").andExpect { status { isOk() } }
+        send(HttpMethod.DELETE, "$pictures/$frontId").andExpect { status { isNoContent() } }
+        send(HttpMethod.DELETE, "$pictures/$frontId").andExpect {
+            status { isNotFound() }
+            jsonPath("$.errorCode") { value("FPI404") }
+        }
 
         get("$pictures/$frontId").andExpect { status { isNotFound() } }
         get("${thumbnails}FRONT").andExpect { status { isNoContent() } }
@@ -121,14 +125,14 @@ class FlashcardPictureIntegrationTest @Autowired constructor(
 
         val statuses = simultaneously(times = 5) { upload("FRONT", picture).andReturn().response.status }
 
-        assertThat(statuses).containsOnly(200)
+        assertThat(statuses).containsOnly(201)
         assertThat(count()).isEqualTo(1)
         assertThat(thumbnailSizes()).containsExactly("8x6")
     }
 
     private fun uploadedId(side: String, data: ByteArray): Long {
         val response = upload(side, data).andExpect {
-            status { isOk() }
+            status { isCreated() }
             jsonPath("$.side") { value(side) }
             jsonPath("$.pictureSize") { value(data.size) }
         }.andReturn().response.contentAsString

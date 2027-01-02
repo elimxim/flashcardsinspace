@@ -10,7 +10,7 @@
     ]"
   >
     <div class="auth-container" :class="{ 'auth-container--error': formInvalid }">
-      <form class="auth-form" novalidate @submit.prevent="sendCode">
+      <form class="auth-form" novalidate @submit.prevent>
         <SmartInput
           id="username"
           v-model="userEmail"
@@ -28,19 +28,22 @@
           variant="calm"
           text="Send Code"
           type="submit"
+          :on-click="sendCode"
           :disabled="formInvalid"
           auto-blur
           fill-width
         />
+        <p class="auth-link">
+          Found your keys in the spacesuit?
+          <router-link to="/login">Login</router-link>
+        </p>
       </form>
     </div>
   </div>
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
 import SmartInput from '@/shared/ui/inputs/SmartInput.vue'
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import ErrorText from '@/shared/ui/hints/ErrorText.vue'
 import { computed, ref } from 'vue'

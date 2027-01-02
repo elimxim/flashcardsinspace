@@ -26,7 +26,7 @@ class FlashcardMediaAccessIntegrationTest @Autowired constructor(
     fun `should let the owner read and remove the files of a flashcard`() {
         listOf(audio, picture).forEach { file ->
             assertThat(status(HttpMethod.GET, setId, ids[0], file, owner)).describedAs("GET $file").isEqualTo(200)
-            assertThat(status(HttpMethod.DELETE, setId, ids[0], file, owner)).describedAs("DELETE $file").isEqualTo(200)
+            assertThat(status(HttpMethod.DELETE, setId, ids[0], file, owner)).describedAs("DELETE $file").isEqualTo(204)
         }
 
         assertThat(files()).isEqualTo("0 audio, 0 pictures, 0 thumbnails")

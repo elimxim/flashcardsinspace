@@ -3,6 +3,9 @@ import { Log, LogTag } from '@/shared/logger/logger.ts'
 import type { Chronoday } from '@/features/flashcards/chrono/chrono.ts'
 import type { FlashcardSet, FlashcardSetExtra } from '@/features/flashcards/flashcard-set-model.ts'
 
+/** The server keeps the values that are left out */
+export type FlashcardSetChanges = Partial<Pick<FlashcardSet, 'name' | 'languageId' | 'status'>>
+
 export interface FlashcardSetSuspendResponse {
   flashcardSet: FlashcardSet
   currDay: Chronoday
@@ -19,9 +22,9 @@ export async function sendFlashcardSetExtraRequest() {
   return apiClient.get<FlashcardSetExtra[]>('/flashcard-sets/extra')
 }
 
-export async function sendFlashcardSetSuspendRequest(id: number, flashcardSet: FlashcardSet) {
+export async function sendFlashcardSetSuspendRequest(id: number, changes: FlashcardSetChanges) {
   Log.log(LogTag.POST, `/flashcard-sets/${id}/suspend`)
-  return apiClient.post<FlashcardSetSuspendResponse>(`/flashcard-sets/${id}/suspend`, flashcardSet)
+  return apiClient.post<FlashcardSetSuspendResponse>(`/flashcard-sets/${id}/suspend`, changes)
 }
 
 export async function sendFlashcardSetGetRequest(id: number) {
@@ -29,9 +32,9 @@ export async function sendFlashcardSetGetRequest(id: number) {
   return apiClient.get<FlashcardSet>(`/flashcard-sets/${id}`)
 }
 
-export async function sendFlashcardSetUpdateRequest(id: number, flashcardSet: FlashcardSet) {
-  Log.log(LogTag.PUT, `flashcard-sets/${id}`)
-  return apiClient.put<FlashcardSet>(`/flashcard-sets/${id}`, flashcardSet)
+export async function sendFlashcardSetUpdateRequest(id: number, changes: FlashcardSetChanges) {
+  Log.log(LogTag.PATCH, `flashcard-sets/${id}`)
+  return apiClient.patch<FlashcardSet>(`/flashcard-sets/${id}`, changes)
 }
 
 export async function sendFlashcardSetRemovalRequest(id: number) {

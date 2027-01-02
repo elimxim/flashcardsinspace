@@ -1,17 +1,22 @@
 import { defineStore } from 'pinia'
-import { FlashcardPictureMetadata } from '@/features/flashcards/flashcard-model.ts'
+import type {
+  FlashcardPicture,
+  FlashcardPictureMetadata,
+} from '@/features/flashcards/flashcard-model.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
 
+type PictureInfo = Pick<FlashcardPicture, 'id' | 'width' | 'height'>
+
 export interface PictureState {
-  pictureIdMap: Map<string, number>
+  pictureMap: Map<string, PictureInfo>
   loaded: boolean
 }
 
 export const usePictureStore = defineStore('picture', {
   state: (): PictureState => {
     return {
-      pictureIdMap: new Map(),
+      pictureMap: new Map(),
       loaded: false,
     }
   },
@@ -19,10 +24,10 @@ export const usePictureStore = defineStore('picture', {
     loadState(pictureMetadata: FlashcardPictureMetadata[]) {
       Log.log(LogTag.STORE, `picture.loadState: ${pictureMetadata.length} metadata size`)
       this.$reset()
-      this.pictureIdMap = new Map(
-        pictureMetadata.map((metadata) => [
-          pictureMapKey(metadata.flashcardId, metadata.flashcardSide),
-          metadata.pictureId,
+      this.pictureMap = new Map(
+        pictureMetadata.map(({ flashcardId, flashcardSide, pictureId, width, height }) => [
+          pictureMapKey(flashcardId, flashcardSide),
+          { id: pictureId, width, height },
         ]),
       )
       this.loaded = true
@@ -30,23 +35,28 @@ export const usePictureStore = defineStore('picture', {
     checkStateLoaded() {
       if (!this.loaded) throw Error(`picture.checkStateLoaded: !loaded`)
     },
-    setPictureId(flashcardId: number, side: string, pictureId: number) {
+    setPicture(flashcardId: number, side: string, { id, width, height }: PictureInfo) {
       Log.log(
         LogTag.STORE,
-        `picture.setPictureId: Picture.id=${pictureId}, Flashcard.id=${flashcardId}, Flashcard.side=${side}`,
+        `picture.setPicture: Picture.id=${id}, Flashcard.id=${flashcardId}, Flashcard.side=${side}`,
       )
       this.checkStateLoaded()
       const key = pictureMapKey(flashcardId, side)
-      this.pictureIdMap.set(key, pictureId)
+      this.pictureMap.set(key, { id, width, height })
     },
     getPictureId(flashcardId: number | undefined, side: string): number | undefined {
       if (!flashcardId) return undefined
       this.checkStateLoaded()
-      return this.pictureIdMap.get(pictureMapKey(flashcardId, side))
+      return this.pictureMap.get(pictureMapKey(flashcardId, side))?.id
+    },
+    getPictureRatio(flashcardId: number, side: string): number | undefined {
+      this.checkStateLoaded()
+      const picture = this.pictureMap.get(pictureMapKey(flashcardId, side))
+      return picture && picture.width / picture.height
     },
     hasPicture(flashcardId: number): boolean {
       return Object.values(flashcardSides).some((side) =>
-        this.pictureIdMap.has(pictureMapKey(flashcardId, side)),
+        this.pictureMap.has(pictureMapKey(flashcardId, side)),
       )
     },
     removePictureId(flashcardId: number, side: string) {
@@ -56,7 +66,7 @@ export const usePictureStore = defineStore('picture', {
       )
       this.checkStateLoaded()
       const key = pictureMapKey(flashcardId, side)
-      this.pictureIdMap.delete(key)
+      this.pictureMap.delete(key)
     },
   },
 })

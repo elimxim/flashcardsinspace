@@ -31,8 +31,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.post
-import org.springframework.test.web.servlet.put
 
 @WebMvcTest(UserTaskController::class)
 class UserTaskControllerTest {
@@ -56,7 +56,7 @@ class UserTaskControllerTest {
 
     @Test
     fun `should pass the request to the service when a task is created`() {
-        val request = argumentCaptor<UserTaskRequest>()
+        val request = argumentCaptor<UserTaskCreateRequest>()
         given(userTaskService.create(eq(1L), request.capture())).willReturn(task)
 
         mockMvc.post("/api/flashcard-sets/1/tasks") {
@@ -76,7 +76,7 @@ class UserTaskControllerTest {
         val sent = request.firstValue
         assertThat(sent.name).isEqualTo("Launch")
         assertThat(sent.schedule?.days?.single()?.times).containsExactly("09:00")
-        assertThat((sent.settings as UserTaskRequest.FlashcardsLaunchSettings).order?.field).isEqualTo("CREATED")
+        assertThat((sent.settings as FlashcardsLaunchSettingsRequest).order?.field).isEqualTo("CREATED")
     }
 
     @Test
@@ -133,11 +133,31 @@ class UserTaskControllerTest {
     }
 
     @Test
+    fun `should pass only what is sent to the service when a task is updated`() {
+        val request = argumentCaptor<UserTaskUpdateRequest>()
+        given(userTaskService.update(eq(1L), eq(7L), request.capture())).willReturn(task)
+
+        mockMvc.patch("/api/flashcard-sets/1/tasks/7") {
+            with(user(mockUser))
+            with(csrf())
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name": " Launch "}"""
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.id") { value(7) }
+        }
+
+        val sent = request.firstValue
+        assertThat(sent.name).isEqualTo("Launch")
+        assertThat(listOf(sent.type, sent.status, sent.schedule, sent.settings)).containsOnlyNulls()
+    }
+
+    @Test
     fun `should return 409 when another request changed the task at the same time`() {
         given(userTaskService.update(anyLong(), anyLong(), any()))
             .willThrow(ObjectOptimisticLockingFailureException(UserTask::class.java, 7L))
 
-        mockMvc.put("/api/flashcard-sets/1/tasks/7") {
+        mockMvc.patch("/api/flashcard-sets/1/tasks/7") {
             with(user(mockUser))
             with(csrf())
             contentType = MediaType.APPLICATION_JSON

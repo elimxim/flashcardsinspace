@@ -31,6 +31,7 @@
     </div>
   </Transition>
   <SelectedViewModal :flashcards="selectedFlashcards" />
+  <FlashcardsLandingModal :count="selectedFlashcards.length" :on-confirm="moveBackSelected" />
 </template>
 
 <script lang="ts">
@@ -40,6 +41,7 @@ export type SelectionActionKey = 'move-back' | 'move-to-s1' | 'review' | 'remove
 <script setup lang="ts">
 import ThemedButton, { type ButtonVariant } from '@/shared/ui/buttons/ThemedButton.vue'
 import SelectedViewModal from '@/features/gallery/SelectedViewModal.vue'
+import FlashcardsLandingModal from '@/features/gallery/FlashcardsLandingModal.vue'
 import { type Flashcard } from '@/features/flashcards/flashcard-model.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
@@ -47,10 +49,7 @@ import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { useGalleryToggleStore } from '@/features/gallery/gallery-toggle-store.ts'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
-import {
-  specialStages,
-  specialStageSet,
-} from '@/features/flashcards/flashcard-stages.ts'
+import { specialStages, specialStageSet } from '@/features/flashcards/flashcard-stages.ts'
 import { moveFlashcardsBack, removeFlashcards } from '@/features/flashcards/flashcard-operations.ts'
 import { errorResponseData } from '@/shared/api/api-error.ts'
 import { type UserApiError, userApiErrors } from '@/shared/api/user-api-error.ts'
@@ -79,10 +78,12 @@ const props = withDefaults(
   },
 )
 
+const galleryToggleStore = useGalleryToggleStore()
+const toaster = useSpaceToaster()
 const flashcardStore = useFlashcardStore()
+
 const { flashcardSet, flashcardMap, isSuspended } = storeToRefs(flashcardStore)
 const { currDay } = storeToRefs(useChronoStore())
-const toaster = useSpaceToaster()
 
 const busy = ref(false)
 const hintedKey = ref<SelectionActionKey>()
@@ -94,7 +95,6 @@ const selectedFlashcards = computed(() =>
 )
 
 const moveBackUnavailableReason = computed(() => {
-  if (isSuspended.value) return 'The flashcard set is suspended'
   const allInOuterSpace = selectedFlashcards.value.every(
     (flashcard) => flashcard.stage === specialStages.OUTER_SPACE.name,
   )
@@ -123,7 +123,7 @@ const allActions = computed<SelectionAction[]>(() => [
     icon: 'fa-solid fa-circle-right',
     variant: 'space',
     unavailableReason: moveToS1UnavailableReason.value,
-    run: async () => useGalleryToggleStore().toggleFlashcardsLaunch(),
+    run: async () => galleryToggleStore.toggleFlashcardsLaunch(),
   },
   {
     key: 'review',
@@ -131,7 +131,7 @@ const allActions = computed<SelectionAction[]>(() => [
     icon: 'fa-solid fa-eye',
     variant: 'calm',
     unavailableReason: reviewUnavailableReason.value,
-    run: async () => useGalleryToggleStore().toggleSelectedReview(),
+    run: async () => galleryToggleStore.toggleSelectedReview(),
   },
   {
     key: 'remove',
@@ -144,9 +144,9 @@ const allActions = computed<SelectionAction[]>(() => [
     key: 'move-back',
     text: 'Move back',
     icon: 'fa-solid fa-rotate-left',
-    variant: 'danger',
+    variant: 'space',
     unavailableReason: moveBackUnavailableReason.value,
-    run: moveBackSelected,
+    run: async () => galleryToggleStore.toggleFlashcardsLanding(),
   },
 ])
 
@@ -184,30 +184,32 @@ function countText(count: number): string {
 /**
  * Runs the operation on all the selected flashcards in one transaction: on success they
  * leave the selection; on failure nothing changed, and they stay selected to retry.
+ * Resolves to whether it succeeded.
  */
 async function runOnSelected(
   operation: (setId: number, flashcards: Flashcard[]) => Promise<unknown>,
   doneText: string,
   failure: UserApiError,
-) {
+): Promise<boolean> {
   const setId = flashcardSet.value?.id
   const flashcards = selectedFlashcards.value
-  if (setId === undefined || flashcards.length === 0) return
+  if (setId === undefined || flashcards.length === 0) return false
 
   try {
     await operation(setId, flashcards)
   } catch (error) {
     toaster.bakeError(failure, errorResponseData(error))
-    return
+    return false
   }
   const doneIds = new Set(flashcards.map((flashcard) => flashcard.id))
   selectedIds.value = selectedIds.value.filter((id) => !doneIds.has(id))
   toaster.bakeSuccess('Success', `${countText(doneIds.size)} ${doneText}`, 200)
+  return true
 }
 
-async function moveBackSelected() {
+async function moveBackSelected(): Promise<boolean> {
   const chronodate = currDay.value.chronodate
-  await runOnSelected(
+  return await runOnSelected(
     (setId, flashcards) =>
       moveFlashcardsBack(
         setId,

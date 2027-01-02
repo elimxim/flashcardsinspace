@@ -32,6 +32,7 @@
         <div class="start-over-button-wrapper">
           <AwesomeButton
             icon="fa-solid fa-door-closed"
+            label="Start over"
             class="start-over-button"
             :on-click="startOverPasswordReset"
             fill-space
@@ -77,8 +78,7 @@
           one.
         </p>
         <p v-else-if="verificationResult === VerificationResult.LIMITED" class="instructions">
-          You have reached the maximum number of verification codes per hour. Please try again
-          later.
+          You have requested too many verification codes. Please try again in a few hours.
         </p>
         <p v-else-if="codeResent" class="instructions">
           A new verification code has been sent to your email. Please check your inbox and enter the
@@ -100,11 +100,9 @@
       </div>
     </div>
   </div>
-  <SpaceToast />
 </template>
 
 <script setup lang="ts">
-import SpaceToast from '@/shared/ui/toasts/SpaceToast.vue'
 import CodeVerificationDevice from '@/features/auth/CodeVerificationDevice.vue'
 import ControlBar from '@/shared/ui/layout/ControlBar.vue'
 import { computed, onMounted, ref } from 'vue'
@@ -117,11 +115,11 @@ import {
 import { useAuthStore } from '@/shared/auth/auth-store.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import {
+  isLoggedIn,
   parseVerificationType,
   toVerificationCodeResult,
   VerificationResult,
   VerificationType,
-  whoAmI,
 } from '@/shared/auth/auth-logic.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
@@ -185,9 +183,10 @@ async function verifyCode(code: string): Promise<void> {
     .then(async (response) => {
       await processVerificationResponse(response.data)
     })
-    .catch((error) => {
+    .catch(async (error) => {
       toaster.bakeError(userApiErrors.VERIFICATION__CODE_FAILED, error.response?.data)
       Log.error(LogTag.LOGIC, 'Failed to test verification code', error)
+      await ccd.value?.triggerFailure()
     })
 }
 
@@ -203,11 +202,18 @@ async function resendCode(): Promise<void> {
       codeResent.value = true
       verificationResult.value = undefined
     })
-    .catch((error) => {
+    .catch(async (error) => {
       Log.error(LogTag.LOGIC, 'Failed to resend verification code', error)
       if (error.response?.status === 429) {
         toaster.bakeError(userApiErrors.VERIFICATION__TOO_MANY_REQUESTS, error.response?.data)
-        ccd.value?.lock()
+        // the last code that was sent still works
+        if (attempts.value < 3) ccd.value?.triggerIdle()
+        else ccd.value?.lock()
+      } else if (error.response?.status === 401 && isPasswordResetRequest.value) {
+        verificationResult.value = VerificationResult.SESSION_EXPIRED
+      } else if (error.response?.status === 401 && (await isLoggedIn()) && isEmailVerified.value) {
+        // the email was verified in another tab
+        await router.push({ name: routeNames.user })
       } else {
         toaster.bakeError(userApiErrors.VERIFICATION__REQUEST_FAILED, error.response?.data)
         ccd.value?.triggerFailure()
@@ -269,11 +275,7 @@ async function onSuccess() {
       await router.push({ name: routeNames.user })
     } else {
       Log.error(LogTag.LOGIC, 'Email verified but user is not authenticated')
-      await whoAmI().then((success) => {
-        if (success) {
-          authStore.setEmailVerified()
-        }
-      })
+      if (await isLoggedIn()) authStore.setEmailVerified()
     }
   } else if (verificationType.value === VerificationType.PASSWORD_RESET_REQUEST) {
     await router.push({ name: routeNames.passwordReset })

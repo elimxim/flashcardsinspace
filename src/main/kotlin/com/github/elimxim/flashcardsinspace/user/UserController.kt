@@ -28,7 +28,7 @@ class UserController(
         return ResponseEntity.ok(dto)
     }
 
-    @PutMapping()
+    @PatchMapping
     fun updateUser(
         @AuthenticationPrincipal user: User,
         @RequestBody request: UserUpdateRequest,

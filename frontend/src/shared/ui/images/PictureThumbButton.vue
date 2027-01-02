@@ -4,6 +4,7 @@
     class="picture-thumb-button picture-thumb-button--theme"
     :class="{ 'picture-thumb-button--active': active }"
     title="Picture options"
+    aria-label="Picture options"
     @click="onClick"
   >
     <img v-if="url" :src="url" class="picture-thumb-button-image" alt="Picture preview" />

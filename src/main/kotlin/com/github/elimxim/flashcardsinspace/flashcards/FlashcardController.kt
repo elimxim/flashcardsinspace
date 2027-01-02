@@ -35,7 +35,7 @@ class FlashcardController(
         return ResponseEntity.ok(dto)
     }
 
-    @PutMapping("/{id:\\d+}")
+    @PatchMapping("/{id:\\d+}")
     fun updateFlashcardContent(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,
@@ -43,6 +43,16 @@ class FlashcardController(
         @RequestBody request: FlashcardContentUpdateRequest,
     ): ResponseEntity<FlashcardDto> = withLoggingContext(user) {
         return ResponseEntity.ok(flashcardService.updateContent(setId, id, request.normalize()))
+    }
+
+    @PutMapping("/{id:\\d+}/publish")
+    fun publishFlashcard(
+        @AuthenticationPrincipal user: User,
+        @PathVariable setId: Long,
+        @PathVariable id: Long,
+    ): ResponseEntity<Unit> = withLoggingContext(user) {
+        flashcardService.publish(setId, id)
+        return ResponseEntity.noContent().build()
     }
 
     @DeleteMapping("/{id:\\d+}")
@@ -65,7 +75,7 @@ class FlashcardController(
         return ResponseEntity.ok(result)
     }
 
-    @PutMapping("/bulk")
+    @PatchMapping("/bulk")
     fun updateFlashcardsContentBulk(
         @AuthenticationPrincipal user: User,
         @PathVariable setId: Long,

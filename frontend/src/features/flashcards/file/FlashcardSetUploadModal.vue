@@ -37,12 +37,10 @@
         <div class="count-text">
           {{ parsedCount }} flashcard{{ parsedCount !== 1 ? 's' : '' }} parsed
         </div>
-        <div
-          class="duplicate-text"
-          :style="{ visibility: duplicateCount > 0 ? 'visible' : 'hidden' }"
-        >
+        <div v-if="duplicateCount > 0" class="skipped-text">
           {{ duplicateCount }} duplicate{{ duplicateCount !== 1 ? 's' : '' }} skipped
         </div>
+        <div v-if="tooLongCount > 0" class="skipped-text">{{ tooLongCount }} too long skipped</div>
       </div>
     </div>
     <div class="modal-control-buttons">
@@ -51,6 +49,7 @@
         variant="off"
         text="Cancel"
         :on-click="cancel"
+        :disabled="uploading"
         auto-blur
       />
       <CounterButton
@@ -72,19 +71,23 @@ import ThemedButton from '@/shared/ui/buttons/ThemedButton.vue'
 import CounterButton from '@/shared/ui/buttons/CounterButton.vue'
 import KineticRingSpinner from '@/shared/ui/loading/KineticRingSpinner.vue'
 import { computed, onUnmounted, ref } from 'vue'
+import { isAxiosError } from 'axios'
 import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-store.ts'
 import { useEventStore } from '@/features/flashcards/file/event-store.ts'
 import { useFlashcardStore } from '@/features/flashcards/flashcard-store.ts'
 import { useChronoStore } from '@/features/flashcards/chrono/chrono-store.ts'
 import { useFlashcardSetStore } from '@/features/flashcards/flashcard-set-store.ts'
 import { storeToRefs } from 'pinia'
-import { findDuplicates, newFlashcard } from '@/features/flashcards/flashcard-logic.ts'
-import { sendFlashcardBulkCreationRequest } from '@/features/flashcards/flashcard-api.ts'
+import { findDuplicates, isTooLong, newFlashcard } from '@/features/flashcards/flashcard-logic.ts'
+import {
+  sendFlashcardBulkCreationRequest,
+  sendFlashcardsGetRequest,
+} from '@/features/flashcards/flashcard-api.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
 import { parseFlashcardsFromFile } from '@/features/flashcards/file/flashcard-file-logic.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
-import { FlashcardContent } from '@/features/flashcards/flashcard-model.ts'
+import type { Flashcard, FlashcardContent } from '@/features/flashcards/flashcard-model.ts'
 import { sleep } from '@/shared/sleep.ts'
 
 type UploadState = 'parsing' | 'success' | 'error'
@@ -100,41 +103,56 @@ const { flashcardSet, flashcards } = storeToRefs(flashcardStore)
 const { currDay } = storeToRefs(chronoStore)
 
 const uploadState = ref<UploadState>('parsing')
-const parsedRows = ref<FlashcardContent[]>([])
-const duplicateIndices = ref<Set<number>>(new Set())
+const parsedCount = ref(0)
+const newRows = ref<FlashcardContent[]>([])
+const tooLongCount = ref(0)
+const uploading = ref(false)
+let reading = 0
+let answerLost = false
 
 const cancelButton = ref<InstanceType<typeof ThemedButton>>()
 const uploadButton = ref<InstanceType<typeof CounterButton>>()
 
-const parsedCount = computed(() => parsedRows.value.length)
-const duplicateCount = computed(() => duplicateIndices.value.size)
-const uploadCount = computed(
-  () => parsedRows.value.filter((_, i) => !duplicateIndices.value.has(i)).length,
-)
+const uploadCount = computed(() => newRows.value.length)
+const duplicateCount = computed(() => parsedCount.value - tooLongCount.value - uploadCount.value)
 
 async function parseFile(file: File) {
   uploadState.value = 'parsing'
-  parsedRows.value = []
-  duplicateIndices.value = new Set()
+  parsedCount.value = 0
+  newRows.value = []
+  tooLongCount.value = 0
+  const current = ++reading
 
   try {
     await sleep(2000)
     const rows = await parseFlashcardsFromFile(file)
-    parsedRows.value = rows
-    duplicateIndices.value = findDuplicates(rows, flashcards.value)
+    if (current !== reading) return
 
-    if (parsedRows.value.length === duplicateIndices.value.size) {
+    const fitting = rows.filter((row) => !isTooLong(row))
+    const duplicates = findDuplicates(fitting, flashcards.value)
+    parsedCount.value = rows.length
+    newRows.value = fitting.filter((_, i) => !duplicates.has(i))
+    tooLongCount.value = rows.length - fitting.length
+
+    if (uploadCount.value === 0) {
       uploadState.value = 'error'
-      Log.error(LogTag.LOGIC, 'All flashcards are duplicates')
-      toaster.bakeError(userApiErrors.FLASHCARD__ALL_DUPLICATES)
+      Log.error(LogTag.LOGIC, 'The file has no new flashcards')
+      toaster.bakeError(nothingToUploadError())
     } else {
       uploadState.value = 'success'
     }
   } catch {
+    if (current !== reading) return
     Log.error(LogTag.LOGIC, 'Failed to parse uploaded file')
     toaster.bakeError(userApiErrors.FLASHCARD__FILE_PARSE_FAILED)
     uploadState.value = 'error'
   }
+}
+
+function nothingToUploadError() {
+  if (parsedCount.value === 0) return userApiErrors.FLASHCARD__FILE_EMPTY
+  if (tooLongCount.value > 0) return userApiErrors.FLASHCARD__NOTHING_TO_UPLOAD
+  return userApiErrors.FLASHCARD__ALL_DUPLICATES
 }
 
 async function upload() {
@@ -142,18 +160,11 @@ async function upload() {
   const setId = flashcardSet.value.id
   const today = currDay.value.chronodate
 
-  const uniqueFlashcards = parsedRows.value.filter((_, i) => !duplicateIndices.value.has(i))
+  const newFlashcards = newRows.value.map((r) => newFlashcard(r.frontSide, r.backSide, today))
 
-  if (uniqueFlashcards.length === 0) {
-    toaster.bakeError(userApiErrors.FLASHCARD__ALL_DUPLICATES)
-    return
-  }
-
-  const newFlashcards = uniqueFlashcards.map((r) => newFlashcard(r.frontSide, r.backSide, today))
-
-  const success = await sendFlashcardBulkCreationRequest(setId, newFlashcards)
-    .then((response) => {
-      const created = response.data.flashcards
+  uploading.value = true
+  const success = await createFlashcards(setId, newFlashcards)
+    .then((created) => {
       flashcardSetStore.addExtra(setId)
       for (const flashcard of created) {
         flashcardStore.addNewFlashcard(flashcard)
@@ -175,13 +186,42 @@ async function upload() {
       toaster.bakeError(userApiErrors.FLASHCARD__BULK_CREATION_FAILED, error.response?.data)
       return false
     })
+    .finally(() => {
+      uploading.value = false
+    })
 
   if (success) {
     toggleStore.toggleFileUpload()
   }
 }
 
+async function createFlashcards(setId: number, newFlashcards: Flashcard[]): Promise<Flashcard[]> {
+  const savedBefore = answerLost ? await findSaved(setId, newFlashcards) : undefined
+  if (savedBefore) return savedBefore
+
+  try {
+    return (await sendFlashcardBulkCreationRequest(setId, newFlashcards)).data.flashcards
+  } catch (error) {
+    if (!isAxiosError(error) || error.response) throw error
+    answerLost = true
+    const saved = await findSaved(setId, newFlashcards)
+    if (!saved) throw error
+    return saved
+  }
+}
+
+async function findSaved(
+  setId: number,
+  newFlashcards: Flashcard[],
+): Promise<Flashcard[] | undefined> {
+  const knownIds = new Set(flashcards.value.map(({ id }) => id))
+  const added = (await sendFlashcardsGetRequest(setId)).filter(({ id }) => !knownIds.has(id))
+  answerLost = false
+  return findDuplicates(newFlashcards, added).size === newFlashcards.length ? added : undefined
+}
+
 function cancel() {
+  reading++
   toggleStore.toggleFileUpload()
 }
 
@@ -191,6 +231,7 @@ const unsubscribeFileSelected = eventStore.subscribe('flashcard-file:selected', 
 
 onUnmounted(() => {
   unsubscribeFileSelected()
+  if (toggleStore.fileUploadOpen) cancel()
 })
 </script>
 
@@ -246,6 +287,7 @@ onUnmounted(() => {
 }
 
 .info-section {
+  min-height: 50px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -257,7 +299,7 @@ onUnmounted(() => {
   color: #555;
 }
 
-.duplicate-text {
+.skipped-text {
   font-size: 0.875rem;
   color: #f59e0b;
 }

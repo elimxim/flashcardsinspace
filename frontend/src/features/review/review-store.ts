@@ -181,6 +181,13 @@ export const useReviewStore = (
       return result
     }
 
+    async function removeCurrentFlashcard() {
+      if (!currFlashcard.value) return
+      reviewQueue.value.removeCurrent()
+      flashcardsTotal.value--
+      await nextFlashcard()
+    }
+
     function setFlashcardsTotal(total: number) {
       flashcardsTotal.value = total
     }
@@ -229,6 +236,7 @@ export const useReviewStore = (
       refetchMedia,
       prevFlashcard,
       nextFlashcard,
+      removeCurrentFlashcard,
       setFlashcardsTotal,
     }
   })()

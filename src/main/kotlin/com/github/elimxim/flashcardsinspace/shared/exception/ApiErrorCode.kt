@@ -11,7 +11,6 @@ enum class ApiErrorCode {
     SAS400,
     FSS400,
     FSI400,
-    FAS400,
     FNC400,
     CDU400,
     CDO400,

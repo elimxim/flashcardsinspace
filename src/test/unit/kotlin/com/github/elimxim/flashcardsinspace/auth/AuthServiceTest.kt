@@ -116,7 +116,7 @@ class AuthServiceTest {
             every { userRepository.findByEmail(EMAIL) } returns Optional.of(user)
             every { userRepository.save(user) } returns user
 
-            assertThat(service.login(request, response)).isEqualTo(user)
+            assertThat(service.login(null, request, response)).isEqualTo(user)
 
             assertThat(user.lastLoginAt).isNotNull()
             assertThat(user.timezone).isEqualTo("Asia/Tokyo")
@@ -128,7 +128,7 @@ class AuthServiceTest {
         fun `should reject a wrong password`() {
             every { authenticationManager.authenticate(any()) } throws BadCredentialsException("wrong")
 
-            assertThatThrownBy { service.login(request, response) }
+            assertThatThrownBy { service.login(null, request, response) }
                 .isInstanceOf(HttpUnauthorizedException::class.java)
                 .extracting("apiErrorCode").isEqualTo(ApiErrorCode.AUF401)
             verify(exactly = 0) { jwtService.setCookies(any(), any()) }

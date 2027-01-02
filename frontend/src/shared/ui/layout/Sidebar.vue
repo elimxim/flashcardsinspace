@@ -5,8 +5,9 @@
       :class="{ 'sidebar-overlay--visible': expanded && isOverlay }"
       @click="toggle"
     />
-    <div
+    <aside
       class="sidebar"
+      :aria-label="title"
       :class="{
         'sidebar--collapsed': !expanded,
         'sidebar--overlay': isOverlay,
@@ -20,6 +21,7 @@
         <template #right>
           <AwesomeButton
             icon="fa-solid fa-chevron-left"
+            label="Close the sidebar"
             class="control-bar-button"
             :on-click="toggle"
           />
@@ -28,7 +30,7 @@
       <div class="sidebar-content">
         <slot />
       </div>
-    </div>
+    </aside>
   </div>
 </template>
 
@@ -114,7 +116,9 @@ onUnmounted(() => {
   height: 100%;
   background: #32334a;
   overflow: hidden;
-  transition: margin-left 0.35s ease-in-out;
+  transition:
+    margin-left 0.35s ease-in-out,
+    visibility 0.35s;
 }
 
 .sidebar-content {
@@ -150,6 +154,7 @@ onUnmounted(() => {
 
 .sidebar--collapsed {
   margin-left: calc(-1 * 260px);
+  visibility: hidden;
 }
 
 .sidebar--overlay {
@@ -158,7 +163,9 @@ onUnmounted(() => {
   top: 0;
   width: 260px;
   margin-left: 0;
-  transition: transform 0.35s ease-in-out;
+  transition:
+    transform 0.35s ease-in-out,
+    visibility 0.35s;
 }
 
 .sidebar--overlay.sidebar--collapsed {

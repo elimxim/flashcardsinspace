@@ -69,7 +69,7 @@ export async function uploadFlashcardPictureBlob(
         LogTag.LOGIC,
         `Picture.id=${response.data.id} uploaded, Picture.size: ${response.data.pictureSize}, Picture.mime: ${response.data.mimeType}`,
       )
-      pictureStore.setPictureId(flashcard.id, flashcardSide, response.data.id)
+      pictureStore.setPicture(flashcard.id, flashcardSide, response.data)
       pictureCache.addPicture(flashcard.id, pictureBlob, flashcardSide)
       thumbnailStore.deleteThumbnail(flashcard.id, flashcardSide)
       return true
@@ -97,6 +97,10 @@ export async function removeFlashcardPictureBlob(
   const toaster = useSpaceToaster()
 
   return await sendFlashcardPictureRemovalRequest(flashcardSet.id, flashcard.id, pictureId)
+    .catch((error) => {
+      // already removed: in another tab, or by a request whose response got lost
+      if (error.response?.status !== 404) throw error
+    })
     .then(() => {
       Log.log(LogTag.LOGIC, `Picture.id=${pictureId} removed`)
       pictureStore.removePictureId(flashcard.id, flashcardSide)

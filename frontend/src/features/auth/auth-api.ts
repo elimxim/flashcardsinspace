@@ -48,6 +48,11 @@ export async function sendPasswordResetRequest(secret: string) {
   })
 }
 
+export async function sendPasswordResetCancelRequest() {
+  Log.log(LogTag.DELETE, '/password-reset')
+  return await authClient.delete<void>('/password-reset')
+}
+
 export async function sendVerificationRequestWithBody(email: string, intent: VerificationType) {
   Log.log(LogTag.POST, '/verification/request')
   return await authClient.post<VerificationIntentResponse>('/verification/request', {

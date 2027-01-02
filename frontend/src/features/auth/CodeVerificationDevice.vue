@@ -5,7 +5,7 @@
     <div class="bottom-right-edge-highlight" />
 
     <div class="hud-display-wrapper">
-      <div class="dots-container">
+      <div class="dots-container" role="img" :aria-label="`Attempts left: ${3 - attempts}`">
         <div
           v-for="i in 3"
           :key="i"
@@ -31,7 +31,7 @@
 
         <div class="code-field">
           <div class="code-progress-bar" :style="{ transform: `scaleX(${input.length / 4})` }" />
-          <div class="code-digits-overlay">
+          <div class="code-digits-overlay" role="group" aria-label="Entered code">
             <span class="code-digit">{{ input[0] || '*' }}</span>
             <span class="code-digit">{{ input[1] || '*' }}</span>
             <span class="code-digit">{{ input[2] || '*' }}</span>
@@ -47,6 +47,7 @@
         v-for="n in 9"
         :key="n"
         class="hud-grid-key"
+        :aria-disabled="isDigitKeyLocked"
         :class="{
           'hud-grid-key--locked': isDigitKeyLocked,
           'hud-grid-key--tapped': animatingKeys[n.toString()] && !isDigitKeyLocked,
@@ -58,6 +59,8 @@
 
       <button
         class="hud-grid-key hud-clear-key"
+        aria-label="Clear"
+        :aria-disabled="isClearKeyLocked"
         :class="{
           'hud-grid-key--locked': isClearKeyLocked,
           'hud-clear-key--tapped': animatingKeys['C'] && !isClearKeyLocked,
@@ -68,6 +71,7 @@
       </button>
       <button
         class="hud-grid-key"
+        :aria-disabled="isDigitKeyLocked"
         :class="{
           'hud-grid-key--locked': isDigitKeyLocked,
           'hud-grid-key--tapped': animatingKeys['0'] && !isDigitKeyLocked,
@@ -78,6 +82,8 @@
       </button>
       <button
         class="hud-grid-key hud-resend-key"
+        aria-label="Send a new code"
+        :aria-disabled="isResetKeyLocked"
         :class="{
           'hud-grid-key--locked': isResetKeyLocked,
           'hud-resend-key--tapped': animatingKeys['R'] && !isResetKeyLocked,
@@ -104,7 +110,6 @@ const KEY_ANIMATION_DURATION = 200
 type HudStatus = 'IDLE' | 'SYNCING' | 'ERROR' | 'SUCCESS' | 'OFF' | 'LOCKED'
 
 const input = ref<string>('')
-const dirty = ref(false)
 const status = ref<HudStatus>('IDLE')
 
 const animatingKeys = ref<Record<string, boolean>>({})
@@ -114,11 +119,7 @@ let successTimeout: ReturnType<typeof setTimeout> | null = null
 let failureTimeout: ReturnType<typeof setTimeout> | null = null
 
 const isResetKeyLocked = computed(() => {
-  return (
-    status.value === 'SUCCESS' ||
-    (status.value !== 'OFF' && dirty.value) ||
-    status.value === 'LOCKED'
-  )
+  return status.value !== 'OFF' && (status.value !== 'IDLE' || input.value.length > 0)
 })
 
 const isDigitKeyLocked = computed(() => {
@@ -156,7 +157,6 @@ const processKeyPress = async (key: string) => {
 }
 
 const pressKey = async (digit: string) => {
-  dirty.value = true
   if (status.value !== 'IDLE') return
   if (input.value.length < 4) {
     input.value += digit
@@ -173,7 +173,7 @@ const clearInput = () => {
 }
 
 const resendCode = async () => {
-  if (status.value !== 'OFF' && dirty.value) return
+  if (isResetKeyLocked.value) return
   status.value = 'SYNCING'
   await nextTick()
   await props.resendCode()

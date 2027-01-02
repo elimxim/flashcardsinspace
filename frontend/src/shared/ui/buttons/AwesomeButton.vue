@@ -22,7 +22,8 @@
           'awesome-button--holding': holding,
           'awesome-button--switched': switched,
         }"
-        :disabled="disabled"
+        :aria-label="label ?? tooltip"
+        :aria-disabled="disabled"
         v-bind="$attrs"
         @click.stop="handleClick"
         @dblclick.stop="handleDoubleClick"
@@ -79,6 +80,7 @@ const props = withDefaults(
     animateTap?: boolean
     tapAnimationDuration?: number
     awaitTapAnimation?: boolean
+    label?: string
     tooltip?: string
     tooltipPosition?:
       | 'top'
@@ -111,6 +113,7 @@ const props = withDefaults(
     animateTap: true,
     tapAnimationDuration: 300,
     awaitTapAnimation: false,
+    label: undefined,
     tooltip: undefined,
     tooltipPosition: 'top',
     tooltipDelay: 1000,

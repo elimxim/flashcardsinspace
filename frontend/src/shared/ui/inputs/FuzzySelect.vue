@@ -104,6 +104,8 @@ const selectedOptionLabel = computed(() => {
 
 async function openDropdown() {
   if (isOpen.value) return
+  // the focused input is about to be replaced, and losing the focus would close the list
+  fuzzyContainer.value?.focus()
   isOpen.value = true
   await nextTick()
   searchInput.value?.focus()
@@ -125,6 +127,10 @@ function handleKeydown(event: KeyboardEvent) {
   switch (event.key) {
     case 'ArrowDown':
       event.preventDefault()
+      if (!isOpen.value) {
+        openDropdown()
+        break
+      }
       if (highlightedIndex.value >= filteredOptions.value.length - 1) {
         highlightedIndex.value = 0
       } else {
@@ -134,6 +140,7 @@ function handleKeydown(event: KeyboardEvent) {
       break
     case 'ArrowUp':
       event.preventDefault()
+      if (!isOpen.value) break
       if (highlightedIndex.value <= 0) {
         highlightedIndex.value = filteredOptions.value.length - 1
       } else {
@@ -143,11 +150,14 @@ function handleKeydown(event: KeyboardEvent) {
       break
     case 'Enter':
       event.preventDefault()
+      if (!isOpen.value) break
+      event.stopPropagation()
       if (highlightedIndex.value !== -1) {
         selectOption(filteredOptions.value[highlightedIndex.value])
       }
       break
     case 'Escape':
+      if (!isOpen.value) break
       event.stopPropagation()
       closeDropdown()
       break

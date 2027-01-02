@@ -9,7 +9,13 @@
     @wheel="onWheel"
   >
     <slot v-if="sections.length === 0" name="empty" />
-    <section v-for="section in sections" v-else :key="section.key" class="grid-section">
+    <section
+      v-for="section in sections"
+      v-else
+      :key="section.key"
+      class="grid-section"
+      :aria-label="section.title"
+    >
       <template v-if="section.title">
         <div class="grid-section-header select-text">
           <span class="grid-section-title">{{ section.title }}</span>
