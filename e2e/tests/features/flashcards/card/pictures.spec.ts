@@ -298,6 +298,75 @@ test('should not show a picture that was removed in another tab, and need a text
   await expect(marked(page, 'Front side')).toBeVisible()
 })
 
+test('should show a loader until the picture is loaded', async ({ page, api }) => {
+  await createSet(api, 'Planets', { WR: ['Mars'] })
+  await addPicture(page, 'Mars', 'Front side', await pictureFile(page, 'red'))
+  const modal = await openEditor(page)
+  await choosePicture(page, modal, 'Back side', await pictureFile(page, 'blue'))
+  await save(modal)
+
+  for (const path of ['/flashcards-gallery', '/waiting-room']) {
+    const loadPictures = await holdPictures(page)
+    await page.goto(path)
+    await tile(page, 'Mars').click()
+    await expect(pictureLoader(page)).toHaveCount(1)
+    // the front side already shows the small picture of the tile
+    await expectColors(cardPictures(page), ['red'])
+    await expectShown(page, ['Mars', backSideOf('Mars')])
+    await loadPictures()
+    await expectColors(cardPictures(page), ['red', 'blue'])
+    await expect(pictureLoader(page)).toHaveCount(0)
+    await page.unrouteAll()
+  }
+})
+
+test('should show no loader for a fast picture, and not flash it for a slower one', async ({
+  page,
+  api,
+}) => {
+  await createSet(api, 'Planets', { S1: ['Mars'] })
+  const tall = await pictureFile(page, 'blue', { width: 200, height: 400 })
+  await addPicture(page, 'Mars', 'Back side', tall)
+  const openWithPausedClock = async () => {
+    const loadPictures = await holdPictures(page)
+    await page.goto('/flashcards-gallery')
+    await expect(page.getByText('Mars', { exact: true })).toBeVisible()
+    await page.clock.install()
+    await page.clock.pauseAt(Date.now() + 60_000)
+    await page.getByText('Mars', { exact: true }).click()
+    await expectShown(page, ['Mars', backSideOf('Mars')])
+    return loadPictures
+  }
+
+  const loadFast = await openWithPausedClock()
+  await page.clock.runFor(150)
+  await expect(pictureLoader(page)).toHaveCount(0)
+  await loadFast()
+  await expectColors(cardPictures(page), ['blue'])
+  await page.clock.runFor(1_000)
+  await expect(pictureLoader(page)).toHaveCount(0)
+  await expectColors(cardPictures(page), ['blue'])
+
+  await page.unrouteAll()
+  const loadSlower = await openWithPausedClock()
+  await page.clock.runFor(250)
+  await expect(pictureLoader(page)).toHaveCount(1)
+  await loadSlower()
+  await page.clock.runFor(700)
+  await expect(pictureLoader(page)).toHaveCount(1)
+  await expect(cardPictures(page)).toHaveCount(0)
+  // clicks nothing, only waits until the flashcard has stopped growing
+  await page.getByRole('paragraph').first().click({ trial: true })
+  const loaderBox = (await pictureLoader(page).boundingBox())!
+  await page.clock.runFor(200)
+  await expectColors(cardPictures(page), ['blue'])
+  const pictureBox = (await cardPictures(page).boundingBox())!
+  for (const key of ['x', 'y', 'width', 'height'] as const) {
+    expect(pictureBox[key]).toBeCloseTo(loaderBox[key], 0)
+  }
+  await expect(pictureLoader(page)).toHaveCount(0)
+})
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
@@ -385,6 +454,27 @@ test.describe('with an error', () => {
     await expectToast(page, 'no larger than 30 MB')
     await expectColors(modal.getByRole('img', { name: 'Picture preview' }), ['red'])
     await expect(button(modal, 'Save')).toBeDisabled()
+  })
+
+  test('should show no loader when the picture could not be loaded, or when there is none', async ({
+    page,
+    api,
+  }) => {
+    await createSet(api, 'Planets', { S1: ['Mars', 'Venus'] })
+    await addPicture(page, 'Mars', 'Back side')
+    const loadPictures = await holdPictures(page, { refuse: true })
+    await page.goto('/flashcards-gallery')
+    await page.getByText('Mars', { exact: true }).click()
+    await expect(pictureLoader(page)).toHaveCount(1)
+    await loadPictures()
+    await expectToast(page, 'Could not load the flashcard media')
+    await expect(pictureLoader(page)).toHaveCount(0)
+    await expectShown(page, ['Mars', backSideOf('Mars')])
+
+    await page.keyboard.press('Escape')
+    await page.getByText('Venus', { exact: true }).click()
+    await expectShown(page, ['Venus', backSideOf('Venus')])
+    await expect(pictureLoader(page)).toHaveCount(0)
   })
 
   test('should save the other side when the picture could not be loaded, and keep the picture', async ({
@@ -612,6 +702,10 @@ function tile(page: Page, name: string) {
   return page.getByRole('button').getByRole('img', { name, exact: true })
 }
 
+function pictureLoader(page: Page) {
+  return page.getByRole('status', { name: 'Loading the picture' })
+}
+
 /** Clicks nothing, only checks that the front side is the one that could be clicked */
 async function expectFrontSide(page: Page, text: string) {
   await page.getByText(text, { exact: true }).click({ trial: true })
@@ -649,15 +743,15 @@ async function holdProcessing(page: Page) {
   return allow
 }
 
-/** Pictures are loaded only when the returned function is called */
-async function holdPictures(page: Page) {
+/** Pictures are loaded, or refused, only when the returned function is called */
+async function holdPictures(page: Page, { refuse = false } = {}) {
   const { promise: connected, resolve: connect } = Promise.withResolvers<void>()
   const loading: Promise<void>[] = []
   await page.route('**/picture?side=*', (route) => {
     const load = async () => {
       const response = await route.fetch()
       await connected
-      await route.fulfill({ response })
+      await route.fulfill(refuse ? { status: 400, json: {} } : { response })
     }
     // a picture that isn't needed any more can't be delivered
     loading.push(load().catch(() => {}))

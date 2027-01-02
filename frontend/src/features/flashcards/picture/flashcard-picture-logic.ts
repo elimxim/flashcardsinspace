@@ -69,7 +69,7 @@ export async function uploadFlashcardPictureBlob(
         LogTag.LOGIC,
         `Picture.id=${response.data.id} uploaded, Picture.size: ${response.data.pictureSize}, Picture.mime: ${response.data.mimeType}`,
       )
-      pictureStore.setPictureId(flashcard.id, flashcardSide, response.data.id)
+      pictureStore.setPicture(flashcard.id, flashcardSide, response.data)
       pictureCache.addPicture(flashcard.id, pictureBlob, flashcardSide)
       thumbnailStore.deleteThumbnail(flashcard.id, flashcardSide)
       return true

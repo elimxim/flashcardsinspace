@@ -24,7 +24,11 @@ describe('removeFlashcardPictureBlob', () => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
     usePictureStore().loadState([])
-    usePictureStore().setPictureId(FLASHCARD.id, flashcardSides.FRONT, PICTURE_ID)
+    usePictureStore().setPicture(FLASHCARD.id, flashcardSides.FRONT, {
+      id: PICTURE_ID,
+      width: 400,
+      height: 300,
+    })
   })
 
   it('should forget a picture that the server has already removed', async () => {

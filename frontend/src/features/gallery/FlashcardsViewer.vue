@@ -80,7 +80,11 @@
           :front-side-audio="zoomedMedia.frontAudio"
           :back-side-audio="zoomedMedia.backAudio"
           :front-side-picture="zoomedMedia.frontPicture"
+          :front-side-picture-loading="zoomedMediaLoading && !!pictureRatio(flashcardSides.FRONT)"
+          :front-side-picture-ratio="pictureRatio(flashcardSides.FRONT)"
           :back-side-picture="zoomedMedia.backPicture"
+          :back-side-picture-loading="zoomedMediaLoading && !!pictureRatio(flashcardSides.BACK)"
+          :back-side-picture-ratio="pictureRatio(flashcardSides.BACK)"
           :viewed-times="zoomedFlashcard.timesReviewed"
           fill-pictures
           :on-edit="openEdit"
@@ -137,6 +141,7 @@ import {
 } from '@/features/flashcards/flashcard-media-prefetch.ts'
 import { errorResponseData } from '@/shared/api/api-error.ts'
 import { flashcardSides } from '@/features/flashcards/flashcard-logic.ts'
+import { usePictureStore } from '@/features/flashcards/picture/picture-store.ts'
 import { usePictureCache } from '@/features/flashcards/picture/picture-cache.ts'
 import { usePictureThumbnailStore } from '@/features/flashcards/picture/picture-thumbnail-store.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
@@ -178,6 +183,7 @@ const props = withDefaults(
 
 const flashcardStore = useFlashcardStore()
 const chronoStore = useChronoStore()
+const pictureStore = usePictureStore()
 const toggleStore = useFlashcardToggleStore()
 
 const { flashcardSet, flashcards: setFlashcards } = storeToRefs(flashcardStore)
@@ -270,6 +276,7 @@ const infoText = computed(() => {
 const zoomOpen = ref(false)
 const zoomedFlashcard = ref<Flashcard>()
 const zoomedMedia = ref<FlashcardMedia>(NO_MEDIA)
+const zoomedMediaLoading = ref(false)
 
 let zoomedMediaFlashcardId: number | undefined
 let mediaController: AbortController | undefined
@@ -333,9 +340,11 @@ async function loadZoomedMedia(flashcardId: number) {
 
   const controller = new AbortController()
   mediaController = controller
+  zoomedMediaLoading.value = true
   const media = await fetchFlashcardMedia(setId, flashcardId, controller.signal)
   // the user closed it or opened another flashcard while this was in flight
   if (controller.signal.aborted || zoomedFlashcard.value?.id !== flashcardId) return
+  zoomedMediaLoading.value = false
 
   // a failed fetch keeps the front picture already shown (the thumbnail or the cached original)
   zoomedMedia.value =
@@ -349,6 +358,11 @@ async function loadZoomedMedia(flashcardId: number) {
       errorResponseData(media.error),
     )
   }
+}
+
+function pictureRatio(side: string): number | undefined {
+  if (!zoomedFlashcard.value || !pictureStore.loaded) return undefined
+  return pictureStore.getPictureRatio(zoomedFlashcard.value.id, side)
 }
 
 // The zoomed flashcard stays open under the edit modal and shows the result

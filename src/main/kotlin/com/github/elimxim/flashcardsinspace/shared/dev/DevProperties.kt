@@ -11,5 +11,24 @@ data class DevProperties(
 
 data class ResponseLatencyProperties(
     val enabled: Boolean = false,
-    val delayMs: Long = 0,
+    val defaultDelayMs: Long = 0,
+    val controllers: List<ControllerLatencyProperties> = emptyList(),
 )
+
+data class ControllerLatencyProperties(
+    val name: String,
+    val delayMs: Long? = null,
+    val methods: List<MethodLatencyProperties> = emptyList(),
+)
+
+data class MethodLatencyProperties(
+    val name: String,
+    val delayMs: Long? = null,
+)
+
+fun ResponseLatencyProperties.delayMsOf(controller: String, method: String): Long {
+    val controllerLatency = controllers.find { it.name == controller }
+    val methodLatency = controllerLatency?.methods?.find { it.name == method }
+    return methodLatency?.delayMs ?: controllerLatency?.delayMs ?: defaultDelayMs
+}
+

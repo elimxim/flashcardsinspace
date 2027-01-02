@@ -1,11 +1,6 @@
 <template>
   <div class="space-card-strip select-none">
-    <span
-      v-if="!textOnly"
-      class="space-card-strip-text"
-      role="group"
-      aria-label="Learning Stage"
-    >
+    <span v-if="!textOnly" class="space-card-strip-text" role="group" aria-label="Learning Stage">
       <Tooltip text="Learning Stage" position="bottom-right">
         {{ stageDisplayName }}
       </Tooltip>
@@ -38,10 +33,11 @@
       />
     </div>
   </div>
-  <TotemScroll v-if="hasPicture">
+  <TotemScroll v-if="hasPicture || pictureLoading || resolvedLoading">
     <div class="space-card-content space-card-content--picture">
       <div class="space-card-picture">
-        <SpacePicture :picture-blob="picture" :fill="fillPicture" />
+        <SpacePicture v-if="hasPicture" :picture-blob="picture" :fill="fillPicture" />
+        <PictureSkeleton v-else-if="resolvedLoading" :ratio="pictureRatio" />
       </div>
       <p v-if="text" class="space-card-text">{{ text }}</p>
     </div>
@@ -100,10 +96,12 @@ import AwesomeButton from '@/shared/ui/buttons/AwesomeButton.vue'
 import Tooltip from '@/shared/ui/hints/Tooltip.vue'
 import VoicePlayer from '@/features/flashcards/audio/VoicePlayer.vue'
 import SpacePicture from '@/features/flashcards/space-card/SpacePicture.vue'
+import PictureSkeleton from '@/features/flashcards/picture/PictureSkeleton.vue'
 import TotemScroll from '@/shared/ui/layout/TotemScroll.vue'
 import ZoomOverlay from '@/shared/ui/overlays/ZoomOverlay.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { specialStages, stageNameMap } from '@/features/flashcards/flashcard-stages.ts'
+import { useDeferredLoading } from '@/shared/ui/loading/deferred-loading.ts'
 import { UXConfig } from '@/shared/ui/ux-config.ts'
 
 const autoPlayVoice = defineModel<boolean>('autoPlayVoice', { default: false })
@@ -115,6 +113,8 @@ const props = withDefaults(
     text?: string | null
     audio?: Blob | undefined
     picture?: Blob | undefined
+    pictureLoading?: boolean
+    pictureRatio?: number
     fillPicture?: boolean
     textOnly?: boolean
     viewedTimes?: number
@@ -126,6 +126,8 @@ const props = withDefaults(
     text: null,
     audio: undefined,
     picture: undefined,
+    pictureLoading: false,
+    pictureRatio: 1,
     fillPicture: false,
     textOnly: false,
     viewedTimes: undefined,
@@ -145,7 +147,17 @@ const stageDisplayName = computed(() => {
   }
 })
 
-const hasPicture = computed(() => !!props.picture)
+const { resolvedLoading, startLoading, stopLoading, resetLoading } = useDeferredLoading()
+
+watch(
+  () => props.pictureLoading && !props.picture,
+  (loading) => (loading ? startLoading() : stopLoading()),
+  { immediate: true },
+)
+
+onBeforeUnmount(resetLoading)
+
+const hasPicture = computed(() => !!props.picture && !resolvedLoading.value)
 
 const pictureOpen = ref(false)
 const pictureUrl = ref<string>()

@@ -21,6 +21,8 @@
             :text="frontSide"
             :audio="frontSideAudio"
             :picture="frontSidePicture"
+            :picture-loading="frontSidePictureLoading"
+            :picture-ratio="frontSidePictureRatio"
             :fill-picture="fillPictures"
             :text-only="textOnly"
             :viewed-times="viewedTimes"
@@ -43,6 +45,8 @@
             :text="backSide"
             :audio="backSideAudio"
             :picture="backSidePicture"
+            :picture-loading="backSidePictureLoading"
+            :picture-ratio="backSidePictureRatio"
             :fill-picture="fillPictures"
             :text-only="textOnly"
             :viewed-times="viewedTimes"
@@ -68,9 +72,13 @@ const props = withDefaults(
     frontSide?: string | null
     frontSideAudio?: Blob | undefined
     frontSidePicture?: Blob | undefined
+    frontSidePictureLoading?: boolean
+    frontSidePictureRatio?: number
     backSide?: string | null
     backSideAudio?: Blob | undefined
     backSidePicture?: Blob | undefined
+    backSidePictureLoading?: boolean
+    backSidePictureRatio?: number
     fillPictures?: boolean
     viewedTimes?: number
     textOnly?: boolean
@@ -83,9 +91,13 @@ const props = withDefaults(
     frontSide: null,
     frontSideAudio: undefined,
     frontSidePicture: undefined,
+    frontSidePictureLoading: false,
+    frontSidePictureRatio: undefined,
     backSide: null,
     backSideAudio: undefined,
     backSidePicture: undefined,
+    backSidePictureLoading: false,
+    backSidePictureRatio: undefined,
     fillPictures: false,
     viewedTimes: undefined,
     textOnly: false,
