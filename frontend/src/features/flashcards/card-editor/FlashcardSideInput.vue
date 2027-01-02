@@ -28,6 +28,7 @@
       >
         <VoiceRecorder
           v-show="!pictureUploaderExpanded"
+          ref="voiceRecorderRef"
           v-model:audio-blob="audio"
           v-model:expanded="voiceRecorderExpanded"
           :class="{ 'side-media--reorder': firstMedia === 'voice' }"
@@ -115,6 +116,9 @@ watch(picture, () => {
 })
 
 const textInputRef = ref<InstanceType<typeof TextInput>>()
+const voiceRecorderRef = ref<InstanceType<typeof VoiceRecorder>>()
+
+const recording = computed(() => voiceRecorderRef.value?.isRecording ?? false)
 
 function focus() {
   textInputRef.value?.focus()
@@ -130,8 +134,13 @@ function validate() {
   if (!invalid.value) expandedFull.value = false
 }
 
+async function finishRecording() {
+  await voiceRecorderRef.value?.stopRecording()
+}
+
 function resetState() {
   $v.value.$reset()
+  voiceRecorderRef.value?.resetState()
   text.value = ''
   audio.value = undefined
   picture.value = undefined
@@ -162,6 +171,8 @@ defineExpose({
   resetState,
   invalid,
   processing: pictureProcessing,
+  recording,
+  finishRecording,
 })
 
 watch(expandedFull, (newVal) => {

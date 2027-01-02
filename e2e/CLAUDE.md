@@ -43,6 +43,7 @@ Screens: desktop 1280 × 720, phone 390 × 844 with touch. Layout scenarios also
 - The launch day has no review: `createSet` launches today, and `openLater` opens the set on the next day.
 - The review order is random, so `answer` takes all front sides and finds the one that is shown.
 - Opening a set on a day with nothing due completes that day.
+- A spec that records needs `test.use(FAKE_MICROPHONE)` at its top. `expectPlaying` tells the voices apart by their length, so give two voices different ones.
 - "Don't know" always sends a flashcard back to S1, and from S3 on it rests for some days before it is due again.
 
 ## Cover a spec

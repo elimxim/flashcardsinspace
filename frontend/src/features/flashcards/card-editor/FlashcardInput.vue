@@ -105,12 +105,20 @@ const processing = computed(
   () => (frontRef.value?.processing ?? false) || (backRef.value?.processing ?? false),
 )
 
+const recording = computed(
+  () => (frontRef.value?.recording ?? false) || (backRef.value?.recording ?? false),
+)
+
 const EXPANSION_TRANSITION_MS = 300
 const expansionTransitionMs = `${EXPANSION_TRANSITION_MS}ms`
 
 function validate() {
   frontRef.value?.validate()
   backRef.value?.validate()
+}
+
+async function finishRecording() {
+  await Promise.all([frontRef.value?.finishRecording(), backRef.value?.finishRecording()])
 }
 
 function resetState() {
@@ -122,7 +130,15 @@ function focus() {
   frontRef.value?.focus()
 }
 
-defineExpose({ validate, resetState, invalid, processing, focus })
+defineExpose({
+  validate,
+  resetState,
+  invalid,
+  processing,
+  recording,
+  finishRecording,
+  focus,
+})
 </script>
 
 <style scoped>

@@ -14,6 +14,12 @@ export function sideGroup(modal: Locator, side: Side) {
   return modal.getByRole('group', { name: side })
 }
 
+/** Saves the edited flashcard */
+export async function save(modal: Locator) {
+  await button(modal, 'Save').click()
+  await expect(modal).toBeHidden()
+}
+
 /** Chooses a picture, a red one if it's not given, and waits until it is processed */
 export async function choosePicture(page: Page, modal: Locator, side: Side, picture?: PictureFile) {
   await chooseFile(page, modal, side, picture ?? (await pictureFile(page, 'red')))
@@ -52,4 +58,23 @@ export async function refuseOnce(
     refused = true
     await route.fulfill({ status: 400, json: {} })
   })
+}
+
+/** The pictures or voices are loaded, or refused, only when the returned function is called */
+export async function holdLoading(page: Page, path: 'picture' | 'audio', { refuse = false } = {}) {
+  const { promise: connected, resolve: connect } = Promise.withResolvers<void>()
+  const loading: Promise<void>[] = []
+  await page.route(`**/${path}?side=*`, (route) => {
+    const load = async () => {
+      const response = await route.fetch()
+      await connected
+      await route.fulfill(refuse ? { status: 400, json: {} } : { response })
+    }
+    // a file that isn't needed any more can't be delivered
+    loading.push(load().catch(() => {}))
+  })
+  return async () => {
+    connect()
+    await Promise.all(loading)
+  }
 }

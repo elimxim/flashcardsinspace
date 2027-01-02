@@ -42,7 +42,7 @@
         variant="calm"
         text="Save"
         :on-click="update"
-        :disabled="!stateChanged || sidesRef?.invalid || sidesRef?.processing || removing"
+        :disabled="!changed || sidesRef?.invalid || sidesRef?.processing || removing"
         auto-blur
       />
     </div>
@@ -122,6 +122,8 @@ const stateChanged = computed(() => {
     isBackSidePictureChanged.value
   )
 })
+
+const changed = computed(() => stateChanged.value || sidesRef.value?.recording)
 
 const isFrontSideAudioChanged = computed(() => {
   if (!frontSideAudioId.value) {
@@ -461,12 +463,13 @@ async function remove() {
 }
 
 async function update() {
-  if (!stateChanged.value) return
+  if (!changed.value) return
   sidesRef.value?.validate()
   if (sidesRef.value?.invalid) return
   saving.value = true
   let saved: boolean
   try {
+    await sidesRef.value?.finishRecording()
     saved = await saveChanges()
   } finally {
     saving.value = false

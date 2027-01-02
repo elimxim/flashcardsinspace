@@ -134,6 +134,10 @@ export const userApiErrors = {
     title: 'Could not update the schedule',
     message: 'Please refresh the page and repeat the action.',
   } as UserApiError,
+  AUDIO__RECORDING_FAILED: {
+    title: 'Could not record your voice',
+    message: 'Make sure a microphone is connected and your browser may use it.',
+  } as UserApiError,
   AUDIO__UPLOADING_FAILED: {
     title: 'Could not upload the audio',
     message: 'Please try to repeat the action.',

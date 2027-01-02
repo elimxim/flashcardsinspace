@@ -71,6 +71,7 @@
     <ZoomOverlay v-model:open="zoomOpen" :z-index="850">
       <div v-if="zoomedFlashcard" class="viewer-zoomed-card">
         <SpaceCard
+          ref="spaceCard"
           :key="zoomedFlashcard.id"
           v-model:auto-play-voice="autoPlayVoice"
           v-model:auto-repeat-voice="autoRepeatVoice"
@@ -118,7 +119,7 @@ import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { useFlashcardSetLoading } from '@/features/gallery/flashcard-set-loading.ts'
 import { storeToRefs } from 'pinia'
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { allStages } from '@/features/flashcards/flashcard-stages.ts'
 import {
   type GalleryFilter,
@@ -273,6 +274,7 @@ const infoText = computed(() => {
   return `${count} selected`
 })
 
+const spaceCard = ref<InstanceType<typeof SpaceCard>>()
 const zoomOpen = ref(false)
 const zoomedFlashcard = ref<Flashcard>()
 const zoomedMedia = ref<FlashcardMedia>(NO_MEDIA)
@@ -325,7 +327,8 @@ function onTileClick(flashcard: Flashcard) {
 async function loadZoomedMedia(flashcardId: number) {
   mediaController?.abort()
   // refetching the same flashcard keeps showing its current media until the new one arrives
-  if (zoomedMediaFlashcardId !== flashcardId) {
+  const refetching = zoomedMediaFlashcardId === flashcardId
+  if (!refetching) {
     // the original if it's cached, otherwise the grid's thumbnail until the original arrives
     const frontPicture =
       usePictureCache().getPicture(flashcardId, flashcardSides.FRONT) ??
@@ -351,6 +354,11 @@ async function loadZoomedMedia(flashcardId: number) {
     media.error === undefined ? media : { ...media, frontPicture: zoomedMedia.value.frontPicture }
 
   zoomedMediaFlashcardId = flashcardId
+
+  if (!refetching) {
+    await nextTick()
+    spaceCard.value?.onCardAnimationComplete()
+  }
 
   if (media.error !== undefined) {
     useSpaceToaster().bakeError(

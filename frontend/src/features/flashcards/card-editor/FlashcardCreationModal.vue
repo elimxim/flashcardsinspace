@@ -206,6 +206,7 @@ async function create() {
   creating.value = true
   let created: boolean
   try {
+    await flashcardSidesRef.value?.finishRecording()
     created = await saveFlashcard()
   } finally {
     creating.value = false

@@ -3,8 +3,10 @@ import {
   chooseFile,
   choosePicture,
   fillSides,
+  holdLoading,
   refuseOnce,
   removePicture,
+  save,
   type Side,
   sideGroup,
 } from '../../../helpers/card-editor.ts'
@@ -306,7 +308,7 @@ test('should show a loader until the picture is loaded', async ({ page, api }) =
   await save(modal)
 
   for (const path of ['/flashcards-gallery', '/waiting-room']) {
-    const loadPictures = await holdPictures(page)
+    const loadPictures = await holdLoading(page, 'picture')
     await page.goto(path)
     await tile(page, 'Mars').click()
     await expect(pictureLoader(page)).toHaveCount(1)
@@ -328,7 +330,7 @@ test('should show no loader for a fast picture, and not flash it for a slower on
   const tall = await pictureFile(page, 'blue', { width: 200, height: 400 })
   await addPicture(page, 'Mars', 'Back side', tall)
   const openWithPausedClock = async () => {
-    const loadPictures = await holdPictures(page)
+    const loadPictures = await holdLoading(page, 'picture')
     await page.goto('/flashcards-gallery')
     await expect(page.getByText('Mars', { exact: true })).toBeVisible()
     await page.clock.install()
@@ -401,7 +403,7 @@ test('should not take over a slow picture of another flashcard', async ({ page, 
   await createSet(api, 'Planets', { S1: ['Mars', 'Venus'] })
   await addPicture(page, 'Mars', 'Back side')
   const uploads = sentTo(page, '/picture', 'POST')
-  const loadPictures = await holdPictures(page)
+  const loadPictures = await holdLoading(page, 'picture')
   const modal = await editFromGallery(page, 'Mars')
   await button(modal, 'Cancel').click()
   await expect(modal).toBeHidden()
@@ -424,7 +426,7 @@ test('should keep a new picture that was chosen before the old one is loaded', a
   await createSet(api, 'Planets', { S1: ['Mars'] })
   await addPicture(page, 'Mars', 'Back side')
   const uploads = sentTo(page, '/picture', 'POST')
-  const loadPictures = await holdPictures(page)
+  const loadPictures = await holdLoading(page, 'picture')
   const modal = await editFromGallery(page, 'Mars')
   await choosePicture(page, modal, 'Back side')
   await loadPictures()
@@ -462,7 +464,7 @@ test.describe('with an error', () => {
   }) => {
     await createSet(api, 'Planets', { S1: ['Mars', 'Venus'] })
     await addPicture(page, 'Mars', 'Back side')
-    const loadPictures = await holdPictures(page, { refuse: true })
+    const loadPictures = await holdLoading(page, 'picture', { refuse: true })
     await page.goto('/flashcards-gallery')
     await page.getByText('Mars', { exact: true }).click()
     await expect(pictureLoader(page)).toHaveCount(1)
@@ -692,11 +694,6 @@ async function addPicture(page: Page, frontSide: string, side: Side, picture?: P
   await save(modal)
 }
 
-async function save(modal: Locator) {
-  await button(modal, 'Save').click()
-  await expect(modal).toBeHidden()
-}
-
 /** The picture on a tile of the gallery: it's named as the text that it replaces */
 function tile(page: Page, name: string) {
   return page.getByRole('button').getByRole('img', { name, exact: true })
@@ -741,23 +738,4 @@ async function holdProcessing(page: Page) {
     await route.continue().catch(() => {})
   })
   return allow
-}
-
-/** Pictures are loaded, or refused, only when the returned function is called */
-async function holdPictures(page: Page, { refuse = false } = {}) {
-  const { promise: connected, resolve: connect } = Promise.withResolvers<void>()
-  const loading: Promise<void>[] = []
-  await page.route('**/picture?side=*', (route) => {
-    const load = async () => {
-      const response = await route.fetch()
-      await connected
-      await route.fulfill(refuse ? { status: 400, json: {} } : { response })
-    }
-    // a picture that isn't needed any more can't be delivered
-    loading.push(load().catch(() => {}))
-  })
-  return async () => {
-    connect()
-    await Promise.all(loading)
-  }
 }
