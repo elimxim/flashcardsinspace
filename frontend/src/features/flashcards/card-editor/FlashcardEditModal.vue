@@ -14,6 +14,8 @@
       v-model:back-text="backSide"
       v-model:back-audio="backSideAudio"
       v-model:back-picture="backSidePicture"
+      :front-picture-not-loaded="!!frontSidePictureId && !savedFrontSidePicture"
+      :back-picture-not-loaded="!!backSidePictureId && !savedBackSidePicture"
       :inert="saving || removing"
     />
 
@@ -40,7 +42,7 @@
         variant="calm"
         text="Save"
         :on-click="update"
-        :disabled="!stateChanged || sidesRef?.invalid || removing"
+        :disabled="!stateChanged || sidesRef?.invalid || sidesRef?.processing || removing"
         auto-blur
       />
     </div>
@@ -92,17 +94,17 @@ const { flashcardSet } = storeToRefs(flashcardStore)
 const frontSide = ref(flashcard.value?.frontSide ?? '')
 const frontSideAudioId = ref(audioStore.getAudioId(flashcard.value?.id, flashcardSides.FRONT))
 const frontSideAudio = ref<Blob | undefined>()
-const frontSideAudioSize = ref<number | undefined>()
+const savedFrontSideAudio = ref<Blob | undefined>()
 const frontSidePicture = ref<Blob | undefined>()
 const frontSidePictureId = ref(pictureStore.getPictureId(flashcard.value?.id, flashcardSides.FRONT))
-const frontSidePictureSize = ref<number | undefined>()
+const savedFrontSidePicture = ref<Blob | undefined>()
 const backSide = ref(flashcard.value?.backSide ?? '')
 const backSideAudioId = ref(audioStore.getAudioId(flashcard.value?.id, flashcardSides.BACK))
 const backSideAudio = ref<Blob | undefined>()
-const backSideAudioSize = ref<number | undefined>()
+const savedBackSideAudio = ref<Blob | undefined>()
 const backSidePicture = ref<Blob | undefined>()
 const backSidePictureId = ref(pictureStore.getPictureId(flashcard.value?.id, flashcardSides.BACK))
-const backSidePictureSize = ref<number | undefined>()
+const savedBackSidePicture = ref<Blob | undefined>()
 const cancelButton = ref<InstanceType<typeof ThemedButton>>()
 const removeButton = ref<InstanceType<typeof ThemedButton>>()
 const updateButton = ref<InstanceType<typeof ThemedButton>>()
@@ -125,7 +127,7 @@ const isFrontSideAudioChanged = computed(() => {
   if (!frontSideAudioId.value) {
     return frontSideAudio.value !== undefined && frontSideAudio.value?.size > 0
   } else {
-    return frontSideAudioSize.value !== frontSideAudio.value?.size
+    return savedFrontSideAudio.value !== frontSideAudio.value
   }
 })
 
@@ -133,7 +135,7 @@ const isBackSideAudioChanged = computed(() => {
   if (!backSideAudioId.value) {
     return backSideAudio.value !== undefined && backSideAudio.value?.size > 0
   } else {
-    return backSideAudioSize.value !== backSideAudio.value?.size
+    return savedBackSideAudio.value !== backSideAudio.value
   }
 })
 
@@ -141,7 +143,7 @@ const isFrontSidePictureChanged = computed(() => {
   if (!frontSidePictureId.value) {
     return frontSidePicture.value !== undefined && frontSidePicture.value?.size > 0
   } else {
-    return frontSidePictureSize.value !== frontSidePicture.value?.size
+    return savedFrontSidePicture.value !== frontSidePicture.value
   }
 })
 
@@ -149,7 +151,7 @@ const isBackSidePictureChanged = computed(() => {
   if (!backSidePictureId.value) {
     return backSidePicture.value !== undefined && backSidePicture.value?.size > 0
   } else {
-    return backSidePictureSize.value !== backSidePicture.value?.size
+    return savedBackSidePicture.value !== backSidePicture.value
   }
 })
 
@@ -172,29 +174,22 @@ async function loadFlashcardMedias() {
   const { FRONT, BACK } = flashcardSides
 
   await Promise.all([
-    loadMedia(
-      audioLoader,
-      FRONT,
-      frontSideAudioId.value,
-      frontSideAudio,
-      frontSideAudioSize,
-      signal,
-    ),
-    loadMedia(audioLoader, BACK, backSideAudioId.value, backSideAudio, backSideAudioSize, signal),
+    loadMedia(audioLoader, FRONT, frontSideAudioId, frontSideAudio, savedFrontSideAudio, signal),
+    loadMedia(audioLoader, BACK, backSideAudioId, backSideAudio, savedBackSideAudio, signal),
     loadMedia(
       pictureLoader,
       FRONT,
-      frontSidePictureId.value,
+      frontSidePictureId,
       frontSidePicture,
-      frontSidePictureSize,
+      savedFrontSidePicture,
       signal,
     ),
     loadMedia(
       pictureLoader,
       BACK,
-      backSidePictureId.value,
+      backSidePictureId,
       backSidePicture,
-      backSidePictureSize,
+      savedBackSidePicture,
       signal,
     ),
   ])
@@ -203,21 +198,23 @@ async function loadFlashcardMedias() {
 async function loadMedia(
   loader: typeof audioLoader | typeof pictureLoader,
   side: string,
-  mediaId: number | undefined,
+  mediaId: Ref<number | undefined>,
   media: Ref<Blob | undefined>,
-  size: Ref<number | undefined>,
+  saved: Ref<Blob | undefined>,
   signal: AbortSignal,
 ) {
   media.value = undefined
-  size.value = undefined
+  saved.value = undefined
   const set = flashcardSet.value
   const card = flashcard.value
-  if (!set || !card || !mediaId) return
+  if (!set || !card || !mediaId.value) return
 
   try {
     const loaded = await loader.request(set.id, card.id, side, signal)
     if (signal.aborted) return
-    size.value = loaded?.size
+    // removed in another tab
+    if (!loaded) mediaId.value = undefined
+    saved.value = loaded
     // the user may have added a new one meanwhile
     media.value ??= loaded
   } catch (error) {
@@ -250,7 +247,7 @@ async function uploadAudioIfRelevant(): Promise<boolean> {
           (success) => {
             if (success) {
               frontSideAudioId.value = audioStore.getAudioId(card.id, flashcardSides.FRONT)
-              frontSideAudioSize.value = frontSideAudio.value?.size
+              savedFrontSideAudio.value = frontSideAudio.value
               audioChanged.value = true
             }
             return success
@@ -266,7 +263,7 @@ async function uploadAudioIfRelevant(): Promise<boolean> {
           (success) => {
             if (success) {
               backSideAudioId.value = audioStore.getAudioId(card.id, flashcardSides.BACK)
-              backSideAudioSize.value = backSideAudio.value?.size
+              savedBackSideAudio.value = backSideAudio.value
               audioChanged.value = true
             }
             return success
@@ -293,7 +290,7 @@ async function removeAudioIfRelevant(): Promise<boolean> {
 
   return await Promise.all([
     (async function () {
-      if (frontSideAudioId.value && !frontSideAudio.value && frontSideAudioSize.value) {
+      if (frontSideAudioId.value && !frontSideAudio.value && savedFrontSideAudio.value) {
         return removeFlashcardAudioBlob(
           set,
           card,
@@ -302,7 +299,7 @@ async function removeAudioIfRelevant(): Promise<boolean> {
         ).then((result) => {
           if (result) {
             frontSideAudioId.value = undefined
-            frontSideAudioSize.value = undefined
+            savedFrontSideAudio.value = undefined
             audioChanged.value = true
           }
           return result
@@ -312,12 +309,12 @@ async function removeAudioIfRelevant(): Promise<boolean> {
       }
     })(),
     (async function () {
-      if (backSideAudioId.value && !backSideAudio.value && backSideAudioSize.value) {
+      if (backSideAudioId.value && !backSideAudio.value && savedBackSideAudio.value) {
         return removeFlashcardAudioBlob(set, card, backSideAudioId.value, flashcardSides.BACK).then(
           (result) => {
             if (result) {
               backSideAudioId.value = undefined
-              backSideAudioSize.value = undefined
+              savedBackSideAudio.value = undefined
               audioChanged.value = true
             }
             return result
@@ -353,7 +350,7 @@ async function uploadPictureIfRelevant(): Promise<boolean> {
         ).then((success) => {
           if (success) {
             frontSidePictureId.value = pictureStore.getPictureId(card.id, flashcardSides.FRONT)
-            frontSidePictureSize.value = frontSidePicture.value?.size
+            savedFrontSidePicture.value = frontSidePicture.value
             pictureChanged.value = true
           }
           return success
@@ -372,7 +369,7 @@ async function uploadPictureIfRelevant(): Promise<boolean> {
         ).then((success) => {
           if (success) {
             backSidePictureId.value = pictureStore.getPictureId(card.id, flashcardSides.BACK)
-            backSidePictureSize.value = backSidePicture.value?.size
+            savedBackSidePicture.value = backSidePicture.value
             pictureChanged.value = true
           }
           return success
@@ -398,7 +395,7 @@ async function removePictureIfRelevant(): Promise<boolean> {
 
   return await Promise.all([
     (async function () {
-      if (frontSidePictureId.value && !frontSidePicture.value && frontSidePictureSize.value) {
+      if (frontSidePictureId.value && !frontSidePicture.value && savedFrontSidePicture.value) {
         return removeFlashcardPictureBlob(
           set,
           card,
@@ -407,7 +404,7 @@ async function removePictureIfRelevant(): Promise<boolean> {
         ).then((result) => {
           if (result) {
             frontSidePictureId.value = undefined
-            frontSidePictureSize.value = undefined
+            savedFrontSidePicture.value = undefined
             pictureChanged.value = true
           }
           return result
@@ -417,7 +414,7 @@ async function removePictureIfRelevant(): Promise<boolean> {
       }
     })(),
     (async function () {
-      if (backSidePictureId.value && !backSidePicture.value && backSidePictureSize.value) {
+      if (backSidePictureId.value && !backSidePicture.value && savedBackSidePicture.value) {
         return removeFlashcardPictureBlob(
           set,
           card,
@@ -426,7 +423,7 @@ async function removePictureIfRelevant(): Promise<boolean> {
         ).then((result) => {
           if (result) {
             backSidePictureId.value = undefined
-            backSidePictureSize.value = undefined
+            savedBackSidePicture.value = undefined
             pictureChanged.value = true
           }
           return result

@@ -69,7 +69,7 @@ const props = withDefaults(
   },
 )
 
-useOpenOverlay(() => props.visible)
+const { isTopmost } = useOpenOverlay(() => props.visible)
 
 // The frame is picked while the modal is closed and kept while it's open:
 // switching it on a rotation would rebuild the content and lose what's in it
@@ -112,7 +112,7 @@ onUnmounted(() => {
 })
 
 function handleKeydown(event: KeyboardEvent) {
-  if (!props.visible) return
+  if (!props.visible || !isTopmost()) return
 
   if (event.key === 'Escape') {
     event.preventDefault()

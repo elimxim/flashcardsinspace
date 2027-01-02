@@ -68,7 +68,7 @@
         v-if="previewUrl"
         :src="previewUrl"
         class="picture-preview-image"
-        alt="Picture preview"
+        alt="Flashcard picture"
         @click="closePreview"
       />
     </ZoomOverlay>
@@ -90,12 +90,12 @@ const MAX_PROCESSED_SIZE_BYTES = 500 * 1024 // 500 KB
 
 const pictureBlob = defineModel<Blob | undefined>('picture-blob', { required: true })
 const expanded = defineModel<boolean>('expanded', { default: false })
+const processing = defineModel<boolean>('processing', { default: false })
 
 const thumbButton = ref<InstanceType<typeof PictureThumbButton>>()
 const fileInputRef = ref<HTMLInputElement>()
 const previewUrl = ref<string | undefined>()
 const previewOpen = ref(false)
-const processing = ref(false)
 const encodeController = ref<AbortController>()
 
 const hasPicture = computed(() => !!pictureBlob.value)
@@ -137,7 +137,7 @@ async function handleFileChange(event: Event) {
     useSpaceToaster().bakeError(userApiErrors.PICTURE__TOO_LARGE)
     Log.log(
       LogTag.LOGIC,
-      `PictureUploader: rejected - raw file too large (${(file.size / 1024 / 1024).toFixed(1)} MB, max 4 MB)`,
+      `PictureUploader: rejected - raw file too large (${(file.size / 1024 / 1024).toFixed(1)} MB, max 30 MB)`,
     )
     return
   }

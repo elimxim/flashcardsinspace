@@ -43,7 +43,7 @@
         variant="safe"
         text="Create"
         :on-click="create"
-        :disabled="flashcardSidesRef?.invalid"
+        :disabled="flashcardSidesRef?.invalid || flashcardSidesRef?.processing"
         auto-blur
       />
     </div>

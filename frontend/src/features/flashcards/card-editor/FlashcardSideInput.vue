@@ -42,6 +42,7 @@
           v-show="!voiceRecorderExpanded"
           v-model:picture-blob="picture"
           v-model:expanded="pictureUploaderExpanded"
+          v-model:processing="pictureProcessing"
           :class="{ 'side-media--reorder': firstMedia === 'picture' }"
         />
       </Transition>
@@ -58,15 +59,17 @@ import { useVuelidate } from '@vuelidate/core'
 import { maxLength, requiredIf } from '@vuelidate/validators'
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     placeholder: string
     echo?: boolean
     echoText?: string
+    pictureNotLoaded?: boolean
   }>(),
   {
     echo: false,
     echoText: undefined,
+    pictureNotLoaded: false,
   },
 )
 
@@ -78,9 +81,10 @@ const expandedDown = defineModel<boolean>('expanded-down', { default: false })
 
 const voiceRecorderExpanded = ref<boolean>(false)
 const pictureUploaderExpanded = ref<boolean>(false)
+const pictureProcessing = ref<boolean>(false)
 const firstMedia = ref<'voice' | 'picture'>('voice')
 
-const pictureAbsent = computed(() => !picture.value)
+const pictureAbsent = computed(() => !picture.value && !props.pictureNotLoaded)
 const trimmedText = computed(() => text.value?.trim())
 
 const $v = useVuelidate(
@@ -157,6 +161,7 @@ defineExpose({
   validate,
   resetState,
   invalid,
+  processing: pictureProcessing,
 })
 
 watch(expandedFull, (newVal) => {

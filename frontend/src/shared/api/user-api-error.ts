@@ -156,7 +156,7 @@ export const userApiErrors = {
   } as UserApiError,
   PICTURE__TOO_LARGE: {
     title: 'Could not process the picture',
-    message: 'Make sure the file is no larger than 8 MB, and try again.',
+    message: 'Make sure the file is no larger than 30 MB, and try again.',
   } as UserApiError,
   PICTURE__TOO_LARGE_AFTER_COMPRESSION: {
     title: 'Picture is too large',

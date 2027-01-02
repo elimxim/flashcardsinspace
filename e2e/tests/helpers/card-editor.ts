@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { type PictureFile, pictureFile } from './pictures.ts'
 import { expect } from './test.ts'
 import { button, input } from './ui.ts'
 
@@ -13,18 +14,29 @@ export function sideGroup(modal: Locator, side: Side) {
   return modal.getByRole('group', { name: side })
 }
 
-/** Takes a screenshot of the page as the picture */
-export async function choosePicture(page: Page, modal: Locator, side: Side) {
-  const group = sideGroup(modal, side)
-  await button(group, 'Picture options').click()
+/** Chooses a picture, a red one if it's not given, and waits until it is processed */
+export async function choosePicture(page: Page, modal: Locator, side: Side, picture?: PictureFile) {
+  await chooseFile(page, modal, side, picture ?? (await pictureFile(page, 'red')))
+  await expect(button(sideGroup(modal, side), 'View the picture')).toBeEnabled()
+}
+
+export async function chooseFile(page: Page, modal: Locator, side: Side, file: PictureFile) {
+  await openPictureOptions(modal, side)
   const chooser = page.waitForEvent('filechooser')
-  await button(group, 'Choose a picture').click()
-  await (await chooser).setFiles({
-    name: 'picture.png',
-    mimeType: 'image/png',
-    buffer: await page.screenshot(),
-  })
-  await expect(button(group, 'View the picture')).toBeEnabled()
+  await button(sideGroup(modal, side), 'Choose a picture').click()
+  await (await chooser).setFiles(file)
+}
+
+export async function removePicture(modal: Locator, side: Side) {
+  await openPictureOptions(modal, side)
+  await button(sideGroup(modal, side), 'Remove the picture').click()
+}
+
+/** They stay open after a picture is chosen */
+async function openPictureOptions(modal: Locator, side: Side) {
+  const group = sideGroup(modal, side)
+  if (await button(group, 'Choose a picture').isVisible()) return
+  await button(group, 'Picture options').click()
 }
 
 /** The server refuses the next request of this kind: for a picture or a voice, the one of `side` */
