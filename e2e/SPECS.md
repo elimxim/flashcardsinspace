@@ -424,68 +424,73 @@
 | 418 | ⬜ | Gallery | Selected flashcards | Flashcards in S1 to S7 can't be reviewed from here, and a hint says why |  |  |
 | 419 | ⬜ | Gallery | Selected flashcards | Remove several by holding the button; a short click does nothing |  |  |
 | 420 | ⬜ | Gallery | Selected flashcards | Move back works only if all selected ones are in Outer Space, and a hint says why |  |  |
-| 421 | ⬜ | Gallery | Selected flashcards | When an action fails, everything stays selected and nothing changes |  |  |
-| 422 | ⬜ | Gallery | Waiting room: overview | It shows only waiting flashcards and their number |  |  |
-| 423 | ⬜ | Gallery | Waiting room: overview | When it's empty, it says so, and the actions are disabled |  |  |
-| 424 | ⬜ | Gallery | Waiting room: overview | Open a flashcard, flip it, edit it and close it |  |  |
-| 425 | ⬜ | Gallery | Waiting room: practice | Practice all, only the filtered and only the selected ones: the button shows the right number |  |  |
-| 426 | ⬜ | Gallery | Waiting room: practice | It returns to the Waiting Room, and nothing was launched |  |  |
-| 427 | ⬜ | Gallery | Waiting room: practice | Practice starts from the sidebar and from the actions of the selected ones, as a preview and as a quiz |  |  |
-| 428 | ⬜ | Gallery | Waiting room: move to S1 | All, from the sidebar |  |  |
-| 429 | ⬜ | Gallery | Waiting room: move to S1 | Only the filtered ones, from the sidebar |  |  |
-| 430 | ⬜ | Gallery | Waiting room: move to S1 | Only the selected ones, from the sidebar and from their actions |  |  |
-| 431 | ⬜ | Gallery | Waiting room: move to S1 | The window shows the number, and only a full slide launches | 📱 |  |
-| 432 | ⬜ | Gallery | Waiting room: move to S1 | A slide that stops halfway goes back, and "Not now" launches nothing |  |  |
-| 433 | ⬜ | Gallery | Waiting room: move to S1 | The first launch starts the set's schedule, the second one doesn't start it again |  |  |
-| 434 | ⬜ | Gallery | Waiting room: move to S1 | A suspended set can't launch |  |  |
-| 435 | ⬜ | Gallery | Waiting room: launch schedule | Create one: the sidebar shows the next launch and how long to wait |  |  |
-| 436 | ⬜ | Gallery | Waiting room: launch schedule | Save needs at least one day and one time |  |  |
-| 437 | ⬜ | Gallery | Waiting room: launch schedule | Choose days one by one, by dragging and with the presets |  |  |
-| 438 | ⬜ | Gallery | Waiting room: launch schedule | Add and remove times; times too close to each other and too many times are refused |  |  |
-| 439 | ⬜ | Gallery | Waiting room: launch schedule | Set the number with the field, the buttons and the slider, also above the slider's end |  |  |
-| 440 | ⬜ | Gallery | Waiting room: launch schedule | It launches the right number in the chosen order: oldest, newest, A → Z, Z → A |  |  |
-| 441 | ⬜ | Gallery | Waiting room: launch schedule | It skips the launch when S1 has more flashcards than the limit |  |  |
-| 442 | ⬜ | Gallery | Waiting room: launch schedule | "Liftoff!" offers a reload in an open app, and the flashcards are in S1 after it |  |  |
-| 443 | ⬜ | Gallery | Waiting room: launch schedule | "Liftoff!" doesn't interrupt a review |  |  |
-| 444 | ⬜ | Gallery | Waiting room: launch schedule | A frozen schedule launches nothing, and works again once unfrozen |  |  |
-| 445 | ⬜ | Gallery | Waiting room: launch schedule | Edit it and remove it (Remove needs a hold) |  |  |
-| 446 | ⬜ | Gallery | Waiting room: launch schedule | Cancel keeps the saved schedule |  |  |
-| 447 | ✅ | Gallery | Waiting room: launch schedule | Two open tabs: saving changes only what was edited, and the changes of the other tab show up |  | `should change only what was edited, and take over the changes of another tab` |
-| 448 | ⬜ | Gallery | Waiting room: launch schedule | Switching to another set shows that set's schedule at once |  |  |
-| 449 | ⬜ | Gallery | Waiting room: selecting, filters and sorting | Select, select all, clear and cancel |  |  |
-| 450 | ⬜ | Gallery | Waiting room: selecting, filters and sorting | Remove the selected ones |  |  |
-| 451 | ⬜ | Gallery | Waiting room: selecting, filters and sorting | Filter by text, pictures, audio and "Selected" |  |  |
-| 452 | ⬜ | Gallery | Waiting room: selecting, filters and sorting | Sort A → Z, Z → A, oldest and newest, and keep the choice after a reload |  |  |
-| 453 | ⬜ | Site | Home page | A visitor sees it, and a logged-in user is sent to the control panel |  |  |
-| 454 | ⬜ | Site | Home page | Its buttons lead to the sign-up, the login and the help |  |  |
-| 455 | ⬜ | Site | Home page | The sample of the Lightspeed Schedule works |  |  |
-| 456 | ⬜ | Site | Help and website guide | The help page leads to the emotional support and the Website Guide |  |  |
-| 457 | ⬜ | Site | Help and website guide | The Website Guide opens without a login |  |  |
-| 458 | ⬜ | Site | Emotional support | The mascot answers a click |  |  |
-| 459 | ⬜ | Site | Emotional support | Each of the three categories shows its own tips |  |  |
-| 460 | ⬜ | Site | Emotional support | The tips change with the buttons and a swipe | 📱 |  |
-| 461 | ⬜ | Site | Emotional support | Switching the category starts with its own tips |  |  |
-| 462 | ✅ | Site | Bakery | A commander bakes a toast of every type |  | `should bake a toast of every type for a commander` |
-| 463 | ✅ | Site | Bakery | Every tap bakes another toast with its own text |  | `should bake another toast on every tap` |
-| 464 | ✅ | Site | Bakery | The toasts don't cover the buttons | 📱 | `should leave the buttons free of toasts` |
-| 465 | ✅ | Site | Bakery | A visitor gets to the sign-up page and a user without the commander role to the control panel |  | `should keep everyone but a commander out of the bakery` |
-| 466 | ⬜ | Shared | Navigation | The menu shows other entries to a visitor than to a user, and each leads to its page |  |  |
-| 467 | ⬜ | Shared | Navigation | Back and Forward of the browser work between all pages |  |  |
-| 468 | ⬜ | Shared | Navigation | Every page opens by its address and survives a reload |  |  |
-| 469 | ⬜ | Shared | Navigation | Every public page has its own title |  |  |
-| 470 | ⬜ | Shared | Navigation | An unknown address answers with 404 |  |  |
-| 471 | ⬜ | Shared | Windows | In a window, Escape cancels, Enter confirms, and holding Delete removes |  |  |
-| 472 | ⬜ | Shared | Windows | The keys control only the topmost window, not the page under it |  |  |
-| 473 | ⬜ | Shared | Windows | Pull a window down to close it | 📱 |  |
-| 474 | ✅ | Shared | Toasts | A new toast appears on top and moves the others down, and they stay when the page changes |  | `should put the newest toast on top and keep the others after a page change` |
-| 475 | ✅ | Shared | Toasts | Every toast closes when its own time is over |  | `should close every toast when its own time is over` |
-| 476 | ✅ | Shared | Toasts | Dismiss one toast, and the others move up |  | `should dismiss one toast and move the others up` |
-| 477 | ✅ | Shared | Toasts | The same toast again moves to the top instead of being doubled |  | `should not double the same toast` |
-| 478 | ✅ | Shared | Toasts | All toasts wait while the mouse is over one of them |  | `should keep all toasts while the mouse is over one of them` |
-| 479 | ⬜ | Shared | Gestures | Open and close the sidebar over the page | 📱 |  |
-| 480 | ⬜ | Shared | Gestures | Hold and slide buttons work with a finger | 📱 |  |
-| 481 | ⬜ | Shared | Layout | No page scrolls sideways | 📱 |  |
-| 482 | ⬜ | Shared | Layout | The main buttons of every page and window are inside the screen | 📱 |  |
-| 483 | ⬜ | Shared | Layout | The longest name, the longest flashcard and three-digit counts fit | 📱 |  |
-| 484 | ⬜ | Shared | Layout | Rotating the phone keeps the page usable | 📱 |  |
-| 485 | ⬜ | Shared | Layout | The pages work with reduced motion | 📱 |  |
+| 421 | ✅ | Gallery | Selected flashcards | Move back: the window shows the number, and only a full slide lands them in the Waiting Room; a half slide and "Not now" move nothing |  | `should move flashcards back only with a full slide` |
+| 422 | ✅ | Gallery | Selected flashcards | Move back: with the keyboard, one after another |  | `should move flashcards back one after another with the keyboard` |
+| 423 | ✅ | Gallery | Selected flashcards | Move back: with a finger | 📱 | `should move flashcards back with a finger` |
+| 424 | ✅ | Gallery | Selected flashcards | Move back: during a slow save the window can't be closed, and it closes by itself after the landing |  | `should keep the landing window until a slow save is done` |
+| 425 | ✅ | Gallery | Selected flashcards | Move back fails: an error is shown, they stay selected, and the next slide moves them |  | `should keep the flashcards selected when they could not be moved back` |
+| 426 | ⬜ | Gallery | Selected flashcards | When an action fails, everything stays selected and nothing changes |  |  |
+| 427 | ⬜ | Gallery | Waiting room: overview | It shows only waiting flashcards and their number |  |  |
+| 428 | ⬜ | Gallery | Waiting room: overview | When it's empty, it says so, and the actions are disabled |  |  |
+| 429 | ⬜ | Gallery | Waiting room: overview | Open a flashcard, flip it, edit it and close it |  |  |
+| 430 | ⬜ | Gallery | Waiting room: practice | Practice all, only the filtered and only the selected ones: the button shows the right number |  |  |
+| 431 | ⬜ | Gallery | Waiting room: practice | It returns to the Waiting Room, and nothing was launched |  |  |
+| 432 | ⬜ | Gallery | Waiting room: practice | Practice starts from the sidebar and from the actions of the selected ones, as a preview and as a quiz |  |  |
+| 433 | ⬜ | Gallery | Waiting room: move to S1 | All, from the sidebar |  |  |
+| 434 | ⬜ | Gallery | Waiting room: move to S1 | Only the filtered ones, from the sidebar |  |  |
+| 435 | ⬜ | Gallery | Waiting room: move to S1 | Only the selected ones, from the sidebar and from their actions |  |  |
+| 436 | ⬜ | Gallery | Waiting room: move to S1 | The window shows the number, and only a full slide launches | 📱 |  |
+| 437 | ⬜ | Gallery | Waiting room: move to S1 | A slide that stops halfway goes back, and "Not now" launches nothing |  |  |
+| 438 | ⬜ | Gallery | Waiting room: move to S1 | The first launch starts the set's schedule, the second one doesn't start it again |  |  |
+| 439 | ⬜ | Gallery | Waiting room: move to S1 | A suspended set can't launch |  |  |
+| 440 | ⬜ | Gallery | Waiting room: launch schedule | Create one: the sidebar shows the next launch and how long to wait |  |  |
+| 441 | ⬜ | Gallery | Waiting room: launch schedule | Save needs at least one day and one time |  |  |
+| 442 | ⬜ | Gallery | Waiting room: launch schedule | Choose days one by one, by dragging and with the presets |  |  |
+| 443 | ⬜ | Gallery | Waiting room: launch schedule | Add and remove times; times too close to each other and too many times are refused |  |  |
+| 444 | ⬜ | Gallery | Waiting room: launch schedule | Set the number with the field, the buttons and the slider, also above the slider's end |  |  |
+| 445 | ⬜ | Gallery | Waiting room: launch schedule | It launches the right number in the chosen order: oldest, newest, A → Z, Z → A |  |  |
+| 446 | ⬜ | Gallery | Waiting room: launch schedule | It skips the launch when S1 has more flashcards than the limit |  |  |
+| 447 | ⬜ | Gallery | Waiting room: launch schedule | "Liftoff!" offers a reload in an open app, and the flashcards are in S1 after it |  |  |
+| 448 | ⬜ | Gallery | Waiting room: launch schedule | "Liftoff!" doesn't interrupt a review |  |  |
+| 449 | ⬜ | Gallery | Waiting room: launch schedule | A frozen schedule launches nothing, and works again once unfrozen |  |  |
+| 450 | ⬜ | Gallery | Waiting room: launch schedule | Edit it and remove it (Remove needs a hold) |  |  |
+| 451 | ⬜ | Gallery | Waiting room: launch schedule | Cancel keeps the saved schedule |  |  |
+| 452 | ✅ | Gallery | Waiting room: launch schedule | Two open tabs: saving changes only what was edited, and the changes of the other tab show up |  | `should change only what was edited, and take over the changes of another tab` |
+| 453 | ⬜ | Gallery | Waiting room: launch schedule | Switching to another set shows that set's schedule at once |  |  |
+| 454 | ⬜ | Gallery | Waiting room: selecting, filters and sorting | Select, select all, clear and cancel |  |  |
+| 455 | ⬜ | Gallery | Waiting room: selecting, filters and sorting | Remove the selected ones |  |  |
+| 456 | ⬜ | Gallery | Waiting room: selecting, filters and sorting | Filter by text, pictures, audio and "Selected" |  |  |
+| 457 | ⬜ | Gallery | Waiting room: selecting, filters and sorting | Sort A → Z, Z → A, oldest and newest, and keep the choice after a reload |  |  |
+| 458 | ⬜ | Site | Home page | A visitor sees it, and a logged-in user is sent to the control panel |  |  |
+| 459 | ⬜ | Site | Home page | Its buttons lead to the sign-up, the login and the help |  |  |
+| 460 | ⬜ | Site | Home page | The sample of the Lightspeed Schedule works |  |  |
+| 461 | ⬜ | Site | Help and website guide | The help page leads to the emotional support and the Website Guide |  |  |
+| 462 | ⬜ | Site | Help and website guide | The Website Guide opens without a login |  |  |
+| 463 | ⬜ | Site | Emotional support | The mascot answers a click |  |  |
+| 464 | ⬜ | Site | Emotional support | Each of the three categories shows its own tips |  |  |
+| 465 | ⬜ | Site | Emotional support | The tips change with the buttons and a swipe | 📱 |  |
+| 466 | ⬜ | Site | Emotional support | Switching the category starts with its own tips |  |  |
+| 467 | ✅ | Site | Bakery | A commander bakes a toast of every type |  | `should bake a toast of every type for a commander` |
+| 468 | ✅ | Site | Bakery | Every tap bakes another toast with its own text |  | `should bake another toast on every tap` |
+| 469 | ✅ | Site | Bakery | The toasts don't cover the buttons | 📱 | `should leave the buttons free of toasts` |
+| 470 | ✅ | Site | Bakery | A visitor gets to the sign-up page and a user without the commander role to the control panel |  | `should keep everyone but a commander out of the bakery` |
+| 471 | ⬜ | Shared | Navigation | The menu shows other entries to a visitor than to a user, and each leads to its page |  |  |
+| 472 | ⬜ | Shared | Navigation | Back and Forward of the browser work between all pages |  |  |
+| 473 | ⬜ | Shared | Navigation | Every page opens by its address and survives a reload |  |  |
+| 474 | ⬜ | Shared | Navigation | Every public page has its own title |  |  |
+| 475 | ⬜ | Shared | Navigation | An unknown address answers with 404 |  |  |
+| 476 | ⬜ | Shared | Windows | In a window, Escape cancels, Enter confirms, and holding Delete removes |  |  |
+| 477 | ⬜ | Shared | Windows | The keys control only the topmost window, not the page under it |  |  |
+| 478 | ⬜ | Shared | Windows | Pull a window down to close it | 📱 |  |
+| 479 | ✅ | Shared | Toasts | A new toast appears on top and moves the others down, and they stay when the page changes |  | `should put the newest toast on top and keep the others after a page change` |
+| 480 | ✅ | Shared | Toasts | Every toast closes when its own time is over |  | `should close every toast when its own time is over` |
+| 481 | ✅ | Shared | Toasts | Dismiss one toast, and the others move up |  | `should dismiss one toast and move the others up` |
+| 482 | ✅ | Shared | Toasts | The same toast again moves to the top instead of being doubled |  | `should not double the same toast` |
+| 483 | ✅ | Shared | Toasts | All toasts wait while the mouse is over one of them |  | `should keep all toasts while the mouse is over one of them` |
+| 484 | ⬜ | Shared | Gestures | Open and close the sidebar over the page | 📱 |  |
+| 485 | ⬜ | Shared | Gestures | Hold and slide buttons work with a finger | 📱 |  |
+| 486 | ⬜ | Shared | Layout | No page scrolls sideways | 📱 |  |
+| 487 | ⬜ | Shared | Layout | The main buttons of every page and window are inside the screen | 📱 |  |
+| 488 | ⬜ | Shared | Layout | The longest name, the longest flashcard and three-digit counts fit | 📱 |  |
+| 489 | ⬜ | Shared | Layout | Rotating the phone keeps the page usable | 📱 |  |
+| 490 | ⬜ | Shared | Layout | The pages work with reduced motion | 📱 |  |

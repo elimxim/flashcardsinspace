@@ -17,7 +17,7 @@ import { daysPassed } from '../../../helpers/e2e-api.ts'
 import { createSet } from '../../../helpers/flashcards.ts'
 import { answer, finishReview, startReview } from '../../../helpers/review.ts'
 import { expect, test } from '../../../helpers/test.ts'
-import { button, dialog, expectToast, input, pickLanguage, sentTo, toggle } from '../../../helpers/ui.ts'
+import { button, dialog, expectToast, input, pickLanguage, sentTo, slide, toggle } from '../../../helpers/ui.ts'
 import { launchAll } from '../../../helpers/waiting-room.ts'
 
 const TODAY = daysFromToday(0)
@@ -264,8 +264,10 @@ test('should let move selected flashcards back in the gallery', async ({ page, a
   await button(page, 'Select').click()
   await page.getByText('Pluto', { exact: true }).click()
   await page.getByText('Ceres', { exact: true }).click()
-  await button(page, 'Move back').click({ delay: MOVE_BACK_HOLD_TIME })
+  await button(page, 'Move back').click()
+  await slide(page, 'Slide to land')
   await expectToast(page, 'Success')
+  await expect(dialog(page, 'Ready for landing?')).toBeHidden()
   await button(page, 'Leave the gallery').click()
 
   await button(page, 'Waiting Room').click()

@@ -55,6 +55,17 @@ export function sentTo(page: Page, path: string, method?: string) {
   return urls
 }
 
+/** Slides the thumb of a "Slide to …" with the mouse: to the end, or only a part of the way */
+export async function slide(page: Page, name: string, part = 1) {
+  const thumb = page.getByRole('slider', { name, exact: true })
+  const from = await middleOf(thumb)
+  const track = (await thumb.locator('..').boundingBox())!
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(from.x + track.width * part, from.y, { steps: 5 })
+  await page.mouse.up()
+}
+
 type Point = { x: number; y: number }
 
 /** A finger that can be held and moved. Playwright can only tap, and its mouse isn't held by what it drags. */
