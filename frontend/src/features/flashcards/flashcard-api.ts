@@ -1,4 +1,5 @@
 import apiClient from '@/shared/api/clients/api-client.ts'
+import { LONG_TIMEOUT_MS } from '@/shared/api/retry-config.ts'
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 import type { Flashcard, FlashcardContent } from '@/features/flashcards/flashcard-model.ts'
 import type { Page } from '@/shared/api/page.ts'
@@ -71,9 +72,12 @@ export async function sendFlashcardPublishRequest(setId: number, id: number) {
 
 export async function sendFlashcardBulkCreationRequest(setId: number, flashcards: Flashcard[]) {
   Log.log(LogTag.POST, `/flashcard-sets/${setId}/flashcards/bulk`)
-  return apiClient.post<FlashcardBulkCreationResponse>(`/flashcard-sets/${setId}/flashcards/bulk`, {
-    requests: flashcards,
-  })
+  return apiClient.post<FlashcardBulkCreationResponse>(
+    `/flashcard-sets/${setId}/flashcards/bulk`,
+    { requests: flashcards },
+    // after a lost answer a retry would add the flashcards twice
+    { timeout: LONG_TIMEOUT_MS, 'axios-retry': { retries: 0 } },
+  )
 }
 
 export async function sendFlashcardLaunchRequest(setId: number, ids: number[]) {

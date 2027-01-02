@@ -33,6 +33,12 @@ export function newFlashcard(
   }
 }
 
+export const MAX_SIDE_LENGTH = 512
+
+export function isTooLong({ frontSide, backSide }: FlashcardContent): boolean {
+  return [frontSide, backSide].some((side) => (side?.length ?? 0) > MAX_SIDE_LENGTH)
+}
+
 export function changedSides(
   flashcard: FlashcardContent,
   frontSide: string,

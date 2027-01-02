@@ -17,7 +17,7 @@
     />
     <ErrorText
       :when="maxLengthInvalid"
-      text="Your text has its own gravity! Maximum 512 characters."
+      :text="`Your text has its own gravity! Maximum ${MAX_SIDE_LENGTH} characters.`"
     />
     <ErrorText class="echo-text" :when="echo && !invalid" :text="echoText" />
     <div class="side-media">
@@ -52,6 +52,7 @@
 </template>
 
 <script setup lang="ts">
+import { MAX_SIDE_LENGTH } from '@/features/flashcards/flashcard-logic.ts'
 import TextInput from '@/shared/ui/inputs/TextInput.vue'
 import ErrorText from '@/shared/ui/hints/ErrorText.vue'
 import VoiceRecorder from '@/features/flashcards/audio/VoiceRecorder.vue'
@@ -92,7 +93,7 @@ const $v = useVuelidate(
   {
     text: {
       requiredWhenNoPicture: requiredIf(pictureAbsent),
-      maxLength: maxLength(512),
+      maxLength: maxLength(MAX_SIDE_LENGTH),
     },
   },
   { text: trimmedText },

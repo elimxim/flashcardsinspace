@@ -48,7 +48,7 @@
         </Toggle>
       </div>
       <div class="modal-main-area--actions">
-        <FlashcardSetImportExport />
+        <FlashcardSetImportExport @file-selected="cancel" />
       </div>
     </div>
     <div class="modal-control-buttons">

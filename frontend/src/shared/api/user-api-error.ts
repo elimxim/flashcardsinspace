@@ -181,7 +181,15 @@ export const userApiErrors = {
   } as UserApiError,
   FLASHCARD__FILE_PARSE_FAILED: {
     title: 'Could not parse the file',
-    message: 'Please check the file format and try again.',
+    message: 'Please choose an XLSX file, or a CSV file in the UTF-8 encoding.',
+  } as UserApiError,
+  FLASHCARD__FILE_EMPTY: {
+    title: 'No flashcards in the file',
+    message: 'The first column is for the front sides, the second one for the back sides.',
+  } as UserApiError,
+  FLASHCARD__NOTHING_TO_UPLOAD: {
+    title: 'No flashcards to upload',
+    message: 'They are too long or already exist. A side can have 512 characters at most.',
   } as UserApiError,
   FLASHCARD__ALL_DUPLICATES: {
     title: 'All flashcards are duplicates',

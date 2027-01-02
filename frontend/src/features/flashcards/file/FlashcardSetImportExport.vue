@@ -27,6 +27,7 @@
           :scale-factor="1.2"
           tooltip="Download"
           tooltip-position="top"
+          :disabled="flashcardStore.flashcards.length === 0"
           :on-click="goToDownload"
         />
         <AwesomeButton
@@ -83,6 +84,7 @@ import { storeToRefs } from 'pinia'
 import {
   downloadFlashcardsAsCsv,
   downloadFlashcardsAsXlsx,
+  isSupportedFile,
 } from '@/features/flashcards/file/flashcard-file-logic.ts'
 import { useSpaceToaster } from '@/shared/ui/toasts/toast-store.ts'
 import { userApiErrors } from '@/shared/api/user-api-error.ts'
@@ -91,6 +93,8 @@ import { useFlashcardToggleStore } from '@/features/flashcards/flashcard-toggle-
 import { Log, LogTag } from '@/shared/logger/logger.ts'
 
 type Panel = 'main' | 'io' | 'download'
+
+const emit = defineEmits<{ fileSelected: [] }>()
 
 const toggleStore = useFlashcardToggleStore()
 const eventStore = useEventStore()
@@ -142,13 +146,13 @@ function onFileSelected(event: Event) {
   try {
     if (!file) return
 
-    if (!file.name.endsWith('.xlsx') && !file.name.endsWith('csv')) {
+    if (!isSupportedFile(file.name)) {
       Log.error(LogTag.LOGIC, `File extension is not supported ${file.name}`)
       toaster.bakeError(userApiErrors.FLASHCARD__FILE_PARSE_FAILED)
       return
     }
 
-    toggleStore.toggleFlashcardSetSettings()
+    emit('fileSelected')
     toggleStore.toggleFileUpload()
     eventStore.emit('flashcard-file:selected', file)
   } finally {
