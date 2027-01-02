@@ -17,6 +17,7 @@
           @pointermove="onPointerMove"
           @pointerup="onPointerUp"
           @pointercancel="onPointerUp"
+          @touchmove.prevent
         >
           <div class="modal-sheet-handle" />
           <slot name="header" />
